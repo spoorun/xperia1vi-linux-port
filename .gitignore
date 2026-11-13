@@ -1,0 +1,12 @@
+# Sony's and Qualcomm's files: never in git
+*.img
+*.mbn
+*.mdt
+*.b[0-9][0-9]
+*.bin
+*.ta
+*.elf
+firmware/
+dump/
+out/
+restore/
