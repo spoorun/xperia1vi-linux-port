@@ -1,0 +1,13 @@
+# Xperia 1 VI (pdx245): mark the boot slot successful at each start, as Nura's
+# qbootctl.service does (same command, qbootctl 0.2.2). With the slot already
+# marked, qbootctl -m writes nothing. Agreed by Störm, 21 November 2026.
+[Unit]
+Description=Qualcomm boot slot ctrl mark boot successful
+
+[Service]
+ExecStart=/usr/bin/qbootctl -m
+Type=oneshot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

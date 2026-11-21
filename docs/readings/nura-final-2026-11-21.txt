@@ -1,0 +1,2158 @@
+a52dec-0.8.0-r11 aarch64 {a52dec} (GPL-2.0-or-later) [installed]
+abseil-cpp-base-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-city-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-cord-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-cord-internal-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-cordz-functions-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-cordz-handle-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-cordz-info-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-crc-cord-state-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-crc-internal-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-crc32c-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-debugging-internal-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-die-if-null-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-examine-stack-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-exponential-biased-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-hash-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-hashtablez-sampler-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-int128-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-kernel-timeout-internal-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-leak-check-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-globals-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-initialize-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-internal-check-op-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-internal-conditions-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-internal-format-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-internal-globals-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-internal-log-sink-set-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-internal-message-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-internal-nullguard-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-internal-proto-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-internal-structured-proto-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-log-sink-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-malloc-internal-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-raw-hash-set-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-raw-logging-internal-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-spinlock-wait-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-stacktrace-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-status-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-statusor-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-str-format-internal-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-strerror-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-strings-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-strings-internal-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-symbolize-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-synchronization-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-throw-delegate-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-time-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-time-zone-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+abseil-cpp-tracing-internal-20260817.0-r0 aarch64 {abseil-cpp} (Apache-2.0) [installed]
+accounts-qml-module-0.7_git20231028-r0 aarch64 {accounts-qml-module} (LGPL-2.1-only) [installed]
+accountsservice-999926.27.3-r0 aarch64 {accountsservice} (GPL-3.0-or-later) [installed]
+accountsservice-lang-999926.27.3-r0 aarch64 {accountsservice} (GPL-3.0-or-later) [installed]
+acl-libs-2.3.2-r1 aarch64 {acl} (LGPL-2.1-or-later AND GPL-2.0-or-later) [installed]
+adwaita-fonts-51.0-r0 aarch64 {adwaita-fonts} (GPL-3.0-or-later) [installed]
+adwaita-fonts-mono-51.0-r0 aarch64 {adwaita-fonts} (GPL-3.0-or-later) [installed]
+adwaita-fonts-sans-51.0-r0 aarch64 {adwaita-fonts} (GPL-3.0-or-later) [installed]
+agetty-2.42.4-r3 aarch64 {util-linux} (Public-Domain) [installed]
+alligator-26.08.2-r0 aarch64 {alligator} (GPL-2.0-only OR GPL-3.0-only) [installed]
+alpine-baselayout-3.7.2-r1 aarch64 {alpine-baselayout} (GPL-2.0-only) [installed]
+alpine-baselayout-data-3.7.2-r1 aarch64 {alpine-baselayout} (GPL-2.0-only) [installed]
+alpine-keys-2.6-r0 aarch64 {alpine-keys} (MIT) [installed]
+alpine-release-3.25.0_alpha20260805-r0 aarch64 {alpine-base} (MIT) [installed]
+alsa-lib-1.2.16.1-r0 aarch64 {alsa-lib} (LGPL-2.1-or-later) [installed]
+alsa-ucm-conf-1.2.16.1-r1 aarch64 {alsa-ucm-conf} (BSD-3-Clause) [installed]
+alsa-utils-1.2.16-r0 aarch64 {alsa-utils} (GPL-2.0-or-later) [installed]
+alsa-utils-systemd-1.2.16-r0 aarch64 {alsa-utils} (GPL-2.0-or-later) [installed]
+alsa-utils-udev-1.2.16-r0 aarch64 {alsa-utils} (GPL-2.0-or-later) [installed]
+analitza-26.08.2-r0 aarch64 {analitza} (GPL-2.0-or-later AND GFDL-1.2-only) [installed]
+analitza-lang-26.08.2-r0 aarch64 {analitza} (GPL-2.0-or-later AND GFDL-1.2-only) [installed]
+android-tools-mkbootimg-37.0.0_p1-r0 aarch64 {android-tools} (Apache-2.0 MIT) [installed]
+angelfish-26.08.2-r0 aarch64 {angelfish} (GPL-3.0-or-later) [installed]
+angelfish-lang-26.08.2-r0 aarch64 {angelfish} (GPL-3.0-or-later) [installed]
+aom-libs-3.15.3-r0 aarch64 {aom} (BSD-2-Clause AND custom) [installed]
+apk-tools-3.0.9-r0 aarch64 {apk-tools} (GPL-2.0-only) [installed]
+appstream-1.2.1-r0 aarch64 {appstream} (LGPL-2.1-or-later) [installed]
+appstream-compose-1.2.1-r0 aarch64 {appstream} (LGPL-2.1-or-later) [installed]
+appstream-lang-1.2.1-r0 aarch64 {appstream} (LGPL-2.1-or-later) [installed]
+appstream-qt-1.2.1-r0 aarch64 {appstream} (LGPL-2.1-or-later) [installed]
+arianna-26.08.2-r0 aarch64 {arianna} ((BSD-2-Clause OR BSD-3-Clause) AND (GPL-2.0-only OR GPL-3.0-only) AND (LGPL-2.0-or-later OR LGPL-2.1-or-later OR LGPL-3.0-or-later)) [installed]
+arianna-lang-26.08.2-r0 aarch64 {arianna} ((BSD-2-Clause OR BSD-3-Clause) AND (GPL-2.0-only OR GPL-3.0-only) AND (LGPL-2.0-or-later OR LGPL-2.1-or-later OR LGPL-3.0-or-later)) [installed]
+at-spi2-core-2.62.1-r0 aarch64 {at-spi2-core} (LGPL-2.1-or-later) [installed]
+at-spi2-core-lang-2.62.1-r0 aarch64 {at-spi2-core} (LGPL-2.1-or-later) [installed]
+at-spi2-core-libs-2.62.1-r0 aarch64 {at-spi2-core} (LGPL-2.1-or-later) [installed]
+at-spi2-core-systemd-2.62.1-r0 aarch64 {at-spi2-core} (LGPL-2.1-or-later) [installed]
+attica-6.31.0-r0 aarch64 {attica} (LGPL-2.0-or-later) [installed]
+attica5-5.116.0-r0 aarch64 {attica5} (LGPL-2.0-or-later) [installed]
+attr-2.5.2-r2 aarch64 {attr} (LGPL-2.1-or-later) [installed]
+audiotube-26.08.2-r0 aarch64 {audiotube} (GPL-2.0-or-later) [installed]
+audiotube-lang-26.08.2-r0 aarch64 {audiotube} (GPL-2.0-or-later) [installed]
+audit-libs-4.2.1-r0 aarch64 {audit} (LGPL-2.1-or-later) [installed]
+aurorae-6.8.3-r0 aarch64 {aurorae} (GPL-2.0-or-later) [installed]
+aurorae-lang-6.8.3-r0 aarch64 {aurorae} (GPL-2.0-or-later) [installed]
+avahi-0.9_rc5-r1 aarch64 {avahi} (LGPL-2.1-or-later) [installed]
+avahi-glib-0.9_rc5-r1 aarch64 {avahi} (LGPL-2.1-or-later) [installed]
+avahi-lang-0.9_rc5-r1 aarch64 {avahi} (LGPL-2.1-or-later) [installed]
+avahi-libs-0.9_rc5-r1 aarch64 {avahi} (LGPL-2.1-or-later) [installed]
+avahi-systemd-0.9_rc5-r1 aarch64 {avahi} (LGPL-2.1-or-later) [installed]
+baloo-libs-6.31.0-r0 aarch64 {baloo} (LGPL-2.1-or-later AND ( LGPL-2.1-only OR LGPL-3.0-only )) [installed]
+baloo-widgets-26.08.2-r0 aarch64 {baloo-widgets} (LGPL-2.0-only AND LGPL-2.1-or-later) [installed]
+baloo-widgets-lang-26.08.2-r0 aarch64 {baloo-widgets} (LGPL-2.0-only AND LGPL-2.1-or-later) [installed]
+bash-5.3.9-r2 aarch64 {bash} (GPL-3.0-or-later) [installed]
+basu-0.2.1-r2 aarch64 {basu} (LGPL-2.1-or-later) [installed]
+beebzzr-0_git20251214-r0 aarch64 {beebzzr} (BSD-3-Clause) [installed]
+blake3-libs-1.8.7-r1 aarch64 {b3sum} (CC0-1.0 OR Apache-2.0) [installed]
+blkid-2.42.4-r3 aarch64 {util-linux} (LGPL-1.0-only) [installed]
+bluedevil-6.8.3-r0 aarch64 {bluedevil} (GPL-2.0-or-later AND LGPL-2.0-or-later AND ( LGPL-2.1-only OR LGPL-3.0-only )) [installed]
+bluedevil-lang-6.8.3-r0 aarch64 {bluedevil} (GPL-2.0-or-later AND LGPL-2.0-or-later AND ( LGPL-2.1-only OR LGPL-3.0-only )) [installed]
+bluez-5.87-r0 aarch64 {bluez} (GPL-2.0-or-later AND BSD-2-Clause AND MIT) [installed]
+bluez-btmgmt-5.87-r0 aarch64 {bluez} (GPL-2.0-or-later AND BSD-2-Clause AND MIT) [installed]
+bluez-deprecated-5.87-r0 aarch64 {bluez} (GPL-2.0-or-later AND BSD-2-Clause AND MIT) [installed]
+bluez-libs-5.87-r0 aarch64 {bluez} (GPL-2.0-or-later AND BSD-2-Clause AND MIT) [installed]
+bluez-qt-6.31.0-r0 aarch64 {bluez-qt} (LGPL-2.1-or-later) [installed]
+bluez-systemd-5.87-r0 aarch64 {bluez} (GPL-2.0-or-later AND BSD-2-Clause AND MIT) [installed]
+boot-deploy-0.25.0-r0 aarch64 {boot-deploy} (GPL-2.0-or-later) [installed]
+bootmac-0.7.1-r2 aarch64 {bootmac} (GPL-3.0-or-later) [installed]
+bootmac-systemd-0.7.1-r2 aarch64 {bootmac} (GPL-3.0-or-later) [installed]
+breeze-6.8.3-r0 aarch64 {breeze} (GPL-2.0-or-later) [installed]
+breeze-cursors-6.8.3-r0 aarch64 {breeze} (GPL-2.0-or-later) [installed]
+breeze-gtk-6.8.3-r0 aarch64 {breeze-gtk} (LGPL-2.1-only) [installed]
+breeze-icons-6.31.0-r0 aarch64 {breeze-icons} (LGPL-3.0-or-later) [installed]
+breeze-lang-6.8.3-r0 aarch64 {breeze} (GPL-2.0-or-later) [installed]
+breeze-wallpapers-6.8.3-r0 aarch64 {breeze} (GPL-2.0-or-later) [installed]
+brotli-libs-1.2.1-r0 aarch64 {brotli} (MIT) [installed]
+btrfs-progs-6.17.1-r1 aarch64 {btrfs-progs} (GPL-2.0-or-later) [installed]
+btrfs-progs-udev-6.17.1-r1 aarch64 {btrfs-progs} (GPL-2.0-or-later) [installed]
+bubblewrap-0.13.1-r0 aarch64 {bubblewrap} (LGPL-2.1-or-later) [installed]
+buffyboard-3.6.0-r0 aarch64 {buffybox} (GPL-3.0-or-later) [installed]
+busybox-1.38.0-r8 aarch64 {busybox} (GPL-2.0-only) [installed]
+busybox-binsh-1.38.0-r8 aarch64 {busybox} (GPL-2.0-only) [installed]
+busybox-extras-1.38.0-r8 aarch64 {busybox} (GPL-2.0-only) [installed]
+bzip2-1.0.8-r6 aarch64 {bzip2} (bzip2-1.0.6) [installed]
+c-ares-1.34.9-r0 aarch64 {c-ares} (MIT) [installed]
+ca-certificates-20261020-r0 aarch64 {ca-certificates} (MPL-2.0 AND MIT) [installed]
+ca-certificates-bundle-20261020-r0 aarch64 {ca-certificates} (MPL-2.0 AND MIT) [installed]
+cairo-1.18.4-r1 aarch64 {cairo} (LGPL-2.1-or-later OR MPL-1.1) [installed]
+cairo-gobject-1.18.4-r1 aarch64 {cairo} (LGPL-2.1-or-later OR MPL-1.1) [installed]
+callaudiocli-0.1.99-r0 aarch64 {callaudiod} (GPL-3.0-or-later) [installed]
+callaudiod-0.1.99-r0 aarch64 {callaudiod} (GPL-3.0-or-later) [installed]
+callaudiod-libs-0.1.99-r0 aarch64 {callaudiod} (GPL-3.0-or-later) [installed]
+cdparanoia-libs-10.2-r14 aarch64 {cdparanoia} (LGPL-2.1-or-later) [installed]
+cfdisk-2.42.4-r3 aarch64 {util-linux} (GPL-2.0-or-later) [installed]
+cfitsio-4.7.0-r0 aarch64 {cfitsio} (CFITSIO) [installed]
+cgif-0.5.4-r0 aarch64 {cgif} (MIT) [installed]
+chrony-4.9-r0 aarch64 {chrony} (GPL-2.0-or-later) [installed]
+chrony-common-4.9-r0 aarch64 {chrony} (GPL-2.0-or-later) [installed]
+cjson-1.7.19-r1 aarch64 {cjson} (MIT) [installed]
+clang21-headers-21.1.8-r3 aarch64 {clang21} (Apache-2.0 WITH LLVM-exception) [installed]
+clang21-libclang-21.1.8-r3 aarch64 {clang21} (Apache-2.0 WITH LLVM-exception) [installed]
+clang21-libs-21.1.8-r3 aarch64 {clang21} (Apache-2.0 WITH LLVM-exception) [installed]
+cracklib-2.10.3-r1 aarch64 {cracklib} (LGPL-2.1-or-later) [installed]
+cracklib-words-2.10.3-r1 aarch64 {cracklib} (Public-Domain) [installed]
+cryptsetup-2.8.8-r0 aarch64 {cryptsetup} (GPL-2.0-or-later WITH cryptsetup-OpenSSL-exception) [installed]
+cryptsetup-libs-2.8.8-r0 aarch64 {cryptsetup} (GPL-2.0-or-later WITH cryptsetup-OpenSSL-exception) [installed]
+cups-99992.4.20-r0 aarch64 {cups} (Apache-2.0) [installed]
+cups-client-99992.4.20-r0 aarch64 {cups} (Apache-2.0) [installed]
+cups-lang-99992.4.20-r0 aarch64 {cups} (Apache-2.0) [installed]
+cups-libs-99992.4.20-r0 aarch64 {cups} (Apache-2.0) [installed]
+cups-systemd-99992.4.20-r0 aarch64 {cups} (Apache-2.0) [installed]
+curl-8.23.0-r0 aarch64 {curl} (curl) [installed]
+cxx-rust-cssparser-1.1.0-r0 aarch64 {cxx-rust-cssparser} (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL) [installed]
+dbus-99991.16.2-r1 aarch64 {dbus} (AFL-2.1 OR GPL-2.0-or-later) [installed]
+dbus-broker-999937-r1 aarch64 {dbus-broker} (Apache-2.0) [installed]
+dbus-broker-systemd-999937-r1 aarch64 {dbus-broker} (Apache-2.0) [installed]
+dbus-daemon-launch-helper-99991.16.2-r1 aarch64 {dbus} (AFL-2.1 OR GPL-2.0-or-later) [installed]
+dbus-libs-99991.16.2-r1 aarch64 {dbus} (AFL-2.1 OR GPL-2.0-or-later) [installed]
+dbus-systemd-99991.16.2-r1 aarch64 {dbus} (AFL-2.1 OR GPL-2.0-or-later) [installed]
+dbus-x11-99991.16.2-r1 aarch64 {dbus} (AFL-2.1 OR GPL-2.0-or-later) [installed]
+dconf-51.0-r0 aarch64 {dconf} (LGPL-2.1-or-later) [installed]
+dconf-systemd-51.0-r0 aarch64 {dconf} (LGPL-2.1-or-later) [installed]
+ddcutil-3.0.2-r0 aarch64 {ddcutil} (GPL-2.0-only) [installed]
+ddcutil-udev-3.0.2-r0 aarch64 {ddcutil} (GPL-2.0-only) [installed]
+deno-2.7.4-r5 aarch64 {deno} (MIT) [installed]
+desktop-file-utils-0.28-r0 aarch64 {desktop-file-utils} (GPL-2.0-or-later) [installed]
+device-mapper-2.03.44-r0 aarch64 {device-mapper} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+device-mapper-libs-2.03.44-r0 aarch64 {device-mapper} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+device-mapper-udev-2.03.44-r0 aarch64 {device-mapper} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+device-sony-pdx245-1-r2 aarch64 {device-sony-pdx245} (MIT) [installed]
+devicepkg-utils-0.3.3-r0 aarch64 {devicepkg-utils} (MIT) [installed]
+dialog-1.3.20260107-r1 aarch64 {dialog} (LGPL-2.1-only) [installed]
+directfb-1.7.7-r8 aarch64 {directfb} (LGPL-2.0-or-later) [installed]
+discount-libs-3.0.2.0-r0 aarch64 {discount} (BSD-3-Clause) [installed]
+discover-6.8.3-r0 aarch64 {discover} (LGPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND GFDL-1.2-only) [installed]
+discover-backend-flatpak-6.8.3-r0 aarch64 {discover} (LGPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND GFDL-1.2-only) [installed]
+discover-backend-fwupd-6.8.3-r0 aarch64 {discover} (LGPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND GFDL-1.2-only) [installed]
+discover-lang-6.8.3-r0 aarch64 {discover} (LGPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND GFDL-1.2-only) [installed]
+djvulibre-libs-3.5.30-r0 aarch64 {djvulibre} (GPL-2.0-only) [installed]
+dmesg-2.42.4-r3 aarch64 {util-linux} (GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain) [installed]
+dnsmasq-2.93-r0 aarch64 {dnsmasq} (GPL-2.0-or-later) [installed]
+dnsmasq-common-2.93-r0 aarch64 {dnsmasq} (GPL-2.0-or-later) [installed]
+dnsmasq-systemd-123-r0 aarch64 {systemd-services} (BSD-3-Clause) [installed]
+docbook-xml-4.5-r10 aarch64 {docbook-xml} (MIT) [installed]
+docbook-xsl-1.79.2-r13 aarch64 {docbook-xsl} (LicenseRef-DMIT) [installed]
+docbook-xsl-nons-1.79.2-r13 aarch64 {docbook-xsl} (LicenseRef-DMIT) [installed]
+docbook-xsl-ns-1.79.2-r13 aarch64 {docbook-xsl} (LicenseRef-DMIT) [installed]
+dolphin-26.08.2-r0 aarch64 {dolphin} (GPL-2.0-only) [installed]
+dolphin-lang-26.08.2-r0 aarch64 {dolphin} (GPL-2.0-only) [installed]
+dolphin-systemd-26.08.2-r0 aarch64 {dolphin} (GPL-2.0-only) [installed]
+dosfstools-4.2-r2 aarch64 {dosfstools} (GPL-3.0-or-later) [installed]
+double-conversion-3.4.0-r0 aarch64 {double-conversion} (BSD-3-Clause) [installed]
+dtc-1.7.2-r2 aarch64 {dtc} (GPL-2.0-or-later) [installed]
+duktape-libs-2.7.0-r3 aarch64 {duktape} (MIT) [installed]
+e2fsprogs-1.47.4-r0 aarch64 {e2fsprogs} (GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT) [installed]
+e2fsprogs-extra-1.47.4-r0 aarch64 {e2fsprogs} (GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT) [installed]
+e2fsprogs-libs-1.47.4-r0 aarch64 {e2fsprogs} (GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT) [installed]
+ebook-tools-0.2.2-r5 aarch64 {ebook-tools} (MIT) [installed]
+elisa-26.08.2-r0 aarch64 {elisa} (LGPL-3.0-or-later) [installed]
+elisa-lang-26.08.2-r0 aarch64 {elisa} (LGPL-3.0-or-later) [installed]
+enchant2-data-2.8.15-r0 aarch64 {enchant2} (LGPL-2.1-or-later) [installed]
+enchant2-hunspell-2.8.15-r0 aarch64 {enchant2} (LGPL-2.1-or-later) [installed]
+enchant2-libs-2.8.15-r0 aarch64 {enchant2} (LGPL-2.1-or-later) [installed]
+encodings-1.1.0-r0 aarch64 {encodings} (Public Domain) [installed]
+ethtool-7.2-r0 aarch64 {ethtool} (GPL-2.0-only) [installed]
+evolution-data-server-3.62.0-r3 aarch64 {evolution-data-server} (GPL-2.0-or-later) [installed]
+evolution-data-server-lang-3.62.0-r3 aarch64 {evolution-data-server} (GPL-2.0-or-later) [installed]
+evolution-data-server-systemd-3.62.0-r3 aarch64 {evolution-data-server} (GPL-2.0-or-later) [installed]
+evtest-1.36-r0 aarch64 {evtest} (GPL-2.0) [installed]
+exiv2-libs-0.28.9-r0 aarch64 {exiv2} (GPL-2.0-or-later) [installed]
+f2fs-tools-1.17.0-r0 aarch64 {f2fs-tools} (GPL-2.0-or-later OR LGPL-2.1-or-later) [installed]
+f2fs-tools-libs-1.17.0-r0 aarch64 {f2fs-tools} (GPL-2.0-or-later OR LGPL-2.1-or-later) [installed]
+faac-1.31.1-r0 aarch64 {faac} (GPL-3.0-or-later) [installed]
+faad2-libs-2.11.2-r0 aarch64 {faad2} (GPL-2.0-or-later) [installed]
+fdk-aac-2.0.2-r4 aarch64 {fdk-aac} (FDK-AAC) [installed]
+feedbackd-0.8.10-r0 aarch64 {feedbackd} (GPL-3.0-or-later) [installed]
+feedbackd-device-themes-0.8.9-r0 aarch64 {feedbackd-device-themes} (GPL-3.0-or-later) [installed]
+feedbackd-systemd-0.8.10-r0 aarch64 {feedbackd} (GPL-3.0-or-later) [installed]
+feedbackd-udev-0.8.10-r0 aarch64 {feedbackd} (GPL-3.0-or-later) [installed]
+ffmpeg-9.0.2-r3 aarch64 {ffmpeg} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg-libavcodec-9.0.2-r3 aarch64 {ffmpeg} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg-libavdevice-9.0.2-r3 aarch64 {ffmpeg} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg-libavfilter-9.0.2-r3 aarch64 {ffmpeg} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg-libavformat-9.0.2-r3 aarch64 {ffmpeg} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg-libavutil-9.0.2-r3 aarch64 {ffmpeg} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg-libswresample-9.0.2-r3 aarch64 {ffmpeg} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg-libswscale-9.0.2-r3 aarch64 {ffmpeg} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg7-libavcodec-7.1.5-r3 aarch64 {ffmpeg7} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg7-libavformat-7.1.5-r3 aarch64 {ffmpeg7} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg7-libavutil-7.1.5-r3 aarch64 {ffmpeg7} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg7-libpostproc-7.1.5-r3 aarch64 {ffmpeg7} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg7-libswresample-7.1.5-r3 aarch64 {ffmpeg7} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+ffmpeg7-libswscale-7.1.5-r3 aarch64 {ffmpeg7} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+fftw-double-libs-3.3.11-r0 aarch64 {fftw} (GPL-2.0-or-later) [installed]
+fftw-single-libs-3.3.11-r0 aarch64 {fftw} (GPL-2.0-or-later) [installed]
+file-5.48-r0 aarch64 {file} (BSD-2-Clause) [installed]
+findmnt-2.42.4-r3 aarch64 {util-linux} (GPL-2.0-or-later) [installed]
+firefox-160.0-r0 aarch64 {firefox} (GPL-3.0-only AND LGPL-2.1-only AND LGPL-3.0-only AND MPL-2.0) [installed]
+flatpak-1.18.4-r0 aarch64 {flatpak} (LGPL-2.1-or-later) [installed]
+flatpak-kcm-6.8.3-r0 aarch64 {flatpak-kcm} (GPL-2.0-or-later) [installed]
+flatpak-kcm-lang-6.8.3-r0 aarch64 {flatpak-kcm} (GPL-2.0-or-later) [installed]
+flatpak-lang-1.18.4-r0 aarch64 {flatpak} (LGPL-2.1-or-later) [installed]
+flatpak-libs-1.18.4-r0 aarch64 {flatpak} (LGPL-2.1-or-later) [installed]
+flatpak-polkit-1.18.4-r0 aarch64 {flatpak} (LGPL-2.1-or-later) [installed]
+flatpak-systemd-1.18.4-r0 aarch64 {flatpak} (LGPL-2.1-or-later) [installed]
+flatseal-2.4.1-r1 aarch64 {flatseal} (GPL-3.0-or-later) [installed]
+flatseal-lang-2.4.1-r1 aarch64 {flatseal} (GPL-3.0-or-later) [installed]
+flite-2.2-r7 aarch64 {flite} (BSD-4-Clause) [installed]
+flock-2.42.4-r3 aarch64 {util-linux} (MIT) [installed]
+fluidsynth-libs-2.6.2-r0 aarch64 {fluidsynth} (LGPL-2.1-or-later) [installed]
+font-alias-1.0.6-r0 aarch64 {font-alias} (custom) [installed]
+font-cursor-misc-1.0.4-r1 aarch64 {font-cursor-misc} (Public Domain) [installed]
+font-droid-20200215-r5 aarch64 {font-droid} (Apache-2.0) [installed]
+font-droid-nonlatin-20200215-r5 aarch64 {font-droid} (Apache-2.0) [installed]
+font-hack-3.003-r5 aarch64 {font-hack} (MIT) [installed]
+font-misc-misc-1.1.3-r1 aarch64 {font-misc-misc} (Public Domain) [installed]
+font-noto-2026.11.01-r0 aarch64 {font-noto} (OFL-1.1) [installed]
+font-noto-common-2026.11.01-r0 aarch64 {font-noto} (OFL-1.1) [installed]
+font-noto-math-2026.11.01-r0 aarch64 {font-noto} (OFL-1.1) [installed]
+font-noto-symbols-2026.11.01-r0 aarch64 {font-noto} (OFL-1.1) [installed]
+font-terminus-4.49.1-r4 aarch64 {font-terminus} (OFL-1.1) [installed]
+font-twemoji-16.0.1-r0 aarch64 {font-twemoji} (CC-BY-4.0) [installed]
+fontconfig-2.18.1-r0 aarch64 {fontconfig} (MIT) [installed]
+fprintd-1.94.5-r1 aarch64 {fprintd} (GPL-2.0-or-later) [installed]
+fprintd-lang-1.94.5-r1 aarch64 {fprintd} (GPL-2.0-or-later) [installed]
+fprintd-pam-1.94.5-r1 aarch64 {fprintd} (GPL-2.0-or-later) [installed]
+fprintd-systemd-1.94.5-r1 aarch64 {fprintd} (GPL-2.0-or-later) [installed]
+frameworkintegration-6.31.0-r0 aarch64 {frameworkintegration} (LGPL-2.1-or-later) [installed]
+frameworkintegration5-5.116.0-r0 aarch64 {frameworkintegration5} (LGPL-2.1-or-later) [installed]
+freetype-2.14.3-r0 aarch64 {freetype} (FTL OR GPL-2.0-or-later) [installed]
+fribidi-1.0.17-r0 aarch64 {fribidi} (LGPL-2.1-or-later) [installed]
+fstrim-2.42.4-r3 aarch64 {util-linux} (GPL-2.0-or-later) [installed]
+fuse-common-3.18.3-r0 aarch64 {fuse3} (GPL-2.0-only AND LGPL-2.1-only) [installed]
+fuse3-3.18.3-r0 aarch64 {fuse3} (GPL-2.0-only AND LGPL-2.1-only) [installed]
+fuse3-libs-3.18.3-r0 aarch64 {fuse3} (GPL-2.0-only AND LGPL-2.1-only) [installed]
+fuse3-udev-3.18.3-r0 aarch64 {fuse3} (GPL-2.0-only AND LGPL-2.1-only) [installed]
+futuresql-0.1.1-r2 aarch64 {futuresql} (LGPL-2.0-or-later AND GPL-2.0-or-later) [installed]
+fwupd-99992.1.6-r1 aarch64 {fwupd} (LGPL-2.1-or-later) [installed]
+fwupd-lang-99992.1.6-r1 aarch64 {fwupd} (LGPL-2.1-or-later) [installed]
+fwupd-polkit-99992.1.6-r1 aarch64 {fwupd} (LGPL-2.1-or-later) [installed]
+fwupd-systemd-99992.1.6-r1 aarch64 {fwupd} (LGPL-2.1-or-later) [installed]
+gbinder-python-1.3.1-r1 aarch64 {gbinder-python} (GPL-3.0-only) [installed]
+gcompat-1.1.0-r4 aarch64 {gcompat} (NCSA) [installed]
+gcr4-base-4.4.0.1-r1 aarch64 {gcr4} (LGPL-2.0-or-later) [installed]
+gdbm-1.26-r0 aarch64 {gdbm} (GPL-3.0-or-later) [installed]
+gdk-pixbuf-2.44.8-r0 aarch64 {gdk-pixbuf} (LGPL-2.1-or-later) [installed]
+gdk-pixbuf-lang-2.44.8-r0 aarch64 {gdk-pixbuf} (LGPL-2.1-or-later) [installed]
+generate-kernel-cmdline-1.0-r1 aarch64 {generate-kernel-cmdline} (GPL-3.0-or-later) [installed]
+geoclue-2.8.2-r0 aarch64 {geoclue} (LGPL-2.1-or-later) [installed]
+geoclue-lang-2.8.2-r0 aarch64 {geoclue} (LGPL-2.1-or-later) [installed]
+geoclue-systemd-2.8.2-r0 aarch64 {geoclue} (LGPL-2.1-or-later) [installed]
+geocode-glib-3.26.4-r5 aarch64 {geocode-glib} (LGPL-2.0-or-later) [installed]
+ghostscript-10.08.0-r0 aarch64 {ghostscript} (AGPL-3.0-or-later) [installed]
+git-2.56.1-r0 aarch64 {git} (GPL-2.0-only) [installed]
+git-init-template-2.56.1-r0 aarch64 {git} (GPL-2.0-only) [installed]
+gjs-1.90.1-r0 aarch64 {gjs} (MIT AND LGPL-2.0-or-later) [installed]
+glib-2.90.0-r0 aarch64 {glib} (LGPL-2.1-or-later) [installed]
+glib-lang-2.90.0-r0 aarch64 {glib} (LGPL-2.1-or-later) [installed]
+glib-networking-2.90.1-r0 aarch64 {glib-networking} (LGPL-2.0-or-later) [installed]
+glib-networking-lang-2.90.1-r0 aarch64 {glib-networking} (LGPL-2.0-or-later) [installed]
+glib-networking-systemd-2.90.1-r0 aarch64 {glib-networking} (LGPL-2.0-or-later) [installed]
+glslang-libs-1.4.341.0-r0 aarch64 {glslang} (BSD-3-Clause AND BSD-2-Clause AND MIT AND Apache-2.0 AND GPL-3.0-or-later) [installed]
+glycin-image-rs-2.2.5-r1 aarch64 {glycin} (MPL-2.0 OR LGPL-2.0-or-later) [installed]
+glycin-svg-2.2.5-r1 aarch64 {glycin} (MPL-2.0 OR LGPL-2.0-or-later) [installed]
+gmobile-0.7.4-r0 aarch64 {gmobile} (GPL-3.0-only) [installed]
+gmobile-udev-0.7.4-r0 aarch64 {gmobile} (GPL-3.0-only) [installed]
+gmp-6.3.0-r4 aarch64 {gmp} (LGPL-3.0-or-later OR GPL-2.0-or-later) [installed]
+gnome-online-accounts-3.58.1-r0 aarch64 {gnome-online-accounts} (GPL-2.0-or-later) [installed]
+gnome-online-accounts-lang-3.58.1-r0 aarch64 {gnome-online-accounts} (GPL-2.0-or-later) [installed]
+gnss-share-geoclue-0.8.2-r22 aarch64 {gnss-share} (GPL-3.0-or-later) [installed]
+gnupg-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gnupg-dirmngr-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gnupg-gpgconf-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gnupg-keyboxd-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gnupg-lang-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gnupg-utils-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gnupg-wks-client-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gnutls-3.8.13-r0 aarch64 {gnutls} (LGPL-2.1-or-later) [installed]
+gobject-introspection-1.86.0-r2 aarch64 {gobject-introspection} (LGPL-2.0-or-later AND GPL-2.0-or-later AND MIT) [installed]
+gpg-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gpg-agent-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gpg-wks-server-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gpgme-2.0.1-r1 aarch64 {gpgme} (LGPL-2.1-or-later AND GPL-3.0-or-later) [installed]
+gpgsm-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gpgv-2.5.22-r0 aarch64 {gnupg} (GPL-3.0-or-later) [installed]
+gptfdisk-1.0.10-r1 aarch64 {gptfdisk} (GPL-2.0-or-later) [installed]
+graphene-1.10.8-r6 aarch64 {graphene} (MIT) [installed]
+graphite2-1.3.15-r0 aarch64 {graphite2} (LGPL-2.1-or-later OR MPL-1.1) [installed]
+gsettings-desktop-schemas-51.0-r0 aarch64 {gsettings-desktop-schemas} (LGPL-2.0-or-later) [installed]
+gsettings-desktop-schemas-lang-51.0-r0 aarch64 {gsettings-desktop-schemas} (LGPL-2.0-or-later) [installed]
+gsm-1.0.24-r0 aarch64 {gsm} (TU-Berlin-2.0) [installed]
+gsound-1.0.3-r3 aarch64 {gsound} (LGPL-2.1-or-later) [installed]
+gst-libav-1.28.8-r0 aarch64 {gst-libav} (GPL-2.0-or-later LGPL-2.0-or-later) [installed]
+gst-plugin-pipewire-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+gst-plugins-bad-1.28.7-r0 aarch64 {gst-plugins-bad} (GPL-2.0-or-later LGPL-2.0-or-later) [installed]
+gst-plugins-bad-lang-1.28.7-r0 aarch64 {gst-plugins-bad} (GPL-2.0-or-later LGPL-2.0-or-later) [installed]
+gst-plugins-base-1.28.7-r0 aarch64 {gst-plugins-base} (GPL-2.0-or-later AND LGPL-2.0-or-later) [installed]
+gst-plugins-base-lang-1.28.7-r0 aarch64 {gst-plugins-base} (GPL-2.0-or-later AND LGPL-2.0-or-later) [installed]
+gst-plugins-good-1.28.7-r0 aarch64 {gst-plugins-good} (GPL-2.0-or-later LGPL-2.0-or-later) [installed]
+gst-plugins-good-lang-1.28.7-r0 aarch64 {gst-plugins-good} (GPL-2.0-or-later LGPL-2.0-or-later) [installed]
+gst-plugins-ugly-1.28.7-r0 aarch64 {gst-plugins-ugly} (GPL-2.0-or-later LGPL-2.0-or-later) [installed]
+gst-plugins-ugly-lang-1.28.7-r0 aarch64 {gst-plugins-ugly} (GPL-2.0-or-later LGPL-2.0-or-later) [installed]
+gstreamer-1.28.7-r0 aarch64 {gstreamer} (LGPL-2.0-or-later) [installed]
+gstreamer-lang-1.28.7-r0 aarch64 {gstreamer} (LGPL-2.0-or-later) [installed]
+gstreamer-ptp-helper-1.28.7-r0 aarch64 {gstreamer} (LGPL-2.0-or-later) [installed]
+gtk+3.0-3.24.52-r0 aarch64 {gtk+3.0} (LGPL-2.1-or-later) [installed]
+gtk+3.0-lang-3.24.52-r0 aarch64 {gtk+3.0} (LGPL-2.1-or-later) [installed]
+gtk-update-icon-cache-3.24.52-r0 aarch64 {gtk+3.0} (LGPL-2.1-or-later) [installed]
+gtk4.0-4.24.1-r0 aarch64 {gtk4.0} (LGPL-2.1-or-later) [installed]
+gtk4.0-lang-4.24.1-r0 aarch64 {gtk4.0} (LGPL-2.1-or-later) [installed]
+gweather-locations-2026.2-r0 aarch64 {gweather-locations} (GPL-2.0-or-later) [installed]
+gweather-locations-lang-2026.2-r0 aarch64 {gweather-locations} (GPL-2.0-or-later) [installed]
+harfbuzz-14.2.1-r0 aarch64 {harfbuzz} (MIT) [installed]
+harfbuzz-icu-14.2.1-r0 aarch64 {harfbuzz} (MIT) [installed]
+harfbuzz-subset-14.2.1-r0 aarch64 {harfbuzz} (MIT) [installed]
+haveged-1.9.27-r0 aarch64 {haveged} (GPL-3.0-or-later) [installed]
+hdparm-9.65-r2 aarch64 {hdparm} (BSD-2-Clause OR GPL-2.0-only) [installed]
+hexdump-2.42.4-r3 aarch64 {util-linux} (BSD-4-Clause-UC) [installed]
+hicolor-icon-theme-0.18-r0 aarch64 {hicolor-icon-theme} (GPL-2.0-or-later) [installed]
+hidapi-0.15.0-r0 aarch64 {hidapi} (GPL-3.0-only OR BSD-3-Clause) [installed]
+hkdm-0.3.2-r0 aarch64 {hkdm} (GPL-3.0-only) [installed]
+hkdm-systemd-0.3.2-r0 aarch64 {hkdm} (GPL-3.0-only) [installed]
+htop-3.5.3-r0 aarch64 {htop} (GPL-2.0-or-later) [installed]
+hunspell-1.7.3-r0 aarch64 {hunspell} (GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1) [installed]
+hunspell-lang-1.7.3-r0 aarch64 {hunspell} (GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1) [installed]
+hwdata-0.413-r0 aarch64 {hwdata} (GPL-2.0-or-later OR XFree86-1.1) [installed]
+hwdata-net-0.413-r0 aarch64 {hwdata} (GPL-2.0-or-later OR XFree86-1.1) [installed]
+hwdata-pci-0.413-r0 aarch64 {hwdata} (GPL-2.0-or-later OR XFree86-1.1) [installed]
+hwdata-pnp-0.413-r0 aarch64 {hwdata} (GPL-2.0-or-later OR XFree86-1.1) [installed]
+hwdata-usb-0.413-r0 aarch64 {hwdata} (GPL-2.0-or-later OR XFree86-1.1) [installed]
+hwloc-2.15.0-r0 aarch64 {hwloc} (BSD-3-Clause) [installed]
+hyphen-2.8.8-r3 aarch64 {hyphen} (GPL-2.0-or-later LGPL-2.0-or-later MPL-1.1) [installed]
+i2c-tools-4.4-r3 aarch64 {i2c-tools} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+icu-data-full-78.1-r0 aarch64 {icu} (ICU) [installed]
+icu-libs-78.1-r0 aarch64 {icu} (ICU) [installed]
+iio-sensor-proxy-3.9-r2 aarch64 {iio-sensor-proxy} (GPL-2.0-or-later) [installed]
+iio-sensor-proxy-systemd-3.9-r2 aarch64 {iio-sensor-proxy} (GPL-2.0-or-later) [installed]
+iio-sensor-proxy-udev-3.9-r2 aarch64 {iio-sensor-proxy} (GPL-2.0-or-later) [installed]
+imath-3.2.2-r1 aarch64 {imath} (BSD-3-Clause) [installed]
+inih-62-r0 aarch64 {inih} (BSD-3-Clause) [installed]
+inih-inireader-62-r0 aarch64 {inih} (BSD-3-Clause) [installed]
+inotify-tools-4.25.9.0-r0 aarch64 {inotify-tools} (GPL-2.0-only) [installed]
+inotify-tools-libs-4.25.9.0-r0 aarch64 {inotify-tools} (GPL-2.0-only) [installed]
+iperf3-3.22-r0 aarch64 {iperf3} (BSD-3-Clause-LBNL) [installed]
+iproute2-7.3.0-r0 aarch64 {iproute2} (GPL-2.0-or-later) [installed]
+iproute2-minimal-7.3.0-r0 aarch64 {iproute2} (GPL-2.0-or-later) [installed]
+iproute2-ss-7.3.0-r0 aarch64 {iproute2} (GPL-2.0-or-later) [installed]
+iproute2-tc-7.3.0-r0 aarch64 {iproute2} (GPL-2.0-or-later) [installed]
+iptables-1.8.13-r0 aarch64 {iptables} (GPL-2.0-or-later) [installed]
+iskey-3.6.0-r0 aarch64 {buffybox} (GPL-3.0-or-later) [installed]
+iso-codes-4.20.1-r0 aarch64 {iso-codes} (LGPL-2.1-or-later) [installed]
+iso-codes-lang-4.20.1-r0 aarch64 {iso-codes} (LGPL-2.1-or-later) [installed]
+itinerary-26.08.2-r0 aarch64 {itinerary} (BSD-3-Clause AND LGPL-2.0-or-later) [installed]
+itinerary-lang-26.08.2-r0 aarch64 {itinerary} (BSD-3-Clause AND LGPL-2.0-or-later) [installed]
+iw-6.17-r0 aarch64 {iw} (ISC) [installed]
+jack-1.9.22-r4 aarch64 {jack} (GPL-2.0-or-later) [installed]
+jansson-2.15.1-r0 aarch64 {jansson} (MIT) [installed]
+jbig2dec-0.20-r0 aarch64 {jbig2dec} (AGPL-3.0-or-later) [installed]
+json-c-0.19-r1 aarch64 {json-c} (MIT) [installed]
+json-glib-1.10.8-r0 aarch64 {json-glib} (LGPL-2.1-or-later) [installed]
+json-glib-lang-1.10.8-r0 aarch64 {json-glib} (LGPL-2.1-or-later) [installed]
+kaccounts-integration-26.08.2-r0 aarch64 {kaccounts-integration} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+kaccounts-integration-lang-26.08.2-r0 aarch64 {kaccounts-integration} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+kaccounts-providers-26.08.2-r0 aarch64 {kaccounts-providers} (GPL-2.0-or-later) [installed]
+kaccounts-providers-lang-26.08.2-r0 aarch64 {kaccounts-providers} (GPL-2.0-or-later) [installed]
+kactivitymanagerd-6.8.3-r0 aarch64 {kactivitymanagerd} (GPL-2.0-only OR GPL-3.0-only) [installed]
+kactivitymanagerd-lang-6.8.3-r0 aarch64 {kactivitymanagerd} (GPL-2.0-only OR GPL-3.0-only) [installed]
+kactivitymanagerd-systemd-6.8.3-r0 aarch64 {kactivitymanagerd} (GPL-2.0-only OR GPL-3.0-only) [installed]
+kalgebra-26.08.2-r0 aarch64 {kalgebra} (GPL-2.0-or-later AND GFDL-1.2-only) [installed]
+kalgebra-lang-26.08.2-r0 aarch64 {kalgebra} (GPL-2.0-or-later AND GFDL-1.2-only) [installed]
+kalk-26.08.2-r0 aarch64 {kalk} (GPL-3.0-or-later) [installed]
+kalk-lang-26.08.2-r0 aarch64 {kalk} (GPL-3.0-or-later) [installed]
+karchive-6.31.0-r0 aarch64 {karchive} (LGPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+karchive-lang-6.31.0-r0 aarch64 {karchive} (LGPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+karchive5-5.116.0-r0 aarch64 {karchive5} (LGPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+karchive5-lang-5.116.0-r0 aarch64 {karchive5} (LGPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+kasts-26.08.2-r0 aarch64 {kasts} (LicenseRef-KDE-Accepted-GPL AND CC0-1.0) [installed]
+kasts-lang-26.08.2-r0 aarch64 {kasts} (LicenseRef-KDE-Accepted-GPL AND CC0-1.0) [installed]
+kauth-6.31.0-r0 aarch64 {kauth} (LGPL-2.1-or-later) [installed]
+kauth-lang-6.31.0-r0 aarch64 {kauth} (LGPL-2.1-or-later) [installed]
+kauth5-5.116.0-r0 aarch64 {kauth5} (LGPL-2.1-or-later) [installed]
+kauth5-lang-5.116.0-r0 aarch64 {kauth5} (LGPL-2.1-or-later) [installed]
+kbd-2.10.0-r0 aarch64 {kbd} (GPL-2.0-or-later) [installed]
+kbd-misc-2.10.0-r0 aarch64 {kbd} (GPL-2.0-or-later) [installed]
+kbookmarks-6.31.0-r0 aarch64 {kbookmarks} (LGPL-2.1-or-later) [installed]
+kbookmarks-lang-6.31.0-r0 aarch64 {kbookmarks} (LGPL-2.1-or-later) [installed]
+kbookmarks5-5.116.0-r0 aarch64 {kbookmarks5} (LGPL-2.1-or-later) [installed]
+kbookmarks5-lang-5.116.0-r0 aarch64 {kbookmarks5} (LGPL-2.1-or-later) [installed]
+kcalendarcore-6.31.0-r0 aarch64 {kcalendarcore} (LGPL-2.0-or-later) [installed]
+kclock-26.08.2-r1 aarch64 {kclock} (LicenseRef-KDE-Accepted-GPL) [installed]
+kclock-lang-26.08.2-r1 aarch64 {kclock} (LicenseRef-KDE-Accepted-GPL) [installed]
+kcmutils-6.31.0-r0 aarch64 {kcmutils} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kcmutils-lang-6.31.0-r0 aarch64 {kcmutils} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kcodecs-6.31.0-r0 aarch64 {kcodecs} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kcodecs-lang-6.31.0-r0 aarch64 {kcodecs} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kcodecs5-5.116.0-r0 aarch64 {kcodecs5} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kcodecs5-lang-5.116.0-r0 aarch64 {kcodecs5} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kcolorscheme-6.31.0-r0 aarch64 {kcolorscheme} (LGPL-2.0-or-later AND LGPL-2.0-only AND LGPL-2.1-or-later) [installed]
+kcolorscheme-lang-6.31.0-r0 aarch64 {kcolorscheme} (LGPL-2.0-or-later AND LGPL-2.0-only AND LGPL-2.1-or-later) [installed]
+kcompletion-6.31.0-r0 aarch64 {kcompletion} (LGPL-2.1-or-later) [installed]
+kcompletion-lang-6.31.0-r0 aarch64 {kcompletion} (LGPL-2.1-or-later) [installed]
+kcompletion5-5.116.0-r0 aarch64 {kcompletion5} (LGPL-2.1-or-later) [installed]
+kcompletion5-lang-5.116.0-r0 aarch64 {kcompletion5} (LGPL-2.1-or-later) [installed]
+kconfig-6.31.0-r0 aarch64 {kconfig} (LGPL-2.0-or-later AND LGPL-2.0-only AND LGPL-2.1-or-later) [installed]
+kconfig-lang-6.31.0-r0 aarch64 {kconfig} (LGPL-2.0-or-later AND LGPL-2.0-only AND LGPL-2.1-or-later) [installed]
+kconfig5-5.116.0-r1 aarch64 {kconfig5} (LGPL-2.0-or-later AND LGPL-2.0-only AND LGPL-2.1-or-later) [installed]
+kconfig5-lang-5.116.0-r1 aarch64 {kconfig5} (LGPL-2.0-or-later AND LGPL-2.0-only AND LGPL-2.1-or-later) [installed]
+kconfigwidgets-6.31.0-r0 aarch64 {kconfigwidgets} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kconfigwidgets-lang-6.31.0-r0 aarch64 {kconfigwidgets} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kconfigwidgets5-5.116.0-r0 aarch64 {kconfigwidgets5} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kconfigwidgets5-lang-5.116.0-r0 aarch64 {kconfigwidgets5} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kcontacts-6.31.0-r0 aarch64 {kcontacts} (LGPL-2.0-or-later) [installed]
+kcontacts-lang-6.31.0-r0 aarch64 {kcontacts} (LGPL-2.0-or-later) [installed]
+kcoreaddons-6.31.0-r0 aarch64 {kcoreaddons} (LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kcoreaddons-lang-6.31.0-r0 aarch64 {kcoreaddons} (LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kcoreaddons5-5.116.0-r1 aarch64 {kcoreaddons5} (LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kcoreaddons5-lang-5.116.0-r1 aarch64 {kcoreaddons5} (LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kcrash-6.31.0-r0 aarch64 {kcrash} (LGPL-2.1-or-later) [installed]
+kcrash5-5.116.0-r0 aarch64 {kcrash5} (LGPL-2.1-or-later) [installed]
+kdbusaddons-6.31.0-r0 aarch64 {kdbusaddons} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kdbusaddons-lang-6.31.0-r0 aarch64 {kdbusaddons} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kdbusaddons5-5.116.0-r0 aarch64 {kdbusaddons5} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kdbusaddons5-lang-5.116.0-r0 aarch64 {kdbusaddons5} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kde-cli-tools-6.8.3-r0 aarch64 {kde-cli-tools} ((GPL-2.0-only OR GPL-3.0-only) AND GPL-2.0-or-later AND GPL-2.0-only AND LGPL-2.1-only) [installed]
+kde-cli-tools-lang-6.8.3-r0 aarch64 {kde-cli-tools} ((GPL-2.0-only OR GPL-3.0-only) AND GPL-2.0-or-later AND GPL-2.0-only AND LGPL-2.1-only) [installed]
+kde-default-icon-theme-6.31.0-r0 aarch64 {kcoreaddons} (LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kde-gtk-config-6.8.3-r0 aarch64 {kde-gtk-config} (GPL-2.0 AND LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kdeclarative-6.31.0-r0 aarch64 {kdeclarative} (LGPL-2.1-or-later) [installed]
+kdeclarative-lang-6.31.0-r0 aarch64 {kdeclarative} (LGPL-2.1-or-later) [installed]
+kdeconnect-26.08.2-r0 aarch64 {kdeconnect} (GPL-2.0-only OR GPL-3.0-only) [installed]
+kdeconnect-lang-26.08.2-r0 aarch64 {kdeconnect} (GPL-2.0-only OR GPL-3.0-only) [installed]
+kdecoration-6.8.3-r0 aarch64 {kdecoration} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kdecoration-lang-6.8.3-r0 aarch64 {kdecoration} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kded-6.31.0-r0 aarch64 {kded} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kded-systemd-6.31.0-r0 aarch64 {kded} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kdegraphics-mobipocket-26.08.2-r0 aarch64 {kdegraphics-mobipocket} (GPL-2.0-or-later) [installed]
+kdesu-6.31.0-r0 aarch64 {kdesu} (LGPL-2.1-only) [installed]
+kdesu-lang-6.31.0-r0 aarch64 {kdesu} (LGPL-2.1-only) [installed]
+kdnssd-6.31.0-r0 aarch64 {kdnssd} (LGPL-2.0-or-later) [installed]
+kdnssd-lang-6.31.0-r0 aarch64 {kdnssd} (LGPL-2.0-or-later) [installed]
+kdoctools-6.31.0-r0 aarch64 {kdoctools} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kdoctools5-5.116.0-r0 aarch64 {kdoctools5} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kdsoap-2.3.0-r0 aarch64 {kdsoap} (LGPL-2.1-only AND LGPL-3.0-only AND (GPL-2.0-only OR GPL-3.0-only) AND AGPL-3.0-only) [installed]
+kdsoap-ws-discovery-client-0.4.0-r0 aarch64 {kdsoap-ws-discovery-client} (GPL-3.0-or-later) [installed]
+keysmith-26.08.2-r0 aarch64 {keysmith} (GPL-3.0-or-later) [installed]
+keysmith-lang-26.08.2-r0 aarch64 {keysmith} (GPL-3.0-or-later) [installed]
+keyutils-libs-1.6.3-r4 aarch64 {keyutils} (GPL-2.0-or-later AND LGPL-2.0-or-later) [installed]
+kfilemetadata-6.31.0-r1 aarch64 {kfilemetadata} (LGPL-2.1-or-later AND ( LGPL-2.1-only OR LGPL-3.0-only )) [installed]
+kfilemetadata-lang-6.31.0-r1 aarch64 {kfilemetadata} (LGPL-2.1-or-later AND ( LGPL-2.1-only OR LGPL-3.0-only )) [installed]
+kglobalaccel-6.31.0-r0 aarch64 {kglobalaccel} (LGPL-2.1-or-later) [installed]
+kglobalaccel-lang-6.31.0-r0 aarch64 {kglobalaccel} (LGPL-2.1-or-later) [installed]
+kglobalaccel5-5.116.0-r0 aarch64 {kglobalaccel5} (LGPL-2.1-or-later) [installed]
+kglobalaccel5-lang-5.116.0-r0 aarch64 {kglobalaccel5} (LGPL-2.1-or-later) [installed]
+kglobalacceld-6.8.3-r0 aarch64 {kglobalacceld} (LGPL-2.0-or-later AND LGPL-2.0-only AND LGPL-2.1-or-later) [installed]
+kguiaddons-6.31.0-r0 aarch64 {kguiaddons} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kguiaddons5-5.116.0-r0 aarch64 {kguiaddons5} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+khealthcertificate-26.08.2-r0 aarch64 {khealthcertificate} (LGPL-2.0-or-later) [installed]
+kholidays-6.31.0-r0 aarch64 {kholidays} (LGPL-2.0-or-later) [installed]
+kholidays-lang-6.31.0-r0 aarch64 {kholidays} (LGPL-2.0-or-later) [installed]
+ki18n-6.31.0-r0 aarch64 {ki18n} (LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-or-later)) [installed]
+ki18n-lang-6.31.0-r0 aarch64 {ki18n} (LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-or-later)) [installed]
+ki18n5-5.116.0-r1 aarch64 {ki18n5} (LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-or-later)) [installed]
+ki18n5-lang-5.116.0-r1 aarch64 {ki18n5} (LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-or-later)) [installed]
+kiconthemes-6.31.0-r0 aarch64 {kiconthemes} (LGPL-2.1-only) [installed]
+kiconthemes-lang-6.31.0-r0 aarch64 {kiconthemes} (LGPL-2.1-only) [installed]
+kiconthemes5-5.116.0-r0 aarch64 {kiconthemes5} (LGPL-2.1-only) [installed]
+kiconthemes5-lang-5.116.0-r0 aarch64 {kiconthemes5} (LGPL-2.1-only) [installed]
+kidletime-6.31.0-r0 aarch64 {kidletime} (LGPL-2.0-only) [installed]
+kimageformats-6.31.0-r1 aarch64 {kimageformats} (LGPL-2.1-or-later) [installed]
+kio-6.31.0-r0 aarch64 {kio} (LGPL-2.1-only AND LGPL-2.1-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kio-extras-26.08.2-r0 aarch64 {kio-extras} (GPL-2.0-or-later (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kio-extras-lang-26.08.2-r0 aarch64 {kio-extras} (GPL-2.0-or-later (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kio-lang-6.31.0-r0 aarch64 {kio} (LGPL-2.1-only AND LGPL-2.1-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kio5-5.116.0-r0 aarch64 {kio5} (LGPL-2.1-only AND LGPL-2.1-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kio5-lang-5.116.0-r0 aarch64 {kio5} (LGPL-2.1-only AND LGPL-2.1-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kirigami-6.31.0-r0 aarch64 {kirigami} (LGPL-2.0-only) [installed]
+kirigami-addons-1.15.0-r0 aarch64 {kirigami-addons} (LGPL-2.0-or-later AND GPL-2.0-or-later) [installed]
+kirigami-addons-lang-1.15.0-r0 aarch64 {kirigami-addons} (LGPL-2.0-or-later AND GPL-2.0-or-later) [installed]
+kirigami-app-components-1.1.1-r0 aarch64 {kirigami-app-components} (LGPL-2.0-or-later AND GPL-2.0-or-later) [installed]
+kirigami-app-components-lang-1.1.1-r0 aarch64 {kirigami-app-components} (LGPL-2.0-or-later AND GPL-2.0-or-later) [installed]
+kirigami-lang-6.31.0-r0 aarch64 {kirigami} (LGPL-2.0-only) [installed]
+kirigami2-5.116.0-r1 aarch64 {kirigami2} (LGPL-2.0-only) [installed]
+kirigami2-lang-5.116.0-r1 aarch64 {kirigami2} (LGPL-2.0-only) [installed]
+kirigami2-libs-5.116.0-r1 aarch64 {kirigami2} (LGPL-2.0-only) [installed]
+kitemmodels-6.31.0-r0 aarch64 {kitemmodels} (LGPL-2.0-only AND LGPL-2.0-or-later) [installed]
+kitemviews-6.31.0-r0 aarch64 {kitemviews} (GPL-2.0-only AND LGPL-2.1-only) [installed]
+kitemviews-lang-6.31.0-r0 aarch64 {kitemviews} (GPL-2.0-only AND LGPL-2.1-only) [installed]
+kitemviews5-5.116.0-r0 aarch64 {kitemviews5} (GPL-2.0-only AND LGPL-2.1-only) [installed]
+kitemviews5-lang-5.116.0-r0 aarch64 {kitemviews5} (GPL-2.0-only AND LGPL-2.1-only) [installed]
+kitinerary-26.08.2-r2 aarch64 {kitinerary} (LGPL-2.0-or-later) [installed]
+kitinerary-lang-26.08.2-r2 aarch64 {kitinerary} (LGPL-2.0-or-later) [installed]
+kjobwidgets-6.31.0-r0 aarch64 {kjobwidgets} (LGPL-2.1-only AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kjobwidgets-lang-6.31.0-r0 aarch64 {kjobwidgets} (LGPL-2.1-only AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kjobwidgets5-5.116.0-r0 aarch64 {kjobwidgets5} (LGPL-2.1-only AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kjobwidgets5-lang-5.116.0-r0 aarch64 {kjobwidgets5} (LGPL-2.1-only AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kmime-6.31.0-r0 aarch64 {kmime} (LGPL-2.0-only AND LGPL-2.0-or-later) [installed]
+kmime-lang-6.31.0-r0 aarch64 {kmime} (LGPL-2.0-only AND LGPL-2.0-or-later) [installed]
+kmod-34.3-r0 aarch64 {kmod} (GPL-2.0-or-later) [installed]
+kmod-libs-34.3-r0 aarch64 {kmod} (LGPL-2.1-or-later) [installed]
+knewstuff-6.31.0-r0 aarch64 {knewstuff} (LGPL-2.1-or-later) [installed]
+knewstuff-lang-6.31.0-r0 aarch64 {knewstuff} (LGPL-2.1-or-later) [installed]
+knewstuff5-5.116.0-r0 aarch64 {knewstuff5} (LGPL-2.1-or-later) [installed]
+knewstuff5-lang-5.116.0-r0 aarch64 {knewstuff5} (LGPL-2.1-or-later) [installed]
+knighttime-6.8.3-r0 aarch64 {knighttime} (LGPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+knighttime-systemd-6.8.3-r0 aarch64 {knighttime} (LGPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+knotifications-6.31.0-r0 aarch64 {knotifications} (BSD-3-Clause AND LGPL-2.0-or-later AND LGPL-2.0-only AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+knotifications5-5.116.0-r2 aarch64 {knotifications5} (BSD-3-Clause AND LGPL-2.0-or-later AND LGPL-2.0-only AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+knotifications5-lang-5.116.0-r2 aarch64 {knotifications5} (BSD-3-Clause AND LGPL-2.0-or-later AND LGPL-2.0-only AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+koko-26.08.2-r0 aarch64 {koko} (LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-3.0-only AND LicenseRef-KDE-Accepted-GPL) [installed]
+koko-lang-26.08.2-r0 aarch64 {koko} (LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-3.0-only AND LicenseRef-KDE-Accepted-GPL) [installed]
+kopeninghours-26.08.2-r0 aarch64 {kopeninghours} (BSD-3-Clause AND CC0-1.0 AND LGPL-2.0-or-later) [installed]
+kopeninghours-lang-26.08.2-r0 aarch64 {kopeninghours} (BSD-3-Clause AND CC0-1.0 AND LGPL-2.0-or-later) [installed]
+kosmindoormap-26.08.2-r0 aarch64 {kosmindoormap} (BSD-2-Clause AND BSD-3-Clause MIT AND LGPL-2.0-or-later) [installed]
+kosmindoormap-lang-26.08.2-r0 aarch64 {kosmindoormap} (BSD-2-Clause AND BSD-3-Clause MIT AND LGPL-2.0-or-later) [installed]
+kpackage-6.31.0-r0 aarch64 {kpackage} (LGPL-2.1-or-later) [installed]
+kpackage-lang-6.31.0-r0 aarch64 {kpackage} (LGPL-2.1-or-later) [installed]
+kpackage5-5.116.0-r0 aarch64 {kpackage5} (LGPL-2.1-or-later) [installed]
+kpackage5-lang-5.116.0-r0 aarch64 {kpackage5} (LGPL-2.1-or-later) [installed]
+kparts-6.31.0-r0 aarch64 {kparts} (LGPL-2.1-only AND LGPL-2.1-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kparts-lang-6.31.0-r0 aarch64 {kparts} (LGPL-2.1-only AND LGPL-2.1-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+kpeople-6.31.0-r0 aarch64 {kpeople} (LGPL-2.1-or-later) [installed]
+kpeople-lang-6.31.0-r0 aarch64 {kpeople} (LGPL-2.1-or-later) [installed]
+kpipewire-6.8.3-r0 aarch64 {kpipewire} (BSD-3-Clause AND CC0-1.0 AND LGPL-2.1-only AND LGPL-3.0-only AND LicenseRef-KDE-Accepted-LGPL) [installed]
+kpipewire-lang-6.8.3-r0 aarch64 {kpipewire} (BSD-3-Clause AND CC0-1.0 AND LGPL-2.1-only AND LGPL-3.0-only AND LicenseRef-KDE-Accepted-LGPL) [installed]
+kpkpass-26.08.2-r0 aarch64 {kpkpass} (GPL-2.0-or-later) [installed]
+kpty-6.31.0-r0 aarch64 {kpty} (LGPL-2.1-or-later) [installed]
+kpty-lang-6.31.0-r0 aarch64 {kpty} (LGPL-2.1-or-later) [installed]
+kpublictransport-26.08.2-r0 aarch64 {kpublictransport} (BSD-3-Clause AND LGPL-2.0-or-later AND MIT) [installed]
+kpublictransport-lang-26.08.2-r0 aarch64 {kpublictransport} (BSD-3-Clause AND LGPL-2.0-or-later AND MIT) [installed]
+kquickcharts-6.31.0-r0 aarch64 {kquickcharts} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kquickimageeditor-0.7.0.1-r1 aarch64 {kquickimageeditor} (BSD-2-Clause AND LGPL-2.1-or-later) [installed]
+krb5-conf-1.0-r2 aarch64 {krb5-conf} (MIT) [installed]
+krb5-libs-1.22.3-r0 aarch64 {krb5} (MIT) [installed]
+krecorder-26.08.2-r0 aarch64 {krecorder} (GPL-3.0-or-later) [installed]
+krecorder-lang-26.08.2-r0 aarch64 {krecorder} (GPL-3.0-or-later) [installed]
+krunner-6.31.0-r0 aarch64 {krunner} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kscreen-6.8.3-r0 aarch64 {kscreen} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+kscreen-lang-6.8.3-r0 aarch64 {kscreen} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+kscreen-systemd-6.8.3-r0 aarch64 {kscreen} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+kscreenlocker-99996.8.3-r0 aarch64 {kscreenlocker} (GPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only)) [installed]
+kscreenlocker-lang-99996.8.3-r0 aarch64 {kscreenlocker} (GPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only)) [installed]
+kservice-6.31.0-r0 aarch64 {kservice} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kservice-lang-6.31.0-r0 aarch64 {kservice} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kservice5-5.116.0-r0 aarch64 {kservice5} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kservice5-lang-5.116.0-r0 aarch64 {kservice5} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kstatusnotifieritem-6.31.0-r0 aarch64 {kstatusnotifieritem} (LGPL-2.0-or-later) [installed]
+kstatusnotifieritem-lang-6.31.0-r0 aarch64 {kstatusnotifieritem} (LGPL-2.0-or-later) [installed]
+ksvg-6.31.0-r0 aarch64 {ksvg} (LGPL-2.0-or-later AND LGPL-2.0-only AND LGPL-2.1-or-later) [installed]
+ktexteditor-6.31.0-r0 aarch64 {ktexteditor} (LGPL-2.0-or-later AND (LGPL-2.0-only OR LGPL-3.0-only)) [installed]
+ktexteditor-lang-6.31.0-r0 aarch64 {ktexteditor} (LGPL-2.0-or-later AND (LGPL-2.0-only OR LGPL-3.0-only)) [installed]
+ktextwidgets-6.31.0-r0 aarch64 {ktextwidgets} (LGPL-2.1-or-later) [installed]
+ktextwidgets-lang-6.31.0-r0 aarch64 {ktextwidgets} (LGPL-2.1-or-later) [installed]
+ktextwidgets5-5.116.0-r1 aarch64 {ktextwidgets5} (LGPL-2.1-or-later) [installed]
+ktextwidgets5-lang-5.116.0-r1 aarch64 {ktextwidgets5} (LGPL-2.1-or-later) [installed]
+ktrip-26.08.2-r0 aarch64 {ktrip} (GPL-2.0-only OR GPL-3.0-only) [installed]
+kunifiedpush-26.08.2-r0 aarch64 {kunifiedpush} (BSD-2-Clause AND BSD-3-Clause AND LGPL-2.0-or-later) [installed]
+kunifiedpush-lang-26.08.2-r0 aarch64 {kunifiedpush} (BSD-2-Clause AND BSD-3-Clause AND LGPL-2.0-or-later) [installed]
+kunifiedpush-libs-26.08.2-r0 aarch64 {kunifiedpush} (BSD-2-Clause AND BSD-3-Clause AND LGPL-2.0-or-later) [installed]
+kunifiedpush-systemd-26.08.2-r0 aarch64 {kunifiedpush} (BSD-2-Clause AND BSD-3-Clause AND LGPL-2.0-or-later) [installed]
+kunitconversion-6.31.0-r0 aarch64 {kunitconversion} (LGPL-2.1-or-later) [installed]
+kunitconversion-lang-6.31.0-r0 aarch64 {kunitconversion} (LGPL-2.1-or-later) [installed]
+kuserfeedback-6.31.0-r0 aarch64 {kuserfeedback} (MIT) [installed]
+kuserfeedback-lang-6.31.0-r0 aarch64 {kuserfeedback} (MIT) [installed]
+kwallet-6.31.0-r0 aarch64 {kwallet} (LGPL-2.1-or-later) [installed]
+kwallet-lang-6.31.0-r0 aarch64 {kwallet} (LGPL-2.1-or-later) [installed]
+kwallet-pam-6.8.3-r0 aarch64 {kwallet-pam} (LGPL-2.1-or-later) [installed]
+kwallet-pam-systemd-6.8.3-r0 aarch64 {kwallet-pam} (LGPL-2.1-or-later) [installed]
+kwayland-6.8.3-r0 aarch64 {kwayland} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kweather-26.08.2-r1 aarch64 {kweather} (GPL-2.0-or-later AND CC-BY-4.0) [installed]
+kweather-lang-26.08.2-r1 aarch64 {kweather} (GPL-2.0-or-later AND CC-BY-4.0) [installed]
+kweathercore-0.8.0-r1 aarch64 {kweathercore} (LGPL-2.0-or-later AND CC-BY-4.0) [installed]
+kweathercore-lang-0.8.0-r1 aarch64 {kweathercore} (LGPL-2.0-or-later AND CC-BY-4.0) [installed]
+kwidgetsaddons-6.31.0-r0 aarch64 {kwidgetsaddons} (GPL-2.0-only AND LGPL-2.1-only AND Unicode-DFS-2016) [installed]
+kwidgetsaddons-lang-6.31.0-r0 aarch64 {kwidgetsaddons} (GPL-2.0-only AND LGPL-2.1-only AND Unicode-DFS-2016) [installed]
+kwidgetsaddons5-5.116.0-r0 aarch64 {kwidgetsaddons5} (GPL-2.0-only AND LGPL-2.1-only AND Unicode-DFS-2016) [installed]
+kwidgetsaddons5-lang-5.116.0-r0 aarch64 {kwidgetsaddons5} (GPL-2.0-only AND LGPL-2.1-only AND Unicode-DFS-2016) [installed]
+kwin-99996.8.3-r0 aarch64 {kwin} (GPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND LGPL-2.1-only) [installed]
+kwin-lang-99996.8.3-r0 aarch64 {kwin} (GPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND LGPL-2.1-only) [installed]
+kwin-systemd-99996.8.3-r0 aarch64 {kwin} (GPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND LGPL-2.1-only) [installed]
+kwindowsystem-6.31.0-r0 aarch64 {kwindowsystem} (MIT AND (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kwindowsystem-lang-6.31.0-r0 aarch64 {kwindowsystem} (MIT AND (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kwindowsystem5-5.116.0-r0 aarch64 {kwindowsystem5} (MIT AND (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kwindowsystem5-lang-5.116.0-r0 aarch64 {kwindowsystem5} (MIT AND (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+kxmlgui-6.31.0-r0 aarch64 {kxmlgui} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kxmlgui-lang-6.31.0-r0 aarch64 {kxmlgui} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kxmlgui5-5.116.0-r0 aarch64 {kxmlgui5} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+kxmlgui5-lang-5.116.0-r0 aarch64 {kxmlgui5} (LGPL-2.1-only AND LGPL-2.1-or-later) [installed]
+lame-libs-3.100-r5 aarch64 {lame} (LGPL-2.0-or-later) [installed]
+lang-0.1-r2 aarch64 {lang} (GPL-2.0-only) [installed]
+layer-shell-qt-6.8.3-r0 aarch64 {layer-shell-qt} (GPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only)) [installed]
+lcms2-2.19.1-r0 aarch64 {lcms2} (MIT) [installed]
+ldb-4.23.10-r0 aarch64 {samba} (GPL-3.0-or-later AND LGPL-3.0-or-later) [installed]
+less-710-r0 aarch64 {less} (GPL-3.0-or-later OR BSD-2-Clause) [installed]
+libDetour-1.6.0-r2 aarch64 {recastnavigation} (Zlib) [installed]
+libRecast-1.6.0-r2 aarch64 {recastnavigation} (Zlib) [installed]
+libSvtAv1Enc-4.3.0-r0 aarch64 {svt-av1} (BSD-3-Clause-Clear) [installed]
+libaccounts-glib-1.27-r0 aarch64 {libaccounts-glib} (LGPL-2.1-or-later) [installed]
+libaccounts-qt6-1.17-r2 aarch64 {libaccounts-qt} (LGPL-2.1-or-later) [installed]
+libadwaita-1.10.0-r0 aarch64 {libadwaita} (LGPL-2.1-or-later) [installed]
+libadwaita-lang-1.10.0-r0 aarch64 {libadwaita} (LGPL-2.1-or-later) [installed]
+libapk-3.0.9-r0 aarch64 {apk-tools} (GPL-2.0-only) [installed]
+libapk-qt-0.4.6-r11 aarch64 {libapk-qt} (GPL-2.0-only) [installed]
+libapparmor-4.1.8-r0 aarch64 {apparmor} (GPL-2.0-or-later) [installed]
+libarchive-3.8.11-r0 aarch64 {libarchive} (BSD-2-Clause AND BSD-3-Clause AND Public-Domain) [installed]
+libass-0.17.5-r0 aarch64 {libass} (ISC) [installed]
+libassuan-3.0.2-r0 aarch64 {libassuan} (LGPL-2.1-or-later) [installed]
+libasyncns-0.8-r5 aarch64 {libasyncns} (LGPL-2.0-or-later) [installed]
+libatasmart-0.19-r4 aarch64 {libatasmart} (LGPL-2.1-or-later) [installed]
+libatk-1.0-2.62.1-r0 aarch64 {at-spi2-core} (LGPL-2.1-or-later) [installed]
+libatk-bridge-2.0-2.62.1-r0 aarch64 {at-spi2-core} (LGPL-2.1-or-later) [installed]
+libatomic-15.2.0-r9 aarch64 {gcc} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libattr-2.5.2-r2 aarch64 {attr} (LGPL-2.1-or-later) [installed]
+libauth-samba-4.23.10-r0 aarch64 {samba} (GPL-3.0-or-later AND LGPL-3.0-or-later) [installed]
+libavc1394-0.5.4-r3 aarch64 {libavc1394} (GPL-2.0-or-later LGPL-2.0-or-later) [installed]
+libavif-1.4.2-r0 aarch64 {libavif} (BSD-2-Clause) [installed]
+libb2-0.98.1-r3 aarch64 {libb2} (CC0-1.0) [installed]
+libblkid-2.42.4-r3 aarch64 {util-linux} (LGPL-2.1-or-later) [installed]
+libblockdev-3.5.0-r0 aarch64 {libblockdev} (LGPL-2.1-or-later) [installed]
+libbluray-1.5.0-r0 aarch64 {libbluray} (LGPL-2.1-or-later) [installed]
+libbpf-1.8.0-r0 aarch64 {libbpf} (LGPL-2.1-only OR BSD-2-Clause) [installed]
+libbsd-0.12.2-r0 aarch64 {libbsd} (BSD-3-Clause) [installed]
+libbytesize-2.12-r1 aarch64 {libbytesize} (LGPL-2.1-or-later) [installed]
+libbytesize-lang-2.12-r1 aarch64 {libbytesize} (LGPL-2.1-or-later) [installed]
+libbz2-1.0.8-r6 aarch64 {bzip2} (bzip2-1.0.6) [installed]
+libcamera-99990.8.0-r1 aarch64 {libcamera} (LGPL-2.1-or-later AND GPL-2.0-or-later) [installed]
+libcamera-ipa-99990.8.0-r1 aarch64 {libcamera} (LGPL-2.1-or-later AND GPL-2.0-or-later) [installed]
+libcanberra-0.30-r12 aarch64 {libcanberra} (LGPL-2.1-or-later) [installed]
+libcanberra-gstreamer-0.30-r12 aarch64 {libcanberra} (LGPL-2.1-or-later) [installed]
+libcanberra-gtk3-0.30-r12 aarch64 {libcanberra} (LGPL-2.1-or-later) [installed]
+libcanberra-pulse-0.30-r12 aarch64 {libcanberra} (LGPL-2.1-or-later) [installed]
+libcap-ng-0.9.6-r0 aarch64 {libcap-ng} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libcap2-2.78-r1 aarch64 {libcap} (BSD-3-Clause OR GPL-2.0-only) [installed]
+libcbor-0.14.0-r0 aarch64 {libcbor} (MIT) [installed]
+libcddb-1.3.2-r8 aarch64 {libcddb} (LGPL-2.0-or-later) [installed]
+libcmark-0.31.2-r0 aarch64 {cmark} (BSD-2-Clause) [installed]
+libcom_err-1.47.4-r0 aarch64 {e2fsprogs} (GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT) [installed]
+libcrypto3-3.5.9-r1 aarch64 {openssl} (Apache-2.0) [installed]
+libcurl-8.23.0-r0 aarch64 {curl} (curl) [installed]
+libdaemon-0.14-r6 aarch64 {libdaemon} (MIT) [installed]
+libdav1d-1.5.4-r0 aarch64 {dav1d} (BSD-2-Clause) [installed]
+libdc1394-2.2.7-r0 aarch64 {libdc1394} (LGPL-2.1-or-later) [installed]
+libde265-1.1.3-r0 aarch64 {libde265} (LGPL-3.0-or-later) [installed]
+libdeflate-1.26-r0 aarch64 {libdeflate} (MIT) [installed]
+libdisplay-info-0.3.0-r1 aarch64 {libdisplay-info} (MIT) [installed]
+libdmtx-libs-0.7.8-r0 aarch64 {libdmtx} (BSD-2-Clause) [installed]
+libdovi-3.3.2-r0 aarch64 {libdovi} (MIT) [installed]
+libdrm-2.4.134-r0 aarch64 {libdrm} (MIT) [installed]
+libdv-1.0.0-r8 aarch64 {libdv} (LGPL-2.0-or-later) [installed]
+libdvbpsi-1.3.3-r1 aarch64 {libdvbpsi} (LGPL-2.1-or-later) [installed]
+libdvdcss-1.4.3-r0 aarch64 {libdvdcss} (GPL-2.0-or-later) [installed]
+libdvdnav-6.1.1-r1 aarch64 {libdvdnav} (GPL-2.0-or-later) [installed]
+libdvdread-6.1.3-r2 aarch64 {libdvdread} (GPL-2.0-or-later) [installed]
+libdw-0.195-r0 aarch64 {elfutils} (GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later )) [installed]
+libebml-1.4.7-r0 aarch64 {libebml} (LGPL-2.1-or-later) [installed]
+libeconf-0.8.4-r0 aarch64 {libeconf} (MIT) [installed]
+libedit-20260512.3.1-r0 aarch64 {libedit} (BSD-3-Clause) [installed]
+libeditorconfig-0.12.11-r0 aarch64 {editorconfig} (BSD-2-Clause) [installed]
+libei-1.6.0-r0 aarch64 {libei} (MIT) [installed]
+libeis-1.6.0-r0 aarch64 {libei} (MIT) [installed]
+libelf-0.195-r0 aarch64 {elfutils} (GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later )) [installed]
+libepoxy-1.5.10-r1 aarch64 {libepoxy} (MIT) [installed]
+libevdev-1.13.6-r0 aarch64 {libevdev} (MIT) [installed]
+libevent-2.1.13-r0 aarch64 {libevent} (BSD-3-Clause) [installed]
+libexif-0.6.26-r0 aarch64 {libexif} (LGPL-2.0-or-later) [installed]
+libexpat-2.10.0-r0 aarch64 {expat} (MIT) [installed]
+libfakekey-0.3-r1 aarch64 {libfakekey} (GPL-2.0-or-later) [installed]
+libfdisk-2.42.4-r3 aarch64 {util-linux} (LGPL-2.1-or-later) [installed]
+libfdt-1.7.2-r2 aarch64 {dtc} (GPL-2.0-or-later OR BSD-2-Clause) [installed]
+libffi-3.8.0-r0 aarch64 {libffi} (MIT) [installed]
+libfido2-1.17.0-r1 aarch64 {libfido2} (BSD-2-Clause) [installed]
+libfido2-udev-1.17.0-r1 aarch64 {libfido2} (BSD-2-Clause) [installed]
+libflac-1.5.0-r0 aarch64 {flac} (BSD-3-Clause AND GPL-2.0-or-later) [installed]
+libfontenc-1.1.9-r0 aarch64 {libfontenc} (MIT) [installed]
+libformw-6.6_p20261017-r0 aarch64 {ncurses} (X11) [installed]
+libfprint-1.94.9-r1 aarch64 {libfprint} (LGPL-2.1-or-later) [installed]
+libfprint-udev-1.94.9-r1 aarch64 {libfprint} (LGPL-2.1-or-later) [installed]
+libfreeaptx-0.2.2-r0 aarch64 {libfreeaptx} (LGPL-2.1-or-later) [installed]
+libfyaml-0.9.6-r1 aarch64 {libfyaml} (MIT) [installed]
+libgbinder-1.1.54-r0 aarch64 {libgbinder} (BSD-3-Clause) [installed]
+libgcc-15.2.0-r9 aarch64 {gcc} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libgcrypt-1.12.4-r0 aarch64 {libgcrypt} (LGPL-2.1-or-later AND GPL-2.0-or-later) [installed]
+libglibutil-1.0.83-r0 aarch64 {libglibutil} (BSD-3-Clause) [installed]
+libglycin-2.2.5-r0 aarch64 {libglycin} (MPL-2.0 OR LGPL-2.0-or-later) [installed]
+libgnome-desktop-3-999951.0-r0 aarch64 {gnome-desktop} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libgomp-15.2.0-r9 aarch64 {gcc} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libgpg-error-1.61-r0 aarch64 {libgpg-error} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libgpiod-2.3.2-r0 aarch64 {libgpiod} (LGPL-2.1-or-later) [installed]
+libgudev-238-r1 aarch64 {libgudev} (LGPL-2.1-or-later) [installed]
+libgusb-0.4.9-r1 aarch64 {libgusb} (LGPL-2.1-or-later) [installed]
+libgweather4-4.6.0-r0 aarch64 {libgweather4} (LGPL-2.1-or-later) [installed]
+libgweather4-lang-4.6.0-r0 aarch64 {libgweather4} (LGPL-2.1-or-later) [installed]
+libhunspell-1.7.3-r0 aarch64 {hunspell} (GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1) [installed]
+libhwy-1.4.0-r1 aarch64 {highway} (Apache-2.0) [installed]
+libical-3.0.20-r1 aarch64 {libical} (LGPL-2.1-only OR MPL-2.0) [installed]
+libice-1.1.2-r0 aarch64 {libice} (X11) [installed]
+libidn2-2.3.8-r0 aarch64 {libidn2} (GPL-2.0-or-later OR LGPL-3.0-or-later) [installed]
+libiec61883-1.2.0-r4 aarch64 {libiec61883} (LGPL-2.1-or-later) [installed]
+libimagequant-4.4.1-r0 aarch64 {libimagequant} (GPL-3.0-or-later) [installed]
+libimobiledevice-1.4.0-r0 aarch64 {libimobiledevice} (LGPL-2.1-or-later) [installed]
+libimobiledevice-glue-1.3.2-r0 aarch64 {libimobiledevice-glue} (LGPL-2.1-or-later) [installed]
+libinput-1.32.0-r0 aarch64 {libinput} (MIT) [installed]
+libinput-libs-1.32.0-r0 aarch64 {libinput} (MIT) [installed]
+libinput-tools-1.32.0-r0 aarch64 {libinput} (MIT) [installed]
+libinput-udev-1.32.0-r0 aarch64 {libinput} (MIT) [installed]
+libintl-1.0-r0 aarch64 {gettext} (LGPL-2.1-or-later) [installed]
+libjpeg-turbo-3.1.3-r0 aarch64 {libjpeg-turbo} (BSD-3-Clause AND IJG AND Zlib) [installed]
+libjxl-0.12.0-r1 aarch64 {libjxl} (Apache-2.0) [installed]
+libkexiv2-26.08.2-r0 aarch64 {libkexiv2} (GPL-2.0-or-later) [installed]
+libksba-1.7.0-r0 aarch64 {libksba} (LGPL-3.0-only AND GPL-2.0-only AND GPL-3.0-only) [installed]
+libkscreen-6.8.3-r0 aarch64 {libkscreen} (LGPL-2.1-or-later AND GPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only)) [installed]
+libkscreen-lang-6.8.3-r0 aarch64 {libkscreen} (LGPL-2.1-or-later AND GPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only)) [installed]
+libksysguard-6.8.3-r0 aarch64 {libksysguard} (LGPL-2.1-or-later AND (GPL-2.0-only OR GPL-3.0-only)) [installed]
+libksysguard-lang-6.8.3-r0 aarch64 {libksysguard} (LGPL-2.1-or-later AND (GPL-2.0-only OR GPL-3.0-only)) [installed]
+liblastlog2-2.42.4-r3 aarch64 {util-linux} (BSD-2-Clause) [installed]
+liblc3-1.0.4-r0 aarch64 {liblc3} (Apache-2.0) [installed]
+libldac-2.0.2.3-r1 aarch64 {libldac} (Apache-2.0) [installed]
+libldap-2.6.15-r0 aarch64 {openldap} (OLDAP-2.8) [installed]
+libltdl-2.6.2-r1 aarch64 {libtool} (LGPL-2.0-or-later AND GPL-2.0-or-later) [installed]
+libmad-0.15.1b-r10 aarch64 {libmad} (GPL-2.0-or-later) [installed]
+libmagic-5.48-r0 aarch64 {file} (BSD-2-Clause) [installed]
+libmanette-0.2.13-r0 aarch64 {libmanette} (LGPL-2.1-or-later) [installed]
+libmatroska-1.7.2-r0 aarch64 {libmatroska} (LGPL-2.1-or-later) [installed]
+libmbim-1.34.0-r1 aarch64 {libmbim} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libmbim-udev-1.34.0-r1 aarch64 {libmbim} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libmd-1.3.0-r0 aarch64 {libmd} (BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain) [installed]
+libmenuw-6.6_p20261017-r0 aarch64 {ncurses} (X11) [installed]
+libmicrodns-0.2.0-r1 aarch64 {libmicrodns} (LGPL-2.1-or-later) [installed]
+libmm-glib-1.25.95_git20261005-r0 aarch64 {modemmanager} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libmnl-1.0.5-r2 aarch64 {libmnl} (LGPL-2.1-or-later) [installed]
+libmodplug-0.8.9.0-r3 aarch64 {libmodplug} (custom) [installed]
+libmount-2.42.4-r3 aarch64 {util-linux} (LGPL-2.1-or-later) [installed]
+libmtp-1.1.22-r1 aarch64 {libmtp} (LGPL-2.0-or-later) [installed]
+libmtp-udev-1.1.22-r1 aarch64 {libmtp} (LGPL-2.0-or-later) [installed]
+libncursesw-6.6_p20261017-r0 aarch64 {ncurses} (X11) [installed]
+libndp-1.9-r1 aarch64 {libndp} (LGPL-2.1-or-later) [installed]
+libnftnl-1.3.2-r0 aarch64 {libnftnl} (GPL-2.0-or-later) [installed]
+libnl3-3.12.0-r0 aarch64 {libnl3} (LGPL-2.1-or-later) [installed]
+libnm-99991.58.0-r2 aarch64 {networkmanager} (GPL-2.0-or-later) [installed]
+libnotify-0.8.9-r0 aarch64 {libnotify} (LGPL-2.1-or-later) [installed]
+libnvme-1.16.2-r0 aarch64 {libnvme} (LGPL-2.1-or-later) [installed]
+libogg-1.3.6-r0 aarch64 {libogg} (BSD-3-Clause) [installed]
+libopenmpt-0.8.10-r0 aarch64 {libopenmpt} (BSD-3-Clause) [installed]
+libpanelw-6.6_p20261017-r0 aarch64 {ncurses} (X11) [installed]
+libpaper-2.2.8-r0 aarch64 {libpaper} (LGPL-2.1-or-later OR MIT) [installed]
+libpcap-1.11.0-r0 aarch64 {libpcap} (BSD-3-Clause) [installed]
+libpciaccess-0.19-r0 aarch64 {libpciaccess} (X11) [installed]
+libpcre2-16-10.49-r0 aarch64 {pcre2} (BSD-3-Clause) [installed]
+libphonenumber-9.0.42-r0 aarch64 {libphonenumber} (Apache-2.0) [installed]
+libpisp-1.8.0-r0 aarch64 {libpisp} (BSD-2-Clause) [installed]
+libplacebo-7.387.0-r0 aarch64 {libplacebo} (LGPL-2.1-or-later) [installed]
+libplacebo5-5.264.1-r8 aarch64 {libplacebo5} (LGPL-2.1-or-later) [installed]
+libplasma-6.8.3-r0 aarch64 {libplasma} (LGPL-2.1-or-later AND GPL-2.0-or-later) [installed]
+libplasma-lang-6.8.3-r0 aarch64 {libplasma} (LGPL-2.1-or-later AND GPL-2.0-or-later) [installed]
+libplist-2.7.0-r1 aarch64 {libplist} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libpng-1.6.59-r0 aarch64 {libpng} (Libpng) [installed]
+libprotobuf-31.1-r4 aarch64 {protobuf} (BSD-3-Clause) [installed]
+libprotobuf-lite-31.1-r4 aarch64 {protobuf} (BSD-3-Clause) [installed]
+libprotoc-31.1-r4 aarch64 {protobuf} (BSD-3-Clause) [installed]
+libproxy-0.5.12-r0 aarch64 {libproxy} (LGPL-2.0-or-later) [installed]
+libpsl-0.21.5-r3 aarch64 {libpsl} (MIT) [installed]
+libpulse-17.0-r9 aarch64 {pulseaudio} (LGPL-2.1-or-later) [installed]
+libpulse-mainloop-glib-17.0-r9 aarch64 {pulseaudio} (LGPL-2.1-or-later) [installed]
+libpwquality-1.4.5-r6 aarch64 {libpwquality} (BSD-3-Clause) [installed]
+libpwquality-lang-1.4.5-r6 aarch64 {libpwquality} (BSD-3-Clause) [installed]
+libqaccessibilityclient-0.6.0-r0 aarch64 {libqaccessibilityclient} (LicenseRef-KDE-Accepted-LGPL AND LGPL-2.1-only AND LGPL-3.0-only) [installed]
+libqalculate-5.11.0-r0 aarch64 {libqalculate} (GPL-2.0-or-later) [installed]
+libqalculate-lang-5.11.0-r0 aarch64 {libqalculate} (GPL-2.0-or-later) [installed]
+libqca-qt6-2.3.10-r0 aarch64 {qca} (LGPL-2.1-or-later) [installed]
+libqmi-1.38.0_git20261005-r0 aarch64 {libqmi} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libqrencode-4.1.1-r3 aarch64 {libqrencode} (LGPL-2.1-or-later) [installed]
+libqrtr-glib-1.4.0-r0 aarch64 {libqrtr-glib} (LGPL-2.1-or-later) [installed]
+libquotient-0.9.6.1-r2 aarch64 {libquotient} (LGPL-2.1-or-later) [installed]
+libraw-0.22.2-r0 aarch64 {libraw} (CDDL-1.0 OR LGPL-2.1-only) [installed]
+libraw1394-2.1.2-r5 aarch64 {libraw1394} (LGPL-2.1-or-later) [installed]
+librist-0.2.15-r0 aarch64 {librist} (BSD-2-Clause) [installed]
+librsvg-2.63.4-r0 aarch64 {librsvg} (LGPL-2.1-or-later) [installed]
+librtmp-2.4_git20190330-r5 aarch64 {rtmpdump} (GPL-2.0-or-later) [installed]
+libsamplerate-0.2.2-r3 aarch64 {libsamplerate} (BSD-2-Clause) [installed]
+libsasl-2.1.28-r9 aarch64 {cyrus-sasl} (BSD-3-Clause-Attribution AND BSD-4-Clause) [installed]
+libseccomp-2.6.1-r0 aarch64 {libseccomp} (LGPL-2.1-or-later) [installed]
+libsecret-0.21.7-r0 aarch64 {libsecret} (LGPL-2.1-or-later) [installed]
+libsecret-lang-0.21.7-r0 aarch64 {libsecret} (LGPL-2.1-or-later) [installed]
+libselinux-3.11-r3 aarch64 {libselinux} (Public-Domain) [installed]
+libsharpyuv-1.6.0-r0 aarch64 {libwebp} (BSD-3-Clause) [installed]
+libshout-2.4.6-r4 aarch64 {libshout} (GPL-2.0-only) [installed]
+libsm-1.2.6-r0 aarch64 {libsm} (MIT) [installed]
+libsmartcols-2.42.4-r3 aarch64 {util-linux} (LGPL-2.1-or-later) [installed]
+libsmbclient-4.23.10-r0 aarch64 {samba} (GPL-3.0-or-later AND LGPL-3.0-or-later) [installed]
+libsndfile-1.2.2-r3 aarch64 {libsndfile} (LGPL-2.1-or-later) [installed]
+libsodium-1.0.22-r0 aarch64 {libsodium} (ISC) [installed]
+libsoup3-3.6.6-r0 aarch64 {libsoup3} (LGPL-2.0-or-later) [installed]
+libsoup3-lang-3.6.6-r0 aarch64 {libsoup3} (LGPL-2.0-or-later) [installed]
+libspectre-0.2.12-r2 aarch64 {libspectre} (LGPL-2.0-or-later) [installed]
+libsrt-1.5.5-r0 aarch64 {libsrt} (MPL-2.0) [installed]
+libsrtp-2.8.0-r0 aarch64 {libsrtp} (BSD-3-Clause) [installed]
+libssc-0.4.4-r0 aarch64 {libssc} (GPL-3.0-or-later) [installed]
+libssc-pyc-0.4.4-r0 aarch64 {libssc} (GPL-3.0-or-later) [installed]
+libssh-0.12.2-r0 aarch64 {libssh} (LGPL-2.1-or-later BSD-2-Clause) [installed]
+libssl3-3.5.9-r1 aarch64 {openssl} (Apache-2.0) [installed]
+libstdc++-15.2.0-r9 aarch64 {gcc} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+libtag-2.2.1-r0 aarch64 {taglib} (LGPL-2.1-only OR MPL-1.1) [installed]
+libtasn1-4.21.0-r0 aarch64 {libtasn1} (LGPL-2.1-or-later) [installed]
+libtheora-1.2.0-r1 aarch64 {libtheora} (BSD-3-Clause) [installed]
+libtirpc-conf-1.3.5-r1 aarch64 {libtirpc} (BSD-3-Clause) [installed]
+libtirpc-nokrb-1.3.5-r1 aarch64 {libtirpc} (BSD-3-Clause) [installed]
+libucontext-1.5.2-r0 aarch64 {libucontext} (ISC) [installed]
+libudfread-1.2.0-r1 aarch64 {libudfread} (LGPL-2.1-or-later) [installed]
+libunibreak-6.1-r0 aarch64 {libunibreak} (Zlib) [installed]
+libunistring-1.4.2-r0 aarch64 {libunistring} (GPL-2.0-or-later OR LGPL-3.0-or-later) [installed]
+libunwind-1.8.3-r0 aarch64 {libunwind} (MIT) [installed]
+libupnp-1.18.5-r0 aarch64 {libupnp} (BSD-3-Clause) [installed]
+libusb-1.0.30-r0 aarch64 {libusb} (LGPL-2.1-or-later) [installed]
+libusbmuxd-2.1.1-r0 aarch64 {libusbmuxd} (LGPL-2.1-or-later) [installed]
+libuuid-2.42.4-r3 aarch64 {util-linux} (BSD-3-Clause) [installed]
+libuv-1.52.1-r0 aarch64 {libuv} (MIT) [installed]
+libva-2.24.1-r0 aarch64 {libva} (MIT) [installed]
+libvdpau-1.5-r4 aarch64 {libvdpau} (MIT) [installed]
+libverto-0.3.2-r2 aarch64 {libverto} (MIT) [installed]
+libvorbis-1.3.7-r2 aarch64 {libvorbis} (BSD-3-Clause) [installed]
+libvpx-1.17.0-r0 aarch64 {libvpx} (BSD-3-Clause) [installed]
+libwbclient-4.23.10-r0 aarch64 {samba} (GPL-3.0-or-later AND LGPL-3.0-or-later) [installed]
+libwebp-1.6.0-r0 aarch64 {libwebp} (BSD-3-Clause) [installed]
+libwebpdemux-1.6.0-r0 aarch64 {libwebp} (BSD-3-Clause) [installed]
+libwebpmux-1.6.0-r0 aarch64 {libwebp} (BSD-3-Clause) [installed]
+libx11-1.8.14-r0 aarch64 {libx11} (X11) [installed]
+libxau-1.0.12-r0 aarch64 {libxau} (MIT) [installed]
+libxcb-1.17.0-r2 aarch64 {libxcb} (MIT) [installed]
+libxcomposite-0.4.7-r0 aarch64 {libxcomposite} (MIT) [installed]
+libxcursor-1.2.3-r0 aarch64 {libxcursor} (MIT) [installed]
+libxcvt-0.1.3-r0 aarch64 {libxcvt} (custom) [installed]
+libxdamage-1.1.7-r0 aarch64 {libxdamage} (MIT) [installed]
+libxdmcp-1.1.5-r1 aarch64 {libxdmcp} (MIT) [installed]
+libxext-1.3.7-r0 aarch64 {libxext} (MIT) [installed]
+libxfixes-6.0.2-r0 aarch64 {libxfixes} (MIT) [installed]
+libxfont2-2.0.8-r0 aarch64 {libxfont2} (MIT) [installed]
+libxft-2.3.9-r0 aarch64 {libxft} (MIT) [installed]
+libxi-1.8.4-r0 aarch64 {libxi} (MIT AND X11) [installed]
+libxinerama-1.1.6-r0 aarch64 {libxinerama} (MIT) [installed]
+libxkbcommon-1.13.2-r0 aarch64 {libxkbcommon} (MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND LicenseRef-digital-equipment-corporation) [installed]
+libxkbcommon-x11-1.13.2-r0 aarch64 {libxkbcommon} (MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND LicenseRef-digital-equipment-corporation) [installed]
+libxkbfile-1.2.0-r0 aarch64 {libxkbfile} (MIT) [installed]
+libxml2-2.13.9-r3 aarch64 {libxml2} (MIT) [installed]
+libxml2-utils-2.13.9-r3 aarch64 {libxml2} (MIT) [installed]
+libxmlb-0.3.29-r0 aarch64 {libxmlb} (LGPL-2.1-or-later) [installed]
+libxmu-1.3.1-r0 aarch64 {libxmu} (MIT) [installed]
+libxpm-3.5.20-r0 aarch64 {libxpm} (X11) [installed]
+libxrandr-1.5.5-r0 aarch64 {libxrandr} (MIT) [installed]
+libxrender-0.9.13-r0 aarch64 {libxrender} (MIT) [installed]
+libxshmfence-1.3.3-r0 aarch64 {libxshmfence} (MIT) [installed]
+libxslt-1.1.43-r4 aarch64 {libxslt} (X11) [installed]
+libxt-1.3.1-r0 aarch64 {libxt} (MIT) [installed]
+libxtables-1.8.13-r0 aarch64 {iptables} (GPL-2.0-or-later) [installed]
+libxtst-1.2.6-r0 aarch64 {libxtst} (MIT) [installed]
+libxv-1.0.13-r0 aarch64 {libxv} (MIT) [installed]
+libxxf86vm-1.1.7-r0 aarch64 {libxxf86vm} (MIT) [installed]
+libxxhash-0.8.3-r1 aarch64 {xxhash} (BSD-2-Clause) [installed]
+libyuv-0.0.1928-r0 aarch64 {libyuv} (BSD-3-Clause) [installed]
+libzbar-0.23.93-r2 aarch64 {zbar} (LGPL-2.0-or-later) [installed]
+libzip-1.12.1-r0 aarch64 {libzip} (BSD-3-Clause) [installed]
+libzmq-4.3.5-r2 aarch64 {zeromq} (MPL-2.0) [installed]
+lilv-libs-0.28.0-r0 aarch64 {lilv} (ISC) [installed]
+linux-firmware-ath11k-20261019-r0 aarch64 {linux-firmware} (custom) [installed]
+linux-firmware-ath12k-20261019-r0 aarch64 {linux-firmware} (custom) [installed]
+linux-firmware-qca-20261019-r0 aarch64 {linux-firmware} (custom) [installed]
+linux-pam-1.7.1-r4 aarch64 {linux-pam} (BSD-3-Clause) [installed]
+linux-pam-systemd-1.7.1-r4 aarch64 {linux-pam} (BSD-3-Clause) [installed]
+linux-sony-pdx245-7.3.5_p20261121155036-r0 aarch64 {linux-sony-pdx245} (GPL-2.0-only) [installed]
+live-media-2026.06.24-r0 aarch64 {live-media} (LGPL-3.0-or-later) [installed]
+llvm21-libs-21.1.8-r1 aarch64 {llvm21} (Apache-2.0) [installed]
+llvm23-libs-23.1.5-r0 aarch64 {llvm23} (Apache-2.0) [installed]
+lm-sensors-libs-3.6.2-r0 aarch64 {lm-sensors} (LGPL-2.1-or-later AND GPL-2.0-or-later) [installed]
+lmdb-0.9.36-r0 aarch64 {lmdb} (OLDAP-2.8) [installed]
+logger-2.42.4-r3 aarch64 {util-linux} (BSD-4-Clause-UC) [installed]
+losetup-2.42.4-r3 aarch64 {util-linux} (GPL-2.0-or-later) [installed]
+lsblk-2.42.4-r3 aarch64 {util-linux} (GPL-2.0-or-later) [installed]
+lscpu-2.42.4-r3 aarch64 {util-linux} (GPL-2.0-or-later) [installed]
+lsof-4.99.7-r0 aarch64 {lsof} (custom) [installed]
+lua5.2-libs-5.2.4-r13 aarch64 {lua5.2} (MIT) [installed]
+lua5.4-libs-5.4.9-r0 aarch64 {lua5.4} (MIT) [installed]
+lxc-7.0.0-r0 aarch64 {lxc} (LGPL-2.1-or-later) [installed]
+lxc-libs-7.0.0-r0 aarch64 {lxc} (LGPL-2.1-or-later) [installed]
+lxc-systemd-7.0.0-r0 aarch64 {lxc} (LGPL-2.1-or-later) [installed]
+lz4-1.10.0-r1 aarch64 {lz4} (BSD-2-Clause AND GPL-2.0-or-later) [installed]
+lz4-libs-1.10.0-r1 aarch64 {lz4} (BSD-2-Clause AND GPL-2.0-or-later) [installed]
+lzo-2.10-r5 aarch64 {lzo} (GPL-2.0-or-later) [installed]
+mbedtls3-3.6.7-r0 aarch64 {mbedtls3} (Apache-2.0 OR GPL-2.0-or-later) [installed]
+mcookie-2.42.4-r3 aarch64 {util-linux} (Public-Domain) [installed]
+merge-usr-1.0.3_git20260616-r0 aarch64 {merge-usr} (GPL-2.0-or-later) [installed]
+mesa-26.2.6-r0 aarch64 {mesa} (MIT AND SGI-B-2.0 AND BSL-1.0) [installed]
+mesa-dri-gallium-26.2.6-r0 aarch64 {mesa} (MIT AND SGI-B-2.0 AND BSL-1.0) [installed]
+mesa-egl-26.2.6-r0 aarch64 {mesa} (MIT AND SGI-B-2.0 AND BSL-1.0) [installed]
+mesa-gbm-26.2.6-r0 aarch64 {mesa} (MIT AND SGI-B-2.0 AND BSL-1.0) [installed]
+mesa-gl-26.2.6-r0 aarch64 {mesa} (MIT AND SGI-B-2.0 AND BSL-1.0) [installed]
+mesa-gles-26.2.6-r0 aarch64 {mesa} (MIT AND SGI-B-2.0 AND BSL-1.0) [installed]
+mesa-vulkan-freedreno-26.2.6-r0 aarch64 {mesa} (MIT AND SGI-B-2.0 AND BSL-1.0) [installed]
+milou-6.8.3-r0 aarch64 {milou} (GPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+milou-lang-6.8.3-r0 aarch64 {milou} (GPL-2.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+minizip-1.4-r0 aarch64 {minizip} (Zlib) [installed]
+mkfontscale-1.2.4-r0 aarch64 {mkfontscale} (MIT) [installed]
+mobile-broadband-provider-info-20261111-r0 aarch64 {mobile-broadband-provider-info} (CC-PDDC) [installed]
+mobile-config-firefox-5.5.2-r1 aarch64 {mobile-config-firefox} (GPL-3.0-or-later) [installed]
+modemmanager-1.25.95_git20261005-r0 aarch64 {modemmanager} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+modemmanager-lang-1.25.95_git20261005-r0 aarch64 {modemmanager} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+modemmanager-qt-6.31.0-r0 aarch64 {modemmanager-qt} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+modemmanager-systemd-1.25.95_git20261005-r0 aarch64 {modemmanager} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+modemmanager-udev-1.25.95_git20261005-r0 aarch64 {modemmanager} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+mount-2.42.4-r3 aarch64 {util-linux} (GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain) [installed]
+mozjs-140.17.0-r0 aarch64 {mozjs} (MPL-2.0) [installed]
+mpdecimal-4.0.1-r0 aarch64 {mpdecimal} (BSD-2-Clause) [installed]
+mpe-deps-20261115.222114 noarch {mpe-deps} () [installed]
+mpfr4-4.2.2-r0 aarch64 {mpfr4} (LGPL-3.0-or-later) [installed]
+mpg123-libs-1.33.7-r0 aarch64 {mpg123} (LGPL-2.1-only) [installed]
+mtdev-1.1.7-r0 aarch64 {mtdev} (MIT) [installed]
+musl-1.2.6-r6 aarch64 {musl} (MIT) [installed]
+musl-fts-1.2.7-r7 aarch64 {musl-fts} (BSD-3-Clause) [installed]
+musl-locales-0.1.0-r1 aarch64 {musl-locales} (LGPL-3.0-only) [installed]
+musl-locales-lang-0.1.0-r1 aarch64 {musl-locales} (MIT) [installed]
+musl-obstack-1.2.3-r2 aarch64 {musl-obstack} (GPL-2.0-or-later) [installed]
+musl-utils-1.2.6-r6 aarch64 {musl} (MIT AND BSD-2-Clause AND GPL-2.0-or-later) [installed]
+nano-9.3-r0 aarch64 {nano} (GPL-3.0-or-later) [installed]
+ncurses-terminfo-base-6.6_p20261017-r0 aarch64 {ncurses} (X11) [installed]
+ndctl-libs-80-r1 aarch64 {ndctl} (GPL-2.0-only AND LGPL-2.1-only) [installed]
+neochat-26.08.2-r0 aarch64 {neochat} (GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND BSD-2-Clause) [installed]
+neochat-lang-26.08.2-r0 aarch64 {neochat} (GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND BSD-2-Clause) [installed]
+neon-0.36.0-r0 aarch64 {neon} (LGPL-2.0-or-later) [installed]
+nettle-3.10.2-r0 aarch64 {nettle} (GPL-2.0-or-later OR LGPL-3.0-or-later) [installed]
+networkmanager-99991.58.0-r2 aarch64 {networkmanager} (GPL-2.0-or-later) [installed]
+networkmanager-bluetooth-99991.58.0-r2 aarch64 {networkmanager} (GPL-2.0-or-later) [installed]
+networkmanager-cli-99991.58.0-r2 aarch64 {networkmanager} (GPL-2.0-or-later) [installed]
+networkmanager-lang-99991.58.0-r2 aarch64 {networkmanager} (GPL-2.0-or-later) [installed]
+networkmanager-qt-6.31.0-r0 aarch64 {networkmanager-qt} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+networkmanager-systemd-99991.58.0-r2 aarch64 {networkmanager} (GPL-2.0-or-later) [installed]
+networkmanager-tui-99991.58.0-r2 aarch64 {networkmanager} (GPL-2.0-or-later) [installed]
+networkmanager-wifi-99991.58.0-r2 aarch64 {networkmanager} (GPL-2.0-or-later) [installed]
+networkmanager-wwan-99991.58.0-r2 aarch64 {networkmanager} (GPL-2.0-or-later) [installed]
+newt-0.52.25-r1 aarch64 {newt} (LGPL-2.0-only) [installed]
+newt-lang-0.52.25-r1 aarch64 {newt} (LGPL-2.0-only) [installed]
+nftables-1.1.7-r1 aarch64 {nftables} (GPL-2.0-or-later) [installed]
+nftables-systemd-1.1.7-r1 aarch64 {nftables} (GPL-2.0-or-later) [installed]
+nghttp2-libs-1.70.0-r0 aarch64 {nghttp2} (MIT) [installed]
+npth-1.8-r0 aarch64 {npth} (LGPL-2.0-or-later) [installed]
+nspr-4.38.2-r0 aarch64 {nspr} (MPL-2.0) [installed]
+nss-3.133-r0 aarch64 {nss} (MPL-2.0) [installed]
+numactl-2.0.19-r0 aarch64 {numactl} (LGPL-2.1-only) [installed]
+oath-toolkit-libpskc-2.6.14-r1 aarch64 {oath-toolkit} (LGPL-2.1-or-later) [installed]
+obex-capabilities-0.2.1-r10 aarch64 {obex-capabilities} (GPL-3.0-or-later) [installed]
+obex-capabilities-pyc-0.2.1-r10 aarch64 {obex-capabilities} (GPL-3.0-or-later) [installed]
+obexd-enhanced-5.87-r1 aarch64 {obexd-enhanced} (GPL-2.0-or-later) [installed]
+okular-common-26.08.2-r0 aarch64 {okular} (GPL-2.0-or-later AND LGPL-2.0-or-later) [installed]
+okular-common-qml-26.08.2-r0 aarch64 {okular} (GPL-2.0-or-later AND LGPL-2.0-or-later) [installed]
+okular-mobile-26.08.2-r0 aarch64 {okular} (GPL-2.0-or-later AND LGPL-2.0-or-later) [installed]
+olm-3.2.16-r2 aarch64 {olm} (Apache-2.0) [installed]
+onetbb-2023.2.0-r0 aarch64 {onetbb} (GPL-2.0-only) [installed]
+openal-soft-libs-1.25.2-r2 aarch64 {openal-soft} (LGPL-2.0-or-later) [installed]
+openconnect-9.21-r0 aarch64 {openconnect} (LGPL-2.1-or-later) [installed]
+opencore-amr-0.1.6-r1 aarch64 {opencore-amr} (Apache-2.0) [installed]
+openexr-libiex-3.4.15-r0 aarch64 {openexr} (BSD-3-Clause) [installed]
+openexr-libilmthread-3.4.15-r0 aarch64 {openexr} (BSD-3-Clause) [installed]
+openexr-libopenexr-3.4.15-r0 aarch64 {openexr} (BSD-3-Clause) [installed]
+openexr-libopenexrcore-3.4.15-r0 aarch64 {openexr} (BSD-3-Clause) [installed]
+openh264-2.6.0-r0 aarch64 {openh264} (BSD-2-Clause) [installed]
+openjpeg-2.5.4-r2 aarch64 {openjpeg} (BSD-2-Clause) [installed]
+openssh-client-common-10.6_p2-r0 aarch64 {openssh} (SSH-OpenSSH) [installed]
+openssh-client-default-10.6_p2-r0 aarch64 {openssh} (SSH-OpenSSH) [installed]
+openssh-keygen-10.6_p2-r0 aarch64 {openssh} (SSH-OpenSSH) [installed]
+openssh-nftrules-10.6_p2-r0 aarch64 {openssh} (SSH-OpenSSH) [installed]
+openssh-server-common-10.6_p2-r0 aarch64 {openssh} (SSH-OpenSSH) [installed]
+openssh-server-pam-10.6_p2-r0 aarch64 {openssh} (SSH-OpenSSH) [installed]
+openssh-server-pam-systemd-123-r0 aarch64 {systemd-services} (BSD-3-Clause) [installed]
+openssl-3.5.9-r1 aarch64 {openssl} (Apache-2.0) [installed]
+opus-1.6.1-r0 aarch64 {opus} (BSD-3-Clause) [installed]
+orc-0.4.42-r1 aarch64 {orc} (BSD-2-Clause) [installed]
+ostree-2026.4-r0 aarch64 {ostree} (LGPL-2.0-or-later) [installed]
+oxygen-sounds-6.8.3-r0 aarch64 {oxygen-sounds} (GPL-2.0-or-later) [installed]
+p11-kit-0.26.2-r1 aarch64 {p11-kit} (BSD-3-Clause) [installed]
+pango-1.58.2-r0 aarch64 {pango} (LGPL-2.1-or-later) [installed]
+parted-3.8-r0 aarch64 {parted} (GPL-3.0-or-later) [installed]
+partx-2.42.4-r3 aarch64 {util-linux} (GPL-2.0-or-later) [installed]
+pciutils-3.15.0-r0 aarch64 {pciutils} (GPL-2.0-or-later) [installed]
+pciutils-libs-3.15.0-r0 aarch64 {pciutils} (GPL-2.0-or-later) [installed]
+pcre2-10.49-r0 aarch64 {pcre2} (BSD-3-Clause) [installed]
+pcsc-lite-libs-2.5.2-r0 aarch64 {pcsc-lite} (BSD-3-Clause AND BSD-2-Clause AND ISC) [installed]
+phonon-qt6-4.12.0-r0 aarch64 {phonon} (LGPL-2.1-or-later) [installed]
+pinentry-1.3.2-r0 aarch64 {pinentry} (GPL-2.0-or-later) [installed]
+pipewire-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+pipewire-alsa-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+pipewire-lang-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+pipewire-libs-1.6.11-r0 aarch64 {pipewire} (MIT AND LGPL-2.1-or-later) [installed]
+pipewire-pulse-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+pipewire-pulse-systemd-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+pipewire-spa-bluez-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+pipewire-spa-libcamera-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+pipewire-systemd-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+pipewire-tools-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+pipewire-udev-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+pipewire-webrtc-1.6.11-r0 aarch64 {pipewire} (MIT) [installed]
+pixman-0.46.4-r0 aarch64 {pixman} (MIT) [installed]
+pkcs11-helper-1.31.0-r0 aarch64 {pkcs11-helper} (GPL-2.0-only AND BSD-3-Clause) [installed]
+pkgconf-3.0.10-r0 aarch64 {pkgconf} (ISC) [installed]
+plasma-activities-6.8.3-r0 aarch64 {plasma-activities} (GPL-2.0-or-later AND LGPL-2.1-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+plasma-activities-libs-6.8.3-r0 aarch64 {plasma-activities} (GPL-2.0-or-later AND LGPL-2.1-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+plasma-activities-stats-6.8.3-r0 aarch64 {plasma-activities-stats} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+plasma-camera-26.08.2-r1 aarch64 {plasma-camera} (GPL-3.0-or-later AND BSD-3-Clause) [installed]
+plasma-camera-lang-26.08.2-r1 aarch64 {plasma-camera} (GPL-3.0-or-later AND BSD-3-Clause) [installed]
+plasma-dialer-6.8.3-r0 aarch64 {plasma-dialer} (GPL-2.0-or-later) [installed]
+plasma-dialer-lang-6.8.3-r0 aarch64 {plasma-dialer} (GPL-2.0-or-later) [installed]
+plasma-integration-6.8.3-r0 aarch64 {plasma-integration} ((LGPL-2.1-only OR LGPL-3.0-only) AND LGPL-2.1-only AND ((LGPL-2.1-only WITH Nokia-Qt-exception-1.1) OR (GPL-3.0-only WITH Nokia-Qt-exception-1.1))) [installed]
+plasma-integration-lang-6.8.3-r0 aarch64 {plasma-integration} ((LGPL-2.1-only OR LGPL-3.0-only) AND LGPL-2.1-only AND ((LGPL-2.1-only WITH Nokia-Qt-exception-1.1) OR (GPL-3.0-only WITH Nokia-Qt-exception-1.1))) [installed]
+plasma-keyboard-6.8.3-r0 aarch64 {plasma-keyboard} ((GPL-2.0-only OR GPL-3.0-only) AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+plasma-keyboard-lang-6.8.3-r0 aarch64 {plasma-keyboard} ((GPL-2.0-only OR GPL-3.0-only) AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+plasma-mobile-6.8.3-r0 aarch64 {plasma-mobile} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+plasma-mobile-lang-6.8.3-r0 aarch64 {plasma-mobile} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+plasma-mobile-sounds-0.1-r2 aarch64 {plasma-mobile-sounds} (CC-BY-4.0 AND CC-BY-SA-4.0 AND CC0-1.0) [installed]
+plasma-mobile-systemd-6.8.3-r0 aarch64 {plasma-mobile} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+plasma-mobile-waydroid-6.8.3-r0 aarch64 {plasma-mobile} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+plasma-nano-6.8.3-r0 aarch64 {plasma-nano} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+plasma-nm-6.8.3-r0 aarch64 {plasma-nm} ((LGPL-2.1-only OR LGPL-3.0-only) AND LGPL-2.0-or-later) [installed]
+plasma-nm-lang-6.8.3-r0 aarch64 {plasma-nm} ((LGPL-2.1-only OR LGPL-3.0-only) AND LGPL-2.0-or-later) [installed]
+plasma-pa-6.8.3-r0 aarch64 {plasma-pa} (LGPL-2.1-only OR LGPL-3.0-only AND GPL-2.0-only) [installed]
+plasma-pa-lang-6.8.3-r0 aarch64 {plasma-pa} (LGPL-2.1-only OR LGPL-3.0-only AND GPL-2.0-only) [installed]
+plasma-phonebook-26.08.3-r0 aarch64 {plasma-phonebook} (LicenseRef-KDE-Accepted-GPL) [installed]
+plasma-phonebook-lang-26.08.3-r0 aarch64 {plasma-phonebook} (LicenseRef-KDE-Accepted-GPL) [installed]
+plasma-settings-26.08.2-r0 aarch64 {plasma-settings} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+plasma-settings-lang-26.08.2-r0 aarch64 {plasma-settings} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+plasma-workspace-99996.8.3-r0 aarch64 {plasma-workspace} ((GPL-2.0-only OR GPL-3.0-only) AND LGPL-2.1-or-later AND GPL-2.0-or-later AND MIT AND LGPL-2.1-only AND LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only) AND LGPL-2.0-only) [installed]
+plasma-workspace-lang-99996.8.3-r0 aarch64 {plasma-workspace} ((GPL-2.0-only OR GPL-3.0-only) AND LGPL-2.1-or-later AND GPL-2.0-or-later AND MIT AND LGPL-2.1-only AND LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only) AND LGPL-2.0-only) [installed]
+plasma-workspace-libs-99996.8.3-r0 aarch64 {plasma-workspace} ((GPL-2.0-only OR GPL-3.0-only) AND LGPL-2.1-or-later AND GPL-2.0-or-later AND MIT AND LGPL-2.1-only AND LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only) AND LGPL-2.0-only) [installed]
+plasma-workspace-systemd-99996.8.3-r0 aarch64 {plasma-workspace} ((GPL-2.0-only OR GPL-3.0-only) AND LGPL-2.1-or-later AND GPL-2.0-or-later AND MIT AND LGPL-2.1-only AND LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only) AND LGPL-2.0-only) [installed]
+plasma5support-6.8.3-r0 aarch64 {plasma5support} (GPL-2.0-or-later) [installed]
+plasma5support-lang-6.8.3-r0 aarch64 {plasma5support} (GPL-2.0-or-later) [installed]
+plymouth-26.134.222-r1 aarch64 {plymouth} (GPL-2.0-or-later) [installed]
+plymouth-drm-26.134.222-r1 aarch64 {plymouth} (GPL-2.0-or-later) [installed]
+plymouth-kcm-6.8.3-r0 aarch64 {plymouth-kcm} (GPL-2.0-or-later) [installed]
+plymouth-kcm-lang-6.8.3-r0 aarch64 {plymouth-kcm} (GPL-2.0-or-later) [installed]
+plymouth-lang-26.134.222-r1 aarch64 {plymouth} (GPL-2.0-or-later) [installed]
+plymouth-systemd-26.134.222-r1 aarch64 {plymouth} (GPL-2.0-or-later) [installed]
+polkit-9999127-r2 aarch64 {polkit} (GPL-2.0-or-later) [installed]
+polkit-kde-agent-1-6.8.3-r0 aarch64 {polkit-kde-agent-1} (GPL-2.0-or-later) [installed]
+polkit-kde-agent-1-lang-6.8.3-r0 aarch64 {polkit-kde-agent-1} (GPL-2.0-or-later) [installed]
+polkit-kde-agent-1-systemd-6.8.3-r0 aarch64 {polkit-kde-agent-1} (GPL-2.0-or-later) [installed]
+polkit-lang-9999127-r2 aarch64 {polkit} (GPL-2.0-or-later) [installed]
+polkit-libs-9999127-r2 aarch64 {polkit} (GPL-2.0-or-later) [installed]
+polkit-qt5-0.201.1-r1 aarch64 {polkit-qt} (LGPL-2.1-only) [installed]
+polkit-qt6-0.201.1-r1 aarch64 {polkit-qt} (LGPL-2.1-only) [installed]
+polkit-systemd-9999127-r2 aarch64 {polkit} (GPL-2.0-or-later) [installed]
+poppler-25.12.0-r1 aarch64 {poppler} (GPL-2.0-or-later) [installed]
+poppler-qt6-25.12.0-r2 aarch64 {poppler-qt} (GPL-2.0-only) [installed]
+poppler-utils-25.12.0-r1 aarch64 {poppler} (GPL-2.0-or-later) [installed]
+popt-1.19-r4 aarch64 {popt} (MIT) [installed]
+portaudio-19.7.0-r3 aarch64 {portaudio} (MIT) [installed]
+postmarketos-artwork-icons-26.06-r3 aarch64 {postmarketos-artwork} (CC-BY-SA-4.0) [installed]
+postmarketos-artwork-wallpapers-26.06-r3 aarch64 {postmarketos-artwork} (CC-BY-SA-4.0) [installed]
+postmarketos-artwork-wallpapers-plasma-26.06-r3 aarch64 {postmarketos-artwork} (CC-BY-SA-4.0) [installed]
+postmarketos-base-78-r0 aarch64 {postmarketos-base} (GPL-3.0-or-later) [installed]
+postmarketos-base-apk-78-r0 aarch64 {postmarketos-base} (GPL-3.0-or-later) [installed]
+postmarketos-base-apk-systemd-92-r0 aarch64 {postmarketos-base-systemd} (GPL-3.0-or-later) [installed]
+postmarketos-base-mesa-78-r0 aarch64 {postmarketos-base} (GPL-3.0-or-later) [installed]
+postmarketos-base-nftables-78-r0 aarch64 {postmarketos-base} (GPL-3.0-or-later) [installed]
+postmarketos-base-nofde-62-r0 aarch64 {postmarketos-base-nofde} (GPL-3.0-or-later) [installed]
+postmarketos-base-ssh-78-r0 aarch64 {postmarketos-base} (GPL-3.0-or-later) [installed]
+postmarketos-base-sudo-rs-78-r0 aarch64 {postmarketos-base} (GPL-3.0-or-later) [installed]
+postmarketos-base-systemd-92-r0 aarch64 {postmarketos-base-systemd} (GPL-3.0-or-later) [installed]
+postmarketos-base-systemd-resolved-92-r0 aarch64 {postmarketos-base-systemd} (GPL-3.0-or-later) [installed]
+postmarketos-base-systemd-unudhcpd-92-r0 aarch64 {postmarketos-base-systemd} (GPL-3.0-or-later) [installed]
+postmarketos-base-udev-78-r0 aarch64 {postmarketos-base} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-alsa-utils-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-audio-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-audio-backend-pipewire-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-flatpak-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-iio-sensor-proxy-systemd-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-modemmanager-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-modemmanager-systemd-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-networkmanager-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-plasma-3-r2 aarch64 {postmarketos-base-ui-plasma} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-plasma-kaccounts-3-r2 aarch64 {postmarketos-base-ui-plasma} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-plasma-systemd-3-r2 aarch64 {postmarketos-base-ui-plasma} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-udev-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-wifi-wpa_supplicant-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-base-ui-x11-65-r0 aarch64 {postmarketos-base-ui} (GPL-3.0-or-later) [installed]
+postmarketos-baselayout-78-r0 aarch64 {postmarketos-base} (GPL-3.0-or-later) [installed]
+postmarketos-bootsplash-3-r0 aarch64 {postmarketos-bootsplash} (CC-BY-SA-3.0) [installed]
+postmarketos-buffybox-iskey-1-r0 aarch64 {postmarketos-buffybox} (GPL-3.0-or-later) [installed]
+postmarketos-config-nftables-2-r0 aarch64 {postmarketos-config-nftables} (MIT) [installed]
+postmarketos-config-nftables-chromecast-2-r0 aarch64 {postmarketos-config-nftables} (MIT) [installed]
+postmarketos-config-nftables-mdns-2-r0 aarch64 {postmarketos-config-nftables} (MIT) [installed]
+postmarketos-config-nftables-networkmanager-2-r0 aarch64 {postmarketos-config-nftables} (MIT) [installed]
+postmarketos-config-nftables-upnp-client-2-r0 aarch64 {postmarketos-config-nftables} (MIT) [installed]
+postmarketos-config-nftables-vlc-chromecast-2-r0 aarch64 {postmarketos-config-nftables} (MIT) [installed]
+postmarketos-initramfs-3.12.6-r1 aarch64 {postmarketos-initramfs} (GPL-2.0-or-later) [installed]
+postmarketos-keys-1-r1 aarch64 {postmarketos-keys} (MIT) [installed]
+postmarketos-mkinitfs-2.12.2-r0 aarch64 {postmarketos-mkinitfs} (GPL-2.0-or-later) [installed]
+postmarketos-plymouth-themes-1.2.3-r0 aarch64 {postmarketos-plymouth-themes} (GPL-3.0-or-later) [installed]
+postmarketos-release-78-r0 aarch64 {postmarketos-base} (GPL-3.0-or-later) [installed]
+postmarketos-ui-plasma-mobile-6-r10 aarch64 {postmarketos-ui-plasma-mobile} (GPL-3.0-or-later) [installed]
+postmarketos-ui-plasma-mobile-extras-6-r10 aarch64 {postmarketos-ui-plasma-mobile} (GPL-3.0-or-later) [installed]
+postmarketos-ui-plasma-mobile-extras-web-6-r10 aarch64 {postmarketos-ui-plasma-mobile} (GPL-3.0-or-later) [installed]
+postmarketos-ui-plasma-mobile-systemd-6-r10 aarch64 {postmarketos-ui-plasma-mobile} (GPL-3.0-or-later) [installed]
+postmarketos-ui-plasma-mobile-web-6-r10 aarch64 {postmarketos-ui-plasma-mobile} (GPL-3.0-or-later) [installed]
+postmarketos-usb-moded-11-r0 aarch64 {postmarketos-usb-moded} (GPL-3.0-or-later) [installed]
+postmarketos-usb-moded-default-profile-developer-11-r0 aarch64 {postmarketos-usb-moded} (GPL-3.0-or-later) [installed]
+postmarketos-usb-moded-systemd-11-r0 aarch64 {postmarketos-usb-moded} (GPL-3.0-or-later) [installed]
+postmarketos-zram-4-r0 aarch64 {postmarketos-zram} (GPL-3.0-or-later) [installed]
+postmarketos-zram-systemd-4-r0 aarch64 {postmarketos-zram} (GPL-3.0-or-later) [installed]
+powerdevil-6.8.3-r0 aarch64 {powerdevil} (GPL-2.0-or-later AND LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+powerdevil-lang-6.8.3-r0 aarch64 {powerdevil} (GPL-2.0-or-later AND LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+powerdevil-libs-6.8.3-r0 aarch64 {powerdevil} (GPL-2.0-or-later AND LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+powerdevil-systemd-6.8.3-r0 aarch64 {powerdevil} (GPL-2.0-or-later AND LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only)) [installed]
+prison-6.31.0-r0 aarch64 {prison} (MIT) [installed]
+protobuf-31.1-r4 aarch64 {protobuf} (BSD-3-Clause) [installed]
+protobuf-c-1.5.2-r4 aarch64 {protobuf-c} (BSD-2-Clause) [installed]
+protoc-31.1-r4 aarch64 {protobuf} (BSD-3-Clause) [installed]
+pulseaudio-qt-1.9.0-r0 aarch64 {pulseaudio-qt} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+pulseaudio-utils-17.0-r9 aarch64 {pulseaudio} (LGPL-2.1-or-later) [installed]
+purpose-6.31.0-r0 aarch64 {purpose} (LGPL-2.1-or-later) [installed]
+purpose-lang-6.31.0-r0 aarch64 {purpose} (LGPL-2.1-or-later) [installed]
+pv-1.12.7-r0 aarch64 {pv} (Artistic-2.0) [installed]
+py3-brotli-1.2.1-r0 aarch64 {brotli} (MIT) [installed]
+py3-brotli-pyc-1.2.1-r0 aarch64 {brotli} (MIT) [installed]
+py3-certifi-2026.10.23-r0 aarch64 {py3-certifi} (MPL-2.0) [installed]
+py3-certifi-pyc-2026.10.23-r0 aarch64 {py3-certifi} (MPL-2.0) [installed]
+py3-cffi-2.1.1-r0 aarch64 {py3-cffi} (MIT) [installed]
+py3-cffi-pyc-2.1.1-r0 aarch64 {py3-cffi} (MIT) [installed]
+py3-charset-normalizer-3.5.1-r0 aarch64 {py3-charset-normalizer} (MIT) [installed]
+py3-charset-normalizer-pyc-3.5.1-r0 aarch64 {py3-charset-normalizer} (MIT) [installed]
+py3-cparser-3.0-r1 aarch64 {py3-cparser} (BSD-3-Clause) [installed]
+py3-cparser-pyc-3.0-r1 aarch64 {py3-cparser} (BSD-3-Clause) [installed]
+py3-cryptography-50.0.0-r0 aarch64 {py3-cryptography} (Apache-2.0 OR BSD-3-Clause) [installed]
+py3-cryptography-pyc-50.0.0-r0 aarch64 {py3-cryptography} (Apache-2.0 OR BSD-3-Clause) [installed]
+py3-dbus-1.4.0-r1 aarch64 {py3-dbus} (MIT) [installed]
+py3-dbus-pyc-1.4.0-r1 aarch64 {py3-dbus} (MIT) [installed]
+py3-gobject3-3.58.1-r0 aarch64 {py3-gobject3} (LGPL-2.1-or-later) [installed]
+py3-gobject3-atspi-2.62.1-r0 aarch64 {at-spi2-core} (LGPL-2.1-or-later) [installed]
+py3-gobject3-atspi-pyc-2.62.1-r0 aarch64 {at-spi2-core} (LGPL-2.1-or-later) [installed]
+py3-gobject3-pyc-3.58.1-r0 aarch64 {py3-gobject3} (LGPL-2.1-or-later) [installed]
+py3-idna-3.20-r0 aarch64 {py3-idna} (BSD-3-Clause) [installed]
+py3-idna-pyc-3.20-r0 aarch64 {py3-idna} (BSD-3-Clause) [installed]
+py3-inotify-0.9.6-r15 aarch64 {py3-inotify} (MIT) [installed]
+py3-inotify-pyc-0.9.6-r15 aarch64 {py3-inotify} (MIT) [installed]
+py3-jeepney-0.9.0-r1 aarch64 {py3-jeepney} (MIT) [installed]
+py3-jeepney-pyc-0.9.0-r1 aarch64 {py3-jeepney} (MIT) [installed]
+py3-libevdev-0.13.1-r1 aarch64 {py3-libevdev} (MIT) [installed]
+py3-libevdev-pyc-0.13.1-r1 aarch64 {py3-libevdev} (MIT) [installed]
+py3-linux-procfs-0.7.4-r1 aarch64 {py3-linux-procfs} (GPL-2.0-only) [installed]
+py3-linux-procfs-pyc-0.7.4-r1 aarch64 {py3-linux-procfs} (GPL-2.0-only) [installed]
+py3-mutagen-1.48.0-r0 aarch64 {mutagen} (GPL-2.0-or-later) [installed]
+py3-mutagen-pyc-1.48.0-r0 aarch64 {mutagen} (GPL-2.0-or-later) [installed]
+py3-packaging-26.3-r0 aarch64 {py3-packaging} (Apache-2.0 AND BSD-2-Clause) [installed]
+py3-packaging-pyc-26.3-r0 aarch64 {py3-packaging} (Apache-2.0 AND BSD-2-Clause) [installed]
+py3-parsing-3.3.3-r0 aarch64 {py3-parsing} (MIT) [installed]
+py3-parsing-pyc-3.3.3-r0 aarch64 {py3-parsing} (MIT) [installed]
+py3-pyclip-0.7.0-r3 aarch64 {py3-pyclip} (Apache-2.0) [installed]
+py3-pyclip-pyc-0.7.0-r3 aarch64 {py3-pyclip} (Apache-2.0) [installed]
+py3-pycryptodomex-3.24.1-r0 aarch64 {py3-pycryptodome} (BSD-2-Clause AND Unlicense) [installed]
+py3-requests-2.34.2-r0 aarch64 {py3-requests} (Apache-2.0) [installed]
+py3-requests-pyc-2.34.2-r0 aarch64 {py3-requests} (Apache-2.0) [installed]
+py3-secretstorage-3.5.0-r1 aarch64 {py3-secretstorage} (BSD-3-Clause) [installed]
+py3-secretstorage-pyc-3.5.0-r1 aarch64 {py3-secretstorage} (BSD-3-Clause) [installed]
+py3-setuptools-84.0.0-r0 aarch64 {py3-setuptools} (MIT) [installed]
+py3-setuptools-pyc-84.0.0-r0 aarch64 {py3-setuptools} (MIT) [installed]
+py3-udev-0.24.4-r0 aarch64 {py3-udev} (LGPL-2.1-or-later) [installed]
+py3-udev-pyc-0.24.4-r0 aarch64 {py3-udev} (LGPL-2.1-or-later) [installed]
+py3-urllib3-2.8.0-r0 aarch64 {py3-urllib3} (MIT) [installed]
+py3-urllib3-pyc-2.8.0-r0 aarch64 {py3-urllib3} (MIT) [installed]
+py3-websockets-17.3-r0 aarch64 {py3-websockets} (BSD-3-Clause) [installed]
+py3-websockets-pyc-17.3-r0 aarch64 {py3-websockets} (BSD-3-Clause) [installed]
+py3-yaml-6.0.3-r2 aarch64 {py3-yaml} (MIT) [installed]
+py3-yaml-pyc-6.0.3-r2 aarch64 {py3-yaml} (MIT) [installed]
+py3-ytmusicapi-1.12.3-r0 aarch64 {py3-ytmusicapi} (MIT) [installed]
+py3-ytmusicapi-pyc-1.12.3-r0 aarch64 {py3-ytmusicapi} (MIT) [installed]
+pyc-3.14.10-r1 aarch64 {python3} (PSF-2.0) [installed]
+python3-3.14.10-r1 aarch64 {python3} (PSF-2.0) [installed]
+python3-pyc-3.14.10-r1 aarch64 {python3} (PSF-2.0) [installed]
+python3-pycache-pyc0-3.14.10-r1 aarch64 {python3} (PSF-2.0) [installed]
+qbootctl-0.2.2-r1 aarch64 {qbootctl} (GPL-3.0-or-later) [installed]
+qbootctl-systemd-0.2.2-r1 aarch64 {qbootctl} (GPL-3.0-or-later) [installed]
+qcoro-0.13.0-r0 aarch64 {qcoro} (MIT) [installed]
+qmlkonsole-26.08.2-r0 aarch64 {qmlkonsole} (GPL-3.0-or-later) [installed]
+qmlkonsole-lang-26.08.2-r0 aarch64 {qmlkonsole} (GPL-3.0-or-later) [installed]
+qqc2-breeze-style-6.8.3-r0 aarch64 {qqc2-breeze-style} (LicenseRef-KDE-Accepted-LGPL AND LicenseRef-KFQF-Accepted-GPL) [installed]
+qqc2-desktop-style-6.31.0-r0 aarch64 {qqc2-desktop-style} (LGPL-3.0-only AND (GPL-2.0-only OR GPL-3.0-only)) [installed]
+qqc2-desktop-style-lang-6.31.0-r0 aarch64 {qqc2-desktop-style} (LGPL-3.0-only AND (GPL-2.0-only OR GPL-3.0-only)) [installed]
+qrtr-libs-1.2-r1 aarch64 {qrtr} (BSD-3-Clause) [installed]
+qt5-qtbase-5.15.18_git20251101-r0 aarch64 {qt5-qtbase} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt5-qtbase-x11-5.15.18_git20251101-r0 aarch64 {qt5-qtbase} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt5-qtdeclarative-5.15.18_git20251107-r0 aarch64 {qt5-qtdeclarative} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt5-qtgraphicaleffects-5.15.18_git20250330-r0 aarch64 {qt5-qtgraphicaleffects} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt5-qtquickcontrols2-5.15.18_git20251101-r0 aarch64 {qt5-qtquickcontrols2} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt5-qtsvg-5.15.18_git20251101-r0 aarch64 {qt5-qtsvg} (( LGPL-2.0-or-later OR GPL-3.0-only OR GPL-2.0-or-later ) AND Qt-GPL-exception-1.0) [installed]
+qt5-qtwayland-5.15.18_git20251101-r0 aarch64 {qt5-qtwayland} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt5-qtx11extras-5.15.18_git20250330-r0 aarch64 {qt5-qtx11extras} (( LGPL-3.0-or-later OR GPL-3.0-only OR GPL-2.0-or-later ) AND Qt-GPL-exception-1.0) [installed]
+qt6-qt5compat-6.11.1-r0 aarch64 {qt6-qt5compat} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtbase-6.11.1-r3 aarch64 {qt6-qtbase} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtbase-sqlite-6.11.1-r3 aarch64 {qt6-qtbase} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtbase-wayland-6.11.1-r3 aarch64 {qt6-qtbase} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtbase-x11-6.11.1-r3 aarch64 {qt6-qtbase} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtcharts-6.11.1-r0 aarch64 {qt6-qtcharts} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtconnectivity-6.11.1-r1 aarch64 {qt6-qtconnectivity} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtdeclarative-6.11.1-r1 aarch64 {qt6-qtdeclarative} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qthttpserver-6.11.1-r0 aarch64 {qt6-qthttpserver} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtlocation-6.11.1-r0 aarch64 {qt6-qtlocation} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtmultimedia-6.11.1-r1 aarch64 {qt6-qtmultimedia} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtmultimedia-ffmpeg-6.11.1-r1 aarch64 {qt6-qtmultimedia} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtmultimedia-gstreamer-6.11.1-r1 aarch64 {qt6-qtmultimedia} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtpositioning-6.11.1-r0 aarch64 {qt6-qtpositioning} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtsensors-6.11.1-r0 aarch64 {qt6-qtsensors} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtshadertools-6.11.1-r0 aarch64 {qt6-qtshadertools} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtspeech-6.11.1-r0 aarch64 {qt6-qtspeech} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtsvg-6.11.1-r0 aarch64 {qt6-qtsvg} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qttools-6.11.1-r0 aarch64 {qt6-qttools} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qttools-libs-6.11.1-r0 aarch64 {qt6-qttools} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtvirtualkeyboard-6.11.1-r1 aarch64 {qt6-qtvirtualkeyboard} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtwayland-6.11.1-r2 aarch64 {qt6-qtwayland} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtwebchannel-6.11.1-r0 aarch64 {qt6-qtwebchannel} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtwebengine-6.11.1-r4 aarch64 {qt6-qtwebengine} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtwebsockets-libs-6.11.1-r0 aarch64 {qt6-qtwebsockets} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qt6-qtwebview-6.11.1-r0 aarch64 {qt6-qtwebview} (LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0) [installed]
+qtkeychain-0.16.0-r1 aarch64 {qtkeychain} (BSD-2-Clause) [installed]
+qtkeychain-lang-0.16.0-r1 aarch64 {qtkeychain} (BSD-2-Clause) [installed]
+rav1e-libs-0.8.1-r0 aarch64 {rav1e} (BSD-2-Clause custom) [installed]
+readline-8.3.3-r1 aarch64 {readline} (GPL-3.0-or-later) [installed]
+rest1-0.9.1-r1 aarch64 {rest1} (LGPL-2.0-or-later) [installed]
+roc-toolkit-libs-0.4.0-r1 aarch64 {roc-toolkit} (MPL-2.0) [installed]
+routewrangler-0.3.1-r1 aarch64 {routewrangler} (GPL-3.0-or-later) [installed]
+routewrangler-systemd-0.3.1-r1 aarch64 {routewrangler} (GPL-3.0-or-later) [installed]
+rsync-3.5.2-r1 aarch64 {rsync} (GPL-3.0-or-later) [installed]
+rtkit-0.14-r0 aarch64 {rtkit} (GPL-3.0-only AND MIT) [installed]
+rtkit-systemd-0.14-r0 aarch64 {rtkit} (GPL-3.0-only AND MIT) [installed]
+runuser-2.42.4-r3 aarch64 {util-linux} (GPL-2.0-or-later) [installed]
+samba-client-libs-4.23.10-r0 aarch64 {samba} (GPL-3.0-or-later AND LGPL-3.0-or-later) [installed]
+samba-libs-4.23.10-r0 aarch64 {samba} (GPL-3.0-or-later AND LGPL-3.0-or-later) [installed]
+samba-util-libs-4.23.10-r0 aarch64 {samba} (GPL-3.0-or-later AND LGPL-3.0-or-later) [installed]
+sane-1.4.0-r4 aarch64 {sane} (GPL-2.0-or-later GPL-2.0-or-later-with-sane-exception Public-Domain) [installed]
+sane-udev-1.4.0-r4 aarch64 {sane} (GPL-2.0-or-later GPL-2.0-or-later-with-sane-exception Public-Domain) [installed]
+sbc-2.1-r0 aarch64 {sbc} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+scanelf-1.3.11-r0 aarch64 {pax-utils} (GPL-2.0-only) [installed]
+scudo-malloc-23.1.5-r0 aarch64 {scudo-malloc} (Apache-2.0 WITH LLVM-exception) [installed]
+serd-libs-0.32.10-r0 aarch64 {serd} (ISC) [installed]
+setarch-2.42.4-r3 aarch64 {util-linux} (GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain) [installed]
+setpriv-2.42.4-r3 aarch64 {util-linux} (GPL-2.0-or-later) [installed]
+sfdisk-2.42.4-r3 aarch64 {util-linux} (GPL-1.0-or-later) [installed]
+shaderc-2026.1-r0 aarch64 {shaderc} (Apache-2.0) [installed]
+shadow-4.20.3-r2 aarch64 {shadow} (BSD-3-Clause) [installed]
+shared-mime-info-2.4-r7 aarch64 {shared-mime-info} (GPL-2.0-or-later) [installed]
+shared-mime-info-lang-2.4-r7 aarch64 {shared-mime-info} (GPL-2.0-or-later) [installed]
+signon-plugin-oauth2-0.25_git20231124-r0 aarch64 {signon-plugin-oauth2} (LGPL-2.1-only) [installed]
+signon-ui-0.18_git20231016-r1 aarch64 {signon-ui} (GPL-3.0-only) [installed]
+signond-8.62_git20231124-r0 aarch64 {signond} (LGPL-2.1-only) [installed]
+simdutf-9.3.2-r0 aarch64 {simdutf} (Apache-2.0 OR MIT) [installed]
+skalibs-libs-2.16.0.0-r0 aarch64 {skalibs} (ISC) [installed]
+slang-2.3.3-r3 aarch64 {slang} (GPL-2.0-or-later) [installed]
+snappy-1.2.2-r0 aarch64 {snappy} (BSD-3-Clause) [installed]
+sndio-libs-1.11.0-r0 aarch64 {sndio} (ISC) [installed]
+soc-qcom-16-r0 aarch64 {soc-qcom} (BSD-3-Clause) [installed]
+soc-qcom-gstreamer-systemd-16-r0 aarch64 {soc-qcom} (BSD-3-Clause) [installed]
+soc-qcom-pulseaudio-16-r0 aarch64 {soc-qcom} (BSD-3-Clause) [installed]
+soc-qcom-pulseaudio-systemd-16-r0 aarch64 {soc-qcom} (BSD-3-Clause) [installed]
+soc-qcom-qbootctl-16-r0 aarch64 {soc-qcom} (BSD-3-Clause) [installed]
+soc-qcom-vulkan-16-r0 aarch64 {soc-qcom} (BSD-3-Clause) [installed]
+socat-1.8.1.3-r1 aarch64 {socat} (GPL-2.0-only AND MIT AND OpenSSL) [installed]
+solid-libs-6.31.0-r0 aarch64 {solid} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+solid5-libs-5.116.0-r0 aarch64 {solid5} (LGPL-2.1-only OR LGPL-3.0-only) [installed]
+sonnet-6.31.0-r0 aarch64 {sonnet} (LGPL-2.1-only) [installed]
+sonnet-lang-6.31.0-r0 aarch64 {sonnet} (LGPL-2.1-only) [installed]
+sonnet5-5.116.0-r0 aarch64 {sonnet5} (LGPL-2.1-only) [installed]
+sonnet5-lang-5.116.0-r0 aarch64 {sonnet5} (LGPL-2.1-only) [installed]
+sord-libs-0.16.22-r0 aarch64 {sord} (ISC) [installed]
+sound-theme-freedesktop-0.8-r2 aarch64 {sound-theme-freedesktop} (CC-BY-SA-3.0 AND GPL-2.0-or-later AND GPL-2.0-only AND CC-BY-3.0) [installed]
+soundfont-timgm-3412-r2 aarch64 {soundfont-timgm} (GPL-2.0-only) [installed]
+soundtouch-2.4.1-r0 aarch64 {soundtouch} (LGPL-2.0-or-later) [installed]
+soxr-0.1.3-r7 aarch64 {soxr} (LGPL-2.1-or-later) [installed]
+spacebar-6.8.3-r0 aarch64 {spacebar} (GPL-2.0-or-later AND LicenseRef-KDE-Accepted-GPL) [installed]
+spacebar-lang-6.8.3-r0 aarch64 {spacebar} (GPL-2.0-or-later AND LicenseRef-KDE-Accepted-GPL) [installed]
+spandsp-0.0.6-r5 aarch64 {spandsp} (LGPL-2.1-only) [installed]
+speex-1.2.1-r2 aarch64 {speex} (BSD-3-Clause) [installed]
+speexdsp-1.2.1-r2 aarch64 {speexdsp} (BSD-3-Clause) [installed]
+spirv-tools-1.4.357.0-r0 aarch64 {spirv-tools} (Apache-2.0) [installed]
+sqlite-libs-3.54.1-r0 aarch64 {sqlite} (blessing) [installed]
+squashfs-tools-4.7.5-r0 aarch64 {squashfs-tools} (GPL-2.0-or-later) [installed]
+sratom-0.6.22-r0 aarch64 {sratom} (ISC) [installed]
+sshfs-3.7.6-r0 aarch64 {sshfs} (GPL-2.0-or-later) [installed]
+ssl_client-1.38.0-r8 aarch64 {busybox} (GPL-2.0-only) [installed]
+stoken-0.93-r0 aarch64 {stoken} (LGPL-2.1-or-later) [installed]
+strace-7.2-r0 aarch64 {strace} (BSD-3-Clause) [installed]
+sudo-rs-0.2.15-r0 aarch64 {sudo-rs} (Apache-2.0 OR MIT) [installed]
+swclock-offset-0.3.0-r0 aarch64 {swclock-offset} (GPL-3.0-or-later) [installed]
+swclock-offset-systemd-0.3.0-r0 aarch64 {swclock-offset} (GPL-3.0-or-later) [installed]
+swipe-keyboard-0.6.0-r0 aarch64 {swipe-keyboard} (MIT AND (GPL-2.0-only OR GPL-3.0-only) AND Apache-2.0 AND ODC-By-1.0 AND CC-BY-4.0 AND CC0-1.0) [installed]
+syndication-6.31.0-r0 aarch64 {syndication} (LGPL-2.0-or-later AND BSD-3-Clause) [installed]
+syndication5-5.116.0-r0 aarch64 {syndication5} (LGPL-2.0-or-later AND BSD-3-Clause) [installed]
+syntax-highlighting-6.31.0-r0 aarch64 {syntax-highlighting} (MIT) [installed]
+syntax-highlighting-lang-6.31.0-r0 aarch64 {syntax-highlighting} (MIT) [installed]
+systemd-262.2-r0 aarch64 {systemd} (MIT AND GPL-2.0-only AND LGPL-2.1-or-later) [installed]
+systemd-journald-262.2-r0 aarch64 {systemd} (MIT AND GPL-2.0-only AND LGPL-2.1-or-later) [installed]
+systemd-lang-262.2-r0 aarch64 {systemd} (MIT AND GPL-2.0-only AND LGPL-2.1-or-later) [installed]
+systemd-libs-262.2-r0 aarch64 {systemd} (MIT AND GPL-2.0-only AND LGPL-2.1-or-later) [installed]
+systemd-logind-262.2-r0 aarch64 {systemd} (MIT AND GPL-2.0-only AND LGPL-2.1-or-later) [installed]
+systemd-resolved-262.2-r0 aarch64 {systemd} (MIT AND GPL-2.0-only AND LGPL-2.1-or-later) [installed]
+systemd-services-123-r0 aarch64 {systemd-services} (BSD-3-Clause) [installed]
+systemd-timesyncd-262.2-r0 aarch64 {systemd} (MIT AND GPL-2.0-only AND LGPL-2.1-or-later) [installed]
+systemd-udevd-262.2-r0 aarch64 {systemd} (MIT AND GPL-2.0-only AND LGPL-2.1-or-later) [installed]
+systemd-x11-262.2-r0 aarch64 {systemd} (MIT AND GPL-2.0-only AND LGPL-2.1-or-later) [installed]
+systemsettings-6.8.3-r0 aarch64 {systemsettings} (GPL-2.0-or-later) [installed]
+systemsettings-lang-6.8.3-r0 aarch64 {systemsettings} (GPL-2.0-or-later) [installed]
+talloc-2.4.4-r1 aarch64 {talloc} (LGPL-3.0-or-later) [installed]
+tdb-libs-1.4.15-r1 aarch64 {tdb} (LGPL-3.0-or-later) [installed]
+tevent-0.17.1-r1 aarch64 {tevent} (LGPL-3.0-or-later) [installed]
+threadweaver-6.31.0-r0 aarch64 {threadweaver} (LGPL-2.1-only) [installed]
+tiff-4.7.2-r0 aarch64 {tiff} (libtiff) [installed]
+tokodon-26.08.2-r0 aarch64 {tokodon} (GPL-3.0-only AND CC0-1.0) [installed]
+tokodon-lang-26.08.2-r0 aarch64 {tokodon} (GPL-3.0-only AND CC0-1.0) [installed]
+touch-test-20261116.004338 noarch {touch-test} () [installed]
+tpm2-tss-esys-4.1.2-r0 aarch64 {tpm2-tss} (BSD-2-Clause) [installed]
+tpm2-tss-mu-4.1.2-r0 aarch64 {tpm2-tss} (BSD-2-Clause) [installed]
+tpm2-tss-rc-4.1.2-r0 aarch64 {tpm2-tss} (BSD-2-Clause) [installed]
+tpm2-tss-sys-4.1.2-r0 aarch64 {tpm2-tss} (BSD-2-Clause) [installed]
+tpm2-tss-tcti-device-4.1.2-r0 aarch64 {tpm2-tss} (BSD-2-Clause) [installed]
+tqftpserv-1.3-r0 aarch64 {tqftpserv} (BSD-3-Clause) [installed]
+tqftpserv-systemd-1.3-r0 aarch64 {tqftpserv} (BSD-3-Clause) [installed]
+treescan-0.1-r0 aarch64 {treescan} (0BSD) [installed]
+tslib-1.24-r0 aarch64 {tslib} (LGPL-2.0-or-later) [installed]
+ttyescape-1.0.1-r6 aarch64 {ttyescape} (GPL-2.0-or-later) [installed]
+tuned-2.28.0-r1 aarch64 {tuned} (GPL-2.0-only) [installed]
+tuned-ppd-2.28.0-r1 aarch64 {tuned} (GPL-2.0-only) [installed]
+tuned-pyc-2.28.0-r1 aarch64 {tuned} (GPL-2.0-only) [installed]
+tuned-systemd-2.28.0-r1 aarch64 {tuned} (GPL-2.0-only) [installed]
+tzdata-2026f-r0 aarch64 {tzdata} (Public-Domain) [installed]
+udisks2-2.11.0-r2 aarch64 {udisks2} (GPL-2.0-or-later) [installed]
+udisks2-lang-2.11.0-r2 aarch64 {udisks2} (GPL-2.0-or-later) [installed]
+udisks2-libs-2.11.0-r2 aarch64 {udisks2} (GPL-2.0-or-later) [installed]
+udisks2-systemd-2.11.0-r2 aarch64 {udisks2} (GPL-2.0-or-later) [installed]
+umount-2.42.4-r3 aarch64 {util-linux} (GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain) [installed]
+umtprd-1.8.1-r0 aarch64 {umtprd} (GPL-3.0-only) [installed]
+umtprd-systemd-1.8.1-r0 aarch64 {umtprd} (GPL-3.0-only) [installed]
+union-6.8.3-r0 aarch64 {union} (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL) [installed]
+unudhcpd-0.5.0-r1 aarch64 {unudhcpd} (GPL-3.0-or-later) [installed]
+unudhcpd-systemd-0.5.0-r1 aarch64 {unudhcpd} (GPL-3.0-or-later) [installed]
+upower-99991.91.0-r2 aarch64 {upower} (GPL-2.0-or-later) [installed]
+upower-lang-99991.91.0-r2 aarch64 {upower} (GPL-2.0-or-later) [installed]
+upower-systemd-99991.91.0-r2 aarch64 {upower} (GPL-2.0-or-later) [installed]
+urfkill-0.5.0_git20210401-r6 aarch64 {urfkill} (GPL-2.0-or-later AND LGPL-2.1-or-later) [installed]
+usb-moded-notify-0.4.2-r2 aarch64 {usb-moded-notify} (GPL-3.0-or-later) [installed]
+usb-moded-notify-systemd-0.4.2-r2 aarch64 {usb-moded-notify} (GPL-3.0-or-later) [installed]
+usb-signaller-0.4.3-r0 aarch64 {usb-signaller} (GPL-3.0-or-later) [installed]
+usb-signaller-systemd-0.4.3-r0 aarch64 {usb-signaller} (GPL-3.0-or-later) [installed]
+usbutils-020-r0 aarch64 {usbutils} (GPL-2.0-or-later) [installed]
+userspace-rcu-0.15.3-r0 aarch64 {userspace-rcu} (LGPL-2.1-or-later) [installed]
+util-linux-2.42.4-r3 aarch64 {util-linux} (GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain) [installed]
+util-linux-login-2.42.4-r3 aarch64 {util-linux} (GPL-2.0-or-later AND BSD-1-Clause) [installed]
+util-linux-misc-2.42.4-r3 aarch64 {util-linux} (GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain) [installed]
+util-macros-1.20.2-r0 aarch64 {util-macros} (MIT) [installed]
+utmps-libs-0.1.3.4-r1 aarch64 {utmps} (ISC) [installed]
+uuidgen-2.42.4-r3 aarch64 {util-linux} (GPL-1.0-only) [installed]
+v4l-utils-libs-1.32.0-r1 aarch64 {v4l-utils} (LGPL-2.0-or-later) [installed]
+vidstab-1.1.2-r0 aarch64 {vidstab} (GPL-2.0-or-later) [installed]
+vips-8.18.7-r1 aarch64 {vips} (LGPL-2.1-or-later) [installed]
+vips-jxl-8.18.7-r1 aarch64 {vips} (LGPL-2.1-or-later) [installed]
+vips-lang-8.18.7-r1 aarch64 {vips} (LGPL-2.1-or-later) [installed]
+vlc-3.0.23-r13 aarch64 {vlc} (GPL-2.0-or-later) [installed]
+vlc-libs-3.0.23-r13 aarch64 {vlc} (GPL-2.0-or-later) [installed]
+vo-aacenc-0.1.3-r3 aarch64 {vo-aacenc} (Apache-2.0) [installed]
+vo-amrwbenc-0.1.3-r3 aarch64 {vo-amrwbenc} (Apache-2.0) [installed]
+vpnc-0.5.3-r10 aarch64 {vpnc} (GPL-3.0-or-later) [installed]
+vulkan-loader-1.4.360-r0 aarch64 {vulkan-loader} (Apache-2.0) [installed]
+vvmd-1.1-r38 aarch64 {vvmd} (GPL-2.0-only) [installed]
+vvmd-systemd-1.1-r38 aarch64 {vvmd} (GPL-2.0-only) [installed]
+vvmplayer-2.6-r2 aarch64 {vvmplayer} (GPL-3.0-only) [installed]
+wavpack-libs-5.9.0-r0 aarch64 {wavpack} (BSD-3-Clause) [installed]
+waydroid-1.6.3-r0 aarch64 {waydroid} (GPL-3.0-only) [installed]
+waydroid-pyc-1.6.3-r0 aarch64 {waydroid} (GPL-3.0-only) [installed]
+waydroid-systemd-1.6.3-r0 aarch64 {waydroid} (GPL-3.0-only) [installed]
+wayland-libs-client-1.26.0-r0 aarch64 {wayland} (MIT) [installed]
+wayland-libs-cursor-1.26.0-r0 aarch64 {wayland} (MIT) [installed]
+wayland-libs-egl-1.26.0-r0 aarch64 {wayland} (MIT) [installed]
+wayland-libs-server-1.26.0-r0 aarch64 {wayland} (MIT) [installed]
+wayland-utils-1.3.0-r0 aarch64 {wayland-utils} (MIT) [installed]
+webkit2gtk-6.0-2.54.2-r2 aarch64 {webkit2gtk-6.0} (LGPL-2.0-or-later AND BSD-2-Clause) [installed]
+webkit2gtk-6.0-lang-2.54.2-r2 aarch64 {webkit2gtk-6.0} (LGPL-2.0-or-later AND BSD-2-Clause) [installed]
+webrtc-audio-processing-2-2.1-r3 aarch64 {webrtc-audio-processing-2} (custom) [installed]
+wipefs-2.42.4-r3 aarch64 {util-linux} (GPL-2.0-or-later) [installed]
+wireless-regdb-2025.10.07-r0 aarch64 {wireless-regdb} (ISC) [installed]
+wireplumber-0.5.19-r0 aarch64 {wireplumber} (MIT) [installed]
+wireplumber-lang-0.5.19-r0 aarch64 {wireplumber} (MIT) [installed]
+wireplumber-libs-0.5.19-r0 aarch64 {wireplumber} (MIT) [installed]
+wireplumber-systemd-0.5.19-r0 aarch64 {wireplumber} (MIT) [installed]
+wpa_supplicant-2.11-r4 aarch64 {wpa_supplicant} (BSD-3-Clause) [installed]
+wpa_supplicant-systemd-2.11-r4 aarch64 {wpa_supplicant} (BSD-3-Clause) [installed]
+x264-libs-0.164.3108-r1 aarch64 {x264} (GPL-2.0-or-later) [installed]
+x265-libs-4.2-r0 aarch64 {x265} (GPL-2.0-or-later) [installed]
+xcb-util-0.4.1-r3 aarch64 {xcb-util} (MIT) [installed]
+xcb-util-cursor-0.1.5-r0 aarch64 {xcb-util-cursor} (MIT) [installed]
+xcb-util-image-0.4.1-r0 aarch64 {xcb-util-image} (MIT) [installed]
+xcb-util-keysyms-0.4.1-r0 aarch64 {xcb-util-keysyms} (MIT) [installed]
+xcb-util-renderutil-0.3.10-r0 aarch64 {xcb-util-renderutil} (MIT) [installed]
+xcb-util-wm-0.4.2-r0 aarch64 {xcb-util-wm} (MIT) [installed]
+xclip-0.13-r3 aarch64 {xclip} (GPL-2.0-or-later) [installed]
+xdg-dbus-proxy-0.1.9-r0 aarch64 {xdg-dbus-proxy} (LGPL-2.1-or-later) [installed]
+xdg-desktop-portal-1.22.1-r0 aarch64 {xdg-desktop-portal} (LGPL-2.1-or-later) [installed]
+xdg-desktop-portal-gtk-1.15.3-r2 aarch64 {xdg-desktop-portal-gtk} (LGPL-2.1-or-later) [installed]
+xdg-desktop-portal-gtk-lang-1.15.3-r2 aarch64 {xdg-desktop-portal-gtk} (LGPL-2.1-or-later) [installed]
+xdg-desktop-portal-gtk-systemd-1.15.3-r2 aarch64 {xdg-desktop-portal-gtk} (LGPL-2.1-or-later) [installed]
+xdg-desktop-portal-kde-6.8.3-r0 aarch64 {xdg-desktop-portal-kde} (LGPL-2.0-or-later) [installed]
+xdg-desktop-portal-kde-lang-6.8.3-r0 aarch64 {xdg-desktop-portal-kde} (LGPL-2.0-or-later) [installed]
+xdg-desktop-portal-kde-systemd-6.8.3-r0 aarch64 {xdg-desktop-portal-kde} (LGPL-2.0-or-later) [installed]
+xdg-desktop-portal-lang-1.22.1-r0 aarch64 {xdg-desktop-portal} (LGPL-2.1-or-later) [installed]
+xdg-desktop-portal-systemd-1.22.1-r0 aarch64 {xdg-desktop-portal} (LGPL-2.1-or-later) [installed]
+xdg-document-portal-1.22.1-r0 aarch64 {xdg-desktop-portal} (LGPL-2.1-or-later) [installed]
+xdg-user-dirs-0.20-r0 aarch64 {xdg-user-dirs} (MIT AND GPL-2.0-only) [installed]
+xdg-user-dirs-lang-0.20-r0 aarch64 {xdg-user-dirs} (MIT AND GPL-2.0-only) [installed]
+xdg-user-dirs-systemd-0.20-r0 aarch64 {xdg-user-dirs} (MIT AND GPL-2.0-only) [installed]
+xdg-utils-1.2.1-r1 aarch64 {xdg-utils} (MIT) [installed]
+xf86-input-libinput-1.5.0-r0 aarch64 {xf86-input-libinput} (MIT) [installed]
+xf86-video-fbdev-0.5.0-r6 aarch64 {xf86-video-fbdev} (MIT) [installed]
+xfsprogs-7.2.1-r0 aarch64 {xfsprogs} (LGPL-2.1-or-later) [installed]
+xfsprogs-extra-7.2.1-r0 aarch64 {xfsprogs} (LGPL-2.1-or-later) [installed]
+xkbcomp-1.5.0-r0 aarch64 {xkbcomp} (MIT) [installed]
+xkeyboard-config-99992.48-r0 aarch64 {xkeyboard-config} (MIT) [installed]
+xkeyboard-config-lang-99992.48-r0 aarch64 {xkeyboard-config} (MIT) [installed]
+xmlsec-1.3.11-r0 aarch64 {xmlsec} (MIT) [installed]
+xmlsec-nss-1.3.11-r0 aarch64 {xmlsec} (MIT) [installed]
+xorg-server-999921.1.23-r0 aarch64 {xorg-server} (MIT) [installed]
+xorg-server-common-999921.1.23-r0 aarch64 {xorg-server} (MIT) [installed]
+xprop-1.2.8-r0 aarch64 {xprop} (MIT) [installed]
+xset-1.2.5-r1 aarch64 {xset} (MIT) [installed]
+xsettingsd-1.0.2-r3 aarch64 {xsettingsd} (BSD-3-Clause) [installed]
+xsettingsd-systemd-1.0.2-r3 aarch64 {xsettingsd} (BSD-3-Clause) [installed]
+xvidcore-1.3.7-r2 aarch64 {xvidcore} (GPL-2.0-or-later) [installed]
+xwayland-24.1.15-r0 aarch64 {xwayland} (MIT) [installed]
+xwaylandvideobridge-0.5.0-r0 aarch64 {xwaylandvideobridge} (BSD-3-Clause AND LGPL-2.0-or-later) [installed]
+xwaylandvideobridge-lang-0.5.0-r0 aarch64 {xwaylandvideobridge} (BSD-3-Clause AND LGPL-2.0-or-later) [installed]
+xz-5.8.4-r0 aarch64 {xz} (GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later) [installed]
+xz-libs-5.8.4-r0 aarch64 {xz} (GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later) [installed]
+yaml-0.2.5-r2 aarch64 {yaml} (MIT) [installed]
+yt-dlp-2026.10.26-r0 aarch64 {yt-dlp} (Unlicense) [installed]
+yt-dlp-core-2026.10.26-r0 aarch64 {yt-dlp} (Unlicense) [installed]
+yt-dlp-core-pyc-2026.10.26-r0 aarch64 {yt-dlp} (Unlicense) [installed]
+yt-dlp-ejs-0.8.0-r1 aarch64 {yt-dlp-ejs} (Unlicense) [installed]
+yt-dlp-ejs-pyc-0.8.0-r1 aarch64 {yt-dlp-ejs} (Unlicense) [installed]
+yt-dlp-ejs-rt-deno-0.8.0-r1 aarch64 {yt-dlp-ejs} (Unlicense) [installed]
+zimg-3.0.6-r0 aarch64 {zimg} (WTFPL) [installed]
+zix-libs-0.8.2-r0 aarch64 {zix} (ISC) [installed]
+zlib-1.4-r0 aarch64 {zlib} (Zlib) [installed]
+zstd-libs-1.5.7-r2 aarch64 {zstd} (BSD-3-Clause OR GPL-2.0-or-later) [installed]
+zxing-cpp-2.3.0-r3 aarch64 {zxing-cpp} (Apache-2.0) [installed]
+=== world
+alligator
+alpine-baselayout
+apk-tools
+audiotube
+bash
+breeze-gtk
+busybox
+cups
+curl
+device-sony-pdx245><Q1ZvaV0WIHi6oq0SjDs3XeLYwGp4I=
+discover
+dolphin
+dtc
+elisa
+evtest
+firefox
+flatpak
+flatseal
+font-droid
+font-droid-nonlatin
+font-twemoji
+geoclue
+geoclue-systemd
+git
+gnss-share-geoclue
+gptfdisk
+htop
+i2c-tools
+iperf3
+itinerary
+iw
+kalgebra
+kalk
+kasts
+kclock
+kde-gtk-config
+kdeconnect
+keysmith
+krecorder
+ktrip
+kweather
+lang
+libgpiod
+libinput-tools
+linux-firmware-ath12k
+linux-firmware-qca
+linux-sony-pdx245><Q1xzioLk5oDy95W11QNxnrJ0zAamY=
+mobile-config-firefox
+mpe-deps=20261115.222114
+musl-utils
+nano
+pciutils
+plasma-camera
+plasma-dialer
+plasma-keyboard
+plasma-mobile-sounds
+plasma-phonebook
+postmarketos-artwork-wallpapers
+postmarketos-base
+postmarketos-base-nofde
+postmarketos-base-systemd
+postmarketos-base-ui-audio-backend-pipewire
+postmarketos-mkinitfs
+postmarketos-ui-plasma-mobile
+postmarketos-ui-plasma-mobile-extras
+pv
+python3
+qmlkonsole
+rsync
+soc-qcom
+spacebar
+squashfs-tools
+strace
+sudo-rs
+swipe-keyboard><Q1bd08IAHX0jO6INzN013b7NHeKa8=
+systemsettings
+touch-test=20261116.004338
+ttyescape
+tuned-ppd
+usbutils
+vvmplayer
+waydroid
+waydroid-systemd
+wayland-utils
+xdg-user-dirs
+xwayland
+=== files: bootmac
+bootmac-0.7.1-r2 contains:
+usr/bin/bootmac
+usr/lib/udev/rules.d/90-bootmac-bluetooth.rules
+usr/lib/udev/rules.d/90-bootmac-wifi.rules
+
+=== files: bootmac-systemd
+bootmac-systemd-0.7.1-r2 contains:
+usr/lib/systemd/system/bootmac@.service
+
+=== files: device-sony-pdx245
+device-sony-pdx245-1-r2 contains:
+etc/machine-info
+usr/share/deviceinfo/device-sony-pdx245
+usr/share/deviceinfo/deviceinfo
+usr/share/mkinitfs/files/00-device-sony-pdx245-modules.files
+usr/share/mkinitfs/modules/00-device-sony-pdx245.modules
+
+=== files: postmarketos-artwork-icons
+postmarketos-artwork-icons-26.06-r3 contains:
+usr/share/pixmaps/postmarketos-logo-monochrome.svg
+usr/share/pixmaps/postmarketos-logo-phone.svg
+usr/share/pixmaps/postmarketos-logo.svg
+
+=== files: postmarketos-artwork-wallpapers
+postmarketos-artwork-wallpapers-26.06-r3 contains:
+usr/share/wallpapers/postmarketos.jpg
+usr/share/wallpapers/postmarketos/metadata.json
+usr/share/wallpapers/postmarketos/contents/images/2000x2000.png
+usr/share/wallpapers/postmarketos/contents/images_dark/2000x2000.png
+
+=== files: postmarketos-artwork-wallpapers-plasma
+postmarketos-artwork-wallpapers-plasma-26.06-r3 contains:
+etc/skel/.config/autostart/set-plasma-wallpaper.desktop
+usr/libexec/postmarketos/set-plasma-wallpaper.sh
+
+=== files: postmarketos-base
+postmarketos-base-78-r0 contains:
+etc/profile.d/00-debuginfod.sh
+usr/bin/swapfile
+usr/lib/apk/config
+usr/lib/kernel-cmdline.d/00-base.conf
+usr/lib/sysctl.d/90-disable-rp-filter.conf
+usr/lib/sysctl.d/90-steam.conf
+usr/share/mkinitfs/files/postmarketos-base.files
+
+=== files: postmarketos-base-apk
+postmarketos-base-apk-78-r0 contains:
+
+=== files: postmarketos-base-apk-systemd
+postmarketos-base-apk-systemd-92-r0 contains:
+usr/lib/systemd/system/apk-inhibit.path
+usr/lib/systemd/system/apk-inhibit.service
+usr/libexec/apk-inhibit
+
+=== files: postmarketos-base-mesa
+postmarketos-base-mesa-78-r0 contains:
+
+=== files: postmarketos-base-nftables
+postmarketos-base-nftables-78-r0 contains:
+
+=== files: postmarketos-base-nofde
+postmarketos-base-nofde-62-r0 contains:
+
+=== files: postmarketos-base-ssh
+postmarketos-base-ssh-78-r0 contains:
+etc/ssh/sshd_config.d/50-postmarketos-ui-policy.conf
+
+=== files: postmarketos-base-sudo-rs
+postmarketos-base-sudo-rs-78-r0 contains:
+etc/sudoers
+
+=== files: postmarketos-base-systemd
+postmarketos-base-systemd-92-r0 contains:
+etc/apk/commit_hooks.d/postmarketos-base-systemd
+etc/pam.d/sshd
+etc/profile.d/20locale.sh
+usr/bin/setup-timezone
+usr/lib/systemd/logind.conf
+usr/lib/systemd/journald.conf.d/10-postmarketos.conf
+usr/lib/systemd/system/autovt@.service
+usr/lib/systemd/system-preset/90-base.preset
+usr/lib/systemd/system/-.slice.d/10-oomd-defaults.conf
+usr/lib/systemd/system/system.slice.d/10-oomd-defaults.conf
+usr/lib/systemd/system/tmp.mount.d/10-min-memory.conf
+usr/lib/systemd/system/user@.service.d/10-oomd-defaults.conf
+usr/lib/systemd/user-preset/90-base.preset
+usr/lib/systemd/user/app.slice.d/10-oomd-defaults.conf
+usr/libexec/systemd-apk-trigger
+usr/share/mkinitfs/files-extra/01-initramfs-base-systemd.files
+
+=== files: postmarketos-base-systemd-resolved
+postmarketos-base-systemd-resolved-92-r0 contains:
+usr/bin/resolv-conf-stub-link
+usr/lib/NetworkManager/conf.d/50-dns.conf
+usr/lib/systemd/resolved.conf.d/10-disable-dnsovertls.conf
+usr/lib/systemd/resolved.conf.d/10-disable-mdns.conf
+usr/lib/systemd/system/resolv-conf-stub-link.service
+
+=== files: postmarketos-base-systemd-unudhcpd
+postmarketos-base-systemd-unudhcpd-92-r0 contains:
+usr/lib/systemd/system/unudhcpd@usb0.service.d/udc-only.conf
+
+=== files: postmarketos-base-udev
+postmarketos-base-udev-78-r0 contains:
+usr/lib/udev/udev.conf
+usr/lib/udev/rules.d/20-imagis-input.rules
+usr/lib/udev/rules.d/20-tm2-touchkey-input.rules
+usr/lib/udev/rules.d/20-tm2-touchkey-leds.rules
+usr/lib/udev/rules.d/20-zinitix-input.rules
+
+=== files: postmarketos-base-ui
+postmarketos-base-ui-65-r0 contains:
+etc/environment
+etc/chrony/chrony.conf
+etc/profile.d/pmos-path.sh
+usr/lib/NetworkManager/conf.d/50-connectivity.conf
+usr/share/mkinitfs/files/10-wireless-regdb.files
+
+=== files: postmarketos-base-ui-alsa-utils
+postmarketos-base-ui-alsa-utils-65-r0 contains:
+usr/lib/tmpfiles.d/alsa-utils.conf
+
+=== files: postmarketos-base-ui-audio
+postmarketos-base-ui-audio-65-r0 contains:
+
+=== files: postmarketos-base-ui-audio-backend-pipewire
+postmarketos-base-ui-audio-backend-pipewire-65-r0 contains:
+usr/share/wireplumber/wireplumber.conf.d/50-bluetooth.conf
+
+=== files: postmarketos-base-ui-flatpak
+postmarketos-base-ui-flatpak-65-r0 contains:
+usr/share/flatpak/remotes.d/flathub.flatpakrepo
+
+=== files: postmarketos-base-ui-iio-sensor-proxy-systemd
+postmarketos-base-ui-iio-sensor-proxy-systemd-65-r0 contains:
+usr/lib/systemd/system/iio-sensor-proxy.service.d/shutdown.conf
+
+=== files: postmarketos-base-ui-modemmanager
+postmarketos-base-ui-modemmanager-65-r0 contains:
+
+=== files: postmarketos-base-ui-modemmanager-systemd
+postmarketos-base-ui-modemmanager-systemd-65-r0 contains:
+usr/lib/systemd/system/ModemManager.service.d/quick-suspend-resume.conf
+
+=== files: postmarketos-base-ui-networkmanager
+postmarketos-base-ui-networkmanager-65-r0 contains:
+usr/lib/NetworkManager/conf.d/50-hostname-mode.conf
+usr/lib/NetworkManager/conf.d/50-random-mac.conf
+usr/lib/NetworkManager/conf.d/50-wwan-policy.conf
+
+=== files: postmarketos-base-ui-plasma
+postmarketos-base-ui-plasma-3-r2 contains:
+etc/profile.d/gtk-app-wayland.sh
+etc/skel/.local/share/kwalletd/kdewallet.kwl
+etc/skel/.local/share/kwalletd/kdewallet.salt
+etc/xdg/drkonqirc
+etc/xdg/QtProject/qtlogging.ini
+
+=== files: postmarketos-base-ui-plasma-kaccounts
+postmarketos-base-ui-plasma-kaccounts-3-r2 contains:
+
+=== files: postmarketos-base-ui-plasma-systemd
+postmarketos-base-ui-plasma-systemd-3-r2 contains:
+
+=== files: postmarketos-base-ui-udev
+postmarketos-base-ui-udev-65-r0 contains:
+usr/lib/udev/rules.d/50-udmabuf.rules
+usr/lib/udev/rules.d/90-iio-sensor-proxy-proximity-sensor-enable.rules
+
+=== files: postmarketos-base-ui-wifi-wpa_supplicant
+postmarketos-base-ui-wifi-wpa_supplicant-65-r0 contains:
+
+=== files: postmarketos-base-ui-x11
+postmarketos-base-ui-x11-65-r0 contains:
+etc/X11/Xwrapper.config
+
+=== files: postmarketos-baselayout
+postmarketos-baselayout-78-r0 contains:
+etc/fstab
+etc/motd
+
+=== files: postmarketos-bootsplash
+postmarketos-bootsplash-3-r0 contains:
+usr/lib/kernel-cmdline.d/20-plymouth.conf
+usr/lib/udev/rules.d/60-seat-id-path.rules
+usr/share/mkinitfs-triggers/bootsplash
+usr/share/mkinitfs/files-extra/30-postmarketos-bootsplash.files
+usr/share/plymouth/plymouthd.defaults
+
+=== files: postmarketos-buffybox-iskey
+postmarketos-buffybox-iskey-1-r0 contains:
+usr/share/mkinitfs-triggers/iskey
+
+=== files: postmarketos-config-nftables
+postmarketos-config-nftables-2-r0 contains:
+etc/nftables.d/01_wwan.nft
+etc/nftables.d/10_dhcp.nft
+etc/nftables.d/50_ausweisapp2.nft
+etc/nftables.d/50_localsend.nft
+etc/nftables.d/50_sshd.nft
+etc/nftables.d/51_hotspot.nft
+etc/nftables.d/51_usb_inet.nft
+
+=== files: postmarketos-config-nftables-chromecast
+postmarketos-config-nftables-chromecast-2-r0 contains:
+
+=== files: postmarketos-config-nftables-mdns
+postmarketos-config-nftables-mdns-2-r0 contains:
+etc/nftables.d/50_mdns.nft
+
+=== files: postmarketos-config-nftables-networkmanager
+postmarketos-config-nftables-networkmanager-2-r0 contains:
+usr/lib/NetworkManager/conf.d/50-nftables.conf
+
+=== files: postmarketos-config-nftables-upnp-client
+postmarketos-config-nftables-upnp-client-2-r0 contains:
+etc/nftables.d/50_upnp_client.nft
+
+=== files: postmarketos-config-nftables-vlc-chromecast
+postmarketos-config-nftables-vlc-chromecast-2-r0 contains:
+etc/nftables.d/50_vlc_chromecast.nft
+
+=== files: postmarketos-initramfs
+postmarketos-initramfs-3.12.6-r1 contains:
+usr/share/initramfs/init.sh
+usr/share/initramfs/init_2nd.sh
+usr/share/initramfs/init_functions.sh
+usr/share/initramfs/init_functions_2nd.sh
+usr/share/initramfs/mdev.conf
+usr/share/mkinitfs/dirs/00-initramfs-base.dirs
+usr/share/mkinitfs/files/00-initramfs-base.files
+usr/share/mkinitfs/files-extra/00-initramfs-extra-base.files
+usr/share/mkinitfs/modules/00-default.modules
+usr/share/mkinitfs/modules-extra/00-default-extra.modules
+
+=== files: postmarketos-keys
+postmarketos-keys-1-r1 contains:
+etc/apk/keys/build.postmarketos.org.rsa.pub
+usr/share/apk/keys/build.postmarketos.org.rsa.pub
+
+=== files: postmarketos-mkinitfs
+postmarketos-mkinitfs-2.12.2-r0 contains:
+usr/bin/mkinitfs
+
+=== files: postmarketos-plymouth-themes
+postmarketos-plymouth-themes-1.2.3-r0 contains:
+usr/share/plymouth/themes/pmos-spin/error.png
+usr/share/plymouth/themes/pmos-spin/left.png
+usr/share/plymouth/themes/pmos-spin/pmos-spin.plymouth
+usr/share/plymouth/themes/pmos-spin/pmos-spin.script
+usr/share/plymouth/themes/pmos-spin/right.png
+usr/share/plymouth/themes/pmos-spin/top.png
+
+=== files: postmarketos-release
+postmarketos-release-78-r0 contains:
+etc/issue
+usr/lib/os-release
+
+=== files: postmarketos-ui-plasma-mobile
+postmarketos-ui-plasma-mobile-6-r10 contains:
+etc/xdg/kscreenlockerrc
+usr/share/plasma/look-and-feel/org.kde.breeze.mobile/contents/plasmoidsetupscripts/org.kde.plasma.mobile.homescreen.folio.js
+
+=== files: postmarketos-ui-plasma-mobile-extras
+postmarketos-ui-plasma-mobile-extras-6-r10 contains:
+
+=== files: postmarketos-ui-plasma-mobile-extras-web
+postmarketos-ui-plasma-mobile-extras-web-6-r10 contains:
+
+=== files: postmarketos-ui-plasma-mobile-systemd
+postmarketos-ui-plasma-mobile-systemd-6-r10 contains:
+usr/lib/systemd/system-generators/system-generators-plasma-mobile-user-override
+
+=== files: postmarketos-ui-plasma-mobile-web
+postmarketos-ui-plasma-mobile-web-6-r10 contains:
+
+=== files: postmarketos-usb-moded
+postmarketos-usb-moded-11-r0 contains:
+etc/umtprd/umtprd.conf
+
+=== files: postmarketos-usb-moded-default-profile-developer
+postmarketos-usb-moded-default-profile-developer-11-r0 contains:
+usr/lib/usb-signaller/usb-signaller.toml
+
+=== files: postmarketos-usb-moded-systemd
+postmarketos-usb-moded-systemd-11-r0 contains:
+usr/lib/systemd/system-generators/umtprd-config-generator
+
+=== files: postmarketos-zram
+postmarketos-zram-4-r0 contains:
+usr/bin/zramstart
+usr/bin/zramstop
+
+=== files: postmarketos-zram-systemd
+postmarketos-zram-systemd-4-r0 contains:
+usr/lib/systemd/system/postmarketos-zram-swap.service
+
+=== files: qbootctl
+qbootctl-0.2.2-r1 contains:
+usr/bin/qbootctl
+
+=== files: qbootctl-systemd
+qbootctl-systemd-0.2.2-r1 contains:
+usr/lib/systemd/system/qbootctl.service
+
+=== files: soc-qcom
+soc-qcom-16-r0 contains:
+etc/UPower/UPower.conf.d/50-soc-qcom.conf
+usr/share/wireplumber/wireplumber.conf.d/51-qcom.conf
+
+=== files: soc-qcom-gstreamer-systemd
+soc-qcom-gstreamer-systemd-16-r0 contains:
+etc/environment.d/50-soc-qcom-gstreamer.conf
+
+=== files: soc-qcom-pulseaudio
+soc-qcom-pulseaudio-16-r0 contains:
+usr/bin/call_audio_idle_suspend_workaround
+
+=== files: soc-qcom-pulseaudio-systemd
+soc-qcom-pulseaudio-systemd-16-r0 contains:
+usr/lib/systemd/user/call-audio-idle-suspend-workaround.service
+
+=== files: soc-qcom-qbootctl
+soc-qcom-qbootctl-16-r0 contains:
+
+=== files: soc-qcom-vulkan
+soc-qcom-vulkan-16-r0 contains:
+
+=== files: swclock-offset
+swclock-offset-0.3.0-r0 contains:
+usr/bin/swclock-offset-boot
+usr/bin/swclock-offset-shutdown
+
+=== files: swclock-offset-systemd
+swclock-offset-systemd-0.3.0-r0 contains:
+usr/lib/systemd/system/swclock-offset-boot.service
+usr/lib/systemd/system/swclock-offset-shutdown.service
+usr/lib/systemd/system/swclock-offset.target
+
+=== files: unudhcpd
+unudhcpd-0.5.0-r1 contains:
+usr/bin/unudhcpd
+
+=== files: unudhcpd-systemd
+unudhcpd-systemd-0.5.0-r1 contains:
+usr/lib/systemd/system/unudhcpd@.service
+
+=== enabled system units
+UNIT FILE                               STATE   PRESET
+apk-inhibit.path                        enabled enabled
+cups.path                               enabled enabled
+alsa-restore.service                    enabled enabled
+alsa-state.service                      enabled enabled
+avahi-daemon.service                    enabled enabled
+bluetooth.service                       enabled enabled
+dbus-broker.service                     enabled enabled
+getty@.service                          enabled enabled
+hkdm.service                            enabled enabled
+ModemManager.service                    enabled enabled
+NetworkManager-dispatcher.service       enabled disabled
+NetworkManager-wait-online.service      enabled enabled
+NetworkManager.service                  enabled enabled
+nftables.service                        enabled enabled
+plasma-mobile.service                   enabled enabled
+postmarketos-zram-swap.service          enabled enabled
+qbootctl.service                        enabled enabled
+resolv-conf-stub-link.service           enabled enabled
+routewrangler.service                   enabled enabled
+rtkit-daemon.service                    enabled enabled
+sshd.service                            enabled enabled
+swclock-offset-boot.service             enabled enabled
+swclock-offset-shutdown.service         enabled enabled
+systemd-boot-clear-sysfail.service      enabled enabled
+systemd-boot-update.service             enabled enabled
+systemd-confext.service                 enabled enabled
+systemd-coredumpd.service               enabled enabled
+systemd-oomd.service                    enabled enabled
+systemd-pstore.service                  enabled enabled
+systemd-resolved.service                enabled enabled
+systemd-sysext.service                  enabled enabled
+systemd-timesyncd.service               enabled enabled
+systemd-tpm2-clear.service              enabled enabled
+tqftpserv.service                       enabled enabled
+tuned-ppd.service                       enabled enabled
+tuned.service                           enabled enabled
+udisks2.service                         enabled enabled
+usb-signaller.service                   enabled enabled
+waydroid-container.service              enabled enabled
+wpa_supplicant.service                  enabled enabled
+avahi-daemon.socket                     enabled disabled
+cups.socket                             enabled enabled
+systemd-journalctl-metrics.socket       enabled enabled
+systemd-mountfsd.socket                 enabled enabled
+systemd-nsresourced.socket              enabled enabled
+systemd-oomd.socket                     enabled disabled
+systemd-report-basic.socket             enabled enabled
+systemd-report-cgroup.socket            enabled enabled
+systemd-report-files.socket             enabled enabled
+systemd-report-sign-plain.socket        enabled enabled
+systemd-report-sign-tpm2.socket         enabled enabled
+systemd-report-sign-tsm.socket          enabled enabled
+systemd-report.socket                   enabled enabled
+systemd-resolved-monitor.socket         enabled disabled
+systemd-resolved-varlink.socket         enabled disabled
+systemd-sysupdate-notify-bootctl.socket enabled enabled
+systemd-sysupdate-notify-pcrlock.socket enabled enabled
+systemd-sysupdate-notify-sysext.socket  enabled enabled
+machines.target                         enabled enabled
+reboot.target                           enabled enabled
+remote-cryptsetup.target                enabled enabled
+remote-fs.target                        enabled enabled
+remote-integritysetup.target            enabled enabled
+remote-veritysetup.target               enabled enabled
+
+64 unit files listed.
+=== enabled user units
+UNIT FILE                                    STATE   PRESET
+swipe-keyboard-removal-check.path            enabled disabled
+call-audio-idle-suspend-workaround.service   enabled enabled
+dbus-broker.service                          enabled enabled
+fbd-alert-slider.service                     enabled enabled
+obex.service                                 enabled enabled
+swipe-keyboard-removal-check.service         enabled disabled
+swipekb-keyboard-check.service               enabled disabled
+systemd-tmpfiles-setup.service               enabled enabled
+usb-moded-notify.service                     enabled enabled
+vvmd.service                                 enabled enabled
+wireplumber.service                          enabled enabled
+xdg-desktop-portal-rewrite-launchers.service enabled enabled
+xdg-user-dirs.service                        enabled enabled
+pipewire-pulse.socket                        enabled enabled
+pipewire.socket                              enabled enabled
+systemd-tmpfiles-clean.timer                 enabled enabled
+
+16 unit files listed.
+=== rules and module lists
+/etc/modules-load.d:
+total 0
+
+/etc/udev/rules.d:
+total 4
+-rw-r--r--    1 root     root           254 Nov 18 01:15 90-pdx245-hide-internal.rules
+
+/usr/lib/modules-load.d:
+total 16
+-rw-r--r--    1 root     root            12 Jul 10 09:48 bluez.conf
+-rw-r--r--    1 root     root             9 Sep 24 10:13 ddcutil.conf
+-rw-r--r--    1 root     root             5 Sep 28 14:55 flatpak.conf
+-rw-r--r--    1 root     root             8 Jul 26 00:02 fwupd-i2c.conf
+
+/usr/lib/udev/rules.d:
+total 912
+-rw-r--r--    1 root     root          8507 Nov  5 19:33 10-dm.rules
+-rw-r--r--    1 root     root          2337 Nov  5 19:33 13-dm-disk.rules
+-rw-r--r--    1 root     root           453 Oct  9 16:13 20-imagis-input.rules
+-rw-r--r--    1 root     root           569 Oct  9 16:13 20-tm2-touchkey-input.rules
+-rw-r--r--    1 root     root           577 Oct  9 16:13 20-tm2-touchkey-leds.rules
+-rw-r--r--    1 root     root           429 Oct  9 16:13 20-zinitix-input.rules
+-rw-r--r--    1 root     root        214510 Jun  1 10:52 49-sane.rules
+-rw-r--r--    1 root     root          5538 Nov  6 11:22 50-udev-default.rules
+-rw-r--r--    1 root     root            44 Nov  7 15:24 50-udmabuf.rules
+-rw-r--r--    1 root     root           704 Nov  6 11:22 60-autosuspend.rules
+-rw-r--r--    1 root     root          1451 Nov  6 11:22 60-block.rules
+-rw-r--r--    1 root     root          1071 Nov  6 11:22 60-cdrom_id.rules
+-rw-r--r--    1 root     root           767 Sep 24 10:13 60-ddcutil-i2c.rules
+-rw-r--r--    1 root     root          1285 Nov  6 11:22 60-dmi-id.rules
+-rw-r--r--    1 root     root           834 Nov  6 11:22 60-drm.rules
+-rw-r--r--    1 root     root          1093 Nov  6 11:22 60-evdev.rules
+-rw-r--r--    1 root     root           491 Nov  6 11:22 60-fido-id.rules
+-rw-r--r--    1 root     root         90781 Nov 26  2025 60-fprint-autosuspend.rules
+-rw-r--r--    1 root     root           579 Nov  6 11:22 60-gpiochip.rules
+-rw-r--r--    1 root     root           379 Nov  6 11:22 60-infiniband.rules
+-rw-r--r--    1 root     root           870 Nov  6 11:22 60-input-id.rules
+-rw-r--r--    1 root     root           727 Nov  6 11:22 60-persistent-alsa.rules
+-rw-r--r--    1 root     root          1215 Nov  6 11:22 60-persistent-hidraw.rules
+-rw-r--r--    1 root     root          3832 Nov  6 11:22 60-persistent-input.rules
+-rw-r--r--    1 root     root           556 Nov  6 11:22 60-persistent-media-controller.rules
+-rw-r--r--    1 root     root           411 Nov  6 11:22 60-persistent-storage-mtd.rules
+-rw-r--r--    1 root     root          2606 Nov  6 11:22 60-persistent-storage-tape.rules
+-rw-r--r--    1 root     root         10463 Nov  6 11:22 60-persistent-storage.rules
+-rw-r--r--    1 root     root          1090 Nov  6 11:22 60-persistent-v4l.rules
+-rw-r--r--    1 root     root           297 Jun 16 18:04 60-seat-id-path.rules
+-rw-r--r--    1 root     root          1618 Nov  6 11:22 60-sensor.rules
+-rw-r--r--    1 root     root          1427 Nov  6 11:22 60-serial.rules
+-rw-r--r--    1 root     root           314 Nov  6 11:22 60-tpm2-id.rules
+-rw-r--r--    1 root     root           239 Jan 21  2026 60-upower-battery.rules
+-rw-r--r--    1 root     root          1104 Oct 22 09:01 61-gmobile.rules
+-rw-r--r--    1 root     root           387 Mar 27  2026 64-btrfs-dm.rules
+-rw-r--r--    1 root     root           346 Mar 27  2026 64-btrfs-zoned.rules
+-rw-r--r--    1 root     root           616 Nov  6 11:22 64-btrfs.rules
+-rw-r--r--    1 root     root          1628 Nov  6 11:22 65-integration.rules
+-rw-r--r--    1 root     root          1785 Nov 26  2025 69-libmtp.rules
+-rw-r--r--    1 root     root           356 Sep  1 14:53 69-yubikey.rules
+-rw-r--r--    1 root     root           281 Nov  6 11:22 70-camera.rules
+-rw-r--r--    1 root     root           401 Nov  6 11:22 70-joystick.rules
+-rw-r--r--    1 root     root           633 Nov 26  2025 70-libfprint-2.rules
+-rw-r--r--    1 root     root           184 Nov  6 11:22 70-memory.rules
+-rw-r--r--    1 root     root           734 Nov  6 11:22 70-mouse.rules
+-rw-r--r--    1 root     root           576 Nov  6 11:22 70-power-switch.rules
+-rw-r--r--    1 root     root           703 Nov  6 11:22 70-touchpad.rules
+-rw-r--r--    1 root     root         19548 Sep  1 14:53 70-u2f.rules
+-rw-r--r--    1 root     root          4991 Nov  6 11:22 70-uaccess.rules
+-rw-r--r--    1 root     root          3870 Nov  6 11:22 71-seat.rules
+-rw-r--r--    1 root     root          4909 Oct 23 09:06 72-feedbackd.rules
+-rw-r--r--    1 root     root           653 Nov  6 11:22 73-seat-late.rules
+-rw-r--r--    1 root     root           540 Nov  6 11:22 75-net-description.rules
+-rw-r--r--    1 root     root           174 Nov  6 11:22 75-probe_mtd.rules
+-rw-r--r--    1 root     root           355 Jan  6  2026 76-mbim-device-group.rules
+-rw-r--r--    1 root     root           936 Oct  8 12:59 77-mm-broadmobi-port-types.rules
+-rw-r--r--    1 root     root           704 Oct  8 12:59 77-mm-cellient.rules
+-rw-r--r--    1 root     root          5497 Oct  8 12:59 77-mm-cinterion-port-types.rules
+-rw-r--r--    1 root     root          1767 Oct  8 12:59 77-mm-dell-port-types.rules
+-rw-r--r--    1 root     root           866 Oct  8 12:59 77-mm-dlink-port-types.rules
+-rw-r--r--    1 root     root          8084 Oct  8 12:59 77-mm-ericsson-mbm.rules
+-rw-r--r--    1 root     root          9224 Oct  8 12:59 77-mm-fibocom-port-types.rules
+-rw-r--r--    1 root     root          1603 Oct  8 12:59 77-mm-foxconn-port-types.rules
+-rw-r--r--    1 root     root           907 Oct  8 12:59 77-mm-gosuncn-port-types.rules
+-rw-r--r--    1 root     root           525 Oct  8 12:59 77-mm-haier-port-types.rules
+-rw-r--r--    1 root     root          2598 Oct  8 12:59 77-mm-huawei-net-port-types.rules
+-rw-r--r--    1 root     root           697 Oct  8 12:59 77-mm-linktop-port-types.rules
+-rw-r--r--    1 root     root         14434 Oct  8 12:59 77-mm-longcheer-port-types.rules
+-rw-r--r--    1 root     root          3620 Oct  8 12:59 77-mm-mtk-legacy-port-types.rules
+-rw-r--r--    1 root     root          7628 Oct  8 12:59 77-mm-netprisma-port-types.rules
+-rw-r--r--    1 root     root          2176 Oct  8 12:59 77-mm-nokia-port-types.rules
+-rw-r--r--    1 root     root           447 Oct  8 12:59 77-mm-pantech.rules
+-rw-r--r--    1 root     root          1619 Oct  8 12:59 77-mm-qcom-soc.rules
+-rw-r--r--    1 root     root          9983 Oct  8 12:59 77-mm-quectel-port-types.rules
+-rw-r--r--    1 root     root          7476 Oct  8 12:59 77-mm-rolling-port-types.rules
+-rw-r--r--    1 root     root          3354 Oct  8 12:59 77-mm-sierra.rules
+-rw-r--r--    1 root     root          4330 Oct  8 12:59 77-mm-simtech-port-types.rules
+-rw-r--r--    1 root     root         22245 Oct  8 12:59 77-mm-telit-port-types.rules
+-rw-r--r--    1 root     root           739 Oct  8 12:59 77-mm-tplink-port-types.rules
+-rw-r--r--    1 root     root          5057 Oct  8 12:59 77-mm-ublox-port-types.rules
+-rw-r--r--    1 root     root          4602 Oct  8 12:59 77-mm-x22x-port-types.rules
+-rw-r--r--    1 root     root         17179 Oct  8 12:59 77-mm-zte-port-types.rules
+-rw-r--r--    1 root     root          4816 Nov  6 11:22 78-sound-card.rules
+-rw-r--r--    1 root     root           600 Nov  6 11:22 80-drivers.rules
+-rw-r--r--    1 root     root          2167 May  8  2026 80-iio-sensor-proxy.rules
+-rw-r--r--    1 root     root           221 Sep 17 15:50 80-libinput-device-groups.rules
+-rw-r--r--    1 root     root          1614 Oct  8 12:59 80-mm-candidate.rules
+-rw-r--r--    1 root     root           295 Nov  6 11:22 80-net-setup-link.rules
+-rw-r--r--    1 root     root         10563 May  2  2026 80-udisks2.rules
+-rw-r--r--    1 root     root           726 Nov  6 11:22 81-net-bridge.rules
+-rw-r--r--    1 root     root           528 Nov  6 11:22 81-net-dhcp.rules
+-rw-r--r--    1 root     root           539 Nov  6 11:22 82-net-auto-link-local.rules
+-rw-r--r--    1 root     root           533 Nov  3 11:34 84-nm-drivers.rules
+-rw-r--r--    1 root     root          2013 Nov  3 11:34 85-nm-unmanaged.rules
+-rw-r--r--    1 root     root          1532 Jul  5 12:43 90-alsa-restore.rules
+-rw-r--r--    1 root     root           506 Jul 27 12:30 90-bootmac-bluetooth.rules
+-rw-r--r--    1 root     root           481 Jul 27 12:30 90-bootmac-wifi.rules
+-rw-r--r--    1 root     root           473 Nov  7 15:24 90-iio-sensor-proxy-proximity-sensor-enable.rules
+-rw-r--r--    1 root     root          4239 Nov  6 11:22 90-image-dissect.rules
+-rw-r--r--    1 root     root           769 Nov  6 11:22 90-iocost.rules
+-rw-r--r--    1 root     root          1154 Sep 17 15:50 90-libinput-fuzz-override.rules
+-rw-r--r--    1 root     root           588 Nov  3 11:34 90-nm-thunderbolt.rules
+-rw-r--r--    1 root     root         14034 Nov  6 22:07 90-pipewire-alsa.rules
+-rw-r--r--    1 root     root           518 Nov  6 11:22 90-vconsole.rules
+-rw-r--r--    1 root     root           479 Nov  5 19:33 95-dm-notify.rules
+-rw-r--r--    1 root     root           207 Jan 21  2026 95-upower-hid.rules
+-rw-r--r--    1 root     root           354 Jan 21  2026 95-upower-wup.rules
+-rw-r--r--    1 root     root           180 Nov 11 18:16 99-flashlight.rules
+-rw-r--r--    1 root     root            28 Sep  9 23:20 99-fuse3.rules
+-rw-r--r--    1 root     root          6171 Nov  6 11:22 99-systemd.rules
+-rw-r--r--    1 root     root           435 Nov  6 11:22 README
+=== usb gadget
+/sys/kernel/config/usb_gadget/g1/configs/c.1:
+MaxPower
+bmAttributes
+ncm.usb0
+strings
+
+/sys/kernel/config/usb_gadget/g1/functions:
+ncm.usb0
+=== card
+NAME        FSTYPE LABEL PARTLABEL UUID   SIZE MOUNTPOINTS
+mmcblk0                                 119.4G 
+├─mmcblk0p1                               487M /boot
+└─mmcblk0p2                             118.9G /
+zram0                                    16.1G [SWAP]
