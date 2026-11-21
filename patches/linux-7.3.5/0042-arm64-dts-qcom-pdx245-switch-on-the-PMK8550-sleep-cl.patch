@@ -1,0 +1,61 @@
+From 449442aaeafcfdef84fbbc025d1a5b0305249fc1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 21 Nov 2026 15:01:06 +0000
+Subject: [PATCH 42/44] arm64: dts: qcom: pdx245: switch on the PMK8550 sleep
+ clock output
+
+PMK8550 GPIO 3 carries the PMIC's 32.768 kHz sleep clock (Sony's line
+name PMK_SLEEP_CLK_1P8). Under Linux the pin reads as disabled
+(/sys/kernel/debug/gpio shows '---' for gpio3 of pmic@0:gpio@b800).
+
+Sony's tree switches it on as the default state of the PMK8550 GPIO
+block (pineapple-pmic-overlay.dtsi, alt_sleep_clk_default: function
+func1, output enabled, no bias, power source 0). Mainline's SM8550
+boards use the same settings for the same pin (pmk8550_sleep_clk in
+sm8550-qrd.dts and sm8550-hdk.dts, there for the wireless chip).
+
+Which chips the line feeds on this phone is not known. The vibration
+chip's driver expects a 32.768 kHz reference clock (CS40L2X_MCLK_FREQ)
+and at present times out waiting for the chip's basic-mode heartbeat,
+so this is a lead for that fault, not a proven fix.
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 23 +++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 5168781d4..63ad30d36 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -829,6 +829,29 @@ &pm8550vs_g {
+ 	status = "okay";
+ };
+ 
++/*
++ * The 32.768 kHz sleep clock out of PMK8550 GPIO 3 (Sony's name for the
++ * line: PMK_SLEEP_CLK_1P8). Sony's tree switches it on from the start, as
++ * the default state of the GPIO block itself (pineapple-pmic-overlay.dtsi,
++ * alt_sleep_clk_default), so it is done the same way here. The settings
++ * are the ones mainline's SM8550 boards use for this pin. Which chips the
++ * line feeds on this phone is not known; the vibration chip (CS40L25A)
++ * expects a 32.768 kHz reference clock.
++ */
++&pmk8550_gpios {
++	pinctrl-0 = <&pmk8550_sleep_clk>;
++	pinctrl-names = "default";
++
++	pmk8550_sleep_clk: sleep-clk-state {
++		pins = "gpio3";
++		function = "func1";
++		input-disable;
++		output-enable;
++		bias-disable;
++		power-source = <0>;
++	};
++};
++
+ &qup_i2c3_data_clk {
+ 	bias-pull-up = <2200>;
+ };
+-- 
+2.43.0
+
