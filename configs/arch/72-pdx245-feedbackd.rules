@@ -1,0 +1,16 @@
+# Sony Xperia 1 VI (pdx245): mark the vibration motor for feedbackd.
+#
+# The motor's chip (Cirrus Logic CS40L25A) is driven by Sony's cs40l2x
+# driver, whose input device is named "cs40l25_input". feedbackd's own
+# rules (72-feedbackd.rules) do not list that name, so feedbackd would not
+# use it. This line has the same form as feedbackd's: it marks the device
+# as a vibration motor and gives the logged-in user access to it.
+#
+# The file name must sort before 73-seat-late.rules, which is where the
+# "uaccess" tag takes effect.
+
+ACTION=="remove", GOTO="pdx245_feedbackd_end"
+
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT}=="1", SUBSYSTEMS=="input", ATTRS{name}=="cs40l25_input", TAG+="uaccess", ENV{FEEDBACKD_TYPE}="vibra"
+
+LABEL="pdx245_feedbackd_end"
