@@ -39,3 +39,4 @@
 - Decisions: K14c = K14 without L2G (0041) and without the simple framebuffer (0040). CFI stays permissive in K14. 7.4's clock-controller CX power-domain line is left out.
 - Device package: the boot line gains `reserve_mem=2M:4096:oops ramoops.mem_name=oops ramoops.console_size=262144 ramoops.record_size=131072`.
 - Not yet in this log: the entries for 13 to 20 November (they are in the project documents; to be added here).
+- **verified** K14c (0040 and 0041 on top of 0039) starts on Nura and on Arch: the screen lights by itself, Plasma appears and the slot is marked successful. Log: "pin 166: wake-enable bit set (0x7c2)", the panel on a dummy vddr supply, both TEST C lines. So the reset of K14b came from L2G being live or from the simple framebuffer hand-over (not separated). Vibration not working yet: cs40l2x logs "Timed out waiting for basic-mode heartbeat".
