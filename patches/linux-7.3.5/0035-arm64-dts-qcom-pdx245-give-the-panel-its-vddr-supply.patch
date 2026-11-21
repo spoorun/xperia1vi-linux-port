@@ -1,0 +1,56 @@
+From 67b1d7321d6effeea5e152527eb9dcbf33e45018 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 21 Nov 2026 10:32:33 +0000
+Subject: [PATCH 35/38] arm64: dts: qcom: pdx245: give the panel its vddr
+ supply (L2G, 1.7 V)
+
+Sony's tree gives the panel a third supply, vddr, from PMIC g LDO2,
+raised from Qualcomm's 1.2 V to 1.7 V, enabled with a 600 mA load
+(pineapple-asahi-common.dtsi, somc-asahi-display.dtsi). Linux never
+managed it, so it stayed on as the bootloader left it, even in suspend.
+
+Describe the LDO at 1.7 V in high-power mode and give it to the panel,
+whose driver now switches it in Sony's order. A test for the dark start:
+with this, the start-up display cycle (K6) may no longer be needed; try
+with msm.dark_start_cycle=0.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts    | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index ab0f52a7d..8d424ba36 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -566,6 +566,18 @@ vreg_l1g_0p91: ldo1 {
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/*
++		 * The panel's vddr. Qualcomm's default is 1.2 V; Sony raises it
++		 * to 1.7 V (pineapple-asahi-common.dtsi) and asks 600 mA of it
++		 * when on (somc-asahi-display.dtsi), hence high-power mode.
++		 */
++		vreg_l2g_1p7: ldo2 {
++			regulator-name = "vreg_l2g_1p7";
++			regulator-min-microvolt = <1700000>;
++			regulator-max-microvolt = <1700000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
+ 		vreg_l3g_0p91: ldo3 {
+ 			regulator-name = "vreg_l3g_0p91";
+ 			regulator-min-microvolt = <880000>;
+@@ -671,6 +683,7 @@ panel@0 {
+ 
+ 		vddio-supply = <&vreg_l12b_1p8>;
+ 		vci-supply = <&vreg_l13b_3p0>;
++		vddr-supply = <&vreg_l2g_1p7>;
+ 
+ 		pinctrl-0 = <&disp0_reset_n_active>, <&mdp_vsync>;
+ 		pinctrl-1 = <&disp0_reset_n_suspend>, <&mdp_vsync>;
+-- 
+2.43.0
+

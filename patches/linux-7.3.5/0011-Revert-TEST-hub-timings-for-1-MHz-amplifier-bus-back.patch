@@ -1,0 +1,41 @@
+From bcb9ebc99c3906b278a3cfb975a6a9ede5860998 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 21:52:50 +0000
+Subject: [PATCH 11/38] Revert "TEST: hub timings for 1 MHz, amplifier bus back
+ to 1 MHz"
+
+This reverts commit 60d0be9dd43b3666145be252272f919d4b0ed820.
+---
+ arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 2 +-
+ drivers/i2c/busses/i2c-qcom-geni.c                           | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index e40e50840..f8c34fc22 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -738,7 +738,7 @@ &i2c_master_hub_0 {
+ };
+ 
+ &i2c_hub_3 {
+-	clock-frequency = <1000000>;
++	clock-frequency = <400000>;
+ 	status = "okay";
+ 
+ 	// both cs35l45: Timeout waiting for OTP boot
+diff --git a/drivers/i2c/busses/i2c-qcom-geni.c b/drivers/i2c/busses/i2c-qcom-geni.c
+index dceaa2f7e..c4c6202ff 100644
+--- a/drivers/i2c/busses/i2c-qcom-geni.c
++++ b/drivers/i2c/busses/i2c-qcom-geni.c
+@@ -186,7 +186,7 @@ struct geni_i2c_clk_fld {
+ static const struct geni_i2c_clk_fld geni_i2c_clk_map_19p2mhz[] = {
+ 	{ I2C_MAX_STANDARD_MODE_FREQ, 7, 10, 12, 26 },
+ 	{ I2C_MAX_FAST_MODE_FREQ, 2,  5, 11, 22 },
+-	{ I2C_MAX_FAST_MODE_PLUS_FREQ, 1, 3,  9, 18 },
++	{ I2C_MAX_FAST_MODE_PLUS_FREQ, 1, 2,  8, 18 },
+ 	{}
+ };
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,3118 @@
+From da3d70575bec059a871074dc07d7caae6f5b123b Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 14:23:19 +0000
+Subject: [PATCH 01/38] pdx245 patches 0001 to 0013
+
+---
+ .../display/panel/samsung,s6e3fae.yaml        |  71 ++
+ .../input/touchscreen/lxs,sw82907.yaml        |  54 +
+ .../devicetree/bindings/vendor-prefixes.yaml  |   2 +
+ arch/arm64/boot/dts/qcom/Makefile             |   1 +
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 967 ++++++++++++++++++
+ arch/arm64/configs/sm8650.config              | 747 ++++++++++++++
+ drivers/clk/qcom/dispcc-sm8550.c              |   2 +-
+ drivers/gpu/drm/panel/Kconfig                 |  14 +
+ drivers/gpu/drm/panel/Makefile                |   1 +
+ drivers/gpu/drm/panel/panel-samsung-s6e3fae.c | 466 +++++++++
+ drivers/input/touchscreen/Kconfig             |  11 +
+ drivers/input/touchscreen/Makefile            |   1 +
+ drivers/input/touchscreen/sw82907.c           | 505 +++++++++
+ drivers/pci/controller/dwc/pcie-qcom.c        |  90 +-
+ 14 files changed, 2905 insertions(+), 27 deletions(-)
+ create mode 100644 Documentation/devicetree/bindings/display/panel/samsung,s6e3fae.yaml
+ create mode 100644 Documentation/devicetree/bindings/input/touchscreen/lxs,sw82907.yaml
+ create mode 100644 arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+ create mode 100644 arch/arm64/configs/sm8650.config
+ create mode 100644 drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
+ create mode 100644 drivers/input/touchscreen/sw82907.c
+
+diff --git a/Documentation/devicetree/bindings/display/panel/samsung,s6e3fae.yaml b/Documentation/devicetree/bindings/display/panel/samsung,s6e3fae.yaml
+new file mode 100644
+index 000000000..92f8629ab
+--- /dev/null
++++ b/Documentation/devicetree/bindings/display/panel/samsung,s6e3fae.yaml
+@@ -0,0 +1,71 @@
++# SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/display/panel/samsung,s6e3fae.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Samsung s6e3fae AMOLED DDIC
++
++description: The s6e3fae is an AMOLED display driver IC connected to its panel.
++
++maintainers:
++  - Igor Belwon <igor.belwon@mentallysanemainliners.org>
++
++allOf:
++  - $ref: panel-common.yaml#
++
++properties:
++  compatible:
++    items:
++      - enum:
++          # Samsung 6.41 inch, 1080x2340 pixels, 19.5:9 ratio
++          - samsung,s6e3fae-amb646fj01
++      - const: samsung,s6e3fae
++
++  reg:
++    maxItems: 1
++
++  vddio-supply:
++    description: VDD I/O regulator
++
++  vci-supply:
++    description: VCI regulator
++
++required:
++  - compatible
++  - reset-gpios
++  - vddio-supply
++  - vci-supply
++
++unevaluatedProperties: false
++
++examples:
++  - |
++    #include <dt-bindings/gpio/gpio.h>
++
++    dsi {
++        #address-cells = <1>;
++        #size-cells = <0>;
++
++        panel@0 {
++          compatible = "samsung,s6e3fae-amb646fj01", "samsung,s6e3fae";
++          reg = <0>;
++
++          reset-gpios = <&tlmm 133 GPIO_ACTIVE_LOW>;
++
++          vddio-supply = <&vreg_l12b_1p8>;
++          vci-supply = <&vreg_l13b_3p0>;
++
++          pinctrl-0 = <&disp0_reset_n_active>, <&mdp_vsync>;
++          pinctrl-1 = <&disp0_reset_n_suspend>, <&mdp_vsync>;
++          pinctrl-names = "default", "sleep";
++
++          port {
++            panel0_in: endpoint {
++              remote-endpoint = <&mdss_dsi0_out>;
++            };
++          };
++        };
++    };
++
++...
+diff --git a/Documentation/devicetree/bindings/input/touchscreen/lxs,sw82907.yaml b/Documentation/devicetree/bindings/input/touchscreen/lxs,sw82907.yaml
+new file mode 100644
+index 000000000..00528e274
+--- /dev/null
++++ b/Documentation/devicetree/bindings/input/touchscreen/lxs,sw82907.yaml
+@@ -0,0 +1,54 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/input/touchscreen/lxs,sw82907.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: LX Semicon SW82907 touchscreen controller
++
++maintainers:
++  - Igor Belwon <igor.belwon@mentallysanemainliners.org>
++
++allOf:
++  - $ref: touchscreen.yaml#
++
++properties:
++  compatible:
++    const: lxs,sw82907
++
++  reg:
++    maxItems: 1
++
++  interrupts:
++    maxItems: 1
++
++  reset-gpios:
++    maxItems: 1
++
++unevaluatedProperties: false
++
++required:
++  - compatible
++  - reg
++  - interrupts
++  - reset-gpios
++
++examples:
++  - |
++    #include <dt-bindings/interrupt-controller/irq.h>
++    i2c {
++        #address-cells = <1>;
++        #size-cells = <0>;
++
++        touchscreen@28 {
++          compatible = "lxs,sw82907";
++          reg = <0x28>;
++          interrupt-parent = <&tlmm>;
++          interrupts = <162 IRQ_TYPE_EDGE_FALLING>;
++
++          reset-gpios = <&tlmm 161 GPIO_ACTIVE_LOW>;
++
++          pinctrl-0 = <&ts_irq>, <&ts_reset>;
++          pinctrl-names = "default";
++        };
++    };
+diff --git a/Documentation/devicetree/bindings/vendor-prefixes.yaml b/Documentation/devicetree/bindings/vendor-prefixes.yaml
+index ba2002969..f5b7e3836 100644
+--- a/Documentation/devicetree/bindings/vendor-prefixes.yaml
++++ b/Documentation/devicetree/bindings/vendor-prefixes.yaml
+@@ -1019,6 +1019,8 @@ patternProperties:
+     description: Linux Automation GmbH
+   "^lxd,.*":
+     description: LXD Research & Display, LLC
++  "^lxs,.*":
++    description: LX Semicon Co., Ltd.
+   "^m5stack,.*":
+     description: M5Stack
+   "^macnica,.*":
+diff --git a/arch/arm64/boot/dts/qcom/Makefile b/arch/arm64/boot/dts/qcom/Makefile
+index 1c86e7e98..13a5369df 100644
+--- a/arch/arm64/boot/dts/qcom/Makefile
++++ b/arch/arm64/boot/dts/qcom/Makefile
+@@ -406,6 +406,7 @@ dtb-$(CONFIG_ARCH_QCOM)	+= sm8650-hdk-rear-camera-card.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= sm8650-hdk.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= sm8650-mtp.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= sm8650-qrd.dtb
++dtb-$(CONFIG_ARCH_QCOM)	+= sm8650-sony-xperia-asahi-pdx245.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= sm8750-mtp.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= sm8750-qrd.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= talos-evk.dtb
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+new file mode 100644
+index 000000000..ff767c790
+--- /dev/null
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -0,0 +1,967 @@
++// SPDX-License-Identifier: GPL-2.0 OR BSD-3-Clause
++/*
++ * Sony Xperia 1 VI (pdx245/XQ-EC54) device tree source
++ *
++ * Copyright (c) 2026, Igor Belwon <igor.belwon@mentallysanemainliners.org>
++ */
++
++/dts-v1/;
++
++#include <dt-bindings/leds/common.h>
++#include <dt-bindings/regulator/qcom,rpmh-regulator.h>
++#include <dt-bindings/sound/cs35l45.h>
++#include "sm8650.dtsi"
++#include "pm8010.dtsi"
++#include "pm8550.dtsi"
++#include "pm8550b.dtsi"
++#define PMK8550VE_SID 8
++#include "pm8550ve.dtsi"
++#include "pm8550vs.dtsi"
++#include "pmk8550.dtsi"
++#include "pmr735d_a.dtsi"
++
++/ {
++	model = "Sony Xperia 1 VI";
++	compatible = "sony,pdx245", "qcom,sm8650";
++
++	aliases {
++		i2c14 = &i2c_hub_3;
++		serial1 = &uart14;
++	};
++
++	gpio-keys {
++		compatible = "gpio-keys";
++		label = "gpio-keys";
++
++		pinctrl-0 = <&focus_n &snapshot_n &vol_down_n>;
++		pinctrl-names = "default";
++
++		key-camera-focus {
++			label = "Camera Focus";
++			linux,code = <KEY_CAMERA_FOCUS>;
++			gpios = <&pm8550b_gpios 8 GPIO_ACTIVE_LOW>;
++			debounce-interval = <15>;
++			linux,can-disable;
++			wakeup-source;
++		};
++
++		key-camera-snapshot {
++			label = "Camera Snapshot";
++			gpios = <&pm8550b_gpios 7 GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_CAMERA>;
++			debounce-interval = <15>;
++			linux,can-disable;
++			wakeup-source;
++		};
++
++		key-volume-down {
++			label = "Volume Down";
++			linux,code = <KEY_VOLUMEDOWN>;
++			gpios = <&pm8550_gpios 6 GPIO_ACTIVE_LOW>;
++			debounce-interval = <15>;
++			linux,can-disable;
++			wakeup-source;
++		};
++	};
++
++	pmic-glink {
++		compatible = "qcom,sm8650-pmic-glink",
++			     "qcom,sm8550-pmic-glink",
++			     "qcom,pmic-glink";
++		orientation-gpios = <&tlmm 29 GPIO_ACTIVE_HIGH>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		connector@0 {
++			compatible = "usb-c-connector";
++			reg = <0>;
++			power-role = "dual";
++			data-role = "dual";
++
++			ports {
++				#address-cells = <1>;
++				#size-cells = <0>;
++
++				port@0 {
++					reg = <0>;
++
++					pmic_glink_hs_in: endpoint {
++						remote-endpoint = <&usb_1_dwc3_hs>;
++					};
++				};
++
++				port@1 {
++					reg = <1>;
++
++					pmic_glink_ss_in: endpoint {
++						remote-endpoint = <&usb_dp_qmpphy_out>;
++					};
++				};
++			};
++		};
++	};
++
++	vph_pwr: vph-pwr-regulator {
++		compatible = "regulator-fixed";
++
++		regulator-name = "vph_pwr";
++		regulator-min-microvolt = <3700000>;
++		regulator-max-microvolt = <3700000>;
++
++		regulator-always-on;
++		regulator-boot-on;
++	};
++
++	wcn7850-pmu {
++		compatible = "qcom,wcn7850-pmu";
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&wlan_en>, <&bt_default>;
++
++		wlan-enable-gpios = <&tlmm 16 GPIO_ACTIVE_HIGH>;
++		bt-enable-gpios = <&tlmm 17 GPIO_ACTIVE_HIGH>;
++
++		vdd-supply = <&vreg_s4i_0p85>;
++		vddio-supply = <&vreg_l15b_1p8>;
++		vddio1p2-supply = <&vreg_l3c_1p2>;
++		vddaon-supply = <&vreg_s2c_0p8>;
++		vdddig-supply = <&vreg_s3c_0p9>;
++		vddrfa1p2-supply = <&vreg_s1c_1p2>;
++		vddrfa1p8-supply = <&vreg_s6c_1p8>;
++
++		clocks = <&rpmhcc RPMH_RF_CLK1>;
++
++		regulators {
++			vreg_pmu_rfa_cmn: ldo0 {
++				regulator-name = "vreg_pmu_rfa_cmn";
++			};
++
++			vreg_pmu_aon_0p59: ldo1 {
++				regulator-name = "vreg_pmu_aon_0p59";
++			};
++
++			vreg_pmu_wlcx_0p8: ldo2 {
++				regulator-name = "vreg_pmu_wlcx_0p8";
++			};
++
++			vreg_pmu_wlmx_0p85: ldo3 {
++				regulator-name = "vreg_pmu_wlmx_0p85";
++			};
++
++			vreg_pmu_btcmx_0p85: ldo4 {
++				regulator-name = "vreg_pmu_btcmx_0p85";
++			};
++
++			vreg_pmu_rfa_0p8: ldo5 {
++				regulator-name = "vreg_pmu_rfa_0p8";
++			};
++
++			vreg_pmu_rfa_1p2: ldo6 {
++				regulator-name = "vreg_pmu_rfa_1p2";
++			};
++
++			vreg_pmu_rfa_1p8: ldo7 {
++				regulator-name = "vreg_pmu_rfa_1p8";
++			};
++
++			vreg_pmu_pcie_0p9: ldo8 {
++				regulator-name = "vreg_pmu_pcie_0p9";
++			};
++
++			vreg_pmu_pcie_1p8: ldo9 {
++				regulator-name = "vreg_pmu_pcie_1p8";
++			};
++		};
++	};
++
++	reserved-memory {
++		/* We need to keep this in for our previous bootloader. */
++		splashmem: splash_region {
++			reg = <0x00 0xd5100000 0x00 0x2b00000>;
++			no-map;
++		};
++	};
++};
++
++&apps_rsc {
++	regulators-0 {
++		compatible = "qcom,pm8550-rpmh-regulators";
++
++		vdd-bob1-supply = <&vph_pwr>;
++		vdd-bob2-supply = <&vph_pwr>;
++		vdd-l2-l13-l14-supply = <&vreg_bob1>;
++		vdd-l3-supply = <&vreg_s1c_1p2>;
++		vdd-l5-l16-supply = <&vreg_bob1>;
++		vdd-l6-l7-supply = <&vreg_bob1>;
++		vdd-l8-l9-supply = <&vreg_bob1>;
++		vdd-l11-supply = <&vreg_s1c_1p2>;
++		vdd-l12-supply = <&vreg_s6c_1p8>;
++		vdd-l15-supply = <&vreg_s6c_1p8>;
++		vdd-l17-supply = <&vreg_bob2>;
++
++		qcom,pmic-id = "b";
++
++		vreg_bob1: bob1 {
++			regulator-name = "vreg_bob1";
++			regulator-min-microvolt = <3400000>;
++			regulator-max-microvolt = <3960000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_bob2: bob2 {
++			regulator-name = "vreg_bob2";
++			regulator-min-microvolt = <2704000>;
++			regulator-max-microvolt = <3008000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		pm8550_l1: ldo1 {
++			regulator-name = "pm8550_l1";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		pm8550_l2: ldo2 {
++			regulator-name = "pm8550_l2";
++			regulator-min-microvolt = <3008000>;
++			regulator-max-microvolt = <3008000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l5b_3p1: ldo5 {
++			regulator-name = "vreg_l5b_3p1";
++			regulator-min-microvolt = <3104000>;
++			regulator-max-microvolt = <3104000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l6b_1p8: ldo6 {
++			regulator-name = "vreg_l6b_1p8";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <3008000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l7b_1p8: ldo7 {
++			regulator-name = "vreg_l7b_1p8";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <3008000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l8b_1p8: ldo8 {
++			regulator-name = "vreg_l8b_1p8";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <3008000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l9b_3p0: ldo9 {
++			regulator-name = "pm8550_l9";
++			regulator-min-microvolt = <2960000>;
++			regulator-max-microvolt = <3008000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l12b_1p8: ldo12 {
++			regulator-name = "vreg_l12b_1p8";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l13b_3p0: ldo13 {
++			regulator-name = "vreg_l13b_3p0";
++			regulator-min-microvolt = <3000000>;
++			regulator-max-microvolt = <3000000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l14b_3p3: ldo14 {
++			regulator-name = "vreg_l14b_3p3";
++			regulator-min-microvolt = <3008000>;
++			regulator-max-microvolt = <3008000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l15b_1p8: ldo15 {
++			regulator-name = "vreg_l15b_1p8";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l16b_2p8: ldo16 {
++			regulator-name = "vreg_l16b_2p8";
++			regulator-min-microvolt = <2800000>;
++			regulator-max-microvolt = <2800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l17b_2p5: ldo17 {
++			regulator-name = "vreg_l17b_2p5";
++			regulator-min-microvolt = <2504000>;
++			regulator-max-microvolt = <2504000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++	};
++
++	regulators-1 {
++		compatible = "qcom,pm8550vs-rpmh-regulators";
++
++		vdd-l1-supply = <&vreg_s1c_1p2>;
++		vdd-l2-supply = <&vreg_s1c_1p2>;
++		vdd-l3-supply = <&vreg_s1c_1p2>;
++		vdd-s1-supply = <&vph_pwr>;
++		vdd-s2-supply = <&vph_pwr>;
++		vdd-s3-supply = <&vph_pwr>;
++		vdd-s4-supply = <&vph_pwr>;
++		vdd-s5-supply = <&vph_pwr>;
++		vdd-s6-supply = <&vph_pwr>;
++
++		qcom,pmic-id = "c";
++
++		vreg_s1c_1p2: smps1 {
++			regulator-name = "vreg_s1c_1p2";
++			regulator-min-microvolt = <1256000>;
++			regulator-max-microvolt = <1348000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_s2c_0p8: smps2 {
++			regulator-name = "vreg_s2c_0p8";
++			regulator-min-microvolt = <852000>;
++			regulator-max-microvolt = <1036000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_s3c_0p9: smps3 {
++			regulator-name = "vreg_s3c_0p9";
++			regulator-min-microvolt = <976000>;
++			regulator-max-microvolt = <1064000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_s4c_1p2: smps4 {
++			regulator-name = "vreg_s4c_1p2";
++			regulator-min-microvolt = <1200000>;
++			regulator-max-microvolt = <1280000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_s5c_0p7: smps5 {
++			regulator-name = "vreg_s5c_0p7";
++			regulator-min-microvolt = <300000>;
++			regulator-max-microvolt = <900000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_s6c_1p8: smps6 {
++			regulator-name = "vreg_s6c_1p8";
++			regulator-min-microvolt = <1856000>;
++			regulator-max-microvolt = <2000000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l1c_1p2: ldo1 {
++			regulator-name = "vreg_l1c_1p2";
++			regulator-min-microvolt = <1200000>;
++			regulator-max-microvolt = <1200000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l3c_1p2: ldo3 {
++			regulator-name = "vreg_l3c_1p2";
++			regulator-min-microvolt = <1200000>;
++			regulator-max-microvolt = <1200000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++	};
++
++	regulators-2 {
++		compatible = "qcom,pm8550vs-rpmh-regulators";
++
++		vdd-l1-supply = <&vreg_s3c_0p9>;
++
++		qcom,pmic-id = "d";
++
++		vreg_l1d_0p88: ldo1 {
++			regulator-name = "vreg_l1d_0p88";
++			regulator-min-microvolt = <880000>;
++			regulator-max-microvolt = <920000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++	};
++
++	regulators-3 {
++		compatible = "qcom,pm8550vs-rpmh-regulators";
++
++		vdd-l3-supply = <&vreg_s3c_0p9>;
++
++		qcom,pmic-id = "e";
++
++		vreg_l3e_0p9: ldo3 {
++			regulator-name = "vreg_l3e_0p9";
++			regulator-min-microvolt = <880000>;
++			regulator-max-microvolt = <920000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++	};
++
++	regulators-4 {
++		compatible = "qcom,pm8550vs-rpmh-regulators";
++
++		vdd-l1-supply = <&vreg_s3c_0p9>;
++		vdd-l3-supply = <&vreg_s3c_0p9>;
++
++		qcom,pmic-id = "g";
++
++		vreg_l1g_0p91: ldo1 {
++			regulator-name = "vreg_l1g_0p91";
++			regulator-min-microvolt = <912000>;
++			regulator-max-microvolt = <920000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l3g_0p91: ldo3 {
++			regulator-name = "vreg_l3g_0p91";
++			regulator-min-microvolt = <880000>;
++			regulator-max-microvolt = <912000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++	};
++
++	regulators-5 {
++		compatible = "qcom,pm8550ve-rpmh-regulators";
++
++		vdd-l1-supply = <&vreg_s3c_0p9>;
++		vdd-l2-supply = <&vreg_s3c_0p9>;
++		vdd-l3-supply = <&vreg_s1c_1p2>;
++		vdd-s4-supply = <&vph_pwr>;
++
++		qcom,pmic-id = "i";
++
++		vreg_s4i_0p85: smps4 {
++			regulator-name = "vreg_s4i_0p85";
++			regulator-min-microvolt = <852000>;
++			regulator-max-microvolt = <1004000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l1i_0p88: ldo1 {
++			regulator-name = "vreg_l1i_0p88";
++			regulator-min-microvolt = <880000>;
++			regulator-max-microvolt = <912000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l2i_0p88: ldo2 {
++			regulator-name = "vreg_l2i_0p88";
++			regulator-min-microvolt = <880000>;
++			regulator-max-microvolt = <912000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l3i_1p2: ldo3 {
++			regulator-name = "vreg_l3i_0p91";
++			regulator-min-microvolt = <1200000>;
++			regulator-max-microvolt = <1200000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++	};
++
++	/* m, n fail to register */
++};
++
++&i2c4  {
++	status = "okay";
++	clock-frequency = <400000>;
++
++	touchscreen@28 {
++		compatible = "lxs,sw82907";
++		reg = <0x28>;
++		interrupt-parent = <&tlmm>;
++		interrupts = <162 IRQ_TYPE_EDGE_FALLING>;
++
++		reset-gpios = <&tlmm 161 GPIO_ACTIVE_LOW>;
++
++		pinctrl-0 = <&ts_irq>, <&ts_reset>;
++		pinctrl-names = "default";
++	};
++};
++
++&mdss {
++	status = "okay";
++};
++
++&mdss_dsi0 {
++	vdda-supply = <&vreg_l3i_1p2>;
++
++	status = "okay";
++
++	panel@0 {
++		compatible = "samsung,s6e3fae-amb646fj01", "samsung,s6e3fae";
++		reg = <0>;
++
++		reset-gpios = <&tlmm 133 GPIO_ACTIVE_LOW>;
++
++		vddio-supply = <&vreg_l12b_1p8>;
++		vci-supply = <&vreg_l13b_3p0>;
++
++		pinctrl-0 = <&disp0_reset_n_active>, <&mdp_vsync>;
++		pinctrl-1 = <&disp0_reset_n_suspend>, <&mdp_vsync>;
++		pinctrl-names = "default", "sleep";
++
++		port {
++			panel0_in: endpoint {
++				remote-endpoint = <&mdss_dsi0_out>;
++			};
++		};
++	};
++};
++
++&mdss_dsi0_out {
++	remote-endpoint = <&panel0_in>;
++	data-lanes = <0 1 2 3>;
++};
++
++&mdss_dsi0_phy {
++	vdds-supply = <&vreg_l1i_0p88>;
++
++	status = "okay";
++};
++
++&mdss_dp0 {
++	status = "okay";
++};
++
++&gpu {
++	status = "okay";
++};
++
++&gpu_zap_shader {
++	firmware-name = "qcom/sm8650/sony/asahi/gen70900_zap.mbn";
++};
++
++&gpi_dma1 {
++	status = "okay";
++};
++
++&pcie0 {
++	wake-gpios = <&tlmm 96 GPIO_ACTIVE_HIGH>;
++	perst-gpios = <&tlmm 94 GPIO_ACTIVE_LOW>;
++
++	pinctrl-0 = <&pcie0_default_state>;
++	pinctrl-names = "default";
++
++	status = "okay";
++};
++
++&pcieport0 {
++	wifi@0 {
++		compatible = "pci17cb,1107";
++		reg = <0x10000 0x0 0x0 0x0 0x0>;
++
++		vddrfacmn-supply = <&vreg_pmu_rfa_cmn>;
++		vddaon-supply = <&vreg_pmu_aon_0p59>;
++		vddwlcx-supply = <&vreg_pmu_wlcx_0p8>;
++		vddwlmx-supply = <&vreg_pmu_wlmx_0p85>;
++		vddrfa0p8-supply = <&vreg_pmu_rfa_0p8>;
++		vddrfa1p2-supply = <&vreg_pmu_rfa_1p2>;
++		vddrfa1p8-supply = <&vreg_pmu_rfa_1p8>;
++		vddpcie0p9-supply = <&vreg_pmu_pcie_0p9>;
++		vddpcie1p8-supply = <&vreg_pmu_pcie_1p8>;
++	};
++};
++
++&pcie0_phy {
++	vdda-phy-supply = <&vreg_l1i_0p88>;
++	vdda-pll-supply = <&vreg_l3i_1p2>;
++
++	status = "okay";
++};
++
++&pon_pwrkey {
++	status = "okay";
++};
++
++&pon_resin {
++	linux,code = <KEY_VOLUMEUP>;
++
++	status = "okay";
++};
++
++&pm8550_flash {
++	status = "okay";
++
++	led-0 {
++		function = LED_FUNCTION_FLASH;
++		color = <LED_COLOR_ID_WHITE>;
++		led-sources = <1>, <4>;
++		led-max-microamp = <500000>;
++		flash-max-microamp = <1000000>;
++		flash-max-timeout-us = <1280000>;
++		function-enumerator = <0>;
++	};
++};
++
++&pm8550_gpios {
++	vol_down_n: volume-down-n-state {
++		pins = "gpio6";
++		function = "normal";
++		power-source = <1>;
++		bias-pull-up;
++		input-enable;
++	};
++
++	sdc2_card_det_n: sd-card-det-n-state {
++		pins = "gpio12";
++		function = "normal";
++		power-source = <1>;
++		bias-pull-down;
++		output-disable;
++		input-enable;
++	};
++};
++
++&pm8550b_eusb2_repeater {
++	qcom,tune-usb2-disc-thres = /bits/ 8 <0x6>;
++	qcom,tune-usb2-amplitude = /bits/ 8 <0xf>;
++	qcom,tune-usb2-preem = /bits/ 8 <0x7>;
++	vdd18-supply = <&vreg_l15b_1p8>;
++	vdd3-supply = <&vreg_l5b_3p1>;
++};
++
++&pm8550b_gpios {
++	snapshot_n: snapshot-n-state {
++		pins = "gpio7";
++		function = "normal";
++		power-source = <1>;
++		bias-pull-up;
++		input-enable;
++	};
++
++	focus_n: focus-n-state {
++		pins = "gpio8";
++		function = "normal";
++		power-source = <1>;
++		bias-pull-up;
++		input-enable;
++	};
++};
++
++&pm8550vs_c {
++	status = "okay";
++};
++
++&pm8550vs_d {
++	status = "okay";
++};
++
++&pm8550vs_e {
++	status = "okay";
++};
++
++&pm8550vs_g {
++	status = "okay";
++};
++
++&qup_i2c3_data_clk {
++	bias-pull-up = <2200>;
++};
++
++&qupv3_id_0 {
++	status = "okay";
++};
++
++&qupv3_id_1 {
++	status = "okay";
++};
++
++&i2c_master_hub_0 {
++	status = "okay";
++};
++
++&i2c_hub_3 {
++	clock-frequency = <1000000>;
++	status = "okay";
++
++	// both cs35l45: Timeout waiting for OTP boot
++	cs35l41_l: speaker-amp@30 {
++		compatible = "cirrus,cs35l45";
++		reg = <0x30>;
++		interrupts-extended = <&tlmm 182 IRQ_TYPE_LEVEL_LOW>;
++		reset-gpios = <&tlmm 183 GPIO_ACTIVE_HIGH>;
++		cirrus,asp-sdout-hiz-ctrl = <(CS35L45_ASP_TX_HIZ_UNUSED | CS35L45_ASP_TX_HIZ_DISABLED)>;
++		#sound-dai-cells = <1>;
++
++		status = "fail";
++
++		cirrus,gpio-ctrl2 {
++			gpio-ctrl = <0x2>;
++		};
++	};
++
++	cs35l41_r: speaker-amp@31 {
++		compatible = "cirrus,cs35l45";
++		reg = <0x31>;
++		interrupts-extended = <&tlmm 182 IRQ_TYPE_LEVEL_LOW>;
++		reset-gpios = <&tlmm 183 GPIO_ACTIVE_HIGH>;
++		cirrus,asp-sdout-hiz-ctrl = <(CS35L45_ASP_TX_HIZ_UNUSED | CS35L45_ASP_TX_HIZ_DISABLED)>;
++		#sound-dai-cells = <1>;
++
++		status = "fail";
++
++		cirrus,gpio-ctrl2 {
++			gpio-ctrl = <0x2>;
++		};
++	};
++};
++
++&ipa {
++	qcom,gsi-loader = "self";
++	memory-region = <&ipa_fw_mem>;
++	firmware-name = "qcom/sm8650/sony/asahi/ipa_fws.mbn";
++	status = "okay";
++};
++
++&remoteproc_adsp {
++	firmware-name = "qcom/sm8650/sony/asahi/adsp.mbn",
++			"qcom/sm8650/sony/asahi/adsp_dtb.mbn";
++
++	status = "okay";
++};
++
++&remoteproc_cdsp {
++	firmware-name = "qcom/sm8650/sony/asahi/cdsp.mbn",
++			"qcom/sm8650/sony/asahi/cdsp_dtb.mbn";
++
++	status = "okay";
++};
++
++&remoteproc_mpss {
++	firmware-name = "qcom/sm8650/sony/asahi/modem.mbn",
++			"qcom/sm8650/sony/asahi/modem_dtb.mbn";
++
++	// spam: Handover signaled, but it already happened
++	// fatal error received: mmoc_c.c:3235:=MMOC= MMOC sanity expired, trans_state 6 err_code 3151
++	status = "okay";
++};
++
++&sdhc_2 {
++	cd-gpios = <&pm8550_gpios 12 GPIO_ACTIVE_HIGH>;
++	pinctrl-0 = <&sdc2_default &sdc2_card_det_n>;
++	pinctrl-1 = <&sdc2_sleep &sdc2_card_det_n>;
++	pinctrl-names = "default", "sleep";
++	vmmc-supply = <&vreg_l9b_3p0>;
++	vqmmc-supply = <&vreg_l8b_1p8>;
++	no-sdio;
++	no-mmc;
++	status = "okay";
++};
++
++&sleep_clk {
++	clock-frequency = <32764>;
++};
++
++&tlmm {
++	/* Reserved I/Os for NFC */
++	gpio-reserved-ranges = <32 8>, <60 4>, <74 1>; // maybe 32 -> 36 and 8 ->4?
++
++	disp0_reset_n_active: disp0-reset-n-active-state {
++		mux {
++			pins = "gpio133";
++			function = "gpio";
++		};
++
++		config {
++			pins = "gpio133";
++			drive-strength = <2>;
++			bias-disable;
++		};
++	};
++
++	disp0_reset_n_suspend: disp0-reset-n-suspend-state {
++		mux {
++			pins = "gpio133";
++			function = "gpio";
++		};
++
++		config {
++			pins = "gpio133";
++			drive-strength = <2>;
++			bias-disable;
++		};
++	};
++
++	mdp_vsync: mdp-vsync-state {
++		pins = "gpio86";
++		function = "mdp_vsync";
++		drive-strength = <2>;
++		bias-pull-down;
++	};
++
++	bt_default: bt-default-state {
++		bt-en-pins {
++			pins = "gpio17";
++			function = "gpio";
++			drive-strength = <16>;
++			bias-disable;
++		};
++
++		sw-ctrl-pins {
++			pins = "gpio18";
++			function = "gpio";
++			bias-pull-down;
++		};
++	};
++
++	wlan_en: wlan-en-state {
++		pins = "gpio16";
++		function = "gpio";
++		drive-strength = <8>;
++		bias-pull-down;
++	};
++
++	ts_reset: ts-reset-default-state {
++		pins = "gpio161";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++		output-low;
++	};
++
++	ts_irq: ts-int-default-state {
++		pins = "gpio162";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++		input-enable;
++	};
++};
++
++&uart14 {
++	status = "okay";
++
++	bluetooth {
++		compatible = "qcom,wcn7850-bt";
++
++		vddrfacmn-supply = <&vreg_pmu_rfa_cmn>;
++		vddaon-supply = <&vreg_pmu_aon_0p59>;
++		vddwlcx-supply = <&vreg_pmu_wlcx_0p8>;
++		vddwlmx-supply = <&vreg_pmu_wlmx_0p85>;
++		vddrfa0p8-supply = <&vreg_pmu_rfa_0p8>;
++		vddrfa1p2-supply = <&vreg_pmu_rfa_1p2>;
++		vddrfa1p8-supply = <&vreg_pmu_rfa_1p8>;
++
++		max-speed = <3200000>;
++	};
++};
++
++&ufs_mem_hc {
++	reset-gpios = <&tlmm 210 GPIO_ACTIVE_LOW>;
++
++	vcc-supply = <&vreg_l17b_2p5>;
++	vcc-max-microamp = <1300000>;
++	vccq-supply = <&vreg_l1c_1p2>;
++	vccq-max-microamp = <1200000>;
++
++	status = "okay";
++};
++
++&ufs_mem_phy {
++	vdda-phy-supply = <&vreg_l1d_0p88>;
++	vdda-pll-supply = <&vreg_l3i_1p2>;
++
++	status = "okay";
++};
++
++&usb_1 {
++	dr_mode = "otg";
++	usb-role-switch;
++
++	status = "okay";
++};
++
++&usb_1_dwc3_hs {
++	remote-endpoint = <&pmic_glink_hs_in>;
++};
++
++&usb_1_hsphy {
++	vdd-supply = <&vreg_l1i_0p88>;
++	vdda12-supply = <&vreg_l3i_1p2>;
++
++	phys = <&pm8550b_eusb2_repeater>;
++
++	status = "okay";
++};
++
++&usb_dp_qmpphy {
++	vdda-phy-supply = <&vreg_l3i_1p2>;
++	vdda-pll-supply = <&vreg_l3g_0p91>;
++
++	status = "okay";
++};
++
++&usb_dp_qmpphy_out {
++	remote-endpoint = <&pmic_glink_ss_in>;
++};
++
++&xo_board {
++	clock-frequency = <76800000>;
++};
+diff --git a/arch/arm64/configs/sm8650.config b/arch/arm64/configs/sm8650.config
+new file mode 100644
+index 000000000..f028c0973
+--- /dev/null
++++ b/arch/arm64/configs/sm8650.config
+@@ -0,0 +1,747 @@
++# Qualcomm Snapdragon SM8650 config fragment
++CONFIG_LOCALVERSION="-sm8650"
++# CONFIG_LOCALVERSION_AUTO is not set
++
++CONFIG_CMDLINE="console=tty0 clk_ignore_unused pd_ignore_unused fw_devlink=permissive"
++CONFIG_CMDLINE_FORCE=y
++
++# Common for SM8650 devices
++CONFIG_PHY_QCOM_I2C_EUSB2_REPEATER=y
++
++# SOC
++CONFIG_NR_CPUS=8
++CONFIG_SCHED_CLUSTER=y
++CONFIG_SCSI_UFS_QCOM=y
++CONFIG_QCOM_LLCC=y
++CONFIG_QCOM_OCMEM=y
++CONFIG_QCOM_RMTFS_MEM=y
++CONFIG_QCOM_SOCINFO=y
++CONFIG_QCOM_APR=y
++CONFIG_POWER_RESET_QCOM_PON=y
++CONFIG_QCOM_SPMI_TEMP_ALARM=y
++CONFIG_QCOM_SPMI_ADC_TM5=y
++CONFIG_QCOM_GPI_DMA=y
++
++# SM8650 SOC
++CONFIG_INTERCONNECT_QCOM_OSM_L3=y
++CONFIG_INTERCONNECT_QCOM_SM8650=y
++CONFIG_PINCTRL_LPASS_LPI=y
++CONFIG_PINCTRL_SM8650=y
++CONFIG_PINCTRL_SM8650_LPASS_LPI=y
++CONFIG_SM_CAMCC_8650=y
++CONFIG_SM_DISPCC_8650=y
++CONFIG_SM_GCC_8650=y
++CONFIG_SM_GPUCC_8650=y
++CONFIG_SM_VIDEOCC_8650=y
++
++# Sound
++CONFIG_SOUNDWIRE=y
++CONFIG_SOUNDWIRE_QCOM=y
++CONFIG_SND_SOC_CS35L41_I2C=y
++CONFIG_SND_SOC_WCD938X_SDW=y
++CONFIG_SND_SOC_LPASS_RX_MACRO=y
++CONFIG_SND_SOC_LPASS_TX_MACRO=y
++CONFIG_SND_SOC_LPASS_VA_MACRO=y
++CONFIG_SND_SOC_SC8280XP=y
++CONFIG_SND_SOC_QCOM=y
++
++# Remoteproc
++CONFIG_SLIMBUS=y
++CONFIG_SLIM_QCOM_CTRL=y
++CONFIG_SLIM_QCOM_NGD_CTRL=y
++CONFIG_REMOTEPROC_CDEV=y
++
++# Graphics
++CONFIG_DRM=y
++CONFIG_DRM_DISPLAY_HELPER=y
++CONFIG_DRM_MSM=y
++CONFIG_BACKLIGHT_CLASS_DEVICE=y
++CONFIG_DRM_SIMPLEDRM=y
++
++# Power management
++CONFIG_PM_AUTOSLEEP=y
++CONFIG_PM_WAKELOCKS=y
++
++# Misc useful things
++CONFIG_SCSI_SCAN_ASYNC=y
++
++# Needed for mounting userdata on android
++CONFIG_QFMT_V2=y
++CONFIG_PSTORE=y
++CONFIG_PSTORE_CONSOLE=y
++CONFIG_PSTORE_RAM=y
++
++# HID/Input
++CONFIG_HID_GENERIC=m
++CONFIG_UHID=m
++CONFIG_USB_HID=m
++CONFIG_INPUT_EVDEV=y
++CONFIG_BT_HIDP=m
++CONFIG_INPUT_JOYDEV=m
++
++# USB
++CONFIG_USB=y
++CONFIG_USB_CONFIGFS=y
++CONFIG_USB_CONFIGFS_F_HID=y
++CONFIG_USB_ETH_RNDIS=y
++
++# GENI
++CONFIG_I2C_QCOM_GENI=y
++
++CONFIG_LEDS_TRIGGER_ONESHOT=y
++CONFIG_LEDS_TRIGGER_BACKLIGHT=y
++CONFIG_LEDS_TRIGGER_ACTIVITY=y
++
++CONFIG_RPMSG_CHAR=y
++CONFIG_RPMSG_QCOM_GLINK_SMEM=y
++# Always load RFCOMM and BNEP as modules so they initialize properly
++CONFIG_BT_RFCOMM=m
++CONFIG_BT_RFCOMM_TTY=y
++CONFIG_BT_BNEP=m
++CONFIG_BT_BNEP_MC_FILTER=y
++CONFIG_BT_BNEP_PROTO_FILTER=y
++CONFIG_BT_HS=y
++CONFIG_BT_LE=y
++CONFIG_HID_BATTERY_STRENGTH=y
++CONFIG_HIDRAW=y
++CONFIG_QCOM_FASTRPC=m
++CONFIG_QCOM_PMIC_GLINK=y
++CONFIG_QCOM_SPMI_ADC5=y
++CONFIG_PHY_QCOM_PCIE2=y
++CONFIG_PHY_QCOM_QMP=y
++CONFIG_PHY_QCOM_QMP_COMBO=y
++CONFIG_PHY_QCOM_QMP_UFS=y
++CONFIG_PHY_QCOM_QMP_USB=y
++CONFIG_PHY_QCOM_QMP_PCIE=y
++CONFIG_PHY_QCOM_QMP_PCIE_8996=y
++CONFIG_PHY_QCOM_QUSB2=y
++CONFIG_PHY_QCOM_USB_HS_28NM=y
++CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y
++CONFIG_PHY_QCOM_USB_HS=y
++CONFIG_PHY_QCOM_SNPS_EUSB2=y
++CONFIG_PHY_QCOM_EUSB2_REPEATER=y
++CONFIG_PHY_QCOM_USB_HSIC=y
++CONFIG_PHY_QCOM_USB_SS=y
++CONFIG_LEDS_CLASS_FLASH=y
++CONFIG_TCP_CONG_ADVANCED=y
++CONFIG_TCP_CONG_WESTWOOD=y
++CONFIG_DEFAULT_WESTWOOD=y
++CONFIG_BLK_DEV_RAM=y
++CONFIG_BLK_DEV_RAM_SIZE=8192
++CONFIG_F2FS_FS=y
++CONFIG_NLS_UTF8=y
++CONFIG_NLS_DEFAULT="utf8"
++CONFIG_FAT_DEFAULT_UTF8=y
++CONFIG_CPU_FREQ_GOV_POWERSAVE=y
++CONFIG_SYN_COOKIES=y
++CONFIG_UEVENT_HELPER=y
++CONFIG_INPUT_UINPUT=m
++CONFIG_PSTORE_PMSG=y
++CONFIG_TYPEC=y
++CONFIG_TYPEC_TCPM=y
++CONFIG_TYPEC_QCOM_PMIC=y
++CONFIG_TYPEC_UCSI=y
++CONFIG_UCSI_PMIC_GLINK=y
++CONFIG_TYPEC_MUX_FSA4480=y
++CONFIG_TYPEC_MUX_GPIO_SBU=y
++CONFIG_TYPEC_MUX_NB7VPQ904M=y
++CONFIG_TYPEC_DP_ALTMODE=y
++CONFIG_U_SERIAL_CONSOLE=y
++CONFIG_USB_ANNOUNCE_NEW_DEVICES=y
++
++# Anbox
++CONFIG_BRIDGE_NETFILTER=y
++CONFIG_CHECKPOINT_RESTORE=y
++CONFIG_PACKET_DIAG=y
++CONFIG_UNIX_DIAG=y
++CONFIG_NETLINK_DIAG=m
++CONFIG_NETFILTER_XT_MATCH_COMMENT=m
++CONFIG_ANDROID=y
++CONFIG_ANDROID_BINDER_IPC=y
++CONFIG_SQUASHFS_XATTR=y
++CONFIG_SQUASHFS_LZ4=y
++CONFIG_SQUASHFS_LZO=y
++CONFIG_SQUASHFS_XZ=y
++
++# Waydroid
++CONFIG_PSI=y
++
++# WLAN debugging
++CONFIG_ATH10K_DEBUG=y
++CONFIG_ATH10K_DEBUGFS=y
++CONFIG_ATH10K_SPECTRAL=y
++
++CONFIG_NET_SCH_HTB=y
++CONFIG_NET_SCH_PRIO=y
++CONFIG_NET_SCH_MULTIQ=y
++
++# Debugging stuff
++CONFIG_STACKTRACE=y
++
++#pmOS Related
++CONFIG_VT=y
++CONFIG_CRYPTO_XTS=y
++CONFIG_TMPFS_XATTR=y
++CONFIG_DM_CRYPT=y
++CONFIG_BINFMT_MISC=m
++
++CONFIG_NF_TABLES=m
++CONFIG_NF_TABLES_INET=y
++CONFIG_NFT_CT=m
++CONFIG_NFT_COUNTER=m
++CONFIG_NFT_LOG=m
++CONFIG_NFT_LIMIT=m
++CONFIG_NFT_MASQ=m
++CONFIG_NFT_NAT=m
++CONFIG_NFT_REJECT=m
++CONFIG_NF_TABLES_IPV4=y
++CONFIG_NF_TABLES_IPV6=y
++
++CONFIG_WIREGUARD=m
++CONFIG_DRM_GUD=m
++
++# pmos containers kconfig
++CONFIG_CGROUP_FREEZER=y
++CONFIG_NETFILTER_XT_MATCH_IPVS=m
++CONFIG_NETFILTER_XT_MARK=m
++CONFIG_DUMMY=m
++CONFIG_BLK_DEV_THROTTLING=y
++CONFIG_NET_CLS_CGROUP=m
++CONFIG_RT_GROUP_SCHED=y
++CONFIG_IP_NF_TARGET_REDIRECT=m
++CONFIG_IP_VS=m
++CONFIG_IP_VS_NFCT=y
++CONFIG_IP_VS_PROTO_TCP=y
++CONFIG_IP_VS_PROTO_UDP=y
++CONFIG_IP_VS_RR=y
++CONFIG_EXT4_FS_SECURITY=y
++CONFIG_CFS_BANDWIDTH=y
++CONFIG_DM_THIN_PROVISIONING=y
++CONFIG_VXLAN=m
++CONFIG_CGROUP_NET_PRIO=y
++CONFIG_IPVLAN=m
++
++# pmOS ZRAM kconfig
++CONFIG_ZSMALLOC=m
++CONFIG_ZSMALLOC_STAT=y
++CONFIG_ZRAM=m
++CONFIG_ZRAM_MEMORY_TRACKING=y
++CONFIG_CRYPTO_LZ4=m
++CONFIG_LZ4_COMPRESS=m
++CONFIG_CRYPTO_LZO=m
++CONFIG_CRYPTO_ZSTD=m
++
++# pmOS iwd kconfig
++CONFIG_CRYPTO_USER_API_HASH=m
++CONFIG_CRYPTO_USER_API_SKCIPHER=m
++CONFIG_KEY_DH_OPERATIONS=y
++CONFIG_CRYPTO_KPP=y
++CONFIG_PKCS8_PRIVATE_KEY_PARSER=y
++
++# LEDs
++CONFIG_NEW_LEDS=y
++CONFIG_LEDS_CLASS=y
++CONFIG_LEDS_QCOM_FLASH=y
++
++#Sony PlayStation controllers
++CONFIG_HID_SONY=m
++CONFIG_SONY_FF=y
++
++# Disable all unrelated stuffs afaik
++CONFIG_ACPI=n
++CONFIG_VIRTUALIZATION=n
++CONFIG_PSTORE_DEFLATE_COMPRESS=n
++CONFIG_HIBERNATION=n
++CONFIG_FW_LOADER_USER_HELPER=n
++CONFIG_FW_LOADER_USER_HELPER_FALLBACK=n
++CONFIG_BLK_DEV_NVME=n
++CONFIG_ATA=n
++CONFIG_MTD=n
++CONFIG_SRAM=n
++CONFIG_MEGARAID_SAS=n
++CONFIG_EEPROM_AT25=n
++CONFIG_SCSI_MPT3SAS=n
++CONFIG_BLK_DEV_MD=n
++CONFIG_DM_MIRROR=n
++CONFIG_DM_ZERO=n
++CONFIG_EXT2_FS=n
++CONFIG_EXT3_FS=n
++CONFIG_BTRFS_FS=n
++CONFIG_USB_DWC2=n
++CONFIG_USB_CHIPIDEA=n
++CONFIG_USB_MUSB_HDRC=n
++CONFIG_USB_ISP1760=n
++CONFIG_USB_HSIC_USB3503=n
++CONFIG_USB_NET_PLUSB=n
++CONFIG_TYPEC_FUSB302=n
++CONFIG_EXTCON_PTN5150=n
++CONFIG_REALTEK_PHY=n
++CONFIG_NET_VENDOR_NI=n
++CONFIG_NET_9P=n
++CONFIG_CAN=n
++CONFIG_BNX2X=n
++CONFIG_MACB=n
++CONFIG_IGB=n
++CONFIG_IGBVF=n
++CONFIG_SMC91X=n
++CONFIG_MLX4_EN=n
++CONFIG_MLX5_CORE=n
++CONFIG_STMMAC_ETH=n
++CONFIG_ATL1C=n
++CONFIG_BRCMFMAC=n
++CONFIG_WL18XX=n
++CONFIG_WLCORE=n
++CONFIG_ATH10K_PCI=n
++CONFIG_NET_SCH_CBS=n
++CONFIG_NET_SCH_ETF=n
++CONFIG_NET_SCH_TAPRIO=n
++CONFIG_NET_SCH_MQPRIO=n
++CONFIG_NET_CLS_BASIC=n
++CONFIG_NET_CLS_FLOWER=n
++CONFIG_NET_CLS_ACT=n
++CONFIG_NET_ACT_GACT=n
++CONFIG_NET_ACT_MIRRED=n
++CONFIG_NET_ACT_GATE=n
++CONFIG_MDIO_BUS_MUX_MMIOREG=n
++CONFIG_MDIO_BUS_MUX_MULTIPLEXER=n
++CONFIG_GPIO_DWAPB=n
++CONFIG_COMMON_CLK_XGENE=n
++CONFIG_SENSORS_ARM_SCPI=n
++CONFIG_TCG_TPM=n
++CONFIG_BATTERY_SBS=n
++CONFIG_REGULATOR_VCTRL=n
++CONFIG_THUNDER_NIC_BGX=n
++CONFIG_THUNDER_NIC_RGX=n
++CONFIG_MDIO_THUNDER=n
++CONFIG_HW_RANDOM_CAVIUM=n
++CONFIG_EEPROM_AT24=n
++CONFIG_NET_DSA=n
++CONFIG_VITESSE_PHY=n
++CONFIG_SENSORS_LM90=n
++CONFIG_SENSORS_INA2XX=n
++CONFIG_SENSORS_ISL29018=n
++CONFIG_PCI_PASID=n
++CONFIG_UACCE=n
++CONFIG_NOP_USB_XCEIV=n
++CONFIG_SURFACE_PLATFORMS=n
++CONFIG_SENSORS_LM75=n
++CONFIG_SENSORS_PWM_FAN=n
++CONFIG_SENSORS_INA3221=n
++CONFIG_USB_CONN_GPIO=n
++CONFIG_MICREL_PHY=n
++CONFIG_COMMON_CLK_VC5=n
++CONFIG_CRYPTO_DEV_CCREE=n
++CONFIG_SND_SIMPLE_CARD=n
++CONFIG_SND_SIMPLE_CARD_UTILS=n
++CONFIG_SND_AUDIO_GRAPH_CARD=n
++CONFIG_TYPEC_HD3SS3220=n
++CONFIG_COMMON_CLK_CS2000_CP=n
++CONFIG_PL330_DMA=n
++CONFIG_NET_VENDOR_SOCIONEXT=n
++
++# Disable IR receivers
++CONFIG_IR_GPIO_CIR=n
++CONFIG_RC_DECODERS=n
++
++# Disable MII PHY device drivers
++CONFIG_AQUANTIA_PHY=n
++CONFIG_MICROSEMI_PHY=n
++
++# Disable Multiplexer I2C Chip support
++CONFIG_I2C_MUX_PCA954x=n
++
++# Disable pressure sensors
++CONFIG_MPL3115=n
++
++# Disable Display Panels
++CONFIG_DRM_PANEL_BOE_TV101WUM_NL6=n
++CONFIG_DRM_PANEL_LVDS=n
++CONFIG_DRM_PANEL_MANTIX_MLAF057WE51=n
++CONFIG_DRM_PANEL_RAYDIUM_RM67191=n
++CONFIG_DRM_PANEL_SITRONIX_ST7703=n
++CONFIG_DRM_PANEL_TRULY_NT35597_WQXGA=n
++CONFIG_DRM_PANEL_VISIONOX_VTDR6130=n
++
++# Disable I2C GPIO expanders
++CONFIG_GPIO_MAX732X=n
++CONFIG_GPIO_PCA953X=n
++
++# Disable Backlight & LCD device support
++CONFIG_BACKLIGHT_LP855X=n
++
++# Disable IR I2C driver auto-selected by 'Autoselect ancillary drivers'
++CONFIG_VIDEO_IMX219=n
++CONFIG_VIDEO_IMX412=n
++CONFIG_VIDEO_OV5640=n
++CONFIG_VIDEO_OV5645=n
++
++# Disable Common SoC Audio options for Freescale CPUs:
++CONFIG_SND_SOC_FSL_ASRC=n
++CONFIG_SND_SOC_FSL_SAI=n
++CONFIG_SND_SOC_FSL_AUDMIX=n
++CONFIG_SND_SOC_FSL_SPDIF=n
++CONFIG_SND_SOC_FSL_MICFIL=n
++
++# Disable Input Device Drivers
++CONFIG_KEYBOARD_ADC=n
++CONFIG_MOUSE_ELAN_I2C=n
++CONFIG_TOUCHSCREEN_ATMEL_MXT=n
++CONFIG_TOUCHSCREEN_GOODIX=n
++CONFIG_TOUCHSCREEN_ELAN=n
++CONFIG_TOUCHSCREEN_EDT_FT5X06=n
++
++# Disable I2C RTC drivers
++CONFIG_RTC_DRV_DS1307=n
++CONFIG_RTC_DRV_RK808=n
++CONFIG_RTC_DRV_HYM8563=n
++CONFIG_RTC_DRV_ISL1208=n
++CONFIG_RTC_DRV_PCF85063=n
++CONFIG_RTC_DRV_PCF85363=n
++CONFIG_RTC_DRV_M41T80=n
++CONFIG_RTC_DRV_BQ32K=n
++CONFIG_RTC_DRV_RX8581=n
++CONFIG_RTC_DRV_RV3028=n
++CONFIG_RTC_DRV_RV8803=n
++
++# Disable SPI and I2C RTC drivers
++CONFIG_RTC_DRV_DS3232=n
++CONFIG_RTC_DRV_PCF2127=n
++
++# Disable on-CPU RTC drivers
++CONFIG_RTC_DRV_PL031=n
++
++# Disable ARM errata workarounds via the alternatives framework
++CONFIG_CAVIUM_ERRATUM_22375=n
++CONFIG_CAVIUM_ERRATUM_23144=n
++CONFIG_CAVIUM_ERRATUM_23154=n
++CONFIG_CAVIUM_ERRATUM_27456=n
++CONFIG_CAVIUM_ERRATUM_30115=n
++CONFIG_CAVIUM_TX2_ERRATUM_219=n
++CONFIG_FUJITSU_ERRATUM_010001=n
++CONFIG_HISILICON_ERRATUM_161600802=n
++CONFIG_NVIDIA_CARMEL_CNP_ERRATUM=n
++CONFIG_ROCKCHIP_ERRATUM_3588001=n
++CONFIG_SOCIONEXT_SYNQUACER_PREITS=n
++
++# Disable platforms
++CONFIG_ARCH_ACTIONS=n
++CONFIG_ARCH_SUNXI=n
++CONFIG_ARCH_ALPINE=n
++CONFIG_ARCH_APPLE=n
++CONFIG_ARCH_BCM=n
++CONFIG_ARCH_BCM2835=n
++CONFIG_ARCH_BCM_IPROC=n
++CONFIG_ARCH_BCMBCA=n
++CONFIG_ARCH_BRCMSTB=n
++CONFIG_ARCH_BERLIN=n
++CONFIG_ARCH_BITMAIN=n
++CONFIG_ARCH_EXYNOS=n
++CONFIG_ARCH_SPARX5=n
++CONFIG_ARCH_K3=n
++CONFIG_ARCH_LG1K=n
++CONFIG_ARCH_HISI=n
++CONFIG_ARCH_KEEMBAY=n
++CONFIG_ARCH_MEDIATEK=n
++CONFIG_ARCH_MESON=n
++CONFIG_ARCH_MVEBU=n
++CONFIG_ARCH_NXP=n
++CONFIG_ARCH_LAYERSCAPE=n
++CONFIG_ARCH_MXC=n
++CONFIG_ARCH_S32=n
++CONFIG_ARCH_MA35=n
++CONFIG_ARCH_NPCM=n
++CONFIG_ARCH_REALTEK=n
++CONFIG_ARCH_RENESAS=n
++CONFIG_ARCH_ROCKCHIP=n
++CONFIG_ARCH_SEATTLE=n
++CONFIG_ARCH_INTEL_SOCFPGA=n
++CONFIG_ARCH_STM32=n
++CONFIG_ARCH_SYNQUACER=n
++CONFIG_ARCH_TEGRA=n
++CONFIG_ARCH_SPRD=n
++CONFIG_ARCH_THUNDER=n
++CONFIG_ARCH_THUNDER2=n
++CONFIG_ARCH_UNIPHIER=n
++CONFIG_ARCH_VEXPRESS=n
++CONFIG_ARCH_VISCONTI=n
++CONFIG_ARCH_XGENE=n
++CONFIG_ARCH_ZYNQMP=n
++
++# Disable PCI controller drivers
++CONFIG_PCIE_ALTERA=n
++CONFIG_PCI_HOST_THUNDER_PEM=n
++CONFIG_PCI_HOST_THUNDER_ECAM=n
++CONFIG_PCI_XGENE=n
++
++# Disable DesignWare-based PCIe controllers
++CONFIG_PCI_MESON=n
++CONFIG_PCI_HISI=n
++CONFIG_PCIE_KIRIN=n
++
++CONFIG_HIX5HD2_GMAC=n
++CONFIG_HNS_DSAF=n
++CONFIG_HNS_ENET=n
++CONFIG_HNS3=n
++
++# Disable serial drivers
++CONFIG_SERIAL_XILINX_PS_UART=n
++CONFIG_SERIAL_FSL_LPUART=n
++CONFIG_SERIAL_FSL_LINFLEXUART=n
++
++# Disable I2C system bus drivers (mostly embedded / system-on-chip)
++CONFIG_I2C_DESIGNWARE_PLATFORM=n
++CONFIG_I2C_RK3X=n
++
++# Disable SPI Master Controller Drivers
++CONFIG_SPI_CADENCE_QUADSPI=n
++CONFIG_SPI_DESIGNWARE=n
++CONFIG_SPI_PL022=n
++
++# Disable pinctrls
++CONFIG_PINCTRL_RK805=n
++CONFIG_PINCTRL_IPQ5018=n
++CONFIG_PINCTRL_IPQ5332=n
++CONFIG_PINCTRL_IPQ8074=n
++CONFIG_PINCTRL_IPQ6018=n
++CONFIG_PINCTRL_IPQ9574=n
++CONFIG_PINCTRL_MSM8916=n
++CONFIG_PINCTRL_MSM8953=n
++CONFIG_PINCTRL_MSM8976=n
++CONFIG_PINCTRL_MSM8994=n
++CONFIG_PINCTRL_MSM8996=n
++CONFIG_PINCTRL_MSM8998=n
++CONFIG_PINCTRL_QCM2290=n
++CONFIG_PINCTRL_QCS404=n
++CONFIG_PINCTRL_QDU1000=n
++CONFIG_PINCTRL_SA8775P=n
++CONFIG_PINCTRL_SC7180=n
++CONFIG_PINCTRL_SC7280=n
++CONFIG_PINCTRL_SC8180X=n
++CONFIG_PINCTRL_SC8280XP=n
++CONFIG_PINCTRL_SDM660=n
++CONFIG_PINCTRL_SDM670=n
++CONFIG_PINCTRL_SDM845=n
++CONFIG_PINCTRL_SM6115=n
++CONFIG_PINCTRL_SM6125=n
++CONFIG_PINCTRL_SM6350=n
++CONFIG_PINCTRL_SM6375=n
++CONFIG_PINCTRL_SM8150=n
++CONFIG_PINCTRL_SM8250=n
++CONFIG_PINCTRL_SM8350=n
++CONFIG_PINCTRL_SM8550=n
++CONFIG_PINCTRL_SC7280_LPASS_LPI=n
++CONFIG_PINCTRL_SM8250_LPASS_LPI=n
++CONFIG_PINCTRL_SC8280XP_LPASS_LPI=n
++CONFIG_PINCTRL_SM8550_LPASS_LPI=n
++
++# Disable clock drivers
++CONFIG_QCOM_CLK_APCS_MSM8916=n
++CONFIG_QCOM_CLK_APCC_MSM8996=n
++CONFIG_IPQ_GCC_5018=n
++CONFIG_IPQ_GCC_5332=n
++CONFIG_IPQ_GCC_6018=n
++CONFIG_IPQ_GCC_8074=n
++CONFIG_IPQ_GCC_9574=n
++CONFIG_MSM_GCC_8916=n
++CONFIG_MSM_MMCC_8994=n
++CONFIG_MSM_GCC_8994=n
++CONFIG_MSM_GCC_8996=n
++CONFIG_MSM_MMCC_8996=n
++CONFIG_MSM_GCC_8998=n
++CONFIG_MSM_MMCC_8998=n
++CONFIG_QCM_GCC_2290=n
++CONFIG_QCM_DISPCC_2290=n
++CONFIG_QCS_GCC_404=n
++CONFIG_SC_DISPCC_8280XP=n
++CONFIG_SA_GCC_8775P=n
++CONFIG_SA_GPUCC_8775P=n
++CONFIG_SC_GCC_7180=n
++CONFIG_SC_GCC_7280=n
++CONFIG_SC_GCC_8180X=n
++CONFIG_SC_GCC_8280XP=n
++CONFIG_SC_GPUCC_7180=n
++CONFIG_SC_GPUCC_8280XP=n
++CONFIG_SC_LPASSCC_8280XP=n
++CONFIG_SDM_CAMCC_845=n
++CONFIG_SDM_GCC_845=n
++CONFIG_SDM_GPUCC_845=n
++CONFIG_SDM_VIDEOCC_845=n
++CONFIG_SDM_DISPCC_845=n
++CONFIG_SDM_LPASSCC_845=n
++CONFIG_SM_CAMCC_8250=n
++CONFIG_SM_DISPCC_6115=n
++CONFIG_SM_DISPCC_8250=n
++CONFIG_SM_DISPCC_8550=n
++CONFIG_SM_GCC_6115=n
++CONFIG_SM_GCC_8150=n
++CONFIG_SM_GCC_8250=n
++CONFIG_SM_GCC_8350=n
++CONFIG_SM_GCC_8550=n
++CONFIG_SM_GPUCC_6115=n
++CONFIG_SM_GPUCC_8150=n
++CONFIG_SM_GPUCC_8250=n
++CONFIG_SM_TCSRCC_8550=n
++CONFIG_SM_VIDEOCC_8250=n
++CONFIG_CLK_GFM_LPASS_SM8250=n
++
++# Disable interconnect drivers
++CONFIG_INTERCONNECT_QCOM_MSM8916=n
++CONFIG_INTERCONNECT_QCOM_MSM8996=n
++CONFIG_INTERCONNECT_QCOM_QCM2290=n
++CONFIG_INTERCONNECT_QCOM_QCS404=n
++CONFIG_INTERCONNECT_QCOM_SA8775P=n
++CONFIG_INTERCONNECT_QCOM_SC7180=n
++CONFIG_INTERCONNECT_QCOM_SC7280=n
++CONFIG_INTERCONNECT_QCOM_SC8180X=n
++CONFIG_INTERCONNECT_QCOM_SC8280XP=n
++CONFIG_INTERCONNECT_QCOM_SDM845=n
++CONFIG_INTERCONNECT_QCOM_SM8150=n
++CONFIG_INTERCONNECT_QCOM_SM8250=n
++CONFIG_INTERCONNECT_QCOM_SM8350=n
++CONFIG_INTERCONNECT_QCOM_SM8550=n
++
++# Disable memory mapped GPIO drivers
++CONFIG_GPIO_ALTERA=n
++CONFIG_GPIO_MB86S7X=n
++CONFIG_GPIO_PL061=n
++CONFIG_GPIO_WCD934X=n
++CONFIG_GPIO_XGENE=n
++
++# Disable Virtual GPIO drivers
++CONFIG_POWER_RESET_XGENE=n
++CONFIG_POWER_RESET_SYSCON=n
++CONFIG_GNSS_MTK_SERIAL=n
++
++# Disable Watchdog Device Drivers
++CONFIG_ARM_SP805_WATCHDOG=n
++CONFIG_ARM_SBSA_WATCHDOG=n
++CONFIG_DW_WATCHDOG=n
++CONFIG_ARM_SMC_WATCHDOG=n
++
++# Disable Multifunction device drivers
++CONFIG_MFD_BD9571MWV=n
++CONFIG_MFD_AXP20X_I2C=n
++CONFIG_MFD_HI6421_PMIC=n
++CONFIG_MFD_MAX77620=n
++CONFIG_MFD_MT6360=n
++CONFIG_MFD_MT6397=n
++CONFIG_MFD_RK8XX=n
++CONFIG_MFD_SEC_CORE=n
++CONFIG_MFD_TI_AM335X_TSCADC=n
++CONFIG_MFD_TPS65219=n
++CONFIG_MFD_WM8994=n
++CONFIG_MFD_ROHM_BD718XX=n
++CONFIG_MFD_WCD934X=n
++
++CONFIG_REGULATOR_FAN53555=n
++CONFIG_REGULATOR_MAX8973=n
++CONFIG_REGULATOR_MP8859=n
++CONFIG_REGULATOR_MT6315=n
++CONFIG_REGULATOR_MT6360=n
++CONFIG_REGULATOR_PCA9450=n
++CONFIG_REGULATOR_PF8X00=n
++CONFIG_REGULATOR_PFUZE100=n
++CONFIG_REGULATOR_RAA215300=n
++CONFIG_REGULATOR_RK808=n
++CONFIG_REGULATOR_TPS65132=n
++CONFIG_REGULATOR_TPS65219=n
++
++# Disable media device types
++CONFIG_MEDIA_ANALOG_TV_SUPPORT=n
++CONFIG_MEDIA_DIGITAL_TV_SUPPORT=n
++CONFIG_MEDIA_SDR_SUPPORT=n
++
++# Disable I2C encoder or helper chips
++CONFIG_DRM_I2C_NXP_TDA998X=n
++
++# Disable ARM devices
++CONFIG_DRM_MALI_DISPLAY=n
++CONFIG_DRM_KOMEDA=n
++
++# Disable DRM Drivers
++CONFIG_DRM_NOUVEAU=n
++
++# Disable display Interface Bridges
++CONFIG_DRM_LONTIUM_LT8912B=n
++CONFIG_DRM_LONTIUM_LT9611=n
++CONFIG_DRM_LONTIUM_LT9611UXC=n
++CONFIG_DRM_ITE_IT66121=n
++CONFIG_DRM_NWL_MIPI_DSI=n
++CONFIG_DRM_PARADE_PS8640=n
++CONFIG_DRM_SAMSUNG_DSIM=n
++CONFIG_DRM_SII902X=n
++CONFIG_DRM_THINE_THC63LVD1024=n
++CONFIG_DRM_TOSHIBA_TC358768=n
++CONFIG_DRM_TI_TFP410=n
++CONFIG_DRM_TI_SN65DSI83=n
++CONFIG_DRM_TI_SN65DSI86=n
++CONFIG_DRM_ANALOGIX_ANX7625=n
++CONFIG_DRM_I2C_ADV7511=n
++CONFIG_DRM_CDNS_MHDP8546=n
++
++CONFIG_DRM_ETNAVIV=n
++CONFIG_DRM_HISI_HIBMC=n
++CONFIG_DRM_HISI_KIRIN=n
++CONFIG_DRM_PL111=n
++CONFIG_DRM_LIMA=n
++CONFIG_DRM_PANFROST=n
++
++# Disable CODEC drivers
++CONFIG_SND_SOC_ADAU7002=n
++CONFIG_SND_SOC_AK4613=n
++CONFIG_SND_SOC_DA7213=n
++CONFIG_SND_SOC_ES7134=n
++CONFIG_SND_SOC_ES7241=n
++CONFIG_SND_SOC_ES8316=n
++CONFIG_SND_SOC_GTM601=n
++CONFIG_SND_SOC_MAX98357A=n
++CONFIG_SND_SOC_MAX98927=n
++CONFIG_SND_SOC_MSM8916_WCD_ANALOG=n
++CONFIG_SND_SOC_MSM8916_WCD_DIGITAL=n
++CONFIG_SND_SOC_PCM3168A_I2C=n
++CONFIG_SND_SOC_RK817=n
++CONFIG_SND_SOC_RL6231=n
++CONFIG_SND_SOC_RT5640=n
++CONFIG_SND_SOC_RT5659=n
++CONFIG_SND_SOC_RT5663=n
++CONFIG_SND_SOC_RT5682=n
++CONFIG_SND_SOC_SGTL5000=n
++CONFIG_SND_SOC_TAS2552=n
++CONFIG_SND_SOC_TAS571X=n
++CONFIG_SND_SOC_TLV320AIC31XX=n
++CONFIG_SND_SOC_TLV320AIC32X4=n
++CONFIG_SND_SOC_TLV320AIC3X=n
++CONFIG_SND_SOC_TS3A227E=n
++CONFIG_SND_SOC_WCD9335=n
++CONFIG_SND_SOC_WCD934X=n
++CONFIG_SND_SOC_WM8524=n
++CONFIG_SND_SOC_WM8904=n
++CONFIG_SND_SOC_WM8960=n
++CONFIG_SND_SOC_WM8962=n
++CONFIG_SND_SOC_WM8978=n
++CONFIG_SND_SOC_WSA881X=n
++CONFIG_SND_SOC_MT6358=n
++CONFIG_SND_SOC_NAU8822=n
++
++# Disable USB Host Controller Drivers
++CONFIG_USB_XHCI_PCI_RENESAS=n
++
++# Disable MMC/SD/SDIO Host Controller Drivers
++CONFIG_MMC_SDHCI_OF_ARASAN=n
++CONFIG_MMC_SDHCI_CADENCE=n
++CONFIG_MMC_SDHCI_F_SDH30=n
++CONFIG_MMC_DW_EXYNOS=n
++CONFIG_MMC_DW_HI3798CV200=n
++CONFIG_MMC_DW_K3=n
++CONFIG_MMC_MTK=n
++CONFIG_MMC_SDHCI_XENON=n
++CONFIG_MMC_SDHCI_AM654=n
++
++CONFIG_FSL_EDMA=n
++CONFIG_MV_XOR_V2=n
++CONFIG_COMMON_CLK_RK808=n
++CONFIG_FSL_RCPM=n
++CONFIG_ARCH_R9A07G044=n
++CONFIG_MAX9611=n
++CONFIG_NVMEM_RMEM=n
++CONFIG_FPGA=n
+diff --git a/drivers/clk/qcom/dispcc-sm8550.c b/drivers/clk/qcom/dispcc-sm8550.c
+index 418dcea20..778f26920 100644
+--- a/drivers/clk/qcom/dispcc-sm8550.c
++++ b/drivers/clk/qcom/dispcc-sm8550.c
+@@ -622,7 +622,7 @@ static struct clk_rcg2 disp_cc_mdss_mdp_clk_src = {
+ 		.parent_data = disp_cc_parent_data_8,
+ 		.num_parents = ARRAY_SIZE(disp_cc_parent_data_8),
+ 		.flags = CLK_SET_RATE_PARENT,
+-		.ops = &clk_rcg2_shared_ops,
++		.ops = &clk_rcg2_shared_no_init_park_ops,
+ 	},
+ };
+ 
+diff --git a/drivers/gpu/drm/panel/Kconfig b/drivers/gpu/drm/panel/Kconfig
+index cbdf7b8f7..86cd60545 100644
+--- a/drivers/gpu/drm/panel/Kconfig
++++ b/drivers/gpu/drm/panel/Kconfig
+@@ -1031,6 +1031,20 @@ config DRM_PANEL_SAMSUNG_S6E3HA8
+ 	    Samsung AMB577PX01 (found in the Samsung S9 smartphone)
+ 
+ 
++config DRM_PANEL_SAMSUNG_S6E3FAE
++	tristate "Samsung S6E3FAE DSI panel controller"
++	depends on OF
++	depends on DRM_MIPI_DSI
++	depends on BACKLIGHT_CLASS_DEVICE
++	select DRM_DISPLAY_DSC_HELPER
++	select VIDEOMODE_HELPERS
++	help
++	  Say Y or M here if you want to enable support for the
++	  Samsung S6E3FAE DDIC and connected MIPI DSI panel.
++	  Currently supported panels:
++
++	  Samsung AMB646FJ01 (found in the Sony Xperia 1 VI smartphone)
++
+ config DRM_PANEL_SAMSUNG_S6E63J0X03
+ 	tristate "Samsung S6E63J0X03 DSI command mode panel"
+ 	depends on OF
+diff --git a/drivers/gpu/drm/panel/Makefile b/drivers/gpu/drm/panel/Makefile
+index 3b523cf37..85c34063e 100644
+--- a/drivers/gpu/drm/panel/Makefile
++++ b/drivers/gpu/drm/panel/Makefile
+@@ -99,6 +99,7 @@ obj-$(CONFIG_DRM_PANEL_SAMSUNG_S6E3FA7) += panel-samsung-s6e3fa7.o
+ obj-$(CONFIG_DRM_PANEL_SAMSUNG_S6E3FC2X01) += panel-samsung-s6e3fc2x01.o
+ obj-$(CONFIG_DRM_PANEL_SAMSUNG_S6E3HA2) += panel-samsung-s6e3ha2.o
+ obj-$(CONFIG_DRM_PANEL_SAMSUNG_S6E3HA8) += panel-samsung-s6e3ha8.o
++obj-$(CONFIG_DRM_PANEL_SAMSUNG_S6E3FAE) += panel-samsung-s6e3fae.o
+ obj-$(CONFIG_DRM_PANEL_SAMSUNG_S6E63J0X03) += panel-samsung-s6e63j0x03.o
+ obj-$(CONFIG_DRM_PANEL_SAMSUNG_S6E63M0) += panel-samsung-s6e63m0.o
+ obj-$(CONFIG_DRM_PANEL_SAMSUNG_S6E63M0_SPI) += panel-samsung-s6e63m0-spi.o
+diff --git a/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c b/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
+new file mode 100644
+index 000000000..0fa598b64
+--- /dev/null
++++ b/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
+@@ -0,0 +1,466 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Driver for Samsung S6E3FAE display panel
++ *
++ * Copyright (c) 2026 Igor Belwon <igor.belwon@mentallysanemainliners.org>
++ */
++
++#include <linux/backlight.h>
++#include <linux/delay.h>
++#include <linux/gpio/consumer.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/regulator/consumer.h>
++
++#include <video/mipi_display.h>
++
++#include <drm/display/drm_dsc.h>
++#include <drm/display/drm_dsc_helper.h>
++#include <drm/drm_mipi_dsi.h>
++#include <drm/drm_probe_helper.h>
++#include <drm/drm_panel.h>
++
++struct s6e3fae {
++	struct drm_panel panel;
++	struct mipi_dsi_device *dsi;
++	struct drm_dsc_config dsc;
++	struct gpio_desc *reset_gpio;
++	struct regulator_bulk_data *supplies;
++};
++
++static const struct regulator_bulk_data s6e3fae_supplies[] = {
++	{ .supply = "vddio" },
++	{ .supply = "vci" },
++};
++
++static inline
++struct s6e3fae *to_s6e3fae_amb646fj01_fhd(struct drm_panel *panel)
++{
++	return container_of(panel, struct s6e3fae, panel);
++}
++
++#define s6e3fae_test_key_on_lvl2(ctx) \
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xf0, 0x5a, 0x5a)
++#define s6e3fae_test_key_off_lvl2(ctx) \
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xf0, 0xa5, 0xa5)
++#define s6e3fae_test_key_on_lvl3(ctx) \
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xfc, 0x5a, 0x5a)
++#define s6e3fae_test_key_off_lvl3(ctx) \
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xfc, 0xa5, 0xa5)
++#define s6e3fae_test_key_on_lvl1(ctx) \
++	mipi_dsi_dcs_write_seq_multi(ctx, 0x9f, 0xa5, 0xa5)
++#define s6e3fae_test_key_off_lvl1(ctx) \
++	mipi_dsi_dcs_write_seq_multi(ctx, 0x9f, 0x5a, 0x5a)
++#define s6e3fae_afc_off(ctx) \
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xe2, 0x00, 0x00)
++
++static void s6e3fae_amb646fj01_fhd_reset(struct s6e3fae *priv)
++{
++	gpiod_set_value_cansleep(priv->reset_gpio, 0);
++	usleep_range(10000, 11000);
++	gpiod_set_value_cansleep(priv->reset_gpio, 1);
++	usleep_range(5000, 6000);
++	gpiod_set_value_cansleep(priv->reset_gpio, 0);
++	usleep_range(10000, 11000);
++}
++
++static int s6e3fae_enter_lp1(struct mipi_dsi_multi_context *ctx)
++{
++	mipi_dsi_usleep_range(ctx, 6000, 7000);
++	s6e3fae_test_key_on_lvl2(ctx);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xb9, 0x50);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xf7, 0x2f);
++	s6e3fae_test_key_off_lvl2(ctx);
++	s6e3fae_test_key_on_lvl2(ctx);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xb0, 0x00, 0x10, 0xbd);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xbd, 0x00);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0x83, 0x00);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xb0, 0x00, 0x01, 0xbd);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xbd, 0x81);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xbd, 0x01);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xf7, 0x2f);
++	s6e3fae_test_key_off_lvl2(ctx);
++	mipi_dsi_dcs_set_display_off_multi(ctx);
++	mipi_dsi_usleep_range(ctx, 10000, 11000);
++	mipi_dsi_dcs_write_seq_multi(ctx, MIPI_DCS_WRITE_CONTROL_DISPLAY,
++				     0x24);
++	mipi_dsi_dcs_set_display_brightness_multi(ctx, 0x8002);
++	s6e3fae_test_key_on_lvl2(ctx);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xbd, 0x01);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xb0, 0x00, 0x02, 0xbd);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xbd, 0x00);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xb0, 0x00, 0xe8, 0xbd);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xbd, 0x40);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xb0, 0x00, 0x01, 0x83);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0x83, 0x01);
++	mipi_dsi_dcs_write_seq_multi(ctx, 0xf7, 0x2f);
++	s6e3fae_test_key_off_lvl2(ctx);
++	mipi_dsi_dcs_set_display_on_multi(ctx);
++
++	return ctx->accum_err;
++}
++
++static int s6e3fae_amb646fj01_fhd_on(struct s6e3fae *priv)
++{
++	struct mipi_dsi_device *dsi = priv->dsi;
++	struct mipi_dsi_multi_context ctx = { .dsi = dsi };
++
++	dsi->mode_flags |= MIPI_DSI_MODE_LPM;
++
++	// Enter LP1
++	s6e3fae_enter_lp1(&ctx);
++
++	mipi_dsi_dcs_exit_sleep_mode_multi(&ctx);
++	mipi_dsi_msleep(&ctx, 120);
++	s6e3fae_test_key_on_lvl2(&ctx);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x01, 0xf2);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xf2, 0x00);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xf7, 0x2f);
++	s6e3fae_test_key_off_lvl2(&ctx);
++	mipi_dsi_dcs_set_tear_on_multi(&ctx, MIPI_DSI_DCS_TEAR_MODE_VBLANK);
++	mipi_dsi_dcs_set_column_address_multi(&ctx, 0x0000, 0x0437);
++	mipi_dsi_dcs_set_page_address_multi(&ctx, 0x0000, 0x0923);
++	s6e3fae_test_key_on_lvl2(&ctx);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x10, 0xbd);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xbd, 0x00);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0x83, 0x00);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x01, 0xbd);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xbd, 0x81);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xbd, 0x01);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xf7, 0x2f);
++	s6e3fae_test_key_off_lvl2(&ctx);
++	s6e3fae_test_key_on_lvl2(&ctx);
++	s6e3fae_test_key_on_lvl3(&ctx);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x3c, 0xc5);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xc5, 0x43, 0xa9);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x36, 0xc5);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xc5, 0x11, 0x10, 0x50, 0x05);
++	s6e3fae_test_key_off_lvl3(&ctx);
++	s6e3fae_test_key_off_lvl2(&ctx);
++	mipi_dsi_dcs_write_seq_multi(&ctx, MIPI_DCS_WRITE_POWER_SAVE, 0x00);
++	s6e3fae_test_key_on_lvl2(&ctx);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x08, 0x68);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0x68, 0x1e);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x03, 0x68);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0x68, 0x25);
++	s6e3fae_test_key_off_lvl2(&ctx);
++	s6e3fae_test_key_on_lvl2(&ctx);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xe5, 0x15);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x5f, 0xf4);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xf4, 0xf4);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x67, 0xf4);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xf4, 0xaa);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x17, 0xed);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xed, 0x1c);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xed, 0x0b, 0x4c);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x03, 0xed);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xed, 0x0d);
++	s6e3fae_test_key_off_lvl2(&ctx);
++	mipi_dsi_dcs_write_seq_multi(&ctx, MIPI_DCS_WRITE_CONTROL_DISPLAY,
++				     0x28);
++	s6e3fae_test_key_on_lvl2(&ctx);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x17, 0x69);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0x69, 0x08);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xf7, 0x2f);
++	s6e3fae_test_key_off_lvl2(&ctx);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0x9d, 0x01);
++	mipi_dsi_dcs_set_display_off_multi(&ctx);
++	mipi_dsi_msleep(&ctx, 20);
++	s6e3fae_test_key_on_lvl2(&ctx);
++
++	// Re-enter LP1
++	s6e3fae_enter_lp1(&ctx);
++
++	mipi_dsi_dcs_set_display_off_multi(&ctx);
++	mipi_dsi_usleep_range(&ctx, 10000, 11000);
++	mipi_dsi_dcs_write_seq_multi(&ctx, MIPI_DCS_WRITE_CONTROL_DISPLAY,
++				     0x20);
++	mipi_dsi_dcs_set_display_brightness_multi(&ctx, 0x0400);
++	s6e3fae_test_key_on_lvl2(&ctx);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x10, 0xbd);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xbd, 0x00);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0x83, 0x00);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xb0, 0x00, 0x01, 0xbd);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xbd, 0x81);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xbd, 0x01);
++	mipi_dsi_dcs_write_seq_multi(&ctx, 0xf7, 0x2f);
++	s6e3fae_test_key_off_lvl2(&ctx);
++	mipi_dsi_usleep_range(&ctx, 10000, 11000);
++
++	return ctx.accum_err;
++}
++
++static int s6e3fae_enable(struct drm_panel *panel)
++{
++	struct s6e3fae *priv = to_s6e3fae_amb646fj01_fhd(panel);
++	struct mipi_dsi_device *dsi = priv->dsi;
++	struct mipi_dsi_multi_context ctx = { .dsi = dsi };
++
++	mipi_dsi_dcs_set_display_on_multi(&ctx);
++
++	return ctx.accum_err;
++}
++
++static int s6e3fae_disable(struct drm_panel *panel)
++{
++	struct s6e3fae *priv = to_s6e3fae_amb646fj01_fhd(panel);
++	struct mipi_dsi_device *dsi = priv->dsi;
++	struct mipi_dsi_multi_context ctx = { .dsi = dsi };
++
++	mipi_dsi_dcs_set_display_off_multi(&ctx);
++	mipi_dsi_msleep(&ctx, 20);
++
++	s6e3fae_test_key_on_lvl2(&ctx);
++	s6e3fae_afc_off(&ctx);
++	s6e3fae_test_key_off_lvl2(&ctx);
++
++	mipi_dsi_msleep(&ctx, 160);
++
++	return ctx.accum_err;
++}
++
++static int s6e3fae_amb646fj01_fhd_prepare(struct drm_panel *panel)
++{
++	struct s6e3fae *priv = to_s6e3fae_amb646fj01_fhd(panel);
++	struct mipi_dsi_device *dsi = priv->dsi;
++	struct mipi_dsi_multi_context ctx = { .dsi = dsi };
++	struct drm_dsc_picture_parameter_set pps;
++	int ret;
++
++	ret = regulator_bulk_enable(ARRAY_SIZE(s6e3fae_supplies), priv->supplies);
++	if (ret < 0)
++		return ret;
++
++	mipi_dsi_msleep(&ctx, 120);
++
++	s6e3fae_amb646fj01_fhd_reset(priv);
++
++	ret = s6e3fae_amb646fj01_fhd_on(priv);
++	if (ret < 0) {
++		gpiod_set_value_cansleep(priv->reset_gpio, 1);
++		return 0;
++	}
++
++	drm_dsc_pps_payload_pack(&pps, &priv->dsc);
++
++	ret = mipi_dsi_picture_parameter_set(priv->dsi, &pps);
++	if (ret < 0) {
++		dev_err(panel->dev, "failed to transmit PPS: %d\n", ret);
++		return ret;
++	}
++
++	ret = mipi_dsi_compression_mode(priv->dsi, true);
++	if (ret < 0) {
++		dev_err(panel->dev, "failed to enable compression mode: %d\n", ret);
++		return ret;
++	}
++
++	msleep(28);
++	return 0;
++}
++
++static int s6e3fae_amb646fj01_fhd_unprepare(struct drm_panel *panel)
++{
++	struct s6e3fae *priv = to_s6e3fae_amb646fj01_fhd(panel);
++	gpiod_set_value_cansleep(priv->reset_gpio, 1);
++
++	return regulator_bulk_disable(ARRAY_SIZE(s6e3fae_supplies), priv->supplies);
++}
++
++static const struct drm_display_mode s6e3fae_amb646fj01_fhd_mode = {
++	.clock = (1080 + 64 + 8 + 8) * (2340 + 121 + 8 + 8) * 120 / 1000,
++	.hdisplay = 1080,
++	.hsync_start = 1080 + 64,
++	.hsync_end = 1080 + 64 + 8,
++	.htotal = 1080 + 64 + 8 + 8,
++	.vdisplay = 2340,
++	.vsync_start = 2340 + 121,
++	.vsync_end = 2340 + 121 + 8,
++	.vtotal = 2340 + 121 + 8 + 8,
++	.width_mm = 69,
++	.height_mm = 149,
++};
++
++static int s6e3fae_amb646fj01_fhd_get_modes(struct drm_panel *panel,
++					     struct drm_connector *connector)
++{
++	return drm_connector_helper_get_modes_fixed(connector, &s6e3fae_amb646fj01_fhd_mode);
++}
++
++static const struct drm_panel_funcs s6e3fae_amb646fj01_fhd_panel_funcs = {
++	.prepare = s6e3fae_amb646fj01_fhd_prepare,
++	.unprepare = s6e3fae_amb646fj01_fhd_unprepare,
++	.get_modes = s6e3fae_amb646fj01_fhd_get_modes,
++	.enable = s6e3fae_enable,
++	.disable = s6e3fae_disable,
++};
++
++static int panel_samsung_s6e3fae_bl_update_status(struct backlight_device *bl)
++{
++	struct mipi_dsi_device *dsi = bl_get_data(bl);
++	u16 brightness = backlight_get_brightness(bl);
++	int ret;
++
++	dsi->mode_flags &= ~MIPI_DSI_MODE_LPM;
++
++	ret = mipi_dsi_dcs_set_display_brightness_large(dsi, brightness);
++	if (ret < 0)
++		return ret;
++
++	dsi->mode_flags |= MIPI_DSI_MODE_LPM;
++
++	return 0;
++}
++
++static int panel_samsung_s6e3fae_bl_get_brightness(struct backlight_device *bl)
++{
++	struct mipi_dsi_device *dsi = bl_get_data(bl);
++	u16 brightness;
++	int ret;
++
++	dsi->mode_flags &= ~MIPI_DSI_MODE_LPM;
++
++	ret = mipi_dsi_dcs_get_display_brightness_large(dsi, &brightness);
++	if (ret < 0)
++		return ret;
++
++	dsi->mode_flags |= MIPI_DSI_MODE_LPM;
++
++	return brightness;
++}
++
++static const struct backlight_ops panel_samsung_s6e3fae_bl_ops = {
++	.update_status = panel_samsung_s6e3fae_bl_update_status,
++	.get_brightness = panel_samsung_s6e3fae_bl_get_brightness,
++};
++
++static struct backlight_device *
++panel_samsung_s6e3fae_create_backlight(struct mipi_dsi_device *dsi)
++{
++	struct device *dev = &dsi->dev;
++	const struct backlight_properties props = {
++		.type = BACKLIGHT_RAW,
++		.brightness = 400,
++		.max_brightness = 2047,
++	};
++
++	return devm_backlight_device_register(dev, dev_name(dev), dev, dsi,
++					      &panel_samsung_s6e3fae_bl_ops, &props);
++}
++
++static int s6e3fae_amb646fj01_fhd_probe(struct mipi_dsi_device *dsi)
++{
++	struct device *dev = &dsi->dev;
++	struct s6e3fae *priv;
++	int ret;
++
++	priv = devm_drm_panel_alloc(dev, struct s6e3fae, panel,
++				    &s6e3fae_amb646fj01_fhd_panel_funcs,
++				    DRM_MODE_CONNECTOR_DSI);
++	if (IS_ERR(priv))
++		return PTR_ERR(priv);
++
++
++	ret = devm_regulator_bulk_get_const(dev, ARRAY_SIZE(s6e3fae_supplies),
++				      s6e3fae_supplies,
++				      &priv->supplies);
++	if (ret < 0) {
++		dev_err(dev, "failed to get regulators: %d\n", ret);
++		return ret;
++	}
++
++	priv->reset_gpio = devm_gpiod_get(dev, "reset", GPIOD_OUT_HIGH);
++	if (IS_ERR(priv->reset_gpio))
++		return dev_err_probe(dev, PTR_ERR(priv->reset_gpio),
++				     "Failed to get reset-gpios\n");
++
++	/*
++	 * The bootloader leaves the panel powered and running. On pdx245 the
++	 * first prepare after boot then leaves the panel dark and deaf to DCS
++	 * reads, while every later prepare (after an unprepare, which cuts the
++	 * supplies) works. Sony's own sequence always starts from a powered-down
++	 * panel and specifies a 100 ms power-down period. Do the same once here,
++	 * with reset already asserted: take the supplies and release them, so
++	 * that they are really switched off before the first prepare.
++	 */
++	ret = regulator_bulk_enable(ARRAY_SIZE(s6e3fae_supplies), priv->supplies);
++	if (ret == 0) {
++		regulator_bulk_disable(ARRAY_SIZE(s6e3fae_supplies),
++				       priv->supplies);
++		msleep(120);
++		dev_info(dev, "power-cycled panel before first use\n");
++	}
++
++	priv->dsi = dsi;
++	mipi_dsi_set_drvdata(dsi, priv);
++
++	dsi->lanes = 4;
++	dsi->format = MIPI_DSI_FMT_RGB888;
++	dsi->mode_flags = MIPI_DSI_MODE_VIDEO_BURST |
++			  MIPI_DSI_MODE_NO_EOT_PACKET |
++			  MIPI_DSI_CLOCK_NON_CONTINUOUS | MIPI_DSI_MODE_LPM;
++
++	priv->panel.prepare_prev_first = true;
++
++	priv->panel.backlight = panel_samsung_s6e3fae_create_backlight(dsi);
++	if (IS_ERR(priv->panel.backlight))
++		return dev_err_probe(dev, PTR_ERR(priv->panel.backlight),
++				     "Failed to create backlight\n");
++
++
++	drm_panel_add(&priv->panel);
++
++	/* This panel only supports DSC; unconditionally enable it */
++	dsi->dsc = &priv->dsc;
++
++	priv->dsc.dsc_version_major = 1;
++	priv->dsc.dsc_version_minor = 1;
++
++	priv->dsc.slice_height = 60;
++	priv->dsc.slice_width = 540;
++	WARN_ON(1080 % priv->dsc.slice_width);
++	priv->dsc.slice_count = 1080 / priv->dsc.slice_width;
++	priv->dsc.bits_per_component = 8;
++	priv->dsc.bits_per_pixel = 8 << 4; /* 4 fractional bits */
++	priv->dsc.block_pred_enable = true;
++
++	ret = mipi_dsi_attach(dsi);
++	if (ret < 0) {
++		drm_panel_remove(&priv->panel);
++		return dev_err_probe(dev, ret, "Failed to attach to DSI host\n");
++	}
++
++	return 0;
++}
++
++static void s6e3fae_amb646fj01_fhd_remove(struct mipi_dsi_device *dsi)
++{
++	struct s6e3fae *priv = mipi_dsi_get_drvdata(dsi);
++	int ret;
++
++	ret = mipi_dsi_detach(dsi);
++	if (ret < 0)
++		dev_err(&dsi->dev, "Failed to detach from DSI host: %d\n", ret);
++
++	drm_panel_remove(&priv->panel);
++}
++
++static const struct of_device_id s6e3fae_amb646fj01_fhd_of_match[] = {
++	{ .compatible = "samsung,s6e3fae-amb646fj01" },
++	{ /* sentinel */ }
++};
++MODULE_DEVICE_TABLE(of, s6e3fae_amb646fj01_fhd_of_match);
++
++static struct mipi_dsi_driver s6e3fae_amb646fj01_fhd_driver = {
++	.probe = s6e3fae_amb646fj01_fhd_probe,
++	.remove = s6e3fae_amb646fj01_fhd_remove,
++	.driver = {
++		.name = "panel-s6e3fae",
++		.of_match_table = s6e3fae_amb646fj01_fhd_of_match,
++	},
++};
++module_mipi_dsi_driver(s6e3fae_amb646fj01_fhd_driver);
++
++MODULE_AUTHOR("Igor Belwon <igor.belwon@mentallysanemainliners.org>");
++MODULE_DESCRIPTION("DRM driver for s6e3fae panel");
++MODULE_LICENSE("GPL");
+diff --git a/drivers/input/touchscreen/Kconfig b/drivers/input/touchscreen/Kconfig
+index 9b9ae8ac3..04b9b2fc8 100644
+--- a/drivers/input/touchscreen/Kconfig
++++ b/drivers/input/touchscreen/Kconfig
+@@ -1310,6 +1310,17 @@ config TOUCHSCREEN_SX8654
+ 	  To compile this driver as a module, choose M here: the
+ 	  module will be called sx8654.
+ 
++config TOUCHSCREEN_SW82907
++	tristate "LX Semicon SW82907 touchscreen"
++	depends on I2C
++	help
++	  Say Y here if you have a LX Semicon SW82907 touchscreen controller.
++
++	  If unsure, say N.
++
++	  To compile this driver as a module, choose M here: the
++	  module will be called sw82907.
++
+ config TOUCHSCREEN_TPS6507X
+ 	tristate "TPS6507x based touchscreens"
+ 	depends on I2C
+diff --git a/drivers/input/touchscreen/Makefile b/drivers/input/touchscreen/Makefile
+index bfd9de833..958ced19e 100644
+--- a/drivers/input/touchscreen/Makefile
++++ b/drivers/input/touchscreen/Makefile
+@@ -109,6 +109,7 @@ wm97xx-ts-$(CONFIG_TOUCHSCREEN_WM9712)	+= wm9712.o
+ wm97xx-ts-$(CONFIG_TOUCHSCREEN_WM9713)	+= wm9713.o
+ obj-$(CONFIG_TOUCHSCREEN_WM97XX_MAINSTONE)	+= mainstone-wm97xx.o
+ obj-$(CONFIG_TOUCHSCREEN_SX8654)	+= sx8654.o
++obj-$(CONFIG_TOUCHSCREEN_SW82907)	+= sw82907.o
+ obj-$(CONFIG_TOUCHSCREEN_TPS6507X)	+= tps6507x-ts.o
+ obj-$(CONFIG_TOUCHSCREEN_ZET6223)	+= zet6223.o
+ obj-$(CONFIG_TOUCHSCREEN_ZFORCE)	+= zforce_ts.o
+diff --git a/drivers/input/touchscreen/sw82907.c b/drivers/input/touchscreen/sw82907.c
+new file mode 100644
+index 000000000..e19481515
+--- /dev/null
++++ b/drivers/input/touchscreen/sw82907.c
+@@ -0,0 +1,505 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Driver for LX Semicon SW82907 touchscreen over I2C
++ *
++ * Copyright (c) 2024 LX Semicon Co., Ltd.
++ * Copyright (c) 2026 Igor Belwon <igor.belwon@mentallysanemainliners.org>
++ */
++
++#include <linux/unaligned.h>
++#include <linux/delay.h>
++#include <linux/gpio/consumer.h>
++#include <linux/i2c.h>
++#include <linux/input/mt.h>
++#include <linux/input/touchscreen.h>
++#include <linux/interrupt.h>
++#include <linux/irq.h>
++#include <linux/module.h>
++#include <linux/pm_runtime.h>
++#include <linux/regulator/consumer.h>
++
++/* commands */
++#define SPR_CHIP_ID				0x000
++#define SPR_RST_CTL				0x004
++#define SPR_BOOT_CTL				0x00F
++#define SPR_SRAM_CTL				0x010
++#define SPR_BOOT_STS				0x011
++#define TC_IC_STATUS				(0x600)
++#define TC_FW_STATUS				(0x601)
++#define TC_VERSION				(0x642)
++#define TC_PRODUCT_ID1				(0x644)
++#define TC_PRODUCT_ID2				(0x645)
++#define TC_DEVICE_CTL				(0xC00)
++#define TC_DRIVE_CTL				(0xC03)
++
++/* events */
++
++/* info */
++
++/* firmware status */
++
++/* touchscreen functionalities */
++#define RES_INFO				0xD00
++#define CHANNEL_INFO				0xD01
++#define T_FRAME_RATE				0xD03
++#define CHARGER_INFO				0xD05
++#define FRAME_RATE				0xD06
++#define GAMING_MODE				0xD07
++#define GLOVE_MODE				0xD08
++#define IME_STATE				0xD09
++#define CALL_STATE				0xD0A
++#define GRAB_MODE				0xD0B
++
++/* boot status (BS) */
++
++/* event id */
++#define CMD_U0					BIT(0)
++#define CMD_U3					0x300 | CMD_U0
++#define CMD_STOP				BIT(2)
++
++/* event register masks */
++
++/* event touch state values */
++#define SW82907_TS_NONE			0x00
++#define SW82907_TS_PRESS		0x01
++#define SW82907_TS_MOVE			0x02
++#define SW82907_TS_RELEASE		0x03
++
++/* application modes */
++
++#define SW82907_MAX_FINGER	10
++#define SW82907_MAX_XFER	0x8000
++#define SW82907_DEV_NAME	"sw82907"
++
++struct sw82907_touch_data {
++	u8 tool_type:4;
++	u8 event:4;
++	u8 track_id;
++	u16 x;
++	u16 y;
++	u8 pressure;
++	u8 angle;
++	u16 width_major;
++	u16 width_minor;
++} __packed;
++
++struct lxs_hal_touch_info {
++	u32 ic_status;
++	u32 device_status;
++	//
++	u32 wakeup_type:8;
++	u32 touch_cnt:5;
++	u32 button_cnt:3;
++	u32 palm_bit:16;
++	//
++	struct sw82907_touch_data data[SW82907_MAX_FINGER];
++} __packed;
++
++struct sw82907_data {
++	struct i2c_client *client;
++	struct input_dev *input;
++	struct touchscreen_properties prop;
++
++	struct gpio_desc *reset_gpio;
++
++	char tx_buf[SW82907_MAX_XFER];
++	char rx_buf[SW82907_MAX_XFER];
++
++	u16 devid;
++	u8 tx_channel;
++	unsigned long active_mask;
++
++	struct lxs_hal_touch_info info;
++};
++
++static int sw82907_read(struct sw82907_data *sdata, u32 addr, size_t len)
++{
++	struct i2c_msg msgs[2] = {
++		{
++			.addr  = sdata->client->addr,
++			.flags = 0,
++			.len   = 2,
++			.buf   = sdata->tx_buf,
++		},
++		{
++			.addr  = sdata->client->addr,
++			.flags = I2C_M_RD,
++			.len   = len,
++			.buf   = sdata->rx_buf,
++		},
++	};
++	int ret;
++
++	/* Format command */
++	sdata->tx_buf[0] = (len > 4) ? 0x20 : 0x00;
++	sdata->tx_buf[0] |= ((addr >> 8) & 0x0f);
++	sdata->tx_buf[1] = (addr & 0xff);
++
++	ret = i2c_transfer(sdata->client->adapter, msgs, ARRAY_SIZE(msgs));
++	if (ret < 0)
++		return ret;
++
++	return ret == ARRAY_SIZE(msgs) ? 0 : -EIO;
++}
++
++static int sw82907_write(struct sw82907_data *sdata, u32 addr, void* data, size_t len)
++{
++	struct i2c_msg msgs[1] = {
++		{
++			.addr  = sdata->client->addr,
++			.flags = 0,
++			.len   = 2 + len,
++			.buf   = sdata->tx_buf,
++		},
++	};
++	int ret;
++	u8 *dbuf;
++
++	/* Format command */
++	sdata->tx_buf[0] = (len > 4) ? 0x60 : 0x40;
++	sdata->tx_buf[0] |= ((addr >> 8) & 0x0f);
++	sdata->tx_buf[1] = (addr & 0xff);
++
++	/* Header... ??? */
++	dbuf = &sdata->tx_buf[2];
++	memcpy(dbuf, data, len);
++
++	ret = i2c_transfer(sdata->client->adapter, msgs, ARRAY_SIZE(msgs));
++	if (ret < 0)
++		return ret;
++
++	return ret == ARRAY_SIZE(msgs) ? 0 : -EIO;
++}
++
++static int sw82907_read_value(struct sw82907_data *sdata, u32 addr)
++{
++	return sw82907_read(sdata, addr, sizeof(u32));
++}
++
++static int sw82907_write_value(struct sw82907_data *sdata, u32 addr, u32 value)
++{
++	return sw82907_write(sdata, addr, &value, sizeof(u32));
++}
++
++static void sw82907_report_coordinates(struct sw82907_data *sdata,
++				       struct sw82907_touch_data *event, u8 tid)
++{
++	input_mt_slot(sdata->input, tid);
++
++	input_mt_report_slot_state(sdata->input, MT_TOOL_FINGER, true);
++	input_report_abs(sdata->input, ABS_MT_POSITION_X, event->x);
++	input_report_abs(sdata->input, ABS_MT_POSITION_Y, event->y);
++	input_report_abs(sdata->input, ABS_MT_TOUCH_MAJOR, event->width_major);
++	input_report_abs(sdata->input, ABS_MT_TOUCH_MINOR, event->width_minor);
++	input_report_abs(sdata->input, ABS_MT_PRESSURE, event->pressure);
++}
++
++static void sw82907_report_release(struct sw82907_data *sdata, u8 tid)
++{
++	input_mt_slot(sdata->input, tid);
++	input_mt_report_slot_state(sdata->input, MT_TOOL_FINGER, false);
++}
++
++/*
++ * Each interrupt carries a full snapshot: touch_cnt entries, one per finger
++ * that is down. A finger that was down and is missing from the snapshot has
++ * been lifted. This follows Sony's lxs_ts driver (__irq_abs_data_default).
++ */
++static void sw82907_handle_events(struct sw82907_data *sdata, u8 n_events)
++{
++	unsigned long new_mask = 0;
++	unsigned long released;
++	int i;
++
++	for (i = 0; i < n_events; i++) {
++		struct sw82907_touch_data *event = &sdata->info.data[i];
++
++		if (event->track_id >= SW82907_MAX_FINGER)
++			continue;
++
++		if (event->event == SW82907_TS_PRESS ||
++		    event->event == SW82907_TS_MOVE) {
++			new_mask |= BIT(event->track_id);
++			sw82907_report_coordinates(sdata, event, event->track_id);
++		}
++	}
++
++	released = sdata->active_mask & ~new_mask;
++	for_each_set_bit(i, &released, SW82907_MAX_FINGER)
++		sw82907_report_release(sdata, i);
++
++	sdata->active_mask = new_mask;
++
++	input_mt_sync_frame(sdata->input);
++	input_sync(sdata->input);
++}
++
++static irqreturn_t sw82907_irq_handler(int irq, void *dev)
++{
++	struct sw82907_data *sdata = dev;
++	const int pkt_unit = sizeof(struct sw82907_touch_data);
++	u32 addr = TC_IC_STATUS;
++	int touch_cnt;
++	int size;
++	int ret;
++
++	/* Three status words and the first finger's packet */
++	size = (3 << 2) + pkt_unit;
++
++	ret = sw82907_read(sdata, addr, size);
++	if (ret)
++		return IRQ_HANDLED;
++
++	memcpy(&sdata->info, sdata->rx_buf, size);
++
++	if (sdata->info.wakeup_type != 0)
++		return 0;
++
++	touch_cnt = sdata->info.touch_cnt;
++	if (touch_cnt > SW82907_MAX_FINGER)
++		return IRQ_HANDLED;
++
++	/*
++	 * The remaining fingers follow from the next register on; the
++	 * address counts in 32-bit words (as in Sony's lxs_ts driver,
++	 * lxs_hal_irq_get_report).
++	 */
++	if (touch_cnt > 1) {
++		int more = pkt_unit * (touch_cnt - 1);
++
++		ret = sw82907_read(sdata, addr + (size >> 2), more);
++		if (ret)
++			return IRQ_HANDLED;
++
++		memcpy(&sdata->info.data[1], sdata->rx_buf, more);
++	}
++
++	sw82907_handle_events(sdata, touch_cnt);
++
++	return IRQ_HANDLED;
++}
++
++static int sw82907_input_open(struct input_dev *dev)
++{
++	return 0;
++}
++
++static void sw82907_input_close(struct input_dev *dev)
++{
++	return;
++}
++
++static int sw82907_hw_init(struct sw82907_data *sdata)
++{
++	// reset again...
++	gpiod_set_value_cansleep(sdata->reset_gpio, 1);
++	msleep(20);
++	gpiod_set_value_cansleep(sdata->reset_gpio, 0);
++	msleep(100);
++
++	sw82907_write_value(sdata, TC_DRIVE_CTL, CMD_U3);
++	msleep(20);
++
++	sw82907_read_value(sdata, TC_FW_STATUS);
++
++	sdata->tx_channel = 1;
++
++	dev_err(&sdata->client->dev,
++		"LXS Running Status: %x\n", sdata->tx_buf[0] & 0x1f);
++
++	return 0;
++}
++
++static int sw82907_power_on(struct sw82907_data *sdata)
++{
++	int ret;
++
++	gpiod_set_value_cansleep(sdata->reset_gpio, 1);
++	msleep(20);
++	gpiod_set_value_cansleep(sdata->reset_gpio, 0);
++	msleep(100);
++
++	ret = sw82907_read_value(sdata, 0x0);
++	if (ret < 0)
++		dev_err(&sdata->client->dev,
++			"failed to read chipid: %d\n", ret);
++
++	sdata->rx_buf[4] = '\0';
++
++	dev_err(&sdata->client->dev, "Chip ID: %s\n", sdata->rx_buf);
++
++	ret = sw82907_read_value(sdata, SPR_BOOT_STS);
++	if (ret < 0)
++		dev_err(&sdata->client->dev,
++			"failed to read boot status: %d\n", ret);
++
++	if (sdata->rx_buf[0] != 0x0)
++		dev_err(&sdata->client->dev, "boot failed [%i]\n", sdata->rx_buf[0]);
++
++
++	sw82907_hw_init(sdata);
++
++	return 0;
++}
++
++static void sw82907_power_off(void *data)
++{
++	struct sw82907_data *sdata = data;
++
++	disable_irq(sdata->client->irq);
++}
++
++static int sw82907_probe(struct i2c_client *client)
++{
++	struct sw82907_data *sdata;
++	int err;
++
++	if (!i2c_check_functionality(client->adapter, I2C_FUNC_I2C |
++						I2C_FUNC_SMBUS_BYTE_DATA |
++						I2C_FUNC_SMBUS_I2C_BLOCK))
++		return -ENODEV;
++
++	sdata = devm_kzalloc(&client->dev, sizeof(*sdata), GFP_KERNEL);
++	if (!sdata)
++		return -ENOMEM;
++
++	i2c_set_clientdata(client, sdata);
++	sdata->client = client;
++
++	err = devm_add_action_or_reset(&client->dev, sw82907_power_off, sdata);
++	if (err)
++		return err;
++
++	dev_err(&client->dev, "SW82907 Probe!\n");
++
++	sdata->reset_gpio = devm_gpiod_get_optional(&client->dev, "reset", GPIOD_OUT_LOW);
++	if (IS_ERR(sdata->reset_gpio))
++		return dev_err_probe(&client->dev, PTR_ERR(sdata->reset_gpio),
++				     "Failed to request reset gpio\n");
++
++	// Power on hardware
++	sw82907_power_on(sdata);
++
++	sdata->input = devm_input_allocate_device(&client->dev);
++	if (!sdata->input)
++		return -ENOMEM;
++
++	sdata->input->name = SW82907_DEV_NAME;
++	sdata->input->id.bustype = BUS_I2C;
++	sdata->input->open = sw82907_input_open;
++	sdata->input->close = sw82907_input_close;
++
++	// TODO device tree
++	input_set_abs_params(sdata->input, ABS_MT_POSITION_X, 0, 1080, 0, 0);
++	input_set_abs_params(sdata->input, ABS_MT_POSITION_Y, 0, 2340, 0, 0);
++	input_set_abs_params(sdata->input, ABS_MT_TOUCH_MAJOR, 0, 255, 0, 0);
++	input_set_abs_params(sdata->input, ABS_MT_TOUCH_MINOR, 0, 255, 0, 0);
++	input_set_abs_params(sdata->input, ABS_MT_TOUCH_MAJOR, 0, 255, 0, 0);
++	input_set_abs_params(sdata->input, ABS_MT_TOUCH_MINOR, 0, 255, 0, 0);
++	input_set_abs_params(sdata->input, ABS_MT_PRESSURE, 0, 255, 0, 0);
++
++	__set_bit(INPUT_PROP_DIRECT, sdata->input->propbit);
++
++	touchscreen_parse_properties(sdata->input, true, &sdata->prop);
++
++	if (!input_abs_get_max(sdata->input, ABS_X) ||
++	    !input_abs_get_max(sdata->input, ABS_Y))
++	{
++		dev_warn(&client->dev, "the axis have not been set\n");
++	}
++
++	err = input_mt_init_slots(sdata->input, SW82907_MAX_FINGER,
++				INPUT_MT_DIRECT);
++	if (err)
++		return err;
++
++	input_set_drvdata(sdata->input, sdata);
++
++	err = input_register_device(sdata->input);
++	if (err)
++		return err;
++
++	err = devm_request_threaded_irq(&client->dev, client->irq, NULL,
++					sw82907_irq_handler,
++				 IRQF_TRIGGER_FALLING | IRQF_ONESHOT,
++				 "sw82907_irq", sdata);
++	if (err)
++		return err;
++
++	pm_runtime_enable(&client->dev);
++
++	return 0;
++}
++
++static void sw82907_remove(struct i2c_client *client)
++{
++	pm_runtime_disable(&client->dev);
++}
++
++static int sw82907_runtime_suspend(struct device *dev)
++{
++	//struct sw82907_data *sdata = dev_get_drvdata(dev);
++
++	return 0;
++}
++
++static int sw82907_runtime_resume(struct device *dev)
++{
++	//struct sw82907_data *sdata = dev_get_drvdata(dev);
++
++	return 0;
++}
++
++static int sw82907_suspend(struct device *dev)
++{
++	struct sw82907_data *sdata = dev_get_drvdata(dev);
++
++	sw82907_power_off(sdata);
++
++	return 0;
++}
++
++static int sw82907_resume(struct device *dev)
++{
++	struct sw82907_data *sdata = dev_get_drvdata(dev);
++
++	enable_irq(sdata->client->irq);
++
++	return 0; //power on here
++}
++
++static const struct dev_pm_ops sw82907_pm_ops = {
++	SYSTEM_SLEEP_PM_OPS(sw82907_suspend, sw82907_resume)
++	RUNTIME_PM_OPS(sw82907_runtime_suspend, sw82907_runtime_resume, NULL)
++};
++
++#ifdef CONFIG_OF
++static const struct of_device_id sw82907_of_match[] = {
++	{ .compatible = "lxs,sw82907", },
++	{ },
++};
++MODULE_DEVICE_TABLE(of, sw82907_of_match);
++#endif
++
++static const struct i2c_device_id sw82907_id[] = {
++	{ "sw82907" },
++	{ }
++};
++MODULE_DEVICE_TABLE(i2c, sw82907_id);
++
++static struct i2c_driver sw82907_driver = {
++	.driver = {
++		.name = SW82907_DEV_NAME,
++		.of_match_table = of_match_ptr(sw82907_of_match),
++		.pm = pm_ptr(&sw82907_pm_ops),
++	},
++	.probe = sw82907_probe,
++	.remove = sw82907_remove,
++	.id_table = sw82907_id,
++};
++
++module_i2c_driver(sw82907_driver);
++
++MODULE_AUTHOR("Igor Belwon <igor.belwon@mentallysanemainliners.org>");
++MODULE_DESCRIPTION("LX Semicon SW82907 Touchscreen");
++MODULE_LICENSE("GPL v2");
+diff --git a/drivers/pci/controller/dwc/pcie-qcom.c b/drivers/pci/controller/dwc/pcie-qcom.c
+index 89a476c37..95db0f866 100644
+--- a/drivers/pci/controller/dwc/pcie-qcom.c
++++ b/drivers/pci/controller/dwc/pcie-qcom.c
+@@ -1143,50 +1143,90 @@ static void qcom_pcie_deinit_2_7_0(struct qcom_pcie *pcie)
+ 
+ static int qcom_pcie_config_sid_1_9_0(struct qcom_pcie *pcie)
+ {
+-	/* iommu map structure */
+-	struct {
+-		u32 bdf;
+-		u32 phandle;
+-		u32 smmu_sid;
+-		u32 smmu_sid_len;
+-	} *map;
+ 	void __iomem *bdf_to_sid_base = pcie->parf + PARF_BDF_TO_SID_TABLE_N;
+ 	struct device *dev = pcie->pci->dev;
++	struct device_node *iommu_np;
+ 	u8 qcom_pcie_crc8_table[CRC8_TABLE_SIZE];
+-	int i, nr_map, size = 0;
+-	u32 smmu_sid_base;
++	const __be32 *map;
++	u32 iommu_cells, entry_cells, phandle, smmu_sid_base;
++	int i, nr_cells, nr_map, size = 0;
+ 	u32 val;
+ 
+-	of_get_property(dev->of_node, "iommu-map", &size);
+-	if (!size)
++	map = of_get_property(dev->of_node, "iommu-map", &size);
++	if (!map || !size)
+ 		return 0;
+ 
++	if (size % sizeof(*map)) {
++		dev_err(dev, "Malformed iommu-map property\n");
++		return -EINVAL;
++	}
++	nr_cells = size / sizeof(*map);
++
++	/*
++	 * Each iommu-map entry is: rid-base (1 cell), phandle (1 cell),
++	 * IOMMU specifier (#iommu-cells cells), length (1 cell). Read
++	 * #iommu-cells from the IOMMU provider referenced by the first
++	 * entry to compute the per-entry stride.
++	 */
++	phandle = be32_to_cpu(map[1]);
++	iommu_np = of_find_node_by_phandle(phandle);
++	if (!iommu_np) {
++		dev_err(dev, "Failed to find IOMMU node in iommu-map\n");
++		return -ENODEV;
++	}
++
++	if (of_property_read_u32(iommu_np, "#iommu-cells", &iommu_cells))
++		iommu_cells = 1;
++	of_node_put(iommu_np);
++
++	entry_cells = 3 + iommu_cells;
++
++	/*
++	 * Retain backward compatibility with DTs that describe iommu-map
++	 * with 4-cell entries against an IOMMU declaring #iommu-cells = 2,
++	 * matching the fallback in drivers/of/base.c::of_check_bad_map().
++	 */
++	if (iommu_cells == 2 && !(nr_cells % 4)) {
++		bool legacy = true;
++
++		for (i = 0; i < nr_cells; i += 4) {
++			if (be32_to_cpu(map[i + 1]) != phandle ||
++			    be32_to_cpu(map[i + 3]) != 1) {
++				legacy = false;
++				break;
++			}
++		}
++
++		if (legacy) {
++			dev_warn_once(dev, "iommu-map has 1-cell entries with #iommu-cells=2, using 1-cell\n");
++			entry_cells = 4;
++		}
++	}
++
++	if (nr_cells % entry_cells) {
++		dev_err(dev, "Malformed iommu-map property\n");
++		return -EINVAL;
++	}
++	nr_map = nr_cells / entry_cells;
++
+ 	/* Enable BDF to SID translation by disabling bypass mode (default) */
+ 	val = readl(pcie->parf + PARF_BDF_TO_SID_CFG);
+ 	val &= ~BDF_TO_SID_BYPASS;
+ 	writel(val, pcie->parf + PARF_BDF_TO_SID_CFG);
+ 
+-	map = kzalloc(size, GFP_KERNEL);
+-	if (!map)
+-		return -ENOMEM;
+-
+-	of_property_read_u32_array(dev->of_node, "iommu-map", (u32 *)map,
+-				   size / sizeof(u32));
+-
+-	nr_map = size / (sizeof(*map));
+-
+ 	crc8_populate_msb(qcom_pcie_crc8_table, QCOM_PCIE_CRC8_POLYNOMIAL);
+ 
+ 	/* Registers need to be zero out first */
+ 	memset_io(bdf_to_sid_base, 0, CRC8_TABLE_SIZE * sizeof(u32));
+ 
+ 	/* Extract the SMMU SID base from the first entry of iommu-map */
+-	smmu_sid_base = map[0].smmu_sid;
++	smmu_sid_base = be32_to_cpu(map[2]);
+ 
+ 	/* Look for an available entry to hold the mapping */
+ 	for (i = 0; i < nr_map; i++) {
+-		__be16 bdf_be = cpu_to_be16(map[i].bdf);
+-		u32 val;
++		u32 bdf = be32_to_cpu(map[i * entry_cells]);
++		u32 sid = be32_to_cpu(map[i * entry_cells + 2]);
++		__be16 bdf_be = cpu_to_be16(bdf);
+ 		u8 hash;
+ 
+ 		hash = crc8(qcom_pcie_crc8_table, (u8 *)&bdf_be, sizeof(bdf_be), 0);
+@@ -1208,12 +1248,10 @@ static int qcom_pcie_config_sid_1_9_0(struct qcom_pcie *pcie)
+ 		}
+ 
+ 		/* BDF [31:16] | SID [15:8] | NEXT [7:0] */
+-		val = map[i].bdf << 16 | (map[i].smmu_sid - smmu_sid_base) << 8 | 0;
++		val = bdf << 16 | (sid - smmu_sid_base) << 8 | 0;
+ 		writel(val, bdf_to_sid_base + hash * sizeof(u32));
+ 	}
+ 
+-	kfree(map);
+-
+ 	return 0;
+ }
+ 
+-- 
+2.43.0
+

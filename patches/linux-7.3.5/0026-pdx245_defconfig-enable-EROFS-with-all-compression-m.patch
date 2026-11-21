@@ -1,0 +1,32 @@
+From e6391fcd64e3135a433147ecdeca71dd5685483b Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 17 Nov 2026 08:30:25 +0000
+Subject: [PATCH 26/38] pdx245_defconfig: enable EROFS with all compression
+ methods
+
+---
+ arch/arm64/configs/pdx245_defconfig | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/configs/pdx245_defconfig b/arch/arm64/configs/pdx245_defconfig
+index 55d5ef36f..25e3baf78 100644
+--- a/arch/arm64/configs/pdx245_defconfig
++++ b/arch/arm64/configs/pdx245_defconfig
+@@ -8270,7 +8270,7 @@ CONFIG_PSTORE_PMSG=y
+ CONFIG_PSTORE_RAM=y
+ # CONFIG_PSTORE_BLK is not set
+ # CONFIG_UFS_FS is not set
+-# CONFIG_EROFS_FS is not set
++CONFIG_EROFS_FS=y
+ CONFIG_NETWORK_FILESYSTEMS=y
+ CONFIG_NFS_FS=y
+ # CONFIG_NFS_V2 is not set
+@@ -9176,3 +9176,5 @@ CONFIG_MEMTEST=y
+ CONFIG_IO_URING_ZCRX=y
+ CONFIG_IO_URING_BPF=y
+ CONFIG_IO_URING_BPF_OPS=y
++CONFIG_EROFS_FS_ZIP_DEFLATE=y
++CONFIG_EROFS_FS_ZIP_ZSTD=y
+-- 
+2.43.0
+

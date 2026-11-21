@@ -1,0 +1,54 @@
+From c88c120fbd04a7cd3387593f663b5c3de25dc719 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 18:02:08 +0000
+Subject: [PATCH 07/38] Revert "TEST B: cycle the DSI host and PHY once at
+ first power-on"
+
+This reverts commit 2d3fbc3d20672e542258fef8be1a8e6f9411b0f0.
+---
+ drivers/gpu/drm/msm/dsi/dsi_manager.c | 22 ----------------------
+ 1 file changed, 22 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dsi/dsi_manager.c b/drivers/gpu/drm/msm/dsi/dsi_manager.c
+index 8fa943fe0..959daa88b 100644
+--- a/drivers/gpu/drm/msm/dsi/dsi_manager.c
++++ b/drivers/gpu/drm/msm/dsi/dsi_manager.c
+@@ -3,7 +3,6 @@
+  * Copyright (c) 2015, The Linux Foundation. All rights reserved.
+  */
+ 
+-#include <linux/delay.h>
+ #include "drm/drm_bridge_connector.h"
+ 
+ #include "msm_kms.h"
+@@ -298,27 +297,6 @@ static void dsi_mgr_bridge_pre_enable(struct drm_bridge *bridge,
+ 		return;
+ 	}
+ 
+-	/*
+-	 * TEST B (dark start): on the first power-on after boot only, switch
+-	 * the DSI host and PHY off again and on a second time, before the
+-	 * panel is touched.
+-	 */
+-	{
+-		static bool first_cycle_done;
+-
+-		if (!first_cycle_done) {
+-			first_cycle_done = true;
+-			dsi_mgr_bridge_power_off(bridge);
+-			msleep(100);
+-			ret = dsi_mgr_bridge_power_on(bridge);
+-			dev_info(&msm_dsi->pdev->dev,
+-				 "TEST B: host and PHY cycled once, second power-on returned %d\n",
+-				 ret);
+-			if (ret)
+-				return;
+-		}
+-	}
+-
+ 	ret = msm_dsi_host_enable(host);
+ 	if (ret) {
+ 		pr_err("%s: enable host %d failed, %d\n", __func__, id, ret);
+-- 
+2.43.0
+

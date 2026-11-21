@@ -1,0 +1,47 @@
+From 16d760c5b466dce0e0b997b4323037993ce0b2ca Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Mon, 16 Nov 2026 08:35:39 +0000
+Subject: [PATCH 22/38] Input: sw82907: set the display and touch frame rates
+
+---
+ drivers/input/touchscreen/sw82907.c | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/drivers/input/touchscreen/sw82907.c b/drivers/input/touchscreen/sw82907.c
+index e19481515..082768696 100644
+--- a/drivers/input/touchscreen/sw82907.c
++++ b/drivers/input/touchscreen/sw82907.c
+@@ -65,6 +65,15 @@
+ #define SW82907_TS_MOVE			0x02
+ #define SW82907_TS_RELEASE		0x03
+ 
++/*
++ * Frame rate codes, from Sony's lxs_ts driver (touch_lx82907a.c).
++ * FRAME_RATE tells the chip the display's refresh rate; T_FRAME_RATE sets
++ * the touch scanning rate (active/doze). Both read 0 after reset, and the
++ * chip then reports slowly and splits fast swipes into several contacts.
++ */
++#define SW82907_DISP_FRAME_120HZ	3
++#define SW82907_TOUCH_FRAME_240HZ	4	/* 240 Hz active, 240 Hz doze */
++
+ /* application modes */
+ 
+ #define SW82907_MAX_FINGER	10
+@@ -297,6 +306,14 @@ static int sw82907_hw_init(struct sw82907_data *sdata)
+ 	gpiod_set_value_cansleep(sdata->reset_gpio, 0);
+ 	msleep(100);
+ 
++	/*
++	 * As Sony's driver does (lxs_hal_tc_driving_pre), set the frame rates
++	 * before starting the chip.
++	 * TODO: take the display rate from the panel instead of assuming 120 Hz.
++	 */
++	sw82907_write_value(sdata, FRAME_RATE, SW82907_DISP_FRAME_120HZ);
++	sw82907_write_value(sdata, T_FRAME_RATE, SW82907_TOUCH_FRAME_240HZ);
++
+ 	sw82907_write_value(sdata, TC_DRIVE_CTL, CMD_U3);
+ 	msleep(20);
+ 
+-- 
+2.43.0
+

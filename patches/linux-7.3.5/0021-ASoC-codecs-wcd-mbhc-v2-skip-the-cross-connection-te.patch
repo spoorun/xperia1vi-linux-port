@@ -1,0 +1,28 @@
+From ffda62fbcf79e53f04bd93160ac6772a709b5268 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sun, 15 Nov 2026 14:15:16 +0000
+Subject: [PATCH 21/38] ASoC: codecs: wcd-mbhc-v2: skip the cross connection
+ test once the plug is out
+
+---
+ sound/soc/codecs/wcd-mbhc-v2.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/sound/soc/codecs/wcd-mbhc-v2.c b/sound/soc/codecs/wcd-mbhc-v2.c
+index e68c8d39b..81190b751 100644
+--- a/sound/soc/codecs/wcd-mbhc-v2.c
++++ b/sound/soc/codecs/wcd-mbhc-v2.c
+@@ -961,6 +961,10 @@ static int wcd_check_cross_conn(struct wcd_mbhc *mbhc)
+ 	int hphl_adc_res, hphr_adc_res;
+ 	bool is_cross_conn = false;
+ 
++	/* The plug is already out again: nothing to measure */
++	if (wcd_mbhc_read_field(mbhc, WCD_MBHC_SWCH_LEVEL_REMOVE))
++		return -EINVAL;
++
+ 	/* If PA is enabled, dont check for cross-connection */
+ 	if (wcd_mbhc_read_field(mbhc, WCD_MBHC_HPH_PA_EN))
+ 		return -EINVAL;
+-- 
+2.43.0
+

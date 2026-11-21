@@ -1,0 +1,195 @@
+From b78609f7df8f0a5a60b28f8024f1a0e48f528271 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 21 Nov 2026 10:31:16 +0000
+Subject: [PATCH 32/38] Input: cs40l2x: offer rumble and sine effects for
+ feedbackd
+
+feedbackd uses a vibration device only if it offers both FF_RUMBLE and
+FF_PERIODIC (src/fbd-dev-vibra.c), and plays periodic effects as sine
+waves. Sony's driver offers only custom periodic effects, chosen by
+wave-table number, and clears FF_RUMBLE on purpose.
+
+Offer FF_SINE, and keep FF_RUMBLE, which the input core turns into a
+sine effect for a device with periodic effects. A sine effect plays
+wave-table index 0, the firmware's continuous buzz, from its replay
+delay for its replay length; magnitude, period and envelope are not
+used. Custom effects work as before.
+
+Also release the lock when an uploaded custom effect names a wave
+outside the table; Sony's code returned with it held.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/input/misc/cs40l2x/cs40l2x-haptics.c | 88 +++++++++++++++++---
+ drivers/input/misc/cs40l2x/cs40l2x-mfd.h     |  2 +
+ 2 files changed, 77 insertions(+), 13 deletions(-)
+
+diff --git a/drivers/input/misc/cs40l2x/cs40l2x-haptics.c b/drivers/input/misc/cs40l2x/cs40l2x-haptics.c
+index f97730db0..d8c6c2a90 100644
+--- a/drivers/input/misc/cs40l2x/cs40l2x-haptics.c
++++ b/drivers/input/misc/cs40l2x/cs40l2x-haptics.c
+@@ -7521,23 +7521,64 @@ static void cs40l2x_vibe_stop_worker(struct work_struct *work)
+ }
+ 
+ #ifdef CONFIG_HAPTICS_CS40L2X_INPUT
++/*
++ * Sine effects, and rumble effects, which the input core turns into sine
++ * effects for a device that offers periodic ones: feedbackd uses a
++ * vibration device only if it offers both. Play wave-table index 0, the
++ * firmware's continuous buzz, for the effect's replay length after its
++ * replay delay. Magnitude, period and envelope are not used.
++ */
++static bool cs40l2x_ff_is_sine(const struct ff_effect *effect)
++{
++	return effect->type == FF_PERIODIC &&
++	       effect->u.periodic.waveform == FF_SINE;
++}
++
++static void cs40l2x_ff_start_worker(struct work_struct *work)
++{
++	struct cs40l2x_private *cs40l2x = container_of(to_delayed_work(work),
++					struct cs40l2x_private, ff_start_dwork);
++
++	queue_work(cs40l2x->vibe_workqueue, &cs40l2x->vibe_start_work);
++}
++
++static void cs40l2x_ff_stop_worker(struct work_struct *work)
++{
++	struct cs40l2x_private *cs40l2x = container_of(to_delayed_work(work),
++					struct cs40l2x_private, ff_stop_dwork);
++
++	queue_work(cs40l2x->vibe_workqueue, &cs40l2x->vibe_stop_work);
++}
++
+ static int cs40l2x_playback_effect(struct input_dev *dev, int effect_id, int val)
+ {
+ 	struct cs40l2x_private *cs40l2x = input_get_drvdata(dev);
+-	struct ff_effect *effect;
++	struct ff_effect *effect = &dev->ff->effects[effect_id];
+ 
+ 	mutex_lock(&cs40l2x->lock);
+-
+-	effect = &dev->ff->effects[effect_id];
+-	if (!effect) {
+-		dev_err(cs40l2x->dev, "No such effect\n");
+-		return -EINVAL;
+-	}
+-
+ 	cs40l2x->effect = effect;
+-
+ 	mutex_unlock(&cs40l2x->lock);
+ 
++	if (cs40l2x_ff_is_sine(effect)) {
++		cancel_delayed_work(&cs40l2x->ff_start_dwork);
++		cancel_delayed_work(&cs40l2x->ff_stop_dwork);
++
++		if (val > 0) {
++			mod_delayed_work(system_wq, &cs40l2x->ff_start_dwork,
++					 msecs_to_jiffies(effect->replay.delay));
++			if (effect->replay.length)
++				mod_delayed_work(system_wq,
++						 &cs40l2x->ff_stop_dwork,
++						 msecs_to_jiffies(effect->replay.delay +
++								  effect->replay.length));
++		} else {
++			queue_work(cs40l2x->vibe_workqueue,
++				   &cs40l2x->vibe_stop_work);
++		}
++
++		return 0;
++	}
++
+ 	if (val > 0)
+ 		queue_work(cs40l2x->vibe_workqueue, &cs40l2x->vibe_start_work);
+ 	else
+@@ -7557,9 +7598,18 @@ static int cs40l2x_upload_effect(struct input_dev *dev,
+ 
+ 	switch (effect->type) {
+ 	case FF_PERIODIC:
++		if (effect->u.periodic.waveform == FF_SINE) {
++			/* replay.length is 16 bits: at most 65.5 s */
++			mutex_lock(&cs40l2x->lock);
++			cs40l2x->trigger_indices[effect->id] =
++							CS40L2X_INDEX_VIBE;
++			mutex_unlock(&cs40l2x->lock);
++			return 0;
++		}
++
+ 		if (effect->u.periodic.waveform != FF_CUSTOM) {
+ 			dev_err(cs40l2x->dev,
+-				"Waveform type must be FF_CUSTOM\n");
++				"Waveform type must be FF_CUSTOM or FF_SINE\n");
+ 			return -EINVAL;
+ 		}
+ 
+@@ -7590,6 +7640,7 @@ static int cs40l2x_upload_effect(struct input_dev *dev,
+ 		mutex_lock(&cs40l2x->lock);
+ 
+ 		if (raw_custom_data[1] >= cs40l2x->num_waves) {
++			mutex_unlock(&cs40l2x->lock);
+ 			dev_err(cs40l2x->dev, "Index out of bounds\n");
+ 			ret = -EINVAL;
+ 			goto err_free;
+@@ -7626,6 +7677,7 @@ static int cs40l2x_create_input_ff(struct cs40l2x_private *cs40l2x)
+ 	input_set_drvdata(cs40l2x->input, cs40l2x);
+ 	input_set_capability(cs40l2x->input, EV_FF, FF_PERIODIC);
+ 	input_set_capability(cs40l2x->input, EV_FF, FF_CUSTOM);
++	input_set_capability(cs40l2x->input, EV_FF, FF_SINE);
+ 
+ 	ret = input_ff_create(cs40l2x->input, FF_MAX_EFFECTS);
+ 	if (ret) {
+@@ -7633,10 +7685,11 @@ static int cs40l2x_create_input_ff(struct cs40l2x_private *cs40l2x)
+ 		return ret;
+ 	}
+ 
+-	/* input_ff_create() automatically sets FF_RUMBLE capabilities
+-	 * We want to restrict this to be only FF_PERIODIC
++	/*
++	 * input_ff_create() offers FF_RUMBLE, which the input core turns into
++	 * FF_PERIODIC with FF_SINE. Sony's driver cleared it; keep it, as
++	 * feedbackd needs both FF_RUMBLE and FF_PERIODIC.
+ 	 */
+-	__clear_bit(FF_RUMBLE, cs40l2x->input->ffbit);
+ 
+ 	cs40l2x->input->ff->upload = cs40l2x_upload_effect;
+ 	cs40l2x->input->ff->playback = cs40l2x_playback_effect;
+@@ -10878,6 +10931,10 @@ static int cs40l2x_i2c_probe(struct i2c_client *i2c_client)
+ 	INIT_WORK(&cs40l2x->vibe_pbq_work, cs40l2x_vibe_pbq_worker);
+ 	INIT_WORK(&cs40l2x->vibe_stop_work, cs40l2x_vibe_stop_worker);
+ 	INIT_WORK(&cs40l2x->vibe_mode_work, cs40l2x_vibe_mode_worker);
++#ifdef CONFIG_HAPTICS_CS40L2X_INPUT
++	INIT_DELAYED_WORK(&cs40l2x->ff_start_dwork, cs40l2x_ff_start_worker);
++	INIT_DELAYED_WORK(&cs40l2x->ff_stop_dwork, cs40l2x_ff_stop_worker);
++#endif
+ 
+ 	ret = device_init_wakeup(cs40l2x->dev, true);
+ 	if (ret) {
+@@ -11097,6 +11154,11 @@ static void cs40l2x_i2c_remove(struct i2c_client *i2c_client)
+ 	hrtimer_cancel(&cs40l2x->pbq_timer);
+ 	hrtimer_cancel(&cs40l2x->asp_timer);
+ 
++#ifdef CONFIG_HAPTICS_CS40L2X_INPUT
++	cancel_delayed_work_sync(&cs40l2x->ff_start_dwork);
++	cancel_delayed_work_sync(&cs40l2x->ff_stop_dwork);
++#endif
++
+ 	if (cs40l2x->vibe_workqueue) {
+ 		cancel_work_sync(&cs40l2x->vibe_start_work);
+ 		cancel_work_sync(&cs40l2x->vibe_pbq_work);
+diff --git a/drivers/input/misc/cs40l2x/cs40l2x-mfd.h b/drivers/input/misc/cs40l2x/cs40l2x-mfd.h
+index 4a4eebb66..bf8ac0df6 100644
+--- a/drivers/input/misc/cs40l2x/cs40l2x-mfd.h
++++ b/drivers/input/misc/cs40l2x/cs40l2x-mfd.h
+@@ -1147,6 +1147,8 @@ struct cs40l2x_private {
+ 	struct input_dev *input;
+ 	struct ff_effect *effect;
+ 	unsigned int trigger_indices[FF_MAX_EFFECTS];
++	struct delayed_work ff_start_dwork;	/* sine/rumble: replay.delay */
++	struct delayed_work ff_stop_dwork;	/* sine/rumble: replay.length */
+ #elif defined CONFIG_ANDROID_TIMED_OUTPUT
+ 	struct timed_output_dev timed_dev;
+ 	struct hrtimer vibe_timer;
+-- 
+2.43.0
+

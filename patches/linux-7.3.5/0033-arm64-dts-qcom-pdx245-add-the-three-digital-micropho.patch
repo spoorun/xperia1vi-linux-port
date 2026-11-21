@@ -1,0 +1,103 @@
+From 1bebfad75a4e095a8ecdc98be90b35ded4a6f484 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 21 Nov 2026 10:32:01 +0000
+Subject: [PATCH 33/38] arm64: dts: qcom: pdx245: add the three digital
+ microphones
+
+The phone's three microphones are digital ones on the SoC's TX macro,
+DMIC1, DMIC3 and DMIC5 in Sony's tree, not on the WCD939x codec. Sony
+powers them from the codec's MIC BIAS1, MIC BIAS3 and MIC BIAS4
+(somc-asahi-audio-common.dtsi) and sets all six pins to 2 mA.
+
+Route the three inputs to their mic biases, give the TX macro the three
+pin pairs (dmic01 and dmic23 from sm8650.dtsi, dmic45 on audio GPIO 12
+and 13 added here) and set them to 2 mA. Capture goes through the
+existing WCD Capture link (TX_CODEC_DMA_TX_3); choosing a microphone is
+left to the mixer (UCM).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 51 ++++++++++++++++++-
+ 1 file changed, 50 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index ea0931c3b..8e96b87e2 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -70,7 +70,10 @@ sound {
+ 		audio-routing = "IN1_HPHL", "HPHL_OUT",
+ 				"IN2_HPHR", "HPHR_OUT",
+ 				"AMIC2", "MIC BIAS2",
+-				"TX SWR_INPUT1", "ADC2_OUTPUT";
++				"TX SWR_INPUT1", "ADC2_OUTPUT",
++				"TX DMIC1", "MIC BIAS1",
++				"TX DMIC3", "MIC BIAS3",
++				"TX DMIC5", "MIC BIAS4";
+ 
+ 		pinctrl-0 = <&spk_amp_i2s_active>;
+ 		pinctrl-names = "default";
+@@ -642,6 +645,15 @@ touchscreen@28 {
+ 	};
+ };
+ 
++/*
++ * Three digital microphones on the SoC's TX macro: DMIC1, DMIC3 and DMIC5
++ * (Sony's tree), one per clock and data pair.
++ */
++&lpass_txmacro {
++	pinctrl-0 = <&dmic01_default>, <&dmic23_default>, <&dmic45_default>;
++	pinctrl-names = "default";
++};
++
+ &mdss {
+ 	status = "okay";
+ };
+@@ -880,7 +892,44 @@ &ipa {
+ 	status = "okay";
+ };
+ 
++/* Sony sets all six digital-microphone pins to 2 mA (mainline: 8 mA). */
++&dmic01_default {
++	clk-pins {
++		drive-strength = <2>;
++	};
++
++	data-pins {
++		drive-strength = <2>;
++	};
++};
++
++&dmic23_default {
++	clk-pins {
++		drive-strength = <2>;
++	};
++
++	data-pins {
++		drive-strength = <2>;
++	};
++};
++
+ &lpass_tlmm {
++	dmic45_default: dmic45-default-state {
++		clk-pins {
++			pins = "gpio12";
++			function = "dmic3_clk";
++			drive-strength = <2>;
++			output-high;
++		};
++
++		data-pins {
++			pins = "gpio13";
++			function = "dmic3_data";
++			drive-strength = <2>;
++			input-enable;
++		};
++	};
++
+ 	spk_amp_i2s_active: spk-amp-i2s-active-state {
+ 		clk-pins {
+ 			pins = "gpio10";
+-- 
+2.43.0
+
