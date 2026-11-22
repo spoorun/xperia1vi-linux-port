@@ -1,0 +1,29 @@
+# pdx245-voice-mic.service - a user service (not a system one) that runs
+# the processed "voice microphone" of the Sony Xperia 1 VI (pdx245) as its
+# own small PipeWire process. Modelled on PipeWire's filter-chain.service.
+# Installed as /etc/systemd/user/pdx245-voice-mic.service; switched on and
+# off by the user:
+#     systemctl --user enable --now pdx245-voice-mic.service
+#     systemctl --user disable --now pdx245-voice-mic.service
+# It starts whenever the sound service starts and stops with it.
+
+[Unit]
+Description=Voice microphone (noise suppression and automatic gain) for the built-in microphones
+After=pipewire.service pipewire-session-manager.service
+BindsTo=pipewire.service
+
+[Service]
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+NoNewPrivileges=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+Type=simple
+ExecStart=/usr/bin/pipewire -c /etc/pdx245/voice-mic.conf
+Restart=on-failure
+RestartSec=5
+Slice=session.slice
+
+[Install]
+WantedBy=pipewire.service
