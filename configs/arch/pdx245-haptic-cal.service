@@ -1,0 +1,6 @@
+[Unit]
+Description=Give the vibration chip this phone's factory calibration
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pdx245-haptic-cal

@@ -1,0 +1,66 @@
+#!/bin/sh
+# pdx245-haptic-cal - give the vibration chip this phone's factory
+# calibration at start-up (Sony Xperia 1 VI, pdx245).
+#
+# Sony's Android does this each time it starts: its vibration service
+# reads the motor's measured coil resistance and resonance from the trim
+# area and writes them to the driver (LineageOS android_hardware_sony,
+# aidl/vibrator). Without it the driver runs on the device tree's
+# defaults. The driver forgets the values at every restart, hence this
+# script, which the udev rule 91-pdx245-haptic-cal.rules starts through
+# pdx245-haptic-cal.service when the vibration device appears.
+#
+# The two numbers are kept in /etc/pdx245/haptic-cal (root only), as one
+# line "redc f0", taken from the trim-area dump on the laptop with
+# scripts/pdx245-haptic-cal.py. They are this phone's own: never in git.
+# This script prints no values. The driver itself refuses values outside
+# the ranges set in the device tree.
+#
+# SYSROOT and CAL can be set for testing; normally they are not.
+
+SYSROOT=${SYSROOT:-/sys}
+CAL=${CAL:-/etc/pdx245/haptic-cal}
+
+if [ ! -r "$CAL" ]; then
+	echo "no calibration file at $CAL; nothing done"
+	exit 0
+fi
+
+read -r redc f0 < "$CAL"
+case "$redc$f0" in
+	''|*[!0-9]*)
+		echo "calibration file is not two whole numbers; nothing done"
+		exit 1
+		;;
+esac
+
+# The driver adds its control files just after the device is announced,
+# so wait up to 5 seconds for them.
+tries=0
+while [ "$tries" -lt 25 ]; do
+	for n in "$SYSROOT"/class/input/input*/name; do
+		[ "$(cat "$n" 2>/dev/null)" = "cs40l25_input" ] || continue
+		d=${n%/name}
+		[ -w "$d/f0_stored" ] && [ -w "$d/redc_stored" ] || continue
+		if ! echo "$f0" > "$d/f0_stored"; then
+			echo "the driver refused the resonance value"
+			exit 1
+		fi
+		if ! echo "$redc" > "$d/redc_stored"; then
+			echo "the driver refused the resistance value"
+			exit 1
+		fi
+		if [ "$(cat "$d/f0_stored")" = "$f0" ] &&
+		   [ "$(cat "$d/redc_stored")" = "$redc" ]; then
+			echo "calibration written and read back (${d##*/})"
+			exit 0
+		fi
+		echo "calibration written, but the read-back differs"
+		exit 1
+	done
+	tries=$((tries + 1))
+	sleep 0.2
+done
+
+echo "vibration device not found; nothing done"
+exit 1

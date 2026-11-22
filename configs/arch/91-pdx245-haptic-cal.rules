@@ -1,0 +1,5 @@
+# Sony Xperia 1 VI (pdx245): when the vibration chip's input device
+# appears, start the service that gives the driver this phone's factory
+# calibration (pdx245-haptic-cal.service, /usr/local/sbin/pdx245-haptic-cal).
+# The driver forgets the values at every restart.
+ACTION=="add", SUBSYSTEM=="input", KERNEL=="input*", ATTR{name}=="cs40l25_input", TAG+="systemd", ENV{SYSTEMD_WANTS}+="pdx245-haptic-cal.service"
