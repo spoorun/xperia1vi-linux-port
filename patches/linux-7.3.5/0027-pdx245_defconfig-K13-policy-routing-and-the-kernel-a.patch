@@ -1,9 +1,11 @@
-From 5ff5f885b8fedcba447428db54be5941fdc03c41 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Tue, 17 Nov 2026 21:30:34 +0000
-Subject: [PATCH 27/38] pdx245_defconfig: K13, policy routing and the kernel
- audit of 17 November 2026
+Subject: [PATCH] pdx245_defconfig: K13, policy routing and the kernel audit of
+ 17 November 2026
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/configs/pdx245_defconfig | 534 ++++++++++++++++------------
  1 file changed, 301 insertions(+), 233 deletions(-)

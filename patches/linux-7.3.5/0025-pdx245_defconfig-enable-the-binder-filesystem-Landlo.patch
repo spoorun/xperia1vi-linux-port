@@ -1,9 +1,11 @@
-From 5f191e5f18085b4f775f7f60c75adc98bcabf491 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Mon, 16 Nov 2026 16:38:06 +0000
-Subject: [PATCH 25/38] pdx245_defconfig: enable the binder filesystem,
- Landlock and fq_codel
+Subject: [PATCH] pdx245_defconfig: enable the binder filesystem, Landlock and
+ fq_codel
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/configs/pdx245_defconfig | 7 +++----
  1 file changed, 3 insertions(+), 4 deletions(-)

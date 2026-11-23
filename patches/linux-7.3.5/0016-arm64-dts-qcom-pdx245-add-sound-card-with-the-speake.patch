@@ -1,9 +1,11 @@
-From 0229cdc06454a87f31bd6e123f10bb036a47b3f8 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 22:53:12 +0000
-Subject: [PATCH 16/38] arm64: dts: qcom: pdx245: add sound card with the
- speaker amplifiers
+Subject: [PATCH] arm64: dts: qcom: pdx245: add sound card with the speaker
+ amplifiers
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 51 +++++++++++++++++++
  1 file changed, 51 insertions(+)

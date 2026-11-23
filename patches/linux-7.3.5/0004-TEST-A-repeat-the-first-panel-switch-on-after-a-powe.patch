@@ -1,9 +1,10 @@
-From c5a04a9c380c9572686307f854b6ffb3b7a938a5 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 17:46:06 +0000
-Subject: [PATCH 04/38] TEST A: repeat the first panel switch-on after a power
- cut
+Subject: [PATCH] TEST A: repeat the first panel switch-on after a power cut
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/gpu/drm/panel/panel-samsung-s6e3fae.c | 32 ++++++++++++++++++-
  1 file changed, 31 insertions(+), 1 deletion(-)

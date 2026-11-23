@@ -1,10 +1,13 @@
-From d2d3206253219a2b3582d1f592d2ce287e79a0c0 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 17:53:51 +0000
-Subject: [PATCH 05/38] Revert "TEST A: repeat the first panel switch-on after
- a power cut"
+Subject: [PATCH] Revert "TEST A: repeat the first panel switch-on after a
+ power cut"
 
 This reverts commit c482dcc78de5604cd1f7c50fa454ba9f1eefabd9.
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/gpu/drm/panel/panel-samsung-s6e3fae.c | 32 +------------------
  1 file changed, 1 insertion(+), 31 deletions(-)

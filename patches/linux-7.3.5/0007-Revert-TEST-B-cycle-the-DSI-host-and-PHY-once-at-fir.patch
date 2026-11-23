@@ -1,10 +1,13 @@
-From c88c120fbd04a7cd3387593f663b5c3de25dc719 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 18:02:08 +0000
-Subject: [PATCH 07/38] Revert "TEST B: cycle the DSI host and PHY once at
- first power-on"
+Subject: [PATCH] Revert "TEST B: cycle the DSI host and PHY once at first
+ power-on"
 
 This reverts commit 2d3fbc3d20672e542258fef8be1a8e6f9411b0f0.
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/gpu/drm/msm/dsi/dsi_manager.c | 22 ----------------------
  1 file changed, 22 deletions(-)

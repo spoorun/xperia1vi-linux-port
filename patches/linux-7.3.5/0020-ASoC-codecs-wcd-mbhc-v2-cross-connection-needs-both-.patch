@@ -1,9 +1,11 @@
-From 77b10ab88f749e9f12245c8acc52f8996026d97b Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sun, 15 Nov 2026 14:14:27 +0000
-Subject: [PATCH 20/38] ASoC: codecs: wcd-mbhc-v2: cross connection needs both
+Subject: [PATCH] ASoC: codecs: wcd-mbhc-v2: cross connection needs both
  channels high
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  sound/soc/codecs/wcd-mbhc-v2.c | 8 +++++++-
  1 file changed, 7 insertions(+), 1 deletion(-)

@@ -1,9 +1,12 @@
-From 6036558b235d2a2a8d764868f9fdb0839272ae39 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 21:53:00 +0000
-Subject: [PATCH 12/38] Revert "TEST: amplifier I2C bus at 400 kHz"
+Subject: [PATCH] Revert "TEST: amplifier I2C bus at 400 kHz"
 
 This reverts commit 188444a621e12f00d8470f2afbeeab25f477c825.
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

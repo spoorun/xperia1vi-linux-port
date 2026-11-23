@@ -1,9 +1,10 @@
-From e6f6e53b0c45d581bf9ac44517b0cd809cfa0a2b Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 16:45:56 +0000
-Subject: [PATCH 03/38] K3: swap the USB QMP PHY supplies to match mainline and
- Sony
+Subject: [PATCH] K3: swap the USB QMP PHY supplies to match mainline and Sony
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 4 ++--
  1 file changed, 2 insertions(+), 2 deletions(-)

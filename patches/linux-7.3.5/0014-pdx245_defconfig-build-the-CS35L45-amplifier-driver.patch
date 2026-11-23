@@ -1,8 +1,10 @@
-From d7e1ac7e592f1c2ed89e7b190e3f66bfa6b8e18f Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 22:03:23 +0000
-Subject: [PATCH 14/38] pdx245_defconfig: build the CS35L45 amplifier driver
+Subject: [PATCH] pdx245_defconfig: build the CS35L45 amplifier driver
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/configs/pdx245_defconfig | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

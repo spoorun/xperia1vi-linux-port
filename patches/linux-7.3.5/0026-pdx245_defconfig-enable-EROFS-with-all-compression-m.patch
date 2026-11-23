@@ -1,9 +1,10 @@
-From e6391fcd64e3135a433147ecdeca71dd5685483b Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Tue, 17 Nov 2026 08:30:25 +0000
-Subject: [PATCH 26/38] pdx245_defconfig: enable EROFS with all compression
- methods
+Subject: [PATCH] pdx245_defconfig: enable EROFS with all compression methods
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/configs/pdx245_defconfig | 4 +++-
  1 file changed, 3 insertions(+), 1 deletion(-)

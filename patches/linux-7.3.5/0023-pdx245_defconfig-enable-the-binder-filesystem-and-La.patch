@@ -1,9 +1,10 @@
-From d91b7f18a590a89ce5caa16c188dccbba4d727c7 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Mon, 16 Nov 2026 15:43:49 +0000
-Subject: [PATCH 23/38] pdx245_defconfig: enable the binder filesystem and
- Landlock
+Subject: [PATCH] pdx245_defconfig: enable the binder filesystem and Landlock
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/configs/pdx245_defconfig | 1 +
  1 file changed, 1 insertion(+)

@@ -1,9 +1,10 @@
-From 5398cf1ef88ca5465a50d501d75a8b05986befd7 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sun, 15 Nov 2026 12:20:06 +0000
-Subject: [PATCH 18/38] arm64: dts: qcom: pdx245: jack switches are normally
- open
+Subject: [PATCH] arm64: dts: qcom: pdx245: jack switches are normally open
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 4 ++--
  1 file changed, 2 insertions(+), 2 deletions(-)

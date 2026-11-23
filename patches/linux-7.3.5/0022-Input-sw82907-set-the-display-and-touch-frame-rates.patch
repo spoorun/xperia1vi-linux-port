@@ -1,8 +1,10 @@
-From 16d760c5b466dce0e0b997b4323037993ce0b2ca Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Mon, 16 Nov 2026 08:35:39 +0000
-Subject: [PATCH 22/38] Input: sw82907: set the display and touch frame rates
+Subject: [PATCH] Input: sw82907: set the display and touch frame rates
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/input/touchscreen/sw82907.c | 17 +++++++++++++++++
  1 file changed, 17 insertions(+)

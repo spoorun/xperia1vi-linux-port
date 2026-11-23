@@ -1,10 +1,13 @@
-From bcb9ebc99c3906b278a3cfb975a6a9ede5860998 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 21:52:50 +0000
-Subject: [PATCH 11/38] Revert "TEST: hub timings for 1 MHz, amplifier bus back
- to 1 MHz"
+Subject: [PATCH] Revert "TEST: hub timings for 1 MHz, amplifier bus back to 1
+ MHz"
 
 This reverts commit 60d0be9dd43b3666145be252272f919d4b0ed820.
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 2 +-
  drivers/i2c/busses/i2c-qcom-geni.c                           | 2 +-

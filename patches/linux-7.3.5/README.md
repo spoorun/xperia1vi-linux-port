@@ -48,3 +48,24 @@ Claude; 0028 to 0044 named Claude as author until this date. 0002 to 0027
 were written with Claude too and carry no such line. Patch 0017's title has
 lost a stray "]". Apart from these header lines, no patch's content has
 changed.
+
+## 23 November 2026: co-author lines on 0002 to 0027
+
+Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+
+Patches 0002 to 0027 were written with Claude and now say so: each carries
+"Co-Authored-By: Claude <noreply@anthropic.com>" and a Claude-Session line,
+as 0001-09 to 0001-13 and 0028 to 0044 already did (Störm's decision of
+23 November 2026). The line names no model, because which model wrote these
+26 patches (14 to 18 November 2026) is not recorded.
+
+The 26 files were written again from the commits, so they now have the same
+form as the other 30: a first line of zeros in place of a commit number, and
+"[PATCH]" in place of "[PATCH nn/38]". The change part of every file is the
+same, byte for byte, as before (compared file by file). All 56 files applied
+in name order to plain Linux 7.3.5 still give the K14d tree (checked with
+`git am` on 23 November 2026). Igor Belwon's eight, 0001-01 to 0001-08, are
+untouched and carry no co-author line.
+
+The device tree these patches produce is also kept whole, for reading, in
+`device-tree/` (added the same day).

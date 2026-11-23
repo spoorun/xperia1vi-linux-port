@@ -1,9 +1,11 @@
-From 9f4a9a24ee795f21e3e791331c940f90066314b7 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 22:13:28 +0000
-Subject: [PATCH 15/38] arm64: dts: qcom: pdx245: enable the CS35L45 speaker
+Subject: [PATCH] arm64: dts: qcom: pdx245: enable the CS35L45 speaker
  amplifiers
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 30 ++++++++++++++-----
  1 file changed, 23 insertions(+), 7 deletions(-)

@@ -1,9 +1,10 @@
-From 443598856918dff9fb6eaec580f89f22c8a94afe Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 17:54:20 +0000
-Subject: [PATCH 06/38] TEST B: cycle the DSI host and PHY once at first
- power-on
+Subject: [PATCH] TEST B: cycle the DSI host and PHY once at first power-on
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/gpu/drm/msm/dsi/dsi_manager.c | 22 ++++++++++++++++++++++
  1 file changed, 22 insertions(+)

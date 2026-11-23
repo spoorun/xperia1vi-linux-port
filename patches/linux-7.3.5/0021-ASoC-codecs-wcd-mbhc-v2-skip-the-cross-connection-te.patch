@@ -1,9 +1,11 @@
-From ffda62fbcf79e53f04bd93160ac6772a709b5268 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sun, 15 Nov 2026 14:15:16 +0000
-Subject: [PATCH 21/38] ASoC: codecs: wcd-mbhc-v2: skip the cross connection
- test once the plug is out
+Subject: [PATCH] ASoC: codecs: wcd-mbhc-v2: skip the cross connection test
+ once the plug is out
 
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  sound/soc/codecs/wcd-mbhc-v2.c | 4 ++++
  1 file changed, 4 insertions(+)
