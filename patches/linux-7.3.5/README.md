@@ -81,3 +81,14 @@ title "Störm Xperia 1 VI Device Tree for Arch Linux" and the line
 and without it is the same, byte for byte (cpp and dtc, 23 November 2026).
 Kernel K14d was built from 0001-01 to 0044; a kernel built with 0045 too has
 the same device tree. The series is now 57 files.
+
+## 23 November 2026, later: the address in patch 0045's copyright line
+
+Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+
+Patch 0045 was written again, an hour after it was first committed: its
+copyright line now reads "Copyright (c) 2026, Störm
+<627140+spoorun@users.noreply.github.com>", the address the patches of this
+series are sent from (Störm's decision). Nothing else in it changed, no
+kernel had been built with it, and the compiled device tree is still the
+same, byte for byte, with and without it.

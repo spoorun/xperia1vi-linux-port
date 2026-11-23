@@ -13,7 +13,8 @@ headphone codec, microphones, vibration chip, sleep clock, wake pin,
 supply minimums and others; see the earlier patches of this series).
 
 Add the port's title for the file, "Störm Xperia 1 VI Device Tree for
-Arch Linux", and a second copyright line (Störm's decision of
+Arch Linux", and a second copyright line, with the address the patches of this
+series are sent from (Störm's decisions of
 23 November 2026). Igor Belwon's line and the licence line are unchanged.
 
 Comments only: the compiled device tree is the same, byte for byte, with
@@ -26,7 +27,7 @@ Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
  1 file changed, 3 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
-index 7f679e986..32b3fc414 100644
+index 7f679e986..77a1dff2f 100644
 --- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
 +++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
 @@ -1,8 +1,11 @@
@@ -37,7 +38,7 @@ index 7f679e986..32b3fc414 100644
   * Sony Xperia 1 VI (pdx245/XQ-EC54) device tree source
   *
   * Copyright (c) 2026, Igor Belwon <igor.belwon@mentallysanemainliners.org>
-+ * Copyright (c) 2026, Störm
++ * Copyright (c) 2026, Störm <627140+spoorun@users.noreply.github.com>
   */
  
  /dts-v1/;

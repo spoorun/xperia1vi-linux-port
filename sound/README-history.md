@@ -1,0 +1,27 @@
+# Earlier versions of the sound profile and topology
+
+Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+
+Kept as history (Störm, 23 November 2026). None of these is installed; the
+profile in use is `sound/ucm/PDX245/` (version 7) with topology version 4.
+The files are the ones sent to the phone at the time; they were not
+committed then.
+
+Sound profile (ALSA UCM), `sound/ucm/history/`:
+
+| Version | Sent | Devices in it |
+|---|---|---|
+| v1 | 14 November 2026, 23:08 | Speaker |
+| v2 | 15 November 2026, 11:22 | Speaker, Headphones |
+| v3 | 15 November 2026, 11:23 | Speaker, Headphones (HiFi.conf the same as v2) |
+| v4 | 15 November 2026, 15:20 | Speaker, Headphones |
+| v5 | 15 November 2026, 15:46 | Speaker, Headphones, Headset |
+| v6 | 21 November 2026, 17:43 | Speaker, Headphones, Mic |
+
+Topology sources, `sound/topology/history/`: version 1 (14 November 2026,
+22:31; speakers) and version 2 (15 November 2026, 11:01). Versions 3 and 4
+are in `sound/topology/`.
+
+`sound/ucm/PDX245-previous-v4/` was committed on 21 November 2026 as the
+profile in use before version 6. Whether it equals v4 or v5 here is printed
+by `scripts/port-add-wrap2.sh` when it runs.

@@ -278,3 +278,11 @@
   - X1VI Device Tree: brought to the file with patch 0045 (header, line numbers, the patch table).
   - Overview: three decisions of 23 November 2026 added (the header; the Notes column and tasks by reference; the order of work). Image: a paragraph on patch 0045 and the kernel settings file.
 - Not done: the Central Guide and the Manual are not yet gone through for open work; the superseded sound profile versions are not in the repository; a top-level README and a licence file; the third-party patches' licences are not checked.
+
+### 2026-11-23, about 22:15: the address in the device tree's copyright line; earlier sound profile versions
+
+- Störm, 21:52: the wrap1 commit is pushed (`80fb0a6..2d2805f`). Answers: the copyright line includes the email; the Central Guide and Manual sweep stays a Tasks line; the superseded sound profile versions go in; the repository's own files get a usual open-source licence (which one is still to settle). Störm adds removing the headphone wake service from Arch to Batch III.
+- **verified** (Claude, in a copy of the kernel tree) Patch 0045 written again with "Copyright (c) 2026, Störm <627140+spoorun@users.noreply.github.com>". The 57 patches applied with `git am` give the tree with that header; the compiled device tree is still byte for byte the same as without 0045. `device-tree/` holds the file as it now is (1,324 lines, 30,265 bytes; SHA-256 5d07c143ea804c71a28e4c7e105b23a094bf1fa06e2e920e030c13d02a2a58f0).
+- Added as history: sound profile versions 1 to 6 (`sound/ucm/history/`) and topology sources 1 and 2 (`sound/topology/history/`), from the archives sent on 14, 15 and 21 November 2026; `sound/README-history.md` lists them.
+- Documents (Claude): X1VI Device Tree and Image brought to the new line and checksum; Tasks: the sound history line done, the wake-service line marked Batch III, a line on the licence. Hardware: the gyroscope's unit corrected to radians per second, with the resting offsets. Overview: one decision line. The X1VI document's code was compared with the file again: identical.
+- Next: the rundown of headphones and headset against Sony.

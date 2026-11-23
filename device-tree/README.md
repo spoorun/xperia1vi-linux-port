@@ -10,8 +10,8 @@ the Sony Xperia 1 VI (XQ-EC54, Sony's code name pdx245, Qualcomm SM8650).
 - It is what the 57 patches in `patches/linux-7.3.5/` produce when applied
   in name order to plain Linux 7.3.5; 29 of them touch this file. This copy
   is for reading and comparing. The patches are the source.
-- 1,324 lines, 30,223 bytes. SHA-256:
-  `97e20850a33c2db9a1336a4202e14f00122026364c03b765ecb54de04ee1cb6c`
+- 1,324 lines, 30,265 bytes. SHA-256:
+  `5d07c143ea804c71a28e4c7e105b23a094bf1fa06e2e920e030c13d02a2a58f0`
 - Kernel K14d (flashed 21 November 2026) was built from patches 0001-01 to
   0044. Patch 0045 (23 November 2026) adds the title and Störm's copyright
   line to the header: comments only. The compiled device tree is the same,

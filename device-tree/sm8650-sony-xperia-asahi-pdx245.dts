@@ -5,7 +5,7 @@
  * Sony Xperia 1 VI (pdx245/XQ-EC54) device tree source
  *
  * Copyright (c) 2026, Igor Belwon <igor.belwon@mentallysanemainliners.org>
- * Copyright (c) 2026, Störm
+ * Copyright (c) 2026, Störm <627140+spoorun@users.noreply.github.com>
  */
 
 /dts-v1/;
