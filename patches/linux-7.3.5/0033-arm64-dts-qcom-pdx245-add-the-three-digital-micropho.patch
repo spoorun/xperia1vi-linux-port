@@ -1,8 +1,7 @@
-From 1bebfad75a4e095a8ecdc98be90b35ded4a6f484 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 10:32:01 +0000
-Subject: [PATCH 33/38] arm64: dts: qcom: pdx245: add the three digital
- microphones
+Subject: [PATCH] arm64: dts: qcom: pdx245: add the three digital microphones
 
 The phone's three microphones are digital ones on the SoC's TX macro,
 DMIC1, DMIC3 and DMIC5 in Sony's tree, not on the WCD939x codec. Sony

@@ -1,8 +1,8 @@
-From ae40be1e744eee9137acf8bbbf8f1e72df885654 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 10:32:50 +0000
-Subject: [PATCH 36/38] arm64: dts: qcom: pdx245: add a simple framebuffer on
- the splash memory
+Subject: [PATCH] arm64: dts: qcom: pdx245: add a simple framebuffer on the
+ splash memory
 
 The bootloader leaves its splash image on screen, in the 43 MiB region
 the tree already keeps reserved (splash_region at 0xd5100000). Describe

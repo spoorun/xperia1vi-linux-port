@@ -1,8 +1,8 @@
-From 7e8197ba9862fc52d4a009a120ca081b157412bb Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 10:33:01 +0000
-Subject: [PATCH 37/38] arm64: dts: qcom: pdx245: let the headphone jack's pin
- 166 wake the system
+Subject: [PATCH] arm64: dts: qcom: pdx245: let the headphone jack's pin 166
+ wake the system
 
 Main pin 166 carries the headphone jack's wake interrupt to the audio
 DSP. Sony marks it wake-capable (bit 7 of its interrupt configuration

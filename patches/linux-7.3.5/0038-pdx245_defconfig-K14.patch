@@ -1,7 +1,7 @@
-From 24e4016f89ce706ffbd40a4c76c0c9dd684ee103 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 10:33:35 +0000
-Subject: [PATCH 38/38] pdx245_defconfig: K14
+Subject: [PATCH] pdx245_defconfig: K14
 
 - RTC_HCTOSYS off (agreed 18 November 2026).
 - NETCONSOLE as a module, with NETCONSOLE_DYNAMIC (configfs), for the

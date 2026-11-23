@@ -1,0 +1,175 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 12:17:54 +0000
+Subject: [PATCH] Input: sw82907 - report all fingers
+
+The interrupt handler read the three status words and one finger's
+packet only, and the input device was registered with a single slot, so
+only one finger was ever reported.
+
+Read the packets of the remaining fingers from the following registers,
+register ten slots, and release the slots of fingers that are missing
+from a report. The report layout and the second read follow Sony's
+lxs_ts driver (lxs_hal_irq_get_report and __irq_abs_data_default in
+sonyxperiadev/vendor-sony-oss-touch-drivers, GPL-2.0).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/input/touchscreen/sw82907.c | 96 +++++++++++++++++------------
+ 1 file changed, 55 insertions(+), 41 deletions(-)
+
+diff --git a/drivers/input/touchscreen/sw82907.c b/drivers/input/touchscreen/sw82907.c
+index e05d75aa7..e19481515 100644
+--- a/drivers/input/touchscreen/sw82907.c
++++ b/drivers/input/touchscreen/sw82907.c
+@@ -107,6 +107,7 @@ struct sw82907_data {
+ 
+ 	u16 devid;
+ 	u8 tx_channel;
++	unsigned long active_mask;
+ 
+ 	struct lxs_hal_touch_info info;
+ };
+@@ -191,76 +192,89 @@ static void sw82907_report_coordinates(struct sw82907_data *sdata,
+ 	input_report_abs(sdata->input, ABS_MT_TOUCH_MAJOR, event->width_major);
+ 	input_report_abs(sdata->input, ABS_MT_TOUCH_MINOR, event->width_minor);
+ 	input_report_abs(sdata->input, ABS_MT_PRESSURE, event->pressure);
+-
+-	input_sync(sdata->input);
+ }
+ 
+ static void sw82907_report_release(struct sw82907_data *sdata, u8 tid)
+ {
+ 	input_mt_slot(sdata->input, tid);
+ 	input_mt_report_slot_state(sdata->input, MT_TOOL_FINGER, false);
+-
+-	input_sync(sdata->input);
+-}
+-
+-static void sw82907_handle_coordinates(struct sw82907_data *sdata, struct sw82907_touch_data *event)
+-{
+-	switch (event->event) {
+-
+-		case SW82907_TS_NONE:
+-			break;
+-		case SW82907_TS_RELEASE:
+-			sw82907_report_release(sdata, event->track_id);
+-			break;
+-		case SW82907_TS_PRESS:
+-		case SW82907_TS_MOVE:
+-			sw82907_report_coordinates(sdata, event, event->track_id);
+-			break;
+-	}
+ }
+ 
++/*
++ * Each interrupt carries a full snapshot: touch_cnt entries, one per finger
++ * that is down. A finger that was down and is missing from the snapshot has
++ * been lifted. This follows Sony's lxs_ts driver (__irq_abs_data_default).
++ */
+ static void sw82907_handle_events(struct sw82907_data *sdata, u8 n_events)
+ {
++	unsigned long new_mask = 0;
++	unsigned long released;
+ 	int i;
+ 
+ 	for (i = 0; i < n_events; i++) {
+ 		struct sw82907_touch_data *event = &sdata->info.data[i];
+-		if (!event)
+-			return;
+ 
+-		sw82907_handle_coordinates(sdata, event);
++		if (event->track_id >= SW82907_MAX_FINGER)
++			continue;
++
++		if (event->event == SW82907_TS_PRESS ||
++		    event->event == SW82907_TS_MOVE) {
++			new_mask |= BIT(event->track_id);
++			sw82907_report_coordinates(sdata, event, event->track_id);
++		}
+ 	}
++
++	released = sdata->active_mask & ~new_mask;
++	for_each_set_bit(i, &released, SW82907_MAX_FINGER)
++		sw82907_report_release(sdata, i);
++
++	sdata->active_mask = new_mask;
++
++	input_mt_sync_frame(sdata->input);
++	input_sync(sdata->input);
+ }
+ 
+ static irqreturn_t sw82907_irq_handler(int irq, void *dev)
+ {
+ 	struct sw82907_data *sdata = dev;
+-	int size = 0;
+-	int pkt_unit = 0;
+-	int pkt_cnt = 0;
+-	int wakeup_type = 0;
+-	int touch_cnt = 0;
+-	int ret = 0;
++	const int pkt_unit = sizeof(struct sw82907_touch_data);
+ 	u32 addr = TC_IC_STATUS;
++	int touch_cnt;
++	int size;
++	int ret;
+ 
+-	pkt_unit = sizeof(struct sw82907_touch_data);
+-	pkt_cnt = 1;
+-	touch_cnt = SW82907_MAX_FINGER - pkt_cnt;
+-
+-	size = (3<<2);
+-	size += (pkt_unit * pkt_cnt);
++	/* Three status words and the first finger's packet */
++	size = (3 << 2) + pkt_unit;
+ 
+ 	ret = sw82907_read(sdata, addr, size);
++	if (ret)
++		return IRQ_HANDLED;
+ 
+ 	memcpy(&sdata->info, sdata->rx_buf, size);
+ 
+-	wakeup_type = sdata->info.wakeup_type;
+-	touch_cnt = sdata->info.touch_cnt;
+-
+-	if (wakeup_type != 0)
++	if (sdata->info.wakeup_type != 0)
+ 		return 0;
+ 
+-	sw82907_handle_events(sdata, touch_cnt +  1);
++	touch_cnt = sdata->info.touch_cnt;
++	if (touch_cnt > SW82907_MAX_FINGER)
++		return IRQ_HANDLED;
++
++	/*
++	 * The remaining fingers follow from the next register on; the
++	 * address counts in 32-bit words (as in Sony's lxs_ts driver,
++	 * lxs_hal_irq_get_report).
++	 */
++	if (touch_cnt > 1) {
++		int more = pkt_unit * (touch_cnt - 1);
++
++		ret = sw82907_read(sdata, addr + (size >> 2), more);
++		if (ret)
++			return IRQ_HANDLED;
++
++		memcpy(&sdata->info.data[1], sdata->rx_buf, more);
++	}
++
++	sw82907_handle_events(sdata, touch_cnt);
+ 
+ 	return IRQ_HANDLED;
+ }
+@@ -394,7 +408,7 @@ static int sw82907_probe(struct i2c_client *client)
+ 		dev_warn(&client->dev, "the axis have not been set\n");
+ 	}
+ 
+-	err = input_mt_init_slots(sdata->input, sdata->tx_channel,
++	err = input_mt_init_slots(sdata->input, SW82907_MAX_FINGER,
+ 				INPUT_MT_DIRECT);
+ 	if (err)
+ 		return err;
+-- 
+2.43.0
+

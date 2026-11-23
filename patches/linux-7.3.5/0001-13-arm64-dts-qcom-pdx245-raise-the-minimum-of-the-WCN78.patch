@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 13:07:13 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: raise the minimum of the WCN7850
+ supplies
+
+The WCN7850 power sequencer only enables its supplies; it does not ask
+for a voltage. The regulator core then programs each RPMh supply to the
+minimum in the device tree. With the wide ranges taken from the vendor
+tree this gave 0.300 V on vdd (S4I) and 0.500 V on vddaon (S2C), read
+back from regulator_summary on the phone.
+
+Use the minimums of the SM8650 reference boards, which are also the
+vendor tree's init voltages: 0.852 V for S4I and S2C, 0.976 V for S3C
+and 1.256 V for S1C.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts     | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 1a5a3871e..ff767c790 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -351,21 +351,21 @@ regulators-1 {
+ 
+ 		vreg_s1c_1p2: smps1 {
+ 			regulator-name = "vreg_s1c_1p2";
+-			regulator-min-microvolt = <1224000>;
++			regulator-min-microvolt = <1256000>;
+ 			regulator-max-microvolt = <1348000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+ 		vreg_s2c_0p8: smps2 {
+ 			regulator-name = "vreg_s2c_0p8";
+-			regulator-min-microvolt = <500000>;
++			regulator-min-microvolt = <852000>;
+ 			regulator-max-microvolt = <1036000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+ 		vreg_s3c_0p9: smps3 {
+ 			regulator-name = "vreg_s3c_0p9";
+-			regulator-min-microvolt = <904000>;
++			regulator-min-microvolt = <976000>;
+ 			regulator-max-microvolt = <1064000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+@@ -489,7 +489,7 @@ regulators-5 {
+ 
+ 		vreg_s4i_0p85: smps4 {
+ 			regulator-name = "vreg_s4i_0p85";
+-			regulator-min-microvolt = <300000>;
++			regulator-min-microvolt = <852000>;
+ 			regulator-max-microvolt = <1004000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+-- 
+2.43.0
+

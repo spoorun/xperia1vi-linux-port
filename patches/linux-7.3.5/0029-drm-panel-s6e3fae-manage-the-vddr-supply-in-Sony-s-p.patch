@@ -1,8 +1,8 @@
-From 9942c8ba27ce876221037aa4c69fa266498bbf70 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 10:27:11 +0000
-Subject: [PATCH 29/38] drm/panel: s6e3fae: manage the vddr supply in Sony's
- power-on order
+Subject: [PATCH] drm/panel: s6e3fae: manage the vddr supply in Sony's power-on
+ order
 
 Sony's tree gives this panel a third supply, vddr (PMIC g LDO2, raised
 to 1.7 V), and switches the supplies on as vddio, 20 ms, vci, vddr,

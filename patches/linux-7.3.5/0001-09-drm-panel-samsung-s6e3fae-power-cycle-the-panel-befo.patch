@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 01:18:02 +0000
+Subject: [PATCH] drm/panel: samsung-s6e3fae: power-cycle the panel before
+ first use
+
+Local test patch for the pdx245 port (14 November 2026), not from Igor Belwon.
+On the Xperia 1 VI the screen stays dark after every boot until the display is
+switched off and on once. In the dark state the link clocks and supplies match
+the working state, but the panel does not answer DCS reads. This makes the
+first prepare start from a powered-down panel, as later ones do.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/gpu/drm/panel/panel-samsung-s6e3fae.c | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c b/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
+index e944062a1..0fa598b64 100644
+--- a/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
++++ b/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
+@@ -374,6 +374,23 @@ static int s6e3fae_amb646fj01_fhd_probe(struct mipi_dsi_device *dsi)
+ 		return dev_err_probe(dev, PTR_ERR(priv->reset_gpio),
+ 				     "Failed to get reset-gpios\n");
+ 
++	/*
++	 * The bootloader leaves the panel powered and running. On pdx245 the
++	 * first prepare after boot then leaves the panel dark and deaf to DCS
++	 * reads, while every later prepare (after an unprepare, which cuts the
++	 * supplies) works. Sony's own sequence always starts from a powered-down
++	 * panel and specifies a 100 ms power-down period. Do the same once here,
++	 * with reset already asserted: take the supplies and release them, so
++	 * that they are really switched off before the first prepare.
++	 */
++	ret = regulator_bulk_enable(ARRAY_SIZE(s6e3fae_supplies), priv->supplies);
++	if (ret == 0) {
++		regulator_bulk_disable(ARRAY_SIZE(s6e3fae_supplies),
++				       priv->supplies);
++		msleep(120);
++		dev_info(dev, "power-cycled panel before first use\n");
++	}
++
+ 	priv->dsi = dsi;
+ 	mipi_dsi_set_drvdata(dsi, priv);
+ 
+-- 
+2.43.0
+

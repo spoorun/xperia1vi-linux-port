@@ -1,7 +1,7 @@
-From 807acacd9453d2a0b6cb5b632146a6023576b19f Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 10:29:43 +0000
-Subject: [PATCH 31/38] Input: add Sony's CS40L2x haptics driver (Cirrus Logic)
+Subject: [PATCH] Input: add Sony's CS40L2x haptics driver (Cirrus Logic)
 
 The vibration motor of the Xperia 1 VI is driven by a Cirrus Logic
 CS40L25A at 0x40 on I2C hub 1. Mainline has no driver for this chip.

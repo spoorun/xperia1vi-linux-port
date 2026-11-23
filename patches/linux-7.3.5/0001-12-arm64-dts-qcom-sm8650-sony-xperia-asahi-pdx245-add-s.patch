@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 12:06:26 +0000
+Subject: [PATCH] arm64: dts: qcom: sm8650-sony-xperia-asahi-pdx245: add serial
+ alias for Bluetooth UART
+
+uart14 carries the WCN7850 Bluetooth. Without a serial alias the GENI
+serial driver cannot number the port and fails with
+"qcom_geni_serial 898000.serial: Invalid line -19" (seen on pdx245 with
+Linux 7.3.4, 14 November 2026). Mainline's SM8650 reference boards name
+the same port serial1.
+
+Local change for the pdx245 port; not by Igor Belwon.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 8f1b4d624..1a5a3871e 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -26,6 +26,7 @@ / {
+ 
+ 	aliases {
+ 		i2c14 = &i2c_hub_3;
++		serial1 = &uart14;
+ 	};
+ 
+ 	gpio-keys {
+-- 
+2.43.0
+

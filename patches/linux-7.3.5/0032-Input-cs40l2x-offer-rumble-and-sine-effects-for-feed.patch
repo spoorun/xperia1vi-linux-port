@@ -1,8 +1,7 @@
-From b78609f7df8f0a5a60b28f8024f1a0e48f528271 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 10:31:16 +0000
-Subject: [PATCH 32/38] Input: cs40l2x: offer rumble and sine effects for
- feedbackd
+Subject: [PATCH] Input: cs40l2x: offer rumble and sine effects for feedbackd
 
 feedbackd uses a vibration device only if it offers both FF_RUMBLE and
 FF_PERIODIC (src/fbd-dev-vibra.c), and plays periodic effects as sine

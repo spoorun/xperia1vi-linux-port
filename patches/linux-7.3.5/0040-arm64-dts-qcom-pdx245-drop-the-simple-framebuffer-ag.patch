@@ -1,8 +1,7 @@
-From 9cf2dd345228f044658759c0578bd4db5476379e Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 12:22:55 +0000
-Subject: [PATCH 40/41] arm64: dts: qcom: pdx245: drop the simple framebuffer
- again
+Subject: [PATCH] arm64: dts: qcom: pdx245: drop the simple framebuffer again
 
 Sony drives this panel in DSI command mode (dsi-panel-s6e3fae-
 amb646fj01-fhd_plus.dtsi: qcom,mdss-dsi-panel-type = dsi_cmd_mode, with

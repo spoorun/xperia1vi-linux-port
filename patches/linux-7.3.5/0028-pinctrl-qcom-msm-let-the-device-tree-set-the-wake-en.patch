@@ -1,8 +1,8 @@
-From e7c68b505a46a28d27d1324b87a804e34ade97e9 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 10:26:43 +0000
-Subject: [PATCH 28/38] pinctrl: qcom: msm: let the device tree set the
- wake-enable bit of pins owned by another processor
+Subject: [PATCH] pinctrl: qcom: msm: let the device tree set the wake-enable
+ bit of pins owned by another processor
 
 On pdx245 the headphone jack's wake interrupt (main pin 166) belongs to
 the audio DSP. Sony's tree marks it wake-capable (va_swr_gpios,

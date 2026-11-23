@@ -1,8 +1,7 @@
-From 00b91f827c5400975aa172c5ea34c356681a06bd Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 10:32:18 +0000
-Subject: [PATCH 34/38] arm64: dts: qcom: pdx245: add the CS40L25A vibration
- chip
+Subject: [PATCH] arm64: dts: qcom: pdx245: add the CS40L25A vibration chip
 
 The vibration motor is driven by a Cirrus Logic CS40L25A at 0x40 on
 I2C hub 1 (Sony's qupv3_hub_i2c1, 1 MHz), interrupt on GPIO 68, reset

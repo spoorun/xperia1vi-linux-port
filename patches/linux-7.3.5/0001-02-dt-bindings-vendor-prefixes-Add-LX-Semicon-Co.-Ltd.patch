@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Igor Belwon <igor.belwon@mentallysanemainliners.org>
+Date: Sun, 24 May 2026 13:03:47 +0200
+Subject: [PATCH] dt-bindings: vendor-prefixes: Add LX Semicon Co., Ltd
+
+LX Semicon is a Korean fabless semiconductor design company.
+---
+ Documentation/devicetree/bindings/vendor-prefixes.yaml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/vendor-prefixes.yaml b/Documentation/devicetree/bindings/vendor-prefixes.yaml
+index ba2002969..f5b7e3836 100644
+--- a/Documentation/devicetree/bindings/vendor-prefixes.yaml
++++ b/Documentation/devicetree/bindings/vendor-prefixes.yaml
+@@ -1019,6 +1019,8 @@ patternProperties:
+     description: Linux Automation GmbH
+   "^lxd,.*":
+     description: LXD Research & Display, LLC
++  "^lxs,.*":
++    description: LX Semicon Co., Ltd.
+   "^m5stack,.*":
+     description: M5Stack
+   "^macnica,.*":
+-- 
+2.43.0
+

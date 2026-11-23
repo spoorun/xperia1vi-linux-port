@@ -1,8 +1,8 @@
-From 502c9c25fb5bcb87c11c5504bf999cffac066cde Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 15:34:20 +0000
-Subject: [PATCH 44/44] arm64: dts: qcom: pdx245: describe L2G, unused, as a
- handle for a by-hand test
+Subject: [PATCH] arm64: dts: qcom: pdx245: describe L2G, unused, as a handle
+ for a by-hand test
 
 L2G (PMIC g LDO2) is the panel's vddr supply in Sony's tree. Given to
 the panel, it stopped the phone from starting twice: at 1.7 V the
@@ -28,6 +28,9 @@ This adds two things and connects neither to the panel:
   max_microvolts switches the LDO on, and writing 0 switches it off.
 
 Test scaffolding, not for upstream.
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 29 +++++++++++++++++++
  1 file changed, 29 insertions(+)

@@ -1,8 +1,8 @@
-From 6b3a5396945be10985bed9b00970a9f36acdca97 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 13:08:33 +0000
-Subject: [PATCH 41/41] arm64: dts: qcom: pdx245: take the panel's vddr supply
- (L2G) out again
+Subject: [PATCH] arm64: dts: qcom: pdx245: take the panel's vddr supply (L2G)
+ out again
 
 With L2G described and given to the panel, K14 did not start: at 1.7 V
 the regulator device failed to probe (the LDO has 8 mV steps), and at

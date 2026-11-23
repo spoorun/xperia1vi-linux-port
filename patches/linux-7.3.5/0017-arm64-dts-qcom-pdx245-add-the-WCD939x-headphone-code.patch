@@ -1,8 +1,7 @@
-From 5918e32490c77533fef6428b0f82443b3cfdfe4c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sun, 15 Nov 2026 11:07:43 +0000
-Subject: [PATCH 17/38] arm64: dts: qcom: pdx245: add the WCD939x headphone
- codec]
+Subject: [PATCH] arm64: dts: qcom: pdx245: add the WCD939x headphone codec
 
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 80 +++++++++++++++++++

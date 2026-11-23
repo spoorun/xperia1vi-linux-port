@@ -1,7 +1,7 @@
-From 4b57d03e51629d49c19f111ac9974dc96e55af66 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 10:27:22 +0000
-Subject: [PATCH 30/38] drm/msm: make the start-up display cycle (K6, TEST C)
+Subject: [PATCH] drm/msm: make the start-up display cycle (K6, TEST C)
  switchable
 
 K6 takes the whole display chain down and up once, 3 seconds after the

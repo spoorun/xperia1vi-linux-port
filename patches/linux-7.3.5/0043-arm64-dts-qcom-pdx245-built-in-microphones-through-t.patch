@@ -1,8 +1,8 @@
-From 4d8f6aaf338b69ddfce91e1120175d12d3fd03f4 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 15:01:26 +0000
-Subject: [PATCH 43/44] arm64: dts: qcom: pdx245: built-in microphones through
- the VA macro
+Subject: [PATCH] arm64: dts: qcom: pdx245: built-in microphones through the VA
+ macro
 
 The built-in microphones (DMIC1, DMIC3 and DMIC5) were routed through
 the TX macro, as in Sony's tree ('TX DMIC1' and so on). Recordings made
@@ -26,6 +26,9 @@ the low-power listening rate).
 The sound card's topology file needs a VA_CODEC_DMA_TX_0 back end for
 this link to be usable (topology version 4); with version 3 the link
 exists and is not reachable, and everything else works as before.
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 38 ++++++++++++++++---
  1 file changed, 32 insertions(+), 6 deletions(-)
