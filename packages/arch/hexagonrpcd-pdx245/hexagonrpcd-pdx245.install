@@ -1,0 +1,9 @@
+post_install() {
+    systemd-sysusers pdx245-fastrpc.conf
+    install -d -m 0700 /var/lib/pdx245-ssc
+    udevadm control --reload
+    udevadm trigger --subsystem-match=misc --action=change
+}
+post_upgrade() {
+    post_install
+}

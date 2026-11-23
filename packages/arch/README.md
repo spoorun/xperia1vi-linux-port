@@ -1,0 +1,27 @@
+# Arch packages of the port
+
+Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+
+Three package recipes made for the sensor work of 20 and 21 November 2026
+(Batch III) and installed on Arch on the phone. They were not committed at
+the time; these are the files as recorded in the System Config document
+(revision 168) and as sent to the phone.
+
+- `hexagonrpcd-pdx245/`: hexagonrpcd 0.5.0 (https://github.com/linux-msm/hexagonrpc,
+  GPL-3.0-or-later) with seven patches that are not ours: five sensor-core
+  patches from Armada (https://github.com/armada-os/armada, commit 298ad1a)
+  and two fixes from hexagonrpc's pull request 27. Each patch file names its
+  own author. Ours: the recipe, the service, the two helper scripts, the
+  user and device rules. No Sony file is in the package: Sony's sensor files
+  are built into a separate private set on the laptop by
+  `scripts/pdx245-ssc-make-set.sh` and are never published.
+- `iio-sensor-proxy-pdx245/`: iio-sensor-proxy 3.9, from Arch's recipe, with
+  six patches that are not ours, from yzddmr6/onepluspad-2pro-mainline
+  (commit 7b862f9, packaging/sensors/patches/iio-sensor-proxy): start-up and
+  open/close fixes for sensors behind the sensor core, and a gyroscope
+  driver (0006). iio-sensor-proxy is GPL-3.0-only.
+- `pdx245-sensors/`: ours: a device rule, a wait step and the start order.
+
+Not checked on 23 November 2026: the licence statements of the two
+repositories the third-party patches come from. To check before the
+repository is published.

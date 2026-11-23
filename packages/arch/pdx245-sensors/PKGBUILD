@@ -1,0 +1,25 @@
+# Xperia 1 VI (pdx245): udev rule, wait step and start order for the sensors
+# behind the ADSP's sensor core (stage 2 of the sensor work).
+pkgname=pdx245-sensors
+pkgver=1
+pkgrel=1
+pkgdesc='Xperia 1 VI sensor set-up for iio-sensor-proxy (udev rule, mount matrix, wait step)'
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('hexagonrpcd-pdx245' 'iio-sensor-proxy-pdx245' 'libssc' 'systemd')
+install=pdx245-sensors.install
+source=('81-pdx245-sensors.rules'
+        'pdx245-ssc-wait'
+        '10-pdx245-ssc-wait.conf'
+        '10-pdx245-iio-sensor-proxy.conf')
+sha256sums=('e4db636ffaa543f69c0f40238ee2760738a5f486f333bdd1323077f711cdc87f'
+            '640eaeb0d7bcb986237673752c47894d469ece113feb95b72f5fd4c371132b19'
+            'a8ecec4c537940d569f3dde5e5a5de52db1858cb321476fe1e574a428cd78229'
+            '0585a9b1a3f2872c8f7d2aa4f0ac6d7366b6e74c7436d4a7444c0ca3965a8fb4')
+
+package() {
+    install -Dm644 81-pdx245-sensors.rules "$pkgdir/usr/lib/udev/rules.d/81-pdx245-sensors.rules"
+    install -Dm755 pdx245-ssc-wait "$pkgdir/usr/lib/pdx245/pdx245-ssc-wait"
+    install -Dm644 10-pdx245-ssc-wait.conf "$pkgdir/usr/lib/systemd/system/pdx245-ssc.service.d/10-pdx245-ssc-wait.conf"
+    install -Dm644 10-pdx245-iio-sensor-proxy.conf "$pkgdir/usr/lib/systemd/system/iio-sensor-proxy.service.d/10-pdx245.conf"
+}

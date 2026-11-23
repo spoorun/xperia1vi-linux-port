@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fady <me@fadyackad.dev>
+Date: Fri, 20 Nov 2026 22:38:46 +0000
+Subject: [PATCH] hexagonfs: destroy a descriptor only on its last close
+
+Taken from linux-msm/hexagonrpc pull request 27, commit 40e5041 (the hexagonfs_close part only): a descriptor handed out under two file numbers was freed at the first close.
+---
+ hexagonrpcd/hexagonfs.c | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/hexagonrpcd/hexagonfs.c b/hexagonrpcd/hexagonfs.c
+index 629274b..39304a4 100644
+--- a/hexagonrpcd/hexagonfs.c
++++ b/hexagonrpcd/hexagonfs.c
+@@ -209,6 +209,7 @@ int hexagonfs_openat(struct hexagonfs_fd **fds, int rootfd, int dirfd,
+ int hexagonfs_close(struct hexagonfs_fd **fds, int fileno)
+ {
+ 	struct hexagonfs_fd *fd;
++	size_t i;
+ 
+ 	if (fileno < 0 || fileno >= HEXAGONFS_MAX_FD)
+ 		return -EBADF;
+@@ -217,11 +218,20 @@ int hexagonfs_close(struct hexagonfs_fd **fds, int fileno)
+ 	if (fd == NULL || fd->ops == NULL)
+ 		return -EBADF;
+ 
++	fds[fileno] = NULL;
++
++	/*
++	 * ".", ".." and the search directory itself can be handed out under a
++	 * second file number: only the last reference may destroy it.
++	 */
++	for (i = 0; i < HEXAGONFS_MAX_FD; i++) {
++		if (fds[i] == fd)
++			return 0;
++	}
++
+ 	fd->is_assigned = false;
+ 	destroy_file_descriptor(fd);
+ 
+-	fds[fileno] = NULL;
+-
+ 	return 0;
+ }
+ 

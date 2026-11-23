@@ -1,0 +1,22 @@
+#!/bin/sh
+# Runs after hexagonrpcd has attached the sensor domain (ExecStartPost of
+# pdx245-ssc.service). The firmware publishes its sensors one by one over a few
+# seconds, and iio-sensor-proxy looks each type up once when it starts, so hold
+# the proxy back until libssc finds each sensor it uses. A sensor that never
+# appears costs only the time limit; this never fails the service.
+# Idea from piano-sensors-wait (blu-sharky/piano-sensors, MIT).
+set -u
+limit=60
+start=$(cut -d. -f1 /proc/uptime)
+for sensor in accelerometer light proximity compass; do
+    until ssccli --sensor "$sensor" --timeout 1 >/dev/null 2>&1; do
+        now=$(cut -d. -f1 /proc/uptime)
+        if [ $((now - start)) -ge "$limit" ]; then
+            echo "pdx245-ssc-wait: no $sensor after $limit s, going on without it"
+            continue 2
+        fi
+        sleep 1
+    done
+    echo "pdx245-ssc-wait: $sensor ready after $(( $(cut -d. -f1 /proc/uptime) - start )) s"
+done
+exit 0

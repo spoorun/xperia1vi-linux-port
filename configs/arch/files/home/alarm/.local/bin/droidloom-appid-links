@@ -1,0 +1,49 @@
+#!/bin/sh
+# Xperia 1 VI (pdx245), Arch, 19 November 2026.
+# Gives each Droidloom app a hidden launcher named after its Android package (for example
+# com.android.settings.desktop). Droidloom names each window after its package but its own
+# launchers droidloom-ID.desktop, so Plasma Mobile's task switcher cannot match a window to
+# its launcher and shows a generic icon (Workspace S62). The hidden copy (NoDisplay=true)
+# gives the match without a second entry in the app list. Copies made here carry the line
+# X-Pdx245-AppIdLink=true; files without it are left alone, except an exact copy made by
+# the earlier one-off loop, which is taken over. Droidloom's own clean-up only
+# removes files whose names begin with droidloom-, so it leaves these alone.
+# Run by droidloom-appid-links.path whenever the applications folder changes. A file is
+# written only when its content changes, so the script's own writes settle at once.
+dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+tmp="${XDG_RUNTIME_DIR:-/tmp}/droidloom-appid-links.$$"
+
+# Make or refresh one hidden launcher per Droidloom launcher.
+for f in "$dir"/droidloom-*.desktop; do
+    [ -f "$f" ] || continue
+    p=$(sed -n 's/^X-Droidloom-Package=//p' "$f")
+    case "$p" in ''|*/*) continue ;; esac
+    t="$dir/$p.desktop"
+    if [ -e "$t" ] && ! grep -qx 'X-Pdx245-AppIdLink=true' "$t"; then
+        # Take over a copy made by hand with the earlier one-off loop (identical to this
+        # launcher with only NoDisplay=true added); leave any other file of that name alone.
+        sed -e '/^\[Desktop Entry\]$/a NoDisplay=true' -e '/^X-Droidloom-/d' "$f" > "$tmp"
+        if ! cmp -s "$tmp" "$t"; then
+            rm -f "$tmp"
+            continue
+        fi
+    fi
+    sed -e '/^\[Desktop Entry\]$/a NoDisplay=true' \
+        -e '/^\[Desktop Entry\]$/a X-Pdx245-AppIdLink=true' \
+        -e '/^X-Droidloom-/d' "$f" > "$tmp"
+    if cmp -s "$tmp" "$t"; then
+        rm -f "$tmp"
+    else
+        mv -f "$tmp" "$t"
+    fi
+done
+
+# Remove hidden launchers whose Droidloom app has gone.
+for t in "$dir"/*.desktop; do
+    [ -f "$t" ] || continue
+    grep -qx 'X-Pdx245-AppIdLink=true' "$t" || continue
+    p=$(basename "$t" .desktop)
+    if ! grep -qxF "X-Droidloom-Package=$p" "$dir"/droidloom-*.desktop 2>/dev/null; then
+        rm -f "$t"
+    fi
+done

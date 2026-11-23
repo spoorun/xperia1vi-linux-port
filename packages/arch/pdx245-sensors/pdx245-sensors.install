@@ -1,0 +1,13 @@
+post_install() {
+    udevadm control --reload
+    udevadm trigger --subsystem-match=misc --action=change
+    systemctl daemon-reload
+}
+post_upgrade() {
+    post_install
+}
+post_remove() {
+    udevadm control --reload
+    udevadm trigger --subsystem-match=misc --action=change
+    systemctl daemon-reload
+}

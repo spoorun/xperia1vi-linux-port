@@ -1,0 +1,8 @@
+# Xperia 1 VI: sensors behind the ADSP's sensor core, read through libssc.
+# iio-sensor-proxy's own rule (80-) already adds ssc-light and ssc-compass to
+# the ADSP's FastRPC device; this adds the accelerometer, proximity sensor and
+# gyroscope. libssc reports in Android's axes; iio-sensor-proxy expects X and Y
+# the other way round, hence the matrix (measured 21 November 2026).
+ACTION=="remove", GOTO="pdx245_sensors_end"
+SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp*", ENV{IIO_SENSOR_PROXY_TYPE}+="ssc-accel ssc-proximity ssc-gyro", ENV{ACCEL_MOUNT_MATRIX}="-1, 0, 0; 0, -1, 0; 0, 0, 1"
+LABEL="pdx245_sensors_end"

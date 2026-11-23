@@ -1,0 +1,7 @@
+# Xperia 1 VI (pdx245), Arch, 19 November 2026 (Workspace S62).
+[Unit]
+Description=Hidden launchers named after Droidloom's Android packages
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/droidloom-appid-links

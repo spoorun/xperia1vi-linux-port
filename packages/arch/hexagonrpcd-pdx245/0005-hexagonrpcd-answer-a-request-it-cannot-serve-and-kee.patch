@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: gennro <gennro2004@gmail.com>
+Date: Fri, 20 Nov 2026 22:38:46 +0000
+Subject: [PATCH] hexagonrpcd: answer a request it cannot serve, and keep
+
+From Armada (commit 298ad1a), packages/hexagonrpc/patches/0010-hexagonrpcd-answer-a-request-it-cannot-serve.patch; context adjusted to apply to plain hexagonrpc 0.5.0.
+---
+ hexagonrpcd/listener.c | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/hexagonrpcd/listener.c b/hexagonrpcd/listener.c
+index b9cfe15..eff828d 100644
+--- a/hexagonrpcd/listener.c
++++ b/hexagonrpcd/listener.c
+@@ -364,15 +364,27 @@ int run_fastrpc_listener(int fd,
+ 
+ 		if (returned != NULL)
+ 			iobuf_free(n_outbufs, returned);
++		returned = NULL;
+ 
+ 		ret = invoke_requested_procedure(n_ifaces, ifaces,
+ 						 handle, sc, &result,
+ 						 decoded, &returned);
+-		if (ret)
+-			break;
+ 
+ 		if (decoded != NULL)
+ 			iobuf_free(REMOTE_SCALARS_INBUFS(sc), decoded);
++		decoded = NULL;
++
++		/*
++		 * A request that can't be served (an unsupported method, bad
++		 * buffers) is answered with its error and no output, and the
++		 * listener goes on. Leaving it unanswered leaves the remote
++		 * caller waiting for good: the sensors process keeps the ADSP
++		 * from ever sleeping.
++		 */
++		if (ret) {
++			sc = REMOTE_SCALARS_MAKE(0, 0, 0);
++			ret = 0;
++		}
+ 
+ 		n_outbufs = REMOTE_SCALARS_OUTBUFS(sc);
+ 	}

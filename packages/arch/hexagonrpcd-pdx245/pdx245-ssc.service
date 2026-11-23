@@ -1,0 +1,28 @@
+# Sensor core (SSC) file server for the Xperia 1 VI.
+# The firmware reads its registry once, when this daemon's attach creates the
+# sensor domain, so: no restart, and no stop at suspend.
+[Unit]
+Description=FastRPC file server for the ADSP sensor domain (pdx245)
+ConditionPathIsDirectory=/var/lib/pdx245-ssc/set/sensors/registry
+After=local-fs.target systemd-sysusers.service
+
+[Service]
+Type=exec
+User=fastrpc
+Group=fastrpc
+RuntimeDirectory=pdx245-ssc
+RuntimeDirectoryMode=0700
+# "+" runs this one step as root: it copies the private set into /run.
+ExecStartPre=+/usr/lib/pdx245/pdx245-ssc-prepare
+ExecStart=/usr/lib/pdx245/pdx245-ssc-run
+Restart=no
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+[Install]
+WantedBy=multi-user.target

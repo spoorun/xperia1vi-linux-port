@@ -1,0 +1,4 @@
+# Xperia 1 VI (pdx245): run swclock-offset-boot again once the hardware clock (rtc0) has appeared.
+# Its first run comes before the clock driver (rtc-pm8xxx, a module) has loaded, so it finds no clock and
+# skips; meanwhile the kernel sets the system clock to the hardware clock's 1972 time (Störm, 18 November 2026).
+ACTION=="add", SUBSYSTEM=="rtc", KERNEL=="rtc0", TAG+="systemd", ENV{SYSTEMD_WANTS}+="swclock-offset-boot.service"

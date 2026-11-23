@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fady <me@fadyackad.dev>
+Date: Fri, 20 Nov 2026 22:48:36 +0000
+Subject: [PATCH] hexagonfs: write mapped files until done
+
+Adapted from linux-msm/hexagonrpc pull request 27, commit 40e5041 (the mapped_write part), onto Armada's writable-file patch: a short write is retried instead of being reported as complete.
+---
+ hexagonrpcd/hexagonfs_mapped.c | 25 +++++++++++++++++++++----
+ 1 file changed, 21 insertions(+), 4 deletions(-)
+
+diff --git a/hexagonrpcd/hexagonfs_mapped.c b/hexagonrpcd/hexagonfs_mapped.c
+index faaa413..dc1e159 100644
+--- a/hexagonrpcd/hexagonfs_mapped.c
++++ b/hexagonrpcd/hexagonfs_mapped.c
+@@ -171,13 +171,30 @@ static ssize_t mapped_write(struct hexagonfs_fd *fd, size_t size,
+ 			    const void *in)
+ {
+ 	struct mapped_ctx *ctx = fd->data;
++	const char *buf = in;
++	size_t done = 0;
+ 	ssize_t ret;
+ 
+-	ret = write(ctx->fd, in, size);
+-	if (ret < 0)
+-		return -errno;
++	/*
++	 * A short write reported as success lets the DSP rename a truncated
++	 * file into place.
++	 */
++	while (done < size) {
++		ret = write(ctx->fd, &buf[done], size - done);
++		if (ret < 0) {
++			if (errno == EINTR)
++				continue;
+ 
+-	return ret;
++			return done ? (ssize_t) done : -errno;
++		}
++
++		if (ret == 0)
++			break;
++
++		done += ret;
++	}
++
++	return done;
+ }
+ 
+ static int mapped_truncate(struct hexagonfs_fd *fd, off_t length)

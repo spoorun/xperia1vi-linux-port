@@ -1,0 +1,2 @@
+# Xperia 1 VI (pdx245): hide the internal storage (UFS) partitions from Dolphin; mounting them needs an administrator (Störm, 17 November 2026)
+SUBSYSTEM=="block", ENV{ID_PATH}=="platform-1d84000.ufshc-*", ENV{UDISKS_IGNORE}="1", ENV{UDISKS_SYSTEM}="1"

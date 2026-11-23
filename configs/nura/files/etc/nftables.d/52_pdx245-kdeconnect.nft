@@ -1,0 +1,10 @@
+#!/usr/sbin/nft -f
+# Xperia 1 VI (pdx245): KDE Connect over Wi-Fi (Störm, 17 November 2026).
+# KDE Connect uses ports 1714 to 1764, TCP and UDP (KDE UserBase). Bluetooth is not
+# affected by the firewall.
+table inet filter {
+	chain input {
+		iifname "wlan*" tcp dport 1714-1764 accept comment "KDE Connect (pdx245)"
+		iifname "wlan*" udp dport 1714-1764 accept comment "KDE Connect discovery (pdx245)"
+	}
+}

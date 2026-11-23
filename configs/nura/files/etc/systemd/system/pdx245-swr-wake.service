@@ -1,0 +1,9 @@
+[Unit]
+Description=Xperia 1 VI: let a headphone plug wake the sound bus
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/pdx245-swr-wake.py
+
+[Install]
+WantedBy=multi-user.target

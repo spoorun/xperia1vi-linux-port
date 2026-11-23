@@ -1,0 +1,68 @@
+# hexagonrpcd for the Sony Xperia 1 VI (pdx245): upstream 0.5.0 with Armada's
+# five sensor-core patches and two fixes from upstream pull request 27.
+pkgname=hexagonrpcd-pdx245
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Qualcomm FastRPC file server, patched for the Xperia 1 VI sensor core"
+arch=('aarch64')
+url="https://github.com/linux-msm/hexagonrpc"
+license=('GPL-3.0-or-later')
+depends=('glibc')
+makedepends=('meson' 'git')
+provides=('hexagonrpcd')
+conflicts=('hexagonrpcd')
+install=hexagonrpcd-pdx245.install
+# Pinned to the commit behind the v0.5.0 tag.
+source=("hexagonrpc::git+$url.git#commit=435ed1cd68e20f8a9fe4871233ed1f8ce7ccf9e8"
+        '0001-hexagonrpcd-add-sns_registry-reverse-interface.patch'
+        '0002-hexagonrpcd-add-writable-mapped-file-operations.patch'
+        '0003-hexagonrpcd-support-writable-sensor-registry-callbac.patch'
+        '0004-hexagonrpcd-support-large-and-extended-callbacks.patch'
+        '0005-hexagonrpcd-answer-a-request-it-cannot-serve-and-kee.patch'
+        '0006-hexagonfs-destroy-a-descriptor-only-on-its-last-clos.patch'
+        '0007-hexagonfs-write-mapped-files-until-done.patch'
+        'pdx245-ssc.service'
+        'pdx245-ssc-prepare'
+        'pdx245-ssc-run'
+        'pdx245-fastrpc.sysusers'
+        '60-pdx245-fastrpc.rules')
+sha256sums=('SKIP'
+            '8b95bc9e095626ff624640968d4385a514515b73542fc0dfefda503a41c629b0'
+            '814dbc183cabe92af3fad82d0523570fc197f6a171d9499aa81f0931a699103f'
+            '0ea4b2b4601587934590fa1fe5f849c158297f30ee363ffa08e48b2ccbd69687'
+            '50ca64fa195fe7b13f8673bb1f970fee7bdd55a5a7310b180aed544c3a81c2ff'
+            'f12083159806bba393ffca48224f370dcfaa38ad8727cfec003bd8ecf2a57866'
+            '265142a6a48816014c946861f6b1f2356f8ca28892f7ffd2edec4c52d2d20c34'
+            'bd98124417f2507a6489f18f7fe8c471784d6a53470a9e8f9bf44ad6c309429b'
+            '38a2cd2db6d03596dd7bce372dbdf2c6d00008aa1b202956d0ae681f3b46ae78'
+            'd30fd0ce8b74c6af1115e2e5e13daa66536fba91a6c6de2a33864c44dec7aaf2'
+            '480d06bfa5d15e1843668a1a7e3bd2cc3da1e7d34c55669e24d92255a5eacd07'
+            '84a8b322d3fc759e4c04b9a27d70294e68ccfdd3aa29ef9402908cab1ab7dc3c'
+            '6595523119f382d3ca9ddf28e059a35c752b58e4da5398d45632a4df419273ba')
+
+prepare() {
+    cd hexagonrpc
+    for p in "$srcdir"/000?-*.patch; do
+        patch -p1 < "$p"
+    done
+}
+
+build() {
+    arch-meson hexagonrpc build
+    meson compile -C build
+}
+
+check() {
+    meson test -C build --print-errorlogs
+}
+
+package() {
+    meson install -C build --destdir "$pkgdir"
+    # Upstream's units restart always and stop at suspend; ours replaces them.
+    rm -f "$pkgdir"/usr/lib/systemd/system/hexagonrpcd-*.service
+    install -Dm644 pdx245-ssc.service "$pkgdir/usr/lib/systemd/system/pdx245-ssc.service"
+    install -Dm755 pdx245-ssc-prepare "$pkgdir/usr/lib/pdx245/pdx245-ssc-prepare"
+    install -Dm755 pdx245-ssc-run "$pkgdir/usr/lib/pdx245/pdx245-ssc-run"
+    install -Dm644 pdx245-fastrpc.sysusers "$pkgdir/usr/lib/sysusers.d/pdx245-fastrpc.conf"
+    install -Dm644 60-pdx245-fastrpc.rules "$pkgdir/usr/lib/udev/rules.d/60-pdx245-fastrpc.rules"
+}

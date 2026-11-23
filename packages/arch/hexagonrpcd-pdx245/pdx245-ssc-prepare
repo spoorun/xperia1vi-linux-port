@@ -1,0 +1,23 @@
+#!/bin/sh
+# Runs as root before the daemon. Makes a fresh writable copy of the sensor
+# file set in /run/pdx245-ssc. The stored set is only ever read.
+set -eu
+src=/var/lib/pdx245-ssc/set
+dst=/run/pdx245-ssc
+
+[ -d "$src/sensors/registry" ] || { echo "pdx245-ssc: no file set at $src" >&2; exit 1; }
+
+# Empty the runtime folder (systemd made it), then copy, keeping file times.
+find "$dst" -mindepth 1 -delete
+cp -a "$src/." "$dst/"
+
+# Made-up /sys/devices/soc0 for the firmware (mainline lacks hw_platform).
+mkdir -p "$dst/socinfo"
+printf 'QRD\n'   > "$dst/socinfo/hw_platform"
+printf '557\n'   > "$dst/socinfo/soc_id"
+printf '65536\n' > "$dst/socinfo/platform_version"
+printf '0\n'     > "$dst/socinfo/platform_subtype_id"
+cat /sys/devices/soc0/revision > "$dst/socinfo/revision"
+
+chown -R fastrpc:fastrpc "$dst"
+chmod -R u+rwX,go-rwx "$dst"

@@ -1,0 +1,9 @@
+#!/usr/sbin/nft -f
+# Xperia 1 VI (pdx245): SSH over USB only (Störm, 17 November 2026).
+# Sorts before 50_sshd.nft (postmarketos-config-nftables), whose "accept SSH" rule
+# would otherwise let SSH in on every interface. USB stays open through 51_usb_inet.nft.
+table inet filter {
+	chain input {
+		iifname != "usb*" tcp dport 22 drop comment "SSH over USB only (pdx245)"
+	}
+}

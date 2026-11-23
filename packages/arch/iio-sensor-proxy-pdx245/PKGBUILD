@@ -1,0 +1,51 @@
+# iio-sensor-proxy 3.9 for the Sony Xperia 1 VI (pdx245), from Arch's recipe,
+# with patches 0001-0006 from yzddmr6/onepluspad-2pro-mainline (commit 7b862f9,
+# packaging/sensors/patches/iio-sensor-proxy): SSC start-up and open/close
+# fixes, and an SSC gyroscope driver.
+pkgname=iio-sensor-proxy-pdx245
+pkgver=3.9
+pkgrel=1
+pkgdesc='IIO sensor to D-Bus proxy, patched for the Xperia 1 VI sensor core'
+arch=('aarch64')
+url='https://gitlab.freedesktop.org/hadess/iio-sensor-proxy/'
+license=('GPL-3.0-only')
+depends=(glib2 glibc libgcc libgudev libssc polkit)
+makedepends=(git meson)
+provides=("iio-sensor-proxy=$pkgver")
+conflicts=(iio-sensor-proxy)
+source=("iio-sensor-proxy::git+https://gitlab.freedesktop.org/hadess/iio-sensor-proxy#tag=$pkgver"
+        '0001-iio-sensor-proxy-start-preclaimed-coldplug-sensor.patch'
+        '0002-iio-sensor-proxy-serialize-ssc-accel-polling.patch'
+        '0003-iio-sensor-proxy-cancel-released-pending-claims.patch'
+        '0004-iio-sensor-proxy-broadcast-sensor-availability.patch'
+        '0005-iio-sensor-proxy-serialize-ssc-light-polling.patch'
+        '0006-iio-sensor-proxy-expose-the-SSC-gyroscope.patch')
+sha512sums=('6667d70fd01285f9b48fa2dfc829e3186773457c4430f8373a8e0b4e25b0f31ee2780a3766206a13bcfb2721ce10978713b8bf61c844da027c444a754f910473'
+            '0ec9c31e5438074488af8d7c2fa52fe5b17f627b54442a9ceb222f435dd7b633eb8dc63fed91e4c221699a89c8ef64349225e9dd4fb2182fa05c816b577951c1'
+            'f71c77f09c6ec9a66cff3cf48c827ddc3a96e13dd7e1d280c7c2115dfd9e4404feac611d0b9e76b4e88b505bf5d1bb992bd985fc724c118e598a7c6e89e34647'
+            '4a4ba5071fbca71cdc0d5472b048155f72dbaa3a898ed9db3eb179ee9a5b44f8921251c1c8b72a32c191c496b9102e902f3c6778fb2f89bb9eef7b615539924c'
+            '8b5675a27f296fa28c4ca9f436ae3f5df416bef9f50f5be7fae80a0c7a2f2eb4c4bf83e7892c736599e8b4b8ec0f99aba3bef33a55df9f5dc90c7b21136fe290'
+            '4494217c1512a5b44e948a59d762688029cf64f33664330515a565caa2a1a99e54eb573d0e48eae72b45640e6c14551f23595894a059f567deda89ddd2ab112e'
+            '05e476ae312fed0a67c21c47c28712aeaf292431169294511ad286fc534404ee784f8a0e8d042f509b7bba8180912d8b409397749b257147c62b68809d475581')
+
+prepare() {
+  cd iio-sensor-proxy
+  for p in "$srcdir"/000?-*.patch; do
+    patch -p1 < "$p"
+  done
+}
+
+build() {
+  # Arch's own options, plus the SSC drivers asked for by name: the source
+  # builds them only when the option reads "enabled", not "auto".
+  arch-meson build iio-sensor-proxy \
+    -Dsystemdsystemunitdir=/usr/lib/systemd/system \
+    -Dudevrulesdir=/usr/lib/udev/rules.d \
+    -Dsysconfdir=/usr/share \
+    -Dssc-support=enabled
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir="$pkgdir"
+}

@@ -69,3 +69,15 @@ untouched and carry no co-author line.
 
 The device tree these patches produce is also kept whole, for reading, in
 `device-tree/` (added the same day).
+
+## 23 November 2026: patch 0045, the device tree's title and copyright line
+
+Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+
+Patch 0045 adds two things to the header comment of the device tree: the
+title "Störm Xperia 1 VI Device Tree for Arch Linux" and the line
+"Copyright (c) 2026, Störm", under Igor Belwon's (Störm's decision of
+23 November 2026). It changes comments only: the device tree compiled with
+and without it is the same, byte for byte (cpp and dtc, 23 November 2026).
+Kernel K14d was built from 0001-01 to 0044; a kernel built with 0045 too has
+the same device tree. The series is now 57 files.

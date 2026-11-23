@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs as the fastrpc user. Waits for the ADSP's FastRPC node, then attaches
+# the sensor domain and serves /run/pdx245-ssc to it.
+set -eu
+i=0
+while [ "$i" -lt 60 ]; do
+    for node in /dev/fastrpc-adsp /dev/fastrpc-adsp-secure; do
+        [ -e "$node" ] && exec /usr/bin/hexagonrpcd -f "$node" -d adsp -s -R /run/pdx245-ssc
+    done
+    i=$((i + 1))
+    sleep 1
+done
+echo "pdx245-ssc: no ADSP FastRPC node after 60 s" >&2
+exit 1
