@@ -341,3 +341,11 @@
 - Kernel line from the earlier hand test: "qcom-soundwire 6ad0000.soundwire: qcom_swrm_irq_handler: SWR bus clsh detected" (the RX SoundWire bus); first seen that day.
 - Vibration fault (Claude): our device tree node for the CS40L25A matches Sony's property for property. Sony builds the CS40L2x driver with its LED-class interface (`/sys/class/leds/vibrator`), not with the input force-feedback part where the fault is. Mainline's cs40l50-vibra takes no lock in playback and only queues the work: the model for the fix. Störm: no freezes or hangs from vibration are acceptable. Proposed: stop the driver loading until the fixed kernel.
 - Documents (Claude): System Config (version 9 row); Tasks (two lines).
+
+### 2026-11-24, about 20:30: vibration driver kept from loading; headset microphone still silent
+
+- Störm, 20:00: the push of 510349c failed with "Internal Server Error" at GitHub; it goes with this push.
+- Arch (Störm): `/etc/modprobe.d/pdx245-no-vibration.conf` keeps the vibration driver (cs40l2x_haptics) from loading until a kernel with the fixed driver; after a restart lsmod lists none. Copy: `configs/arch/pdx245-no-vibration.conf`.
+- Hand recording (Störm) with the Headset device switched on by alsaucm, 4 s on two channels, tapping the headset's microphone throughout: no read error (768,044 bytes), but channel 1 shows the same short burst in the first half second as the 19:02 test (-19.3 dB peak, -34.0 dB average) and then exact zeros; channel 2 is zeros throughout. The identical burst points to a fixed start-up pattern of the digital filter, not sound. Kernel and PipeWire logs show no sound errors.
+- Sony's firmware package (Störm): `vendor_dlkm_a.img` is an ext4 image; no dtbo or vendor_boot image under pkg or BackupFirmware within four levels.
+- Documents (Claude): Image (vibration driver fault, in full); Hardware (Vibration row: status, notes, progress); System Config (the modprobe file); Tasks (two lines).
