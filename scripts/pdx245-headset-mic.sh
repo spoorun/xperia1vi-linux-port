@@ -1,8 +1,10 @@
 #!/bin/bash
 # pdx245-headset-mic.sh - checks and a recording test for the wired headset's
-# microphone (Sony Xperia 1 VI, pdx245; sound profile version 8 or later).
+# microphone (Sony Xperia 1 VI, pdx245; sound profile version 9 or later).
 #
 # Authors: Störm (spoorun) with Claude, 24 November 2026.
+# Version 2 (24 November 2026, evening): records two channels and reports
+# each separately; the check also lists PipeWire's profiles for the card.
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Run as the ordinary user (alarm), not as root.
@@ -10,8 +12,9 @@
 #   pdx245-headset-mic.sh check
 #       Prints whether the mixer controls the "Headset" device uses exist,
 #       the state of the two jack switches, the devices of the installed
-#       sound profile and its version line, and PipeWire's recording
-#       sources. Changes nothing.
+#       sound profile and its version line, PipeWire's profiles for the
+#       card (and which is active), and its recording source on capture
+#       device 2. Changes nothing.
 #
 #   pdx245-headset-mic.sh test
 #       Records 14 seconds from the headset microphone through PipeWire
@@ -19,7 +22,8 @@
 #         QUIET  say nothing (4 s)
 #         SPEAK  count aloud in a normal voice into the headset's microphone (6 s)
 #         TAP    tap the headset's microphone lightly with a fingertip (3 s)
-#       then prints, for each part, the loudest sample (peak) and the average
+#       in two channels, then prints, for each part and each channel, the
+#       loudest sample (peak) and the average
 #       level (avg), in dB below full scale (0 is the loudest a recording can
 #       hold, -90 is near silence), the format the sound card was opened
 #       with, and the mixer settings in force during the recording.
@@ -28,7 +32,7 @@
 #       Files written: /tmp/headset-mic.wav and /tmp/headset-mic.txt.
 #
 #   pdx245-headset-mic.sh /path/to/file.wav
-#       Analyses an existing recording (16-bit, 1 channel, 48 kHz) the same way.
+#       Analyses an existing recording (16-bit, 1 or 2 channels, 48 kHz) the same way.
 #
 # Needs: amixer and alsaucm (alsa-utils), pw-record, pw-dump (pipewire),
 # python3 (to pick the recording source out of pw-dump's list).
@@ -73,6 +77,26 @@ for o in objs:
 ' "$CARD" "$PCM"
 }
 
+card_profiles() {	# PipeWire's profiles for the ALSA sound card, and the active one
+	pw-dump 2>/dev/null | python3 -c '
+import json, sys
+try:
+    objs = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+for o in objs:
+    i = o.get("info") or {}
+    p = i.get("props") or {}
+    if p.get("device.api") != "alsa" or p.get("media.class") != "Audio/Device":
+        continue
+    pr = i.get("params") or {}
+    for x in pr.get("Profile", []):
+        print("active: " + str(x.get("description")))
+    for x in pr.get("EnumProfile", []):
+        print("profile: " + str(x.get("description")) + " (available: " + str(x.get("available")) + ")")
+'
+}
+
 check() {
 	echo "== mixer controls the Headset device uses (DEC0_BCS Switch is for a later test)"
 	for c in "${CONTROLS[@]}"; do
@@ -91,19 +115,24 @@ check() {
 	alsaucm -c "hw:$CARD" list _devices/HiFi 2>&1 | grep -E '^ +[0-9]+: ' || echo "(alsaucm listed none)"
 	echo "== installed profile's version line"
 	grep -m1 'Sound profile version' /usr/share/alsa/ucm2/Qualcomm/sm8650/PDX245/SM8650-PDX245.conf 2>/dev/null || echo "(not found)"
+	echo "== PipeWire: the sound card's profiles"
+	p=$(card_profiles)
+	echo "${p:-(none found)}"
 	echo "== PipeWire recording source on capture device $PCM"
 	n=$(source_node)
 	echo "${n:-none}"
 }
 
 analyse() {
-	local f=$1 off
+	local f=$1 off ch
+	ch=$(od -An -t u2 -j 22 -N 2 "$f" 2>/dev/null | tr -d ' ')
+	case "$ch" in 1|2) ;; *) ch=1 ;; esac
 	off=$(LC_ALL=C grep -abo -m1 'data' "$f" | head -n1 | cut -d: -f1)
 	if [ -z "$off" ]; then
 		echo "No data chunk found in $f"
 		return 1
 	fi
-	tail -c +$((off + 9)) "$f" | od -An -v -t d2 -w2 | awk -v r="$RATE" '
+	tail -c +$((off + 9)) "$f" | od -An -v -t d2 -w$((2 * ch)) | awk -v r="$RATE" -v ch="$ch" '
 		function absv(x) { return x < 0 ? -x : x }
 		function db(x) { return x > 0 ? 20 * log(x / 32768) / log(10) : -99.9 }
 		function part(t) {
@@ -115,18 +144,27 @@ analyse() {
 		}
 		{
 			t = (NR - 1) / r; p = part(t); if (!p) next
-			v = $1; n[p]++; s[p] += v; q[p] += v * v
-			if (absv(v) > pk[p]) pk[p] = absv(v)
+			for (c = 1; c <= ch && c <= NF; c++) {
+				k = p "," c; v = $c; n[k]++; s[k] += v; q[k] += v * v
+				if (absv(v) > pk[k]) pk[k] = absv(v)
+			}
 		}
 		END {
 			name[1] = "START"; name[2] = "QUIET"; name[3] = "SPEAK"; name[4] = "TAP"
-			printf "%-6s %8s %8s   (dB below full scale)\n", "part", "peak", "avg"
+			printf "%-6s", "part"
+			for (c = 1; c <= ch; c++) printf "  ch%d peak  ch%d avg", c, c
+			printf "   (dB below full scale)\n"
 			for (p = 1; p <= 4; p++) {
-				if (!n[p]) { printf "%-6s %8s %8s\n", name[p], "-", "-"; continue }
-				m = s[p] / n[p]; var = q[p] / n[p] - m * m; if (var < 0) var = 0
-				printf "%-6s %8.1f %8.1f\n", name[p], db(pk[p]), db(sqrt(var))
+				printf "%-6s", name[p]
+				for (c = 1; c <= ch; c++) {
+					k = p "," c
+					if (!n[k]) { printf "  %8s %7s", "-", "-"; continue }
+					m = s[k] / n[k]; var = q[k] / n[k] - m * m; if (var < 0) var = 0
+					printf "  %8.1f %7.1f", db(pk[k]), db(sqrt(var))
+				}
+				printf "\n"
 			}
-			printf "length: %.1f s\n", NR / r
+			printf "channels: %d; length: %.1f s\n", ch, NR / r
 		}'
 }
 
@@ -154,7 +192,7 @@ done
 NODE=$(source_node)
 if [ -z "$NODE" ]; then
 	echo "PipeWire has no recording source on capture device $PCM of the sound card."
-	echo "Is sound profile version 8 installed, and was the phone restarted after installing it?"
+	echo "Is sound profile version 9 installed, and was the phone restarted after installing it?"
 	echo "Run: $0 check"
 	exit 1
 fi
@@ -168,7 +206,7 @@ MIC=$(value 'Mic Jack' CARD)
 rm -f "$WAV"
 echo "Recording starts in 2 seconds. Hold the phone still."
 sleep 2
-pw-record --target "$NODE" --rate "$RATE" --channels 1 --format s16 "$WAV" 2>/tmp/headset-mic.err &
+pw-record --target "$NODE" --rate "$RATE" --channels 2 --format s16 "$WAV" 2>/tmp/headset-mic.err &
 REC=$!
 sleep 1
 echo ">>> QUIET: say nothing (4 s)"
