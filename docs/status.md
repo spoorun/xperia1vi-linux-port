@@ -307,3 +307,12 @@
 - **verified** (Claude, with alsaucm 1.2.9 and a stand-in card number) Sound profile version 8 parses and lists the devices of version 7 plus "Headset" (capture device 2, jack control "Mic Jack"). It is version 7 with the headset microphone added: the upstream SM8650 sequence for this codec with Sony's two volumes (ADC2 12, decimator 84). Not yet installed or tested on the phone.
 - Added: `scripts/pdx245-headset-mic.sh` (a check and a recording test); `README.md` and `LICENSE` (GPL-3.0-or-later) at the top of the repository; version 7 kept as `sound/ucm/history/v7/`.
 - Documents (Claude, 24 November 2026): Image (the rundown corrected in three places; the decisions; the two answers; one source entry); Tasks (six lines updated, two added); Overview (one decision line).
+
+### 2026-11-24, about 17:20: wake service removed from Arch; sound profile version 8 installed; USB-C analogue audio checked
+
+- Störm, 17:05: the ucm8 commit is pushed (`bb013ae..84dc940`).
+- Arch (Störm): the headphone wake service's two files were copied to `/home/alarm/Dev/copies/` and removed; systemctl answers that the unit could not be found. On K13's image (a fallback kernel) a headphone plug no longer wakes the sound bus until they are put back.
+- Arch (Störm): sound profile version 8 installed. Check with the headset in: all 13 controls present, both jack switches on, alsaucm lists six devices including Headset; PipeWire offers no recording source on capture device 2. Cause being looked into.
+- Batches (Störm): the vdd-px device tree line to Batch IV (next kernel); buck supply switching, the amplifier at unplug, extension cables and a second look at the gain and reset points in Batch VI.
+- Checked (Claude; Sony's kernel-copyleft-dts and audio kernel 0a96566): Sony's tree for this phone switches USB-C analogue audio off. Correction to the entry of 00:45: of the three hooks only the surge reset depends on it. The leakage-resistance hook depends on the codec's USB-C switch chip being named in the sound node, as it is in Sony's tree, so it runs on Sony's phone if Sony's kernel builds that driver (not confirmed): a 1 MOhm pull-up in the codec is off at start-up and with nothing plugged, on while a plug is in; mainline leaves it on. Effect not established. Surge protection: the same on both sides.
+- Documents (Claude): System Config (two Arch rows); Tasks (five lines, two Done rows); Image (one Batch note); Overview (one decision line).
