@@ -286,3 +286,13 @@
 - Added as history: sound profile versions 1 to 6 (`sound/ucm/history/`) and topology sources 1 and 2 (`sound/topology/history/`), from the archives sent on 14, 15 and 21 November 2026; `sound/README-history.md` lists them.
 - Documents (Claude): X1VI Device Tree and Image brought to the new line and checksum; Tasks: the sound history line done, the wake-service line marked Batch III, a line on the licence. Hardware: the gyroscope's unit corrected to radians per second, with the resting offsets. Overview: one decision line. The X1VI document's code was compared with the file again: identical.
 - Next: the rundown of headphones and headset against Sony.
+
+### 2026-11-23, about 22:20: rundown of headphones and headset against Sony
+
+- Störm, 22:09: the wrap2 commit is pushed (`2d2805f..2c1b979`).
+- Rundown (Claude; whole in the Image document, "Rundowns against Sony"; no step taken on it yet). Read: Sony's sound modules at commit 0a96566 (the card's detection settings in `asoc/pineapple.c`; `wcd-mbhc-v2.c` and `wcd-mbhc-adc.c` by their start-up settings, thresholds, waits, retry limits and features; `wcd939x.c` by its controls and waits; of `wcd939x-mbhc.c` only the list of hooks), Sony's device tree, mixer and resource files, against Linux 7.3.5, alsa-ucm-conf and our files.
+- Found the same on both sides: the detection sequence with its thresholds and waits, the switch type, the microphone supplies, button voltages and key codes, the codec driver's waits, the playback settings, the stream formats.
+- Found different: the sound profile has had no headset microphone device since version 6 (version 5 had one, never tested by recording); Sony chooses the bus channel for that microphone by control where mainline fixes it; Sony's headphone threshold is 75 mV and ours 50 mV; mainline lacks Sony's extension-cable handling, its switching-off of the amplifier while measuring, and three hooks; Sony switches two codec supplies on demand.
+- Not explained by any difference: the hiss on the right channel. Not measured: the delay before headphones come on.
+- Proposed to Störm, not agreed: a Headset device back in the sound profile (version 8) with a recording and a button test; 75 mV in the device tree with the next kernel.
+- Documents (Claude): Image (the rundown and one source entry); Tasks (the rundown line marked done for headphones and headset; six lines added); Hardware (one paragraph in the Headphone wired row's Notes).
