@@ -25,3 +25,5 @@ are in `sound/topology/`.
 `sound/ucm/PDX245-previous-v4/` was committed on 21 November 2026 as the
 profile in use before version 6. Whether it equals v4 or v5 here is printed
 by `scripts/port-add-wrap2.sh` when it runs.
+
+Version 7 (22 November 2026; Speaker, Headphones, Mic1, Mic2, Mic3) is in `sound/ucm/history/v7/`; it was replaced by version 8, which adds the headset microphone, on 24 November 2026.
