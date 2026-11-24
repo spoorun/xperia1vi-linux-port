@@ -333,3 +333,11 @@
 - Störm, 18:42: direct test on Arch with version 8 installed and the card off in PipeWire. Recording device 2 refuses one channel ("Channels count non available") and opens with two, which confirms why version 8 left PipeWire with no card profile. With two channels the read then stopped with an input/output error; the test had switched on only the link to the device, not the microphone path.
 - Störm: the filtered kernel log of 24 November 2026 (3332 lines). It holds 36 "scheduling while atomic" reports from feedbackd between 175 s and 2794 s after start, and one RCU warning at 349 s. Cause (Claude): the CS40L2x vibration driver as Sony publishes it (patch "Input: add Sony's CS40L2x haptics driver") takes a mutex in its force-feedback playback function, which the kernel's input layer calls with a spinlock held and interrupts off. Proposed fix: playback stops taking the mutex and only queues the work; after the vibration rundown, for the next kernel.
 - Documents (Claude): Tasks (two lines updated).
+
+### 2026-11-24, about 19:30: version 9 installed; headset microphone records silence; vibration fault explained
+
+- Störm, 19:08: the version 9 commit is pushed (`0422e14..2f25d7f`). Version 9 installed on Arch: PipeWire offers three HiFi profiles (Headphones, Headset and Speaker with Mic1, Mic2 or Mic3) besides Off and Pro Audio, and the source `alsa_input.platform-sound.HiFi__Headset__source`. Speakers (stereo), headphones and the built-in microphones work.
+- Recording test from the Headset source (19:02): a short burst in the first half second on channel 1, then exact zeros on both channels. Under investigation.
+- Kernel line from the earlier hand test: "qcom-soundwire 6ad0000.soundwire: qcom_swrm_irq_handler: SWR bus clsh detected" (the RX SoundWire bus); first seen that day.
+- Vibration fault (Claude): our device tree node for the CS40L25A matches Sony's property for property. Sony builds the CS40L2x driver with its LED-class interface (`/sys/class/leds/vibrator`), not with the input force-feedback part where the fault is. Mainline's cs40l50-vibra takes no lock in playback and only queues the work: the model for the fix. Störm: no freezes or hangs from vibration are acceptable. Proposed: stop the driver loading until the fixed kernel.
+- Documents (Claude): System Config (version 9 row); Tasks (two lines).
