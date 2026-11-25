@@ -349,3 +349,11 @@
 - Hand recording (Störm) with the Headset device switched on by alsaucm, 4 s on two channels, tapping the headset's microphone throughout: no read error (768,044 bytes), but channel 1 shows the same short burst in the first half second as the 19:02 test (-19.3 dB peak, -34.0 dB average) and then exact zeros; channel 2 is zeros throughout. The identical burst points to a fixed start-up pattern of the digital filter, not sound. Kernel and PipeWire logs show no sound errors.
 - Sony's firmware package (Störm): `vendor_dlkm_a.img` is an ext4 image; no dtbo or vendor_boot image under pkg or BackupFirmware within four levels.
 - Documents (Claude): Image (vibration driver fault, in full); Hardware (Vibration row: status, notes, progress); System Config (the modprobe file); Tasks (two lines).
+
+### 2026-11-24, about 21:00: headset microphone traced to the recording bus; vdd-px correction; Sony's shipped modules
+
+- Sweep (Störm, 20:39): with the Headset device switched on and a second decimator holding input 1, all twelve TX macro bus inputs (SWR_MIC0 to SWR_MIC11) read exact zeros on both channels while the headset's microphone was tapped.
+- Power states during a recording (Störm, read with pdx245-mic-power.sh): AMIC2, MIC BIAS2, ADC2 (with its mixer, mux, output and request parts), TX SWR_INPUT1, both decimator muxes, both SMIC muxes, TX_SWR_CLK, TX_MCLK, the TX_AIF1 capture parts and the DSP graph of MultiMedia3 are on. So the path is powered and no samples arrive over the codec's TX SoundWire bus. Next: a rundown of Sony's TX bus port set-up for the headset microphone against mainline's.
+- Correction (Claude): Sony's tree for this phone gives the codec's vdd-px supply from L15B at 1.8 V, not L3C at 1.2 V: the reference-phone file (pineapple-audio-qrd.dtsi, lines 35 to 38), included after Qualcomm's base file, replaces L3C. Our device tree already powers L15B for the codec's buck, rxtx and io supplies, so the "vdd-px … dummy regulator" line is cosmetic.
+- Sony's shipped vendor modules (vendor_dlkm_a.img in ~/xperia/pkg, ext4; read with debugfs, Störm) include wcd_usbss_i2c.ko, cirrus_cs40l2x.ko and cirrus_cs40l2x_codec.ko.
+- Documents (Claude): Tasks (two lines).
