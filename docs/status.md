@@ -357,3 +357,11 @@
 - Correction (Claude): Sony's tree for this phone gives the codec's vdd-px supply from L15B at 1.8 V, not L3C at 1.2 V: the reference-phone file (pineapple-audio-qrd.dtsi, lines 35 to 38), included after Qualcomm's base file, replaces L3C. Our device tree already powers L15B for the codec's buck, rxtx and io supplies, so the "vdd-px … dummy regulator" line is cosmetic.
 - Sony's shipped vendor modules (vendor_dlkm_a.img in ~/xperia/pkg, ext4; read with debugfs, Störm) include wcd_usbss_i2c.ko, cirrus_cs40l2x.ko and cirrus_cs40l2x_codec.ko.
 - Documents (Claude): Tasks (two lines).
+
+### 2026-11-25, about 02:00: Batch moves; vdd-px correction; Sony's shipped modules read
+
+- Störm, 01:48: push `82d0b41..d0540b3` done. Roadmap: "vibration driver fix" added to Batch IV; "Remove legacy headset service and script" struck as done; the sensors and vibration rundowns and Headsets (mic) moved to Batch VI.
+- Sony's shipped vendor modules (read only with debugfs from `~/xperia/pkg/super-parts/vendor_dlkm_a.img`, Störm): modules.load lists wcd_usbss_i2c.ko (line 57) and cirrus_cs40l2x.ko with cirrus_cs40l2x_codec.ko; cirrus_cs40l2x.ko calls led_classdev_register_ext and has no input_ff_create. So the shipped phone loads the codec's USB-C switch driver (the 1 MOhm pull-up hook runs there), and Sony's vibration driver uses the LED-class interface, not force feedback.
+- The EE UK firmware download (69.2.A.4.110) holds FILE_21016056, FILE_21029300 and FILE_21037148; the shipped device tree is inside them, not unpacked.
+- Correction (Claude, agreed by Störm): on this phone Sony's vdd-px comes from L15B at 1.8 V, not L3C at 1.2 V; our device tree already powers L15B, so the "vdd-px … dummy regulator" line is cosmetic.
+- Documents (Claude): System Config (the full headset microphone notes, linked to its Tasks line); Image (rundown points 7 and 8, the vibration section); Tasks (six lines); Overview (one decision line corrected, one added).
