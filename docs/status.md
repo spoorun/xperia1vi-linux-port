@@ -379,3 +379,10 @@
 - K14b's reset (1.704 V, high-power mode at start, given to the panel): Linux sent mode, voltage, enable and disable; the disable came from patch 0001-09's power cycle at the panel's probe, while the bootloader's picture was on. Likeliest suspect, not proven.
 - A hand test with regulator-virtual-consumer can show only whether "1.704 V and on" is safe. Waiting for Störm: hand test now (the test driver built from the K14d build folder) or test in the next kernel (without 0001-09, vddr given to the panel with Sony's values).
 - Documents (Claude): Image (the rundown), Hardware (Screen row, one line), Tasks (L2G line).
+
+### 2026-11-25, about 22:00: L2G moved to Batch IV; rundown for dropping Nura
+
+- Störm: the L2G test moves to Batch IV, with the next kernel.
+- Rundown for dropping Nura written (Claude; Image doc, Rundowns against Sony, Dropping Nura). Today boot_a holds boot-k14d.img (our kernel with the device tree, postmarketOS's initramfs with ten modules, a boot line naming Nura's two partition UUIDs, which the Arch card shares). Boot images are written on Nura after a pmbootstrap sideload and copied to the laptop. Nura is the proven slot marker after a flash; Arch's pdx245-qbootctl.service has not yet had to write.
+- Needed: proof of Arch's slot marking after a flash, with Nura at hand; a laptop route for boot images (pmbootstrap's own copy of the phone's system, the current initramfs reused, or Arch's mkinitcpio); the "Nura starts first" rule replaced; the Manual and Central Guide for Arch only; a decision on the Nura card.
+- Documents (Claude): Image (the rundown), Tasks (two lines).
