@@ -365,3 +365,10 @@
 - The EE UK firmware download (69.2.A.4.110) holds FILE_21016056, FILE_21029300 and FILE_21037148; the shipped device tree is inside them, not unpacked.
 - Correction (Claude, agreed by Störm): on this phone Sony's vdd-px comes from L15B at 1.8 V, not L3C at 1.2 V; our device tree already powers L15B, so the "vdd-px … dummy regulator" line is cosmetic.
 - Documents (Claude): System Config (the full headset microphone notes, linked to its Tasks line); Image (rundown points 7 and 8, the vibration section); Tasks (six lines); Overview (one decision line corrected, one added).
+
+### 2026-11-25, about 02:15: Sony's shipped modules written into Hardware and System Config; USB-C switch chip
+
+- Hardware: the Vibration, Headphone wired and USB data speed rows now record Sony's shipped modules (vendor_dlkm_a.img, read only with debugfs by Störm): cirrus_cs40l2x.ko and cirrus_cs40l2x_codec.ko load at start and use the LED-class interface; wcd_usbss_i2c.ko loads at start, so Sony switches the codec's 1 MOhm pull-up.
+- Found while checking (Claude): the codec chip's USB-C switch part (WCD9395 USB-SS) is named by Sony's USB node (qcom,wcd_usbss) and DisplayPort node (qcom,dp-aux-switch), and mainline's sm8650-qrd.dts describes it as typec-mux@e (orientation switch, SBU mux); our device tree does not describe it. Tasks line added: test SuperSpeed both ways round and video out over USB-C (suggested Batch V).
+- The shipped device tree check stays for later (Störm); suggested Batch VI.
+- Documents (Claude): Hardware (three rows), System Config (one row), Tasks (two lines).
