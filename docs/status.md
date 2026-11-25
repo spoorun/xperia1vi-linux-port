@@ -372,3 +372,10 @@
 - Found while checking (Claude): the codec chip's USB-C switch part (WCD9395 USB-SS) is named by Sony's USB node (qcom,wcd_usbss) and DisplayPort node (qcom,dp-aux-switch), and mainline's sm8650-qrd.dts describes it as typec-mux@e (orientation switch, SBU mux); our device tree does not describe it. Tasks line added: test SuperSpeed both ways round and video out over USB-C (suggested Batch V).
 - The shipped device tree check stays for later (Störm); suggested Batch VI.
 - Documents (Claude): Hardware (three rows), System Config (one row), Tasks (two lines).
+
+### 2026-11-25, about 21:45: L2G rundown against Sony
+
+- Rundown written (Claude; Image doc, Rundowns against Sony, L2G). Sony: L2G (PMIC g LDO2) at 1.7 V, high-power mode at start and by load (600 mA on, 100 µA off, switch-over 30 mA), the panel's vddr, switched on third after vddio and vci with 20 ms waits; continuous splash, so no power cycle at the hand-over. Ours (K14d): L2G at 1.704 V, unused, so it stays as the bootloader leaves it.
+- K14b's reset (1.704 V, high-power mode at start, given to the panel): Linux sent mode, voltage, enable and disable; the disable came from patch 0001-09's power cycle at the panel's probe, while the bootloader's picture was on. Likeliest suspect, not proven.
+- A hand test with regulator-virtual-consumer can show only whether "1.704 V and on" is safe. Waiting for Störm: hand test now (the test driver built from the K14d build folder) or test in the next kernel (without 0001-09, vddr given to the panel with Sony's values).
+- Documents (Claude): Image (the rundown), Hardware (Screen row, one line), Tasks (L2G line).
