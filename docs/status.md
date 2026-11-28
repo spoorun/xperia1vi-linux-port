@@ -406,3 +406,4 @@
 - Source: smaports README, read 28 Nov 2026, https://github.com/SmechMobile-Coalition/smaports (CONTRIBUTING.md and org-policy not yet read).
 - Next: Central Guide Sections E, I, R and AB to AK for Arch.
 - Authors: Störm (decisions, readings); text drafted with Claude.
+- Decided later the same day (Störm): Assisted-by: lines replace Co-Authored-By everywhere in our own repo, from this commit on ("Assisted-by: Claude Opus 5.5 (claude.ai)"); the patch files' co-author lines and the kernel tree's commits follow (Tasks). Also added: licence table in Central Guide Section AJ; Tasks lines for the Batch IV boot image and fallback, and for the Assisted-by switch; Overview decision; Image doc note.
