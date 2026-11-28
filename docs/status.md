@@ -391,3 +391,10 @@
 
 - Störm: the proof of Arch's slot marking is done now, by flashing the same boot-k14d.img again and starting Arch first, with Nura's card at hand (the one agreed exception to "Nura starts first"). Boot images for the Batch IV kernel are made by pmbootstrap on the laptop in its own copy of the phone's system, with no card; Arch's mkinitcpio comes later as its own task. Nura's card is kept as a rescue card. The Manual and the Central Guide are rewritten for Arch only after the proof.
 - Documents (Claude): Overview (one decision line), Tasks (one line).
+
+### 2026-11-28, about 11:15: Arch proven as the slot marker after a flash
+
+- Störm: boot-k14d.img (SHA-256 2bb77dd7…7c716a, checked) flashed again to boot_a; Arch started first, with Nura's card at hand. Before: slot _a successful (qbootctl and fastboot), retry count 6. After Arch's start: pdx245-qbootctl.service logged "SLOT _a: Marked boot successful" with no "already marked" line, so the flash had cleared the mark and Arch wrote it; fastboot then read slot-successful:a yes, retry count 6 (one retry used at that start, before the mark). Same kernel (uname -v: Sat Nov 21 11:08:35 UTC 2026).
+- Overview rule replaced: after every flash, Arch starts first, and the slot mark is read before anything else; Nura's card is the rescue card.
+- Next: the Manual and the Central Guide for Arch only.
+- Documents (Claude): Overview (rule), System Config (two entries), Image (result), Tasks (line and Done row).
