@@ -398,3 +398,11 @@
 - Overview rule replaced: after every flash, Arch starts first, and the slot mark is read before anything else; Nura's card is the rescue card.
 - Next: the Manual and the Central Guide for Arch only.
 - Documents (Claude): Overview (rule), System Config (two entries), Image (result), Tasks (line and Done row).
+
+## 2026-11-28: Post-flash readings recorded; Manual made Arch-first with a Nura rescue section; SmechMobile step added
+
+- Verified: straight after boot-k14d.img was flashed again, fastboot read slot-successful:a no, slot-retry-count:a 7, slot-unbootable:a no (Störm, laptop).
+- Changed (docs, agreed by Störm 28 Nov 2026): Manual "A new kernel" Steps D to F written for Arch first; Nura-only recipes moved unchanged into a new last section "Nura (rescue card)" with when-to-use, start and return steps. Central Guide: Section AJ table row and item 8 for SmechMobile Coalition's smaports; dated note at the top of Section AA. Tasks: SmechMobile line; Move-to-Arch line updated. Overview: Decisions entry.
+- Source: smaports README, read 28 Nov 2026, https://github.com/SmechMobile-Coalition/smaports (CONTRIBUTING.md and org-policy not yet read).
+- Next: Central Guide Sections E, I, R and AB to AK for Arch.
+- Authors: Störm (decisions, readings); text drafted with Claude.
