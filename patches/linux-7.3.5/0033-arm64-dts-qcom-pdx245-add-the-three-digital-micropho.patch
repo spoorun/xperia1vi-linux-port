@@ -14,7 +14,7 @@ and 13 added here) and set them to 2 mA. Capture goes through the
 existing WCD Capture link (TX_CODEC_DMA_TX_3); choosing a microphone is
 left to the mixer (UCM).
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 51 ++++++++++++++++++-

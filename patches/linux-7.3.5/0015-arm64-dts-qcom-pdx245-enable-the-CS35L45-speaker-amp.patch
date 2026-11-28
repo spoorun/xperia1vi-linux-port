@@ -4,7 +4,7 @@ Date: Sat, 14 Nov 2026 22:13:28 +0000
 Subject: [PATCH] arm64: dts: qcom: pdx245: enable the CS35L45 speaker
  amplifiers
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 30 ++++++++++++++-----

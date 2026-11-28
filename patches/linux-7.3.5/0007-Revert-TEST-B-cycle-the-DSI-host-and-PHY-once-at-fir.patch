@@ -6,7 +6,7 @@ Subject: [PATCH] Revert "TEST B: cycle the DSI host and PHY once at first
 
 This reverts commit 2d3fbc3d20672e542258fef8be1a8e6f9411b0f0.
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/gpu/drm/msm/dsi/dsi_manager.c | 22 ----------------------

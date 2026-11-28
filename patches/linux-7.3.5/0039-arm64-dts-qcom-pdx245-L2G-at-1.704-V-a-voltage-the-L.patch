@@ -14,7 +14,7 @@ USB QMP PHY for L3G, so K14 stayed on the bootloader's logo with no USB.
 Use 1.704 V, the nearest step at or above Sony's 1.7 V; Sony's driver
 asks the firmware for 1700 mV and the hardware has the same 8 mV steps.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 6 ++++--

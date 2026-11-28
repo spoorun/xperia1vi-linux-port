@@ -13,7 +13,7 @@ from a report. The report layout and the second read follow Sony's
 lxs_ts driver (lxs_hal_irq_get_report and __irq_abs_data_default in
 sonyxperiadev/vendor-sony-oss-touch-drivers, GPL-2.0).
 
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/input/touchscreen/sw82907.c | 96 +++++++++++++++++------------

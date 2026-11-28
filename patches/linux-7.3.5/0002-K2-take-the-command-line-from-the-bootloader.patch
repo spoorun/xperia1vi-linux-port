@@ -3,7 +3,7 @@ From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 15:30:09 +0000
 Subject: [PATCH] K2: take the command line from the bootloader
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/configs/pdx245_defconfig | 9178 +++++++++++++++++++++++++++

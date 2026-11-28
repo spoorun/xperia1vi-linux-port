@@ -6,7 +6,7 @@ Subject: [PATCH] Revert "TEST: hub timings for 1 MHz, amplifier bus back to 1
 
 This reverts commit 60d0be9dd43b3666145be252272f919d4b0ed820.
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 2 +-

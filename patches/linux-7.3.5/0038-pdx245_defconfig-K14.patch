@@ -14,7 +14,7 @@ compiler (clang 23; a clang 18 run here drops KSTACK_ERASE).
 DRM_SIMPLEDRM and PSTORE_RAM are already built in. CFI stays permissive
 (decided 21 November 2026).
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/configs/pdx245_defconfig | 6 ++++--

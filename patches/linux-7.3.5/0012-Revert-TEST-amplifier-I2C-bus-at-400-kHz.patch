@@ -5,7 +5,7 @@ Subject: [PATCH] Revert "TEST: amplifier I2C bus at 400 kHz"
 
 This reverts commit 188444a621e12f00d8470f2afbeeab25f477c825.
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 2 +-

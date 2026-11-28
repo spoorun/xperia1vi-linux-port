@@ -19,7 +19,7 @@ The driver loads cs40l25a_a2h.wmfw, cs40l25a_a2h.bin and the wave table
 cs40l20.bin (firmware ID 0x1400D0, from the device tree) from the
 firmware folder; these are Sony's files and are not part of the kernel.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/input/misc/Kconfig                    |     2 +

@@ -3,7 +3,7 @@ From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 21:21:32 +0000
 Subject: [PATCH] TEST: amplifier I2C bus at 400 kHz
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 2 +-

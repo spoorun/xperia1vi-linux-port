@@ -14,7 +14,7 @@ splash region stays reserved as before.
 This reverts commit ae40be1e7 (add a simple framebuffer on the splash
 memory).
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts    | 17 -----------------

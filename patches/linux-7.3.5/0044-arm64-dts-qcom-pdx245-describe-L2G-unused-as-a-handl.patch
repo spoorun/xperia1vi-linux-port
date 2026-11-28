@@ -29,7 +29,7 @@ This adds two things and connects neither to the panel:
 
 Test scaffolding, not for upstream.
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 29 +++++++++++++++++++

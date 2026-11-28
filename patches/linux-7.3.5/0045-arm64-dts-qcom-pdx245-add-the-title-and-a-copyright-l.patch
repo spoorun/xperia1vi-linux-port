@@ -20,7 +20,7 @@ series are sent from (Störm's decisions of
 Comments only: the compiled device tree is the same, byte for byte, with
 and without this patch (checked with cpp and dtc on 23 November 2026).
 
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 3 +++

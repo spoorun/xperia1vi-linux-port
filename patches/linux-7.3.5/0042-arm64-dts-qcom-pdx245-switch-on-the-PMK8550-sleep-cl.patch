@@ -19,7 +19,7 @@ chip's driver expects a 32.768 kHz reference clock (CS40L2X_MCLK_FREQ)
 and at present times out waiting for the chip's basic-mode heartbeat,
 so this is a lead for that fault, not a proven fix.
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 23 +++++++++++++++++++

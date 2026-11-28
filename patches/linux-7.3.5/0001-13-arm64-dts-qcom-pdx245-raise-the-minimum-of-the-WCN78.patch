@@ -14,7 +14,7 @@ Use the minimums of the SM8650 reference boards, which are also the
 vendor tree's init voltages: 0.852 V for S4I and S2C, 0.976 V for S3C
 and 1.256 V for S1C.
 
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts     | 8 ++++----

@@ -14,7 +14,7 @@ Request vddr too and switch the three in Sony's order, off in reverse.
 Without a vddr-supply in the device tree the regulator core supplies a
 dummy, so older trees keep working.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../display/panel/samsung,s6e3fae.yaml        |  3 +

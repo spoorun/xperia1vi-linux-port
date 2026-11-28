@@ -12,7 +12,7 @@ pins as Sony sets them (pineapple-asahi-common.dtsi), for Sony's
 cs40l2x driver. The reset line keeps Sony's GPIO_ACTIVE_HIGH flag,
 because that driver releases reset by driving it high.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 51 +++++++++++++++++++

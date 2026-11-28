@@ -16,7 +16,7 @@ Wi-Fi chip's BDF-to-SID entry was written wrongly and its MSIs never
 arrived (pdx245: bhi and mhi interrupt counts stay at zero, MHI times
 out after 90 s).
 
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/pci/controller/dwc/pcie-qcom.c | 90 ++++++++++++++++++--------

@@ -19,7 +19,7 @@ separately, by hand from a running system.
 This reverts "L2G at 1.704 V, a voltage the LDO can set" and "give the
 panel its vddr supply (L2G, 1.7 V)".
 
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 15 ---------------

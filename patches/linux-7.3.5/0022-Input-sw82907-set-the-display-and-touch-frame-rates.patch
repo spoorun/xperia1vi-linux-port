@@ -3,7 +3,7 @@ From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Mon, 16 Nov 2026 08:35:39 +0000
 Subject: [PATCH] Input: sw82907: set the display and touch frame rates
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/input/touchscreen/sw82907.c | 17 +++++++++++++++++

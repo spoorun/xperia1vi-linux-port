@@ -6,7 +6,7 @@ Subject: [PATCH] Revert "TEST A: repeat the first panel switch-on after a
 
 This reverts commit c482dcc78de5604cd1f7c50fa454ba9f1eefabd9.
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/gpu/drm/panel/panel-samsung-s6e3fae.c | 32 +------------------

@@ -14,7 +14,7 @@ whose driver now switches it in Sony's order. A test for the dark start:
 with this, the start-up display cycle (K6) may no longer be needed; try
 with msm.dark_start_cycle=0.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts    | 13 +++++++++++++

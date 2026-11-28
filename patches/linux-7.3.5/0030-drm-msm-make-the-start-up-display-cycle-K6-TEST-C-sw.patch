@@ -10,7 +10,7 @@ setting so it can be switched off without a rebuild, to test other cures
 such as managing the panel's vddr supply: msm.dark_start_cycle=0 on the
 kernel command line. On by default, so nothing changes otherwise.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/gpu/drm/msm/msm_drv.c | 18 ++++++++++++++++--

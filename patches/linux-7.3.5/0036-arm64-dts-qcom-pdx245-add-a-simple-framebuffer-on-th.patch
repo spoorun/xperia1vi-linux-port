@@ -11,7 +11,7 @@ Igor Belwon's U-Boot tree for this phone does, so that simpledrm (built
 in) can show the console from the start until the MSM display driver
 takes the screen over. The reservation stays as it is.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts    | 17 +++++++++++++++++

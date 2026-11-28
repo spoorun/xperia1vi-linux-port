@@ -413,3 +413,11 @@
 - Decided (Störm): commits carry Störm's sign-off (git commit -s) from now on, as smaports requires; the patch headers' Co-Authored-By lines are to be rewritten to Assisted-by (preparation agreed).
 - Changed (docs): Tasks, Assisted-by line; Overview, Decisions entry.
 - Authors: Störm (decisions); text drafted with Claude.
+
+## 2026-11-28: Our kernel patches' co-author lines switched to Assisted-by; mkinitcpio before K15
+
+- Changed: in our 49 kernel patches (patches/linux-7.3.5, 0001-09 onward, author spoorun), the "Co-Authored-By: Claude ..." lines became "Assisted-by:" lines: 29 "Claude (model not recorded)", 7 "Claude Fable 5.2 (claude.ai)", 13 "Claude Opus 5.5 (claude.ai)". Only those header lines changed (checked with git diff -U0).
+- Kept as found: imported patches keep their authors' trailers. iio-sensor-proxy patch 0005, imported from yzddmr6's onepluspad-2pro-mainline project, keeps its own "Assisted-by: LLM" and "Co-Authored-By: Claude Fable 5.1" lines. Igor Belwon's patches and the other imports (hexagonrpcd 0001 to 0007, iio-sensor-proxy 0001 to 0004) carry no such lines.
+- Decided (Störm): Arch's own start-up files (mkinitcpio and mkbootimg) come in Batch III with the K14d kernel unchanged, before K15, replacing the plan of 25 November to build K15's image with pmbootstrap on the laptop; a rundown comes first. Störm asked SmechMobile whether an Arch port is accepted: https://github.com/SmechMobile-Coalition/org-policy/issues/1
+- Open: the laptop's kernel tree commits still carry 14 Co-Authored-By lines; the K15 tree is to be made from the new series. Credit checks for kernel patch 0001-10 and iio-sensor-proxy patches 0005 and 0006 (Tasks).
+- Authors: Störm (decisions, commands); text drafted with Claude.

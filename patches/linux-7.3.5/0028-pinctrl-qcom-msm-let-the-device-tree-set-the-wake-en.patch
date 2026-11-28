@@ -15,7 +15,7 @@ Add qcom,wakeup-enable-pins: the listed pins get their wake-enable bit
 set once at probe, if the hardware marks them wake-capable. This replaces
 the start-up script that set bit 7 at 0xf1a6008 through /dev/mem.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../bindings/pinctrl/qcom,tlmm-common.yaml    |  8 +++

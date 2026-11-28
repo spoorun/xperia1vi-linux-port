@@ -27,7 +27,7 @@ The sound card's topology file needs a VA_CODEC_DMA_TX_0 back end for
 this link to be usable (topology version 4); with version 3 the link
 exists and is not reachable, and everything else works as before.
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 38 ++++++++++++++++---

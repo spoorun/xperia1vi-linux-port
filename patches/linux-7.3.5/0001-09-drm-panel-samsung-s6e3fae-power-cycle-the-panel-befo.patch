@@ -10,7 +10,7 @@ switched off and on once. In the dark state the link clocks and supplies match
 the working state, but the panel does not answer DCS reads. This makes the
 first prepare start from a powered-down panel, as later ones do.
 
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/gpu/drm/panel/panel-samsung-s6e3fae.c | 17 +++++++++++++++++

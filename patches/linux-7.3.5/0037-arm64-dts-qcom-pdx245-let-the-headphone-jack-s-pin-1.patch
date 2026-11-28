@@ -12,7 +12,7 @@ hand made the wake interrupt fire). Name the pin in the new
 qcom,wakeup-enable-pins property, so the pin driver sets the bit at
 start, instead of the start-up script.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  .../boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts      | 7 +++++++

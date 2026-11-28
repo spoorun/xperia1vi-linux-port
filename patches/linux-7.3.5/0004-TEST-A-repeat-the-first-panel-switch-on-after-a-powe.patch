@@ -3,7 +3,7 @@ From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 17:46:06 +0000
 Subject: [PATCH] TEST A: repeat the first panel switch-on after a power cut
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/gpu/drm/panel/panel-samsung-s6e3fae.c | 32 ++++++++++++++++++-

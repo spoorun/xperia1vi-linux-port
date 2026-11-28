@@ -4,7 +4,7 @@ Date: Sun, 15 Nov 2026 14:14:27 +0000
 Subject: [PATCH] ASoC: codecs: wcd-mbhc-v2: cross connection needs both
  channels high
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Assisted-by: Claude (model not recorded)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  sound/soc/codecs/wcd-mbhc-v2.c | 8 +++++++-

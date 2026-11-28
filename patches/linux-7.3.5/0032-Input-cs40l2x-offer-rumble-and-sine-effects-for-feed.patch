@@ -17,7 +17,7 @@ used. Custom effects work as before.
 Also release the lock when an uploaded custom effect names a wave
 outside the table; Sony's code returned with it held.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
  drivers/input/misc/cs40l2x/cs40l2x-haptics.c | 88 +++++++++++++++++---
