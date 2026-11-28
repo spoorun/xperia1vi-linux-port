@@ -407,3 +407,9 @@
 - Next: Central Guide Sections E, I, R and AB to AK for Arch.
 - Authors: Störm (decisions, readings); text drafted with Claude.
 - Decided later the same day (Störm): Assisted-by: lines replace Co-Authored-By everywhere in our own repo, from this commit on ("Assisted-by: Claude Opus 5.5 (claude.ai)"); the patch files' co-author lines and the kernel tree's commits follow (Tasks). Also added: licence table in Central Guide Section AJ; Tasks lines for the Batch IV boot image and fallback, and for the Assisted-by switch; Overview decision; Image doc note.
+
+## 2026-11-28: Sign-off on commits from now; patch-header rewrite to be prepared
+
+- Decided (Störm): commits carry Störm's sign-off (git commit -s) from now on, as smaports requires; the patch headers' Co-Authored-By lines are to be rewritten to Assisted-by (preparation agreed).
+- Changed (docs): Tasks, Assisted-by line; Overview, Decisions entry.
+- Authors: Störm (decisions); text drafted with Claude.
