@@ -386,3 +386,8 @@
 - Rundown for dropping Nura written (Claude; Image doc, Rundowns against Sony, Dropping Nura). Today boot_a holds boot-k14d.img (our kernel with the device tree, postmarketOS's initramfs with ten modules, a boot line naming Nura's two partition UUIDs, which the Arch card shares). Boot images are written on Nura after a pmbootstrap sideload and copied to the laptop. Nura is the proven slot marker after a flash; Arch's pdx245-qbootctl.service has not yet had to write.
 - Needed: proof of Arch's slot marking after a flash, with Nura at hand; a laptop route for boot images (pmbootstrap's own copy of the phone's system, the current initramfs reused, or Arch's mkinitcpio); the "Nura starts first" rule replaced; the Manual and Central Guide for Arch only; a decision on the Nura card.
 - Documents (Claude): Image (the rundown), Tasks (two lines).
+
+### 2026-11-25, about 22:15: decisions on dropping Nura
+
+- Störm: the proof of Arch's slot marking is done now, by flashing the same boot-k14d.img again and starting Arch first, with Nura's card at hand (the one agreed exception to "Nura starts first"). Boot images for the Batch IV kernel are made by pmbootstrap on the laptop in its own copy of the phone's system, with no card; Arch's mkinitcpio comes later as its own task. Nura's card is kept as a rescue card. The Manual and the Central Guide are rewritten for Arch only after the proof.
+- Documents (Claude): Overview (one decision line), Tasks (one line).
