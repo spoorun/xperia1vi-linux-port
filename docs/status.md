@@ -429,3 +429,20 @@
 - Open: the laptop's kernel tree commit for 0001-10 still names spoorun; the K15 tree is to be made from the series.
 - Sources: https://github.com/torvalds/linux/commit/5121d76cb9dd and https://ratatoskr.run/linux-pci/2026/09/17525884/t (read 28 Nov 2026); onepluspad-2pro-mainline's packaging/sensors/sources.json and NOTICE.
 - Authors: Störm (decisions, commands); text drafted with Claude.
+
+## 2026-11-28: Credit fixed for kernel patch 0001-10 and the iio-sensor-proxy patches
+
+- Changed: kernel patch 0001-10 ("PCI: qcom: Honor IOMMU provider's #iommu-cells in qcom_pcie_config_sid_1_9_0()") now names its author, Manivannan Sadhasivam (mainline commit 5121d76cb9dde74662962cd5678a64abeaf3b3e4), with the mainline trailers (Fixes, Reported-by, Signed-off-by, two Tested-by, Link) and our backport note; it named spoorun before. Checked: git mailinfo reads the new author, and everything from the --- line down is unchanged.
+- Changed: packages/arch/iio-sensor-proxy-pdx245/PKGBUILD records the provenance of patches 0001 to 0006: yzddmr6's onepluspad-2pro-mainline, commit 7b862f9; 0001 to 0004 first from his xiaomipad-6pro-mainline, commit e08c148; 0005 and 0006 that project's own work. The patch files stay exactly as found.
+- Open: the laptop's kernel tree commit for 0001-10 still names spoorun; the K15 tree is to be made from the series.
+- Sources: https://github.com/torvalds/linux/commit/5121d76cb9dd and https://ratatoskr.run/linux-pci/2026/09/17525884/t (read 28 Nov 2026); onepluspad-2pro-mainline's packaging/sensors/sources.json and NOTICE.
+- Authors: Störm (decisions, commands); text drafted with Claude.
+
+## 2026-11-28: Rundown for Arch's own start-up files (Drop Nura Part II) completed
+
+- Verified (Störm, readings): boot-k14d.img is header v0, page 4096, kernel 0x8000, ramdisk 0x01000000, tags 0x100; the bootloader adds rootwait, ro and init=/init among its own words; Nura's start-up files are merged (init jumps to init_2nd.sh) and make the USB gadget g1 (0x18d1:0xd001, Sony, Sony Xperia 1 VI, ncm.usb0) that Arch's SSH depends on; arch_boot holds only lost+found; Arch's fstab mounts / with defaults; the firmware search path set by Nura's files points to no folder on Arch; mkinitcpio 42.2-1 and android-tools 37.0.0.p1-1 are in Arch's repositories; systemd 262.2.
+- Confirmed from sources fetched by Störm (ArchWiki mkinitcpio; systemd main.c and systemctl-switch-root.c, main branch): the systemd-based initramfs is Arch's default; systemd takes init= from the boot line and falls back to /sbin/init when that init is missing; the systemd hook locks root in the initramfs (SYSTEMD_SULOGIN_FORCE=1 opens the emergency shell).
+- Found: Nura's start-up files open a rescue shell (screen, USB serial, telnet 172.16.42.1:23) on failure or Volume Down; mkinitcpio's systemd start-up files have none by default; meanwhile rescue is by fastboot with boot-k14d.img. USB host mode still does not work (14 November 2026), so no USB keyboard. mkinitcpio's pacman hook also fires on firmware, systemd and udev changes.
+- Decided (Störm): mkinitcpio's systemd hook set; an Arch service makes the USB gadget, serial string pdx245; a link /init to /usr/lib/systemd/systemd on Arch's root.
+- Open: device package or hand-placed files; boot-deploy or own packing script; rescue in the start-up stage (mkinitcpio-systemd-tool) to weigh later.
+- Authors: Störm (decisions, readings, fetched sources); text drafted with Claude.
