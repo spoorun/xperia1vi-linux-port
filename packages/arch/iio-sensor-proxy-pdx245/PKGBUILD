@@ -2,6 +2,19 @@
 # with patches 0001-0006 from yzddmr6/onepluspad-2pro-mainline (commit 7b862f9,
 # packaging/sensors/patches/iio-sensor-proxy): SSC start-up and open/close
 # fixes, and an SSC gyroscope driver.
+# Provenance of patches 0001-0006 (recorded 28 November 2026). All six are
+# unmodified; their own author lines and trailers are kept as found.
+#   0001-0004: first in yzddmr6/xiaomipad-6pro-mainline (Xiaomi Pad 6 Pro port),
+#     commit e08c1488ef03b2d737c16f01d0d22f7258fd3289,
+#     device/sensors/patches/0003-0006; author line "liuqin integration".
+#   0005: onepluspad-2pro-mainline's own adaptation of the accelerometer fix to
+#     the light driver; no author line. Its "Assisted-by: LLM" and
+#     "Co-Authored-By: Claude Fable 5.1" lines are that project's own.
+#   0006: onepluspad-2pro-mainline's own SSC gyroscope driver (OnePlus Pad 2 Pro
+#     bring-up); no author line.
+#   Records: that project's packaging/sensors/sources.json and NOTICE
+#     ("Original integration code: Copyright (C) 2026 yzddmr6").
+# Licence: changes to iio-sensor-proxy keep its licence (license field below).
 pkgname=iio-sensor-proxy-pdx245
 pkgver=3.9
 pkgrel=1

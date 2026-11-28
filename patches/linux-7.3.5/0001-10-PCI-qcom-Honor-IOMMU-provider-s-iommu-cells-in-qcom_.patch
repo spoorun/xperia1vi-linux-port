@@ -1,14 +1,16 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: spoorun <627140+spoorun@users.noreply.github.com>
+From: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
 Date: Sat, 14 Nov 2026 11:05:28 +0000
 Subject: [PATCH] PCI: qcom: Honor IOMMU provider's #iommu-cells in
  qcom_pcie_config_sid_1_9_0()
 
-Backport for Linux 7.3.4 of the mainline change of the same name by
-Manivannan Sadhasivam (in mainline for 7.4; listed in the merge of tag
-pci-v7.4-changes, 17bb0e2f6c8). The function body is taken unchanged
-from mainline at 97d73c8251; the resulting diff has the same size as the
-original patch (64 insertions, 26 deletions).
+commit 5121d76cb9dde74662962cd5678a64abeaf3b3e4 upstream.
+
+[Backported to Linux 7.3.4 by spoorun, 14 November 2026: the function
+body is taken unchanged from mainline at 97d73c8251 (listed in the merge
+of tag pci-v7.4-changes, 17bb0e2f6c8); the diff has the same size as the
+original patch (64 insertions, 26 deletions). Author line corrected to
+the original author on 28 November 2026; it previously named spoorun.]
 
 Linux 7.3 changed the SM8650 PCIe iommu-map to five-cell entries (commit
 8ccba7b446) while this function still read four-cell entries, so the
@@ -16,6 +18,12 @@ Wi-Fi chip's BDF-to-SID entry was written wrongly and its MSIs never
 arrived (pdx245: bhi and mhi interrupt counts stay at zero, MHI times
 out after 90 s).
 
+Fixes: 4c9398822106 ("PCI: qcom: Add support for configuring BDF to SID mapping for SM8250")
+Reported-by: Loic Poulain <loic.poulain@oss.qualcomm.com>
+Signed-off-by: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
+Tested-by: Loic Poulain <loic.poulain@oss.qualcomm.com>
+Tested-by: Neil Armstrong <neil.armstrong@linaro.org> # on SM8650-HDK
+Link: https://patch.msgid.link/20260907143349.317495-1-mani@kernel.org
 Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---

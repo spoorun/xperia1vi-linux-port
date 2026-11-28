@@ -421,3 +421,11 @@
 - Decided (Störm): Arch's own start-up files (mkinitcpio and mkbootimg) come in Batch III with the K14d kernel unchanged, before K15, replacing the plan of 25 November to build K15's image with pmbootstrap on the laptop; a rundown comes first. Störm asked SmechMobile whether an Arch port is accepted: https://github.com/SmechMobile-Coalition/org-policy/issues/1
 - Open: the laptop's kernel tree commits still carry 14 Co-Authored-By lines; the K15 tree is to be made from the new series. Credit checks for kernel patch 0001-10 and iio-sensor-proxy patches 0005 and 0006 (Tasks).
 - Authors: Störm (decisions, commands); text drafted with Claude.
+
+## 2026-11-28: Credit fixed for kernel patch 0001-10 and the iio-sensor-proxy patches
+
+- Changed: kernel patch 0001-10 ("PCI: qcom: Honor IOMMU provider's #iommu-cells in qcom_pcie_config_sid_1_9_0()") now names its author, Manivannan Sadhasivam (mainline commit 5121d76cb9dde74662962cd5678a64abeaf3b3e4), with the mainline trailers (Fixes, Reported-by, Signed-off-by, two Tested-by, Link) and our backport note; it named spoorun before. Checked: git mailinfo reads the new author, and everything from the --- line down is unchanged.
+- Changed: packages/arch/iio-sensor-proxy-pdx245/PKGBUILD records the provenance of patches 0001 to 0006: yzddmr6's onepluspad-2pro-mainline, commit 7b862f9; 0001 to 0004 first from his xiaomipad-6pro-mainline, commit e08c148; 0005 and 0006 that project's own work. The patch files stay exactly as found.
+- Open: the laptop's kernel tree commit for 0001-10 still names spoorun; the K15 tree is to be made from the series.
+- Sources: https://github.com/torvalds/linux/commit/5121d76cb9dd and https://ratatoskr.run/linux-pci/2026/09/17525884/t (read 28 Nov 2026); onepluspad-2pro-mainline's packaging/sensors/sources.json and NOTICE.
+- Authors: Störm (decisions, commands); text drafted with Claude.
