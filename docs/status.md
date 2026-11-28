@@ -446,3 +446,11 @@
 - Decided (Störm): mkinitcpio's systemd hook set; an Arch service makes the USB gadget, serial string pdx245; a link /init to /usr/lib/systemd/systemd on Arch's root.
 - Open: device package or hand-placed files; boot-deploy or own packing script; rescue in the start-up stage (mkinitcpio-systemd-tool) to weigh later.
 - Authors: Störm (decisions, readings, fetched sources); text drafted with Claude.
+
+## 2026-11-28: Arch boot images: device package and boot-deploy chosen; rescue and encryption tasks
+
+- Decided (Störm, 16:00): our own Arch device package (PKGBUILD) for the boot-image files; packing by boot-deploy after a short rundown; Kupfer's pieces where usable; rescue for now by fastboot with boot-k14d.img; SSH in the start-up stage to weigh later; encrypting the card needed soon.
+- Found: USB host mode works since 18 November 2026 (Nura, K13; thumb drive), but the port's role is switched by the ADSP, which starts only from the root system. boot-deploy can write the boot partition itself (deviceinfo_flash_kernel_on_update), which our rules forbid. Kupfer has no boot-deploy; it has its own boot-android-bootimg-updater.
+- Sources: boot-deploy README and functions (GitHub mirror, read in part); Kupfer package list (27 September 2026) and GitLab pages fetched by Störm; mkinitcpio-systemd-tool (Arch extra 40-1); mkinitcpio's pacman hook (master).
+- Next: rundown of packing (boot-deploy against Kupfer's updater) and the device package; then step i inside it.
+- Authors: Störm (decisions, fetched pages); text drafted with Claude.
