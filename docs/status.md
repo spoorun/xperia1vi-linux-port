@@ -463,3 +463,11 @@
 - Proposed: boot-deploy 0.25.0 in our PKGBUILD, run from a mkinitcpio post hook with a flash guard; device package with deviceinfo, guard, mkinitcpio drop-in, post hook, gadget service, /init link.
 - Next: four readings, then the steps.
 - Authors: Störm (decisions, fetched files); text drafted with Claude.
+
+## 2026-11-30: Arch full upgrade; gestures and task switcher lost (S82)
+- Verified: sudo pacman -Syu, 93 packages; Qt 6.12.0 to 6.12.1; kwin rebuilt (6.8.3-3); plasma-mobile not in it (stays 6.8.3-1); two tpm2-tss .pacnew files left unmerged; restarted 14:21.
+- Found: after the restart, gestures do nothing and the task switcher does not open; button navigation works (Störm). geoclue active again; its timeouts at 11:26 and 11:39 were from the morning's starts, before the upgrade.
+- Decided: none.
+- Sources: Plasma Mobile, "Plasma 6 and Beyond!" (1 March 2024) and dev log (18 June 2025): the task switcher and gestures are a KWin effect shipped in plasma-mobile.
+- Next: readings of what pacman changed, the KWin journal, plasma-mobile's KWin plugins, KWin's loaded effects and kwinrc (S82).
+- Authors: Störm, with Claude Opus 5.5 assisting.
