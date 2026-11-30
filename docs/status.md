@@ -517,3 +517,9 @@
 - Found: mkinitcpio's install hook builds only for kernels with /usr/lib/modules/*/pkgbase and presets in /etc/mkinitcpio.d (mkinitcpio libalpm/scripts/mkinitcpio, upstream d613b21, 21 November 2026).
 - Next: step ii, install mkinitcpio and bc, read the shipped settings.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: Drop Nura Part II, step ii done
+- Verified: no /usr/lib/modules/*/pkgbase or vmlinuz and no presets, so mkinitcpio's install hook built nothing; mkinitcpio 42.2-1 and bc 1.08.2-1 installed (pacman -S --needed).
+- Found: shipped HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block filesystems fsck); MODULES, BINARIES and FILES empty; no COMPRESSION line; /etc/mkinitcpio.conf.d and /etc/mkinitcpio.d empty. Module folders 7.3.4-sm8650, 7.3.4-sm8650.k12 and 7.3.5-sm8650; the preset must name 7.3.5-sm8650.
+- Next: Störm chooses boot-deploy's distro_prefix (proposed: arch, matching arch_boot and arch_root); then the step iii rundown (device package 0.2) in the Image doc.
+- Authors: Störm, with Claude Opus 5.5 assisting.
