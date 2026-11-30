@@ -511,3 +511,9 @@
 - Added: Tasks, "To file with third parties": Spotifast's sign-in panel wider than the screen upright (S85); it fits sideways (Störm).
 - Next: install and enable on Arch; the service should report g1 bound and do nothing.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: Drop Nura Part II, step i done
+- Verified: device-sm8650-sony-pdx245 0.1-1 built with makepkg (package file .pkg.tar.xz on Arch Linux ARM), installed with pacman -U, service enabled; at 16:11:27 it logged "gadget g1 is bound already; nothing done"; SSH stayed up; systemd-analyze verify silent.
+- Found: mkinitcpio's install hook builds only for kernels with /usr/lib/modules/*/pkgbase and presets in /etc/mkinitcpio.d (mkinitcpio libalpm/scripts/mkinitcpio, upstream d613b21, 21 November 2026).
+- Next: step ii, install mkinitcpio and bc, read the shipped settings.
+- Authors: Störm, with Claude Opus 5.5 assisting.
