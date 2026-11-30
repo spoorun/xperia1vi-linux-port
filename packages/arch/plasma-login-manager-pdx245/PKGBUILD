@@ -1,0 +1,59 @@
+# Maintainer: Störm (Xperia 1 VI Linux port, pdx245)
+# Written 30 November 2026 by Claude Opus 5.5 (claude.ai) with Störm.
+#
+# KDE's Plasma Login Manager 6.8.3 with three patches meant for upstream:
+#   0001 greeter: add number pad and pattern pad password entry
+#   0002 greeter: add option to keep the login form shown
+#   0003 kcm: show the password entry and idle-hiding settings
+# Built from KDE's own repository at the commit of tag v6.8.3. It stands in
+# for Arch's plasma-login-manager (the same files, with the patched code) until
+# the patches are merged upstream. Rebuild after every Plasma or Qt update.
+# Port records: Workspace S89; System Config.
+# pkgrel 2 (30 November 2026): D-Bus policy file named as in Arch's package,
+# plasma_org.freedesktop.DisplayManager.conf (pkgrel 1 used upstream's default
+# name, org.freedesktop.DisplayManager.conf, which SDDM also uses).
+
+pkgname=plasma-login-manager-pdx245
+_pkgname=plasma-login-manager
+pkgver=6.8.3
+pkgrel=2
+pkgdesc='Plasma Login Manager with number pad and pattern login (pdx245 patches, meant for upstream)'
+arch=(aarch64)
+url='https://invent.kde.org/plasma/plasma-login-manager'
+license=(GPL-2.0-or-later)
+depends=(glibc kauth kcmutils kconfig kcoreaddons kdbusaddons ki18n kio kirigami
+         kpackage kservice layer-shell-qt libkscreen libplasma libstdc++ libxau pam
+         plasma-workspace qt6-5compat qt6-base qt6-declarative sh systemd-libs)
+makedepends=(cmake extra-cmake-modules git ninja qt6-shadertools qt6-tools)
+provides=("plasma-login-manager=$pkgver")
+conflicts=(plasma-login-manager)
+source=("$_pkgname::git+https://invent.kde.org/plasma/plasma-login-manager.git#commit=74977cb6d2c004e30ceff121f26f059ced39dff9"
+        0001-greeter-add-number-pad-and-pattern-pad-password-entry.patch
+        0002-greeter-add-option-to-keep-the-login-form-shown.patch
+        0003-kcm-show-the-password-entry-and-idle-hiding-settings.patch)
+sha256sums=('SKIP'
+            '42dcaf1154f48ad11217ff0fb66fafdd5d221487bfb4e69897a2eb6871ee58a7'
+            '79685d4957b23281c859bf2f09ed435d1c001ad38741aa9db773d05bcfb02246'
+            'ab6c851d8c87f2d1431cf74ca612fe9cb62a6e83fc220b6a6ce8ed17a6581af3')
+
+prepare() {
+  cd $_pkgname
+  local p
+  for p in "$srcdir"/000*.patch; do
+    patch -Np1 -i "$p"
+  done
+}
+
+build() {
+  cmake -B build -S $_pkgname -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBEXECDIR=lib \
+    -DCMAKE_BUILD_TYPE=None \
+    -DBUILD_TESTING=OFF \
+    -DDBUS_CONFIG_FILENAME=plasma_org.freedesktop.DisplayManager.conf
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

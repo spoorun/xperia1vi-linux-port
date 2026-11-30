@@ -1,0 +1,133 @@
+Subject: [PATCH 2/3] greeter: add option to keep the login form shown
+Upstream: KDE plasma-login-manager, against tag v6.8.3 (commit 74977cb6d2c004e30ceff121f26f059ced39dff9); not yet submitted
+Author: Störm; written with Claude Opus 5.5 (claude.ai), 30 November 2026
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Licence: changes to existing files under each file's own licence; new files GPL-2.0-or-later (to check against KDE's licensing policy before submitting)
+Port record: Xperia 1 VI (pdx245) port, Workspace S89
+
+Adds the login screen setting HideLoginFormWhenIdle (group Greeter, default
+true, unchanged behaviour). When false, the login form is shown at once
+instead of the clock alone, and it does not hide after the idle timeout.
+Saves a touch before every login on touch devices.
+---
+ src/frontend/greeter/qml/GreeterState.qml             | 4 ++--
+ src/frontend/greeter/qml/Main.qml                     | 7 +++++++
+ src/frontend/settings/plasmaloginsettingsbase.kcfg    | 4 ++++
+ src/frontend/settings/plasmaloginsettingsdefaults.cpp | 7 +++++++
+ src/frontend/settings/plasmaloginsettingsdefaults.h   | 3 +++
+ 5 files changed, 23 insertions(+), 2 deletions(-)
+
+diff --git a/src/frontend/greeter/qml/GreeterState.qml b/src/frontend/greeter/qml/GreeterState.qml
+index f3233e14..dff0bcd3 100644
+--- a/src/frontend/greeter/qml/GreeterState.qml
++++ b/src/frontend/greeter/qml/GreeterState.qml
+@@ -111,7 +111,7 @@ Item {
+         return false;
+     }
+     onInhibitGreeterTimeoutChanged: {
+-        let greeterShouldTimeOut = greeterState.activeWindow !== null && !greeterState.inhibitGreeterTimeout;
++        let greeterShouldTimeOut = greeterState.activeWindow !== null && !greeterState.inhibitGreeterTimeout && PlasmaLogin.Settings.hideLoginFormWhenIdle;
+         if (greeterTimeoutTimer.running !== greeterShouldTimeOut) {
+             greeterTimeoutTimer.running = greeterShouldTimeOut;
+         }
+@@ -143,7 +143,7 @@ Item {
+ 
+         window.requestActivate();
+ 
+-        if (!inhibitGreeterTimeout) {
++        if (!inhibitGreeterTimeout && PlasmaLogin.Settings.hideLoginFormWhenIdle) {
+             greeterTimeoutTimer.restart();
+         }
+     }
+diff --git a/src/frontend/greeter/qml/Main.qml b/src/frontend/greeter/qml/Main.qml
+index ae440c0d..3e425b22 100644
+--- a/src/frontend/greeter/qml/Main.qml
++++ b/src/frontend/greeter/qml/Main.qml
+@@ -75,6 +75,13 @@ Item {
+         onPressed: PlasmaLogin.GreeterState.activateWindow(Window.window);
+         onPositionChanged: PlasmaLogin.GreeterState.activateWindow(Window.window);
+ 
++        // With HideLoginFormWhenIdle off, show the form at once instead of the clock alone.
++        Component.onCompleted: {
++            if (!PlasmaLogin.Settings.hideLoginFormWhenIdle) {
++                Qt.callLater(() => PlasmaLogin.GreeterState.activateWindow(loginScreenRoot.Window.window));
++            }
++        }
++
+         DropShadow {
+             id: clockShadow
+             anchors.fill: clock
+diff --git a/src/frontend/settings/plasmaloginsettingsbase.kcfg b/src/frontend/settings/plasmaloginsettingsbase.kcfg
+index af11cbed..c4c7cd05 100644
+--- a/src/frontend/settings/plasmaloginsettingsbase.kcfg
++++ b/src/frontend/settings/plasmaloginsettingsbase.kcfg
+@@ -29,6 +29,10 @@
+       <label>How the password is entered on the login screen: "text" (keyboard), "pin" (number pad) or "pattern" (pattern pad)</label>
+       <default code="true">defaultPasswordInput()</default>
+     </entry>
++    <entry name="HideLoginFormWhenIdle" type="Bool">
++      <label>Hide the login form, leaving the clock, after a few seconds without input</label>
++      <default code="true">defaultHideLoginFormWhenIdle()</default>
++    </entry>
+     <entry name="WallpaperPluginId" type="String">
+       <default code="true">defaultWallpaperPluginId()</default>
+     </entry>
+diff --git a/src/frontend/settings/plasmaloginsettingsdefaults.cpp b/src/frontend/settings/plasmaloginsettingsdefaults.cpp
+index 0319002f..5f38c704 100644
+--- a/src/frontend/settings/plasmaloginsettingsdefaults.cpp
++++ b/src/frontend/settings/plasmaloginsettingsdefaults.cpp
+@@ -15,6 +15,7 @@ QString PlasmaLoginSettingsDefaults::s_defaultPreselectedUser;
+ QString PlasmaLoginSettingsDefaults::s_defaultPreselectedSession;
+ bool PlasmaLoginSettingsDefaults::s_defaultShowClock;
+ QString PlasmaLoginSettingsDefaults::s_defaultPasswordInput;
++bool PlasmaLoginSettingsDefaults::s_defaultHideLoginFormWhenIdle;
+ QString PlasmaLoginSettingsDefaults::s_defaultWallpaperPluginId;
+ 
+ PlasmaLoginSettingsDefaults::PlasmaLoginSettingsDefaults(KSharedConfigPtr config, QObject *parent)
+@@ -28,6 +29,7 @@ PlasmaLoginSettingsDefaults::PlasmaLoginSettingsDefaults(KSharedConfigPtr config
+     s_defaultPreselectedSession = defaultConfig->group(QStringLiteral("Greeter")).readEntry("PreselectedSession", "");
+     s_defaultShowClock = defaultConfig->group(QStringLiteral("Greeter")).readEntry("ShowClock", true);
+     s_defaultPasswordInput = defaultConfig->group(QStringLiteral("Greeter")).readEntry("PasswordInput", "text");
++    s_defaultHideLoginFormWhenIdle = defaultConfig->group(QStringLiteral("Greeter")).readEntry("HideLoginFormWhenIdle", true);
+     s_defaultWallpaperPluginId = defaultConfig->group(QStringLiteral("Greeter")).readEntry("WallpaperPluginId", "org.kde.image");
+ }
+ 
+@@ -66,6 +68,11 @@ QString PlasmaLoginSettingsDefaults::defaultPasswordInput()
+     return s_defaultPasswordInput;
+ }
+ 
++bool PlasmaLoginSettingsDefaults::defaultHideLoginFormWhenIdle()
++{
++    return s_defaultHideLoginFormWhenIdle;
++}
++
+ QString PlasmaLoginSettingsDefaults::defaultWallpaperPluginId()
+ {
+     return s_defaultWallpaperPluginId;
+diff --git a/src/frontend/settings/plasmaloginsettingsdefaults.h b/src/frontend/settings/plasmaloginsettingsdefaults.h
+index cceb2e25..90db93d4 100644
+--- a/src/frontend/settings/plasmaloginsettingsdefaults.h
++++ b/src/frontend/settings/plasmaloginsettingsdefaults.h
+@@ -19,6 +19,7 @@ class PlasmaLoginSettingsDefaults : public KConfigSkeleton
+     Q_PROPERTY(QString defaultPreselectedSession READ defaultPreselectedSession CONSTANT)
+     Q_PROPERTY(bool defaultShowClock READ defaultShowClock CONSTANT)
+     Q_PROPERTY(QString defaultPasswordInput READ defaultPasswordInput CONSTANT)
++    Q_PROPERTY(bool defaultHideLoginFormWhenIdle READ defaultHideLoginFormWhenIdle CONSTANT)
+     Q_PROPERTY(QString defaultWallpaperPluginId READ defaultWallpaperPluginId CONSTANT)
+ 
+ public:
+@@ -31,6 +32,7 @@ public:
+     static QString defaultPreselectedSession();
+     static bool defaultShowClock();
+     static QString defaultPasswordInput();
++    static bool defaultHideLoginFormWhenIdle();
+     static QString defaultWallpaperPluginId();
+ 
+ private:
+@@ -41,5 +43,6 @@ private:
+     static QString s_defaultPreselectedSession;
+     static bool s_defaultShowClock;
+     static QString s_defaultPasswordInput;
++    static bool s_defaultHideLoginFormWhenIdle;
+     static QString s_defaultWallpaperPluginId;
+ };

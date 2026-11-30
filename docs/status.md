@@ -618,3 +618,8 @@
 ## 2026-11-30 20:51 - Plasma Login Manager trial, stage 3 (Störm; Claude)
 - Works: the PIN is asked at start (S87). Wallet at login still to confirm (S86).
 - New: S89 (six steps at the login screen), S90 (date wider than the screen); rundown in Workspace.
+
+## 2026-11-30 22:12 - Login screen: patched Plasma Login Manager (Störm; Claude)
+- S86 done: the wallet is opened by PAM at login.
+- packages/arch/plasma-login-manager-pdx245 6.8.3-2: patches 0001-0003 meant for upstream (PasswordInput text/pin/pattern; HideLoginFormWhenIdle; settings page). Built on the phone; same files, text and built-in paths as Arch's 6.8.3-1. Not installed yet (Arch's PKGBUILD to check first).
+- configs/arch/10-pdx245-plasmalogin.conf version 2: ShowClock=false, PasswordInput=pattern, HideLoginFormWhenIdle=false.
