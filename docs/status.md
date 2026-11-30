@@ -531,3 +531,9 @@
 - Sources: mkinitcpio commit d613b21 (mkinitcpio script, libalpm hook and script, install/ hooks).
 - Next: four readings (boot-deploy's options; a test build in /tmp; /init, vconsole.conf, /boot, free space; boot_a's size); then Störm's go on the rundown.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: step iii readings, first round
+- Verified: test build with the shipped settings ran every hook; microcode skips itself on aarch64; kms warns harmlessly (no privacy-screen module); no firmware warnings; /init absent; /etc/vconsole.conf present; /boot a plain folder; root 165 GB free; boot_a 96 MiB (boot-k14d.img's parts 30.6 MB).
+- Found: the test image is gzip, not zstd: mkinitcpio 42's own default is zstd from Linux 5.9, so Arch Linux ARM's package appears to change it; the drop-in will set COMPRESSION="zstd". boot-deploy's options live in boot-deploy-functions.sh (boot-deploy SHA-256 5457efb1…59e59).
+- Next: boot-deploy's option lines and os-customization; Arch Linux ARM's compression default; the test image's summary with sudo.
+- Authors: Störm, with Claude Opus 5.5 assisting.
