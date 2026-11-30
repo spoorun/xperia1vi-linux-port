@@ -603,3 +603,9 @@
 - Found: the log's layout warnings come from the stock Keypad.qml's lines 35 and 80 (lines 60 and 105 after the patch), not from the patch.
 - Next: test version 2; install the package.
 - Authors: Störm (tests, decisions); Claude Opus 5.5 (files, tests).
+
+## 2026-11-30 19:40 - Batch IV item 1, pattern unlock (Störm; Claude)
+- PatternPad version 2 passed the test window (Störm). Lock screen test with version 2 still to run.
+- pdx245-lockscreen-pattern 0.2-1 built on the phone; not installed.
+- Account locked by pam_faillock after a new PIN was not accepted; password set again as root by Störm; KDE Wallet password changed to match (neither recorded).
+- New Workspace issue S86: KDE Wallet prompt when apps open, and its lost focus. Readings asked.
