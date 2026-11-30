@@ -1,0 +1,151 @@
+--- Keypad.qml
++++ Keypad.qml
+@@ -1,5 +1,10 @@
+ // SPDX-FileCopyrightText: 2020-2024 Devin Lin <devin@kde.org>
+ // SPDX-License-Identifier: GPL-2.0-or-later
++//
++// Patched for the Xperia 1 VI port (pdx245): a pattern pad (PatternPad.qml) is
++// shown first, the PIN pad one tap away; a pattern goes in as the digits of its
++// dots, exactly like a typed PIN. Patch written 30 November 2026 by Claude
++// (Opus 5.5, claude.ai) for Störm, against Plasma Mobile 6.8.3.
+ 
+ import QtQuick
+ import QtQuick.Controls
+@@ -20,10 +25,30 @@
+ 
+     property alias passwordBar: passwordBar
+ 
++    // pdx245: show the pattern pad instead of the number keys
++    property bool patternMode: true
++
+     MobileShell.HapticsEffect {
+         id: haptics
+     }
+ 
++    // pdx245: clear the pattern whenever the typed password is cleared
++    Connections {
++        target: root.lockScreenState
++        function onReset() {
++            patternPad.reset();
++        }
++    }
++
++    Timer {
++        id: patternTooShortTimer
++        interval: 1500
++        onTriggered: {
++            patternPad.reset();
++            root.lockScreenState.resetPinLabel();
++        }
++    }
++
+     // Column layout - most cases
+     ColumnLayout {
+         id: keypadVerticalContainer
+@@ -36,7 +61,7 @@
+             id: verticalHeaderProxy
+             target: header
+         }
+-        LayoutItemProxy { target: keypadGrid }
++        LayoutItemProxy { target: keypadArea } // pdx245: was keypadGrid
+ 
+         states: [
+             State {
+@@ -81,7 +106,7 @@
+             id: horizontalHeaderProxy
+             target: header
+         }
+-        LayoutItemProxy { target: keypadGrid }
++        LayoutItemProxy { target: keypadArea } // pdx245: was keypadGrid
+ 
+         states: [
+             State {
+@@ -117,7 +142,9 @@
+             id: descriptionLabel
+             Layout.alignment: Qt.AlignHCenter
+             opacity: root.lockScreenState.password.length === 0 ? 1 : 0
+-            text: root.lockScreenState.pinLabel
++            text: (root.patternMode && !root.lockScreenState.isKeyboardMode
++                   && root.lockScreenState.pinLabel === root.lockScreenState.enterPinLabel)
++                  ? i18n("Draw pattern") : root.lockScreenState.pinLabel
+             font.pointSize: 12
+             font.bold: true
+             color: 'white'
+@@ -140,10 +167,37 @@
+             isKeypadOpen: root.openProgress >= 0.9
+             enabled: root.openProgress >= 0.8
+         }
++
++        // pdx245: switch between the pattern pad and the PIN pad
++        PlasmaComponents.ToolButton {
++            Layout.alignment: Qt.AlignHCenter
++            visible: !root.lockScreenState.isKeyboardMode
++            enabled: root.openProgress >= 0.8
++            text: root.patternMode ? i18n("Use PIN") : i18n("Use pattern")
++            Kirigami.Theme.inherit: false
++            Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
++            onClicked: {
++                haptics.buttonVibrate();
++                patternPad.reset();
++                passwordBar.clear();
++                root.lockScreenState.resetPinLabel();
++                root.patternMode = !root.patternMode;
++            }
++        }
+     }
+ 
++    // pdx245: the number keys and the pattern pad share one area, which the
++    // layout proxies above place (they used to place keypadGrid itself)
++    Item {
++        id: keypadArea
++        implicitWidth: keypadGrid.implicitWidth
++        implicitHeight: keypadGrid.implicitHeight
++        Layout.preferredWidth: Kirigami.Units.gridUnit * 14
++        Layout.preferredHeight: Kirigami.Units.gridUnit * 22
++
+     GridLayout {
+         id: keypadGrid
++        anchors.fill: parent // pdx245
+         columnSpacing: Kirigami.Units.gridUnit
+         rowSpacing: Kirigami.Units.gridUnit
+         uniformCellHeights: true
+@@ -167,7 +221,7 @@
+                 implicitWidth: keypadGrid.cellLength
+                 implicitHeight: keypadGrid.cellLength
+                 visible: modelData.length > 0
+-                enabled: root.openProgress >= 0.8 && !lockScreenState.isKeyboardMode // Only enable after a certain point in animation
++                enabled: root.openProgress >= 0.8 && !lockScreenState.isKeyboardMode && !root.patternMode // Only enable after a certain point in animation (pdx245: and not in pattern mode)
+ 
+                 Accessible.name: {
+                     switch (modelData) {
+@@ -237,4 +291,30 @@
+             }
+         }
+     }
++
++    // pdx245: the pattern pad, over the number keys, which are hidden in pattern mode
++    PatternPad {
++        id: patternPad
++        anchors.centerIn: parent
++        width: parent.width
++        height: width
++        visible: root.patternMode && !root.lockScreenState.isKeyboardMode
++        enabled: root.openProgress >= 0.8 && !root.lockScreenState.waitingForAuth
++        minLength: 6
++        showTrail: true
++
++        onDotAdded: (digit) => haptics.buttonVibrate()
++
++        onFinished: (digits) => {
++            root.lockScreenState.resetPinLabel();
++            root.lockScreenState.password = digits;
++            root.lockScreenState.tryPassword();
++        }
++
++        onTooShort: (length) => {
++            root.lockScreenState.pinLabel = i18n("At least %1 dots", patternPad.minLength);
++            patternTooShortTimer.restart();
++        }
++    }
++    } // pdx245: end of keypadArea
+ }

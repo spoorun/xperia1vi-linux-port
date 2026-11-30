@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 Störm
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# pdx245-lockscreen-pattern: pattern unlock for Plasma Mobile's lock screen on
+# the Xperia 1 VI port (pdx245). The pattern is the PIN: its dots go to the lock
+# screen as digits 1 to 9, exactly like a typed PIN, so PAM is not changed.
+# Our own pattern pad (PatternPad.qml) is installed into the lock screen folder;
+# Keypad.qml (owned by plasma-mobile) is patched by pdx245-lockscreen-pattern,
+# run at install and again by a pacman hook after each plasma-mobile update,
+# only when Keypad.qml is the exact Plasma Mobile 6.8.3 file.
+#
+# Written 30 November 2026 by Claude (Opus 5.5, claude.ai) for Störm; Batch IV
+# item 1 (Workspace doc, "Pattern unlock (S35; Batch IV, item 1)"; decided by
+# Störm 30 November 2026, 18:42). Source of the patched file: Plasma Mobile 6.8.3
+# (KDE, https://invent.kde.org/plasma/plasma-mobile), Keypad.qml, GPL-2.0-or-later.
+
+pkgname=pdx245-lockscreen-pattern
+pkgver=0.1
+pkgrel=1
+pkgdesc="Pattern unlock for Plasma Mobile's lock screen on the Xperia 1 VI port (the pattern is the PIN)"
+arch=('any')
+url='https://github.com/spoorun/xperia1vi-linux-port'
+license=('GPL-2.0-or-later')
+depends=('plasma-mobile' 'patch' 'coreutils')
+install=pdx245-lockscreen-pattern.install
+source=('PatternPad.qml'
+        'Keypad.qml.patch'
+        'pdx245-lockscreen-pattern'
+        '95-pdx245-lockscreen-pattern.hook')
+sha256sums=('92edde3b6231f47d73e7640e1a92c9ff08452acb084f460e52b2af2e3c9e5a8e'
+            'b91849b4f672e77768b1073f04df94f6681d4a1e141dec319142535a78065080'
+            '24b45b9f04fb954212af1aeafb18876a534aff837c095f0d8bc4e1a609f8ffc3'
+            'e9cf01419ef997ba31598e4c46875e1cb7757ce1871c27c7e1d551bd865ef27f')
+
+package() {
+    install -Dm644 PatternPad.qml \
+        "$pkgdir/usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/lockscreen/PatternPad.qml"
+    install -Dm644 Keypad.qml.patch "$pkgdir/usr/share/pdx245-lockscreen-pattern/Keypad.qml.patch"
+    install -Dm755 pdx245-lockscreen-pattern "$pkgdir/usr/bin/pdx245-lockscreen-pattern"
+    install -Dm644 95-pdx245-lockscreen-pattern.hook \
+        "$pkgdir/usr/share/libalpm/hooks/95-pdx245-lockscreen-pattern.hook"
+}
