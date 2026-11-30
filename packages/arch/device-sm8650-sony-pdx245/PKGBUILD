@@ -3,28 +3,58 @@
 #
 # Device package for the Sony Xperia 1 VI (pdx245, SM8650) on Arch Linux ARM.
 # Name follows Kupfer's pattern, device-<SoC>-<maker>-<codename> (Störm,
-# 28 November 2026). Version 0.1 carries the USB network gadget only (step i
-# of "Drop Nura Part II"); deviceinfo, the mkinitcpio settings and the
-# boot-deploy post hook follow in 0.2.
+# 28 November 2026).
+# 0.1 (30 November 2026): the USB network gadget pdx245 (step i of
+#   "Drop Nura Part II").
+# 0.2 (30 November 2026, step iii): Arch's own start-up files and boot image:
+#   /usr/share/deviceinfo/deviceinfo (settings for boot-deploy), /etc/deviceinfo
+#   (flash guard), /etc/mkinitcpio.conf.d/pdx245.conf (hook line),
+#   /etc/mkinitcpio.d/pdx245.preset (kernel /boot/pdx245/vmlinuz),
+#   /usr/lib/initcpio/post/pdx245-boot-deploy (packs and checks
+#   /boot/pdx245/boot.img; writes no partition) and the link /init to
+#   /usr/lib/systemd/systemd. Image doc, step iii rundown and addendum.
+#   Installing it starts mkinitcpio by itself (its pacman hook watches
+#   /usr/lib/initcpio/), so the kernel file and device tree must be in place
+#   first (step iv).
 # Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
-# assisting. Revised the same day: gadget name pdx245, nothing done when a
-# gadget is bound already (replaces the first 0.1 files, never built).
-# Place in the port repository: packages/arch/device-sm8650-sony-pdx245/
+# assisting. Place in the port repository:
+# packages/arch/device-sm8650-sony-pdx245/ (this file as PKGBUILD).
 
 pkgname=device-sm8650-sony-pdx245
-pkgver=0.1
+pkgver=0.2
 pkgrel=1
 pkgdesc='Sony Xperia 1 VI (pdx245): device files for Arch Linux ARM'
 arch=(any)
 license=(GPL-3.0-or-later)
-depends=(systemd)
+depends=(systemd mkinitcpio boot-deploy android-tools bc)
+backup=(etc/deviceinfo
+        etc/mkinitcpio.conf.d/pdx245.conf
+        etc/mkinitcpio.d/pdx245.preset)
 source=(pdx245-usb-gadget
-        pdx245-usb-gadget.service)
+        pdx245-usb-gadget.service
+        deviceinfo
+        deviceinfo-etc
+        pdx245-mkinitcpio.conf
+        pdx245.preset
+        pdx245-boot-deploy)
 sha256sums=('6a84ae01912f1c2e3c4bca2408fb87942e69f5f18cb2334a67d097a309d4ba4b'
-            '0fef064e22ea10d7ebdc56abae924eec7f7f5cf465ae147df46303006922db42')
+            '0fef064e22ea10d7ebdc56abae924eec7f7f5cf465ae147df46303006922db42'
+            '3bd78fe608156f0287112a5dae3c5f3f771eed075264a91a4b2572219a8a4cc8'
+            'd57e37c7c59b033b91f940bf2175058f69ffde79b66eb0974290f4dedcee7bd6'
+            '86deae1f0f9c7380f92f11dc70042528a60ab277b7a5219e12b94451eaaf3775'
+            '6e35936db1136e50581e2908b9463320e51ed925d506b270e832e33391da02cb'
+            'e308a1e348a67382f7515831c542a94c253538a677f5aab0a3890fa681a02489')
 
 package() {
     install -Dm755 "$srcdir/pdx245-usb-gadget" "$pkgdir/usr/bin/pdx245-usb-gadget"
     install -Dm644 "$srcdir/pdx245-usb-gadget.service" \
         "$pkgdir/usr/lib/systemd/system/pdx245-usb-gadget.service"
+    install -Dm644 "$srcdir/deviceinfo" "$pkgdir/usr/share/deviceinfo/deviceinfo"
+    install -Dm644 "$srcdir/deviceinfo-etc" "$pkgdir/etc/deviceinfo"
+    install -Dm644 "$srcdir/pdx245-mkinitcpio.conf" \
+        "$pkgdir/etc/mkinitcpio.conf.d/pdx245.conf"
+    install -Dm644 "$srcdir/pdx245.preset" "$pkgdir/etc/mkinitcpio.d/pdx245.preset"
+    install -Dm755 "$srcdir/pdx245-boot-deploy" \
+        "$pkgdir/usr/lib/initcpio/post/pdx245-boot-deploy"
+    ln -s /usr/lib/systemd/systemd "$pkgdir/init"
 }

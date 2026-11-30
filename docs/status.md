@@ -564,3 +564,11 @@
 - Verified: in a test folder with boot-deploy itself and AOSP mkbootimg 34.0.4: image read back right (agreeing with unpack_bootimg); refusals for flash "true", missing guard, flash method set, two device trees, empty line under dash.
 - Next: step iv (kernel and device tree, byte check), boot-deploy installed, 0.2 built; then step v.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: Drop Nura Part II, step iv done, boot-deploy installed, device 0.2 built
+- Verified: K14d's Image.gz from linux-sony-pdx245-7.3.5_p20261121155036-r0.apk (b2237d63…) followed by sm8650-sony-xperia-asahi-pdx245.dtb hashes to dc7e80c1…, boot-k14d.img's kernel part; the same on the phone at /boot/pdx245/vmlinuz and /boot/dtbs/qcom/; mkinitcpio reads 7.3.5-sm8650 from the file.
+- Added: boot-deploy 0.25.0-1 built and installed on Arch from packages/arch/boot-deploy; device-sm8650-sony-pdx245 0.2 built, not yet installed; scripts/bootimg-v0-compare.py (compares two v0 boot images, reads only).
+- Found: mkinitcpio's pacman hook runs mkinitcpio -P when a package adds a file under usr/lib/initcpio/ outside its hook map, so installing 0.2 builds every preset; the systemd hook writes a locked root line (root:*) to the start-up files' /etc/shadow; images are made with umask 077.
+- Sources: mkinitcpio tag v42.2 (github.com/archlinux/mkinitcpio): libalpm/scripts/mkinitcpio, libalpm/hooks/90-mkinitcpio-install.hook, install/systemd lines 191-192, mkinitcpio lines 1219-1220; mkbootimg 1:34.0.4-1build3 (Ubuntu package of AOSP system/tools/mkbootimg), write_header().
+- Next: step v (install 0.2), step vi (compare with boot-k14d.img), step vii (flash, Arch first, slot readings).
+- Authors: Störm (steps run, readings); Claude Opus 5.5 (files, checks).
