@@ -609,3 +609,8 @@
 - pdx245-lockscreen-pattern 0.2-1 built on the phone; not installed.
 - Account locked by pam_faillock after a new PIN was not accepted; password set again as root by Störm; KDE Wallet password changed to match (neither recorded).
 - New Workspace issue S86: KDE Wallet prompt when apps open, and its lost focus. Readings asked.
+
+## 2026-11-30 20:35 - Plasma Login Manager trial, stages 1 and 2 (Störm; Claude)
+- Stage 1: system matches the package list; plasma-login-manager 6.8.3-1 read from the cache: no install script, pam_kwallet5 in its PAM files, user plasmalogin (/var/lib/plasmalogin), nothing touching drives.
+- Stage 2: package installed; configs/arch/10-pdx245-plasmalogin.conf as /etc/plasmalogin.conf.d/10-pdx245.conf (Plasma Mobile preselected, no autologin); plasma-mobile.service disabled, plasmalogin.service enabled.
+- Later task: a pattern pad at the login screen (plasma-keyboard layout).
