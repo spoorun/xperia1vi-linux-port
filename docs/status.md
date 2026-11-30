@@ -523,3 +523,11 @@
 - Found: shipped HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block filesystems fsck); MODULES, BINARIES and FILES empty; no COMPRESSION line; /etc/mkinitcpio.conf.d and /etc/mkinitcpio.d empty. Module folders 7.3.4-sm8650, 7.3.4-sm8650.k12 and 7.3.5-sm8650; the preset must name 7.3.5-sm8650.
 - Next: Störm chooses boot-deploy's distro_prefix (proposed: arch, matching arch_boot and arch_root); then the step iii rundown (device package 0.2) in the Image doc.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: Drop Nura Part II, step iii rundown
+- Decided: boot-deploy's distro_prefix is arch (Störm, 16:20).
+- Added: step iii rundown in the Image doc (device package 0.2 and boot-deploy package; hook line hook by hook).
+- Found: "rw rootwait" are not needed on the boot line (the bootloader's later ro wins; it adds rootwait itself); a preset pinning /boot/vmlinuz-pdx245 (7.3.5-sm8650) is needed; installing 0.2 starts a build by itself, so step iv comes first; microcode is dropped from the hook line (Intel and AMD only).
+- Sources: mkinitcpio commit d613b21 (mkinitcpio script, libalpm hook and script, install/ hooks).
+- Next: four readings (boot-deploy's options; a test build in /tmp; /init, vconsole.conf, /boot, free space; boot_a's size); then Störm's go on the rundown.
+- Authors: Störm, with Claude Opus 5.5 assisting.
