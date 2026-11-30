@@ -614,3 +614,7 @@
 - Stage 1: system matches the package list; plasma-login-manager 6.8.3-1 read from the cache: no install script, pam_kwallet5 in its PAM files, user plasmalogin (/var/lib/plasmalogin), nothing touching drives.
 - Stage 2: package installed; configs/arch/10-pdx245-plasmalogin.conf as /etc/plasmalogin.conf.d/10-pdx245.conf (Plasma Mobile preselected, no autologin); plasma-mobile.service disabled, plasmalogin.service enabled.
 - Later task: a pattern pad at the login screen (plasma-keyboard layout).
+
+## 2026-11-30 20:51 - Plasma Login Manager trial, stage 3 (Störm; Claude)
+- Works: the PIN is asked at start (S87). Wallet at login still to confirm (S86).
+- New: S89 (six steps at the login screen), S90 (date wider than the screen); rundown in Workspace.
