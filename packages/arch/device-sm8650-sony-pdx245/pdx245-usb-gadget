@@ -1,0 +1,102 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Störm
+#
+# pdx245-usb-gadget: make the USB network gadget "pdx245" for the Sony
+# Xperia 1 VI (pdx245) on Arch Linux ARM, so that SSH over USB works without
+# Nura's start-up files.
+#   up    make the gadget pdx245 and bind it to the USB controller, unless
+#         some gadget is bound already (Nura's start-up files bind their own,
+#         g1, while boot-k14d.img is flashed; Arch's own start-up stage may
+#         bind one later)
+#   down  unbind and remove pdx245 only; any other gadget is left alone
+#
+# Gadget name pdx245 (Störm, 30 November 2026). Values as in Nura's start-up
+# files (init_functions.sh, setup_usb_network_configfs, read 28 November 2026),
+# except the serial string, pdx245 (Störm, 28 November 2026). libcomposite and
+# the NCM function are built into the kernel (K14 settings), so no module is
+# loaded. The network device is usb0, as with Nura's gadget. Written from the
+# Linux kernel's documentation, Documentation/usb/gadget_configfs.rst.
+# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
+# assisting. Revised the same day: gadget name pdx245; nothing done when any
+# gadget is bound; down removes only pdx245. Replaces the first 0.1 files of
+# that morning, which were never built.
+
+set -eu
+
+GADGETS=/sys/kernel/config/usb_gadget
+G=$GADGETS/pdx245
+
+# Print the name of the first gadget bound to a controller; fail if none is.
+bound_gadget() {
+    for u in "$GADGETS"/*/UDC; do
+        [ -f "$u" ] || continue
+        if [ -n "$(cat "$u")" ]; then
+            basename "$(dirname "$u")"
+            return 0
+        fi
+    done
+    return 1
+}
+
+up() {
+    if [ ! -d "$GADGETS" ]; then
+        echo "pdx245-usb-gadget: $GADGETS is missing (configfs not mounted?)" >&2
+        exit 1
+    fi
+    if b=$(bound_gadget); then
+        echo "pdx245-usb-gadget: gadget $b is bound already; nothing done"
+        return 0
+    fi
+    # Wait up to 10 seconds for the USB device controller.
+    n=0
+    while [ -z "$(ls /sys/class/udc 2>/dev/null)" ]; do
+        n=$((n + 1))
+        if [ "$n" -gt 20 ]; then
+            echo "pdx245-usb-gadget: no USB device controller found" >&2
+            exit 1
+        fi
+        sleep 0.5
+    done
+    udc=$(ls /sys/class/udc | head -n 1)
+
+    if [ ! -d "$G" ]; then
+        mkdir "$G"
+        echo 0x18d1 > "$G/idVendor"
+        echo 0xd001 > "$G/idProduct"
+        mkdir "$G/strings/0x409"
+        echo "Sony" > "$G/strings/0x409/manufacturer"
+        echo "Sony Xperia 1 VI" > "$G/strings/0x409/product"
+        echo "pdx245" > "$G/strings/0x409/serialnumber"
+        mkdir "$G/functions/ncm.usb0"
+        mkdir "$G/configs/c.1"
+        mkdir "$G/configs/c.1/strings/0x409"
+        echo "USB network" > "$G/configs/c.1/strings/0x409/configuration"
+        ln -s "$G/functions/ncm.usb0" "$G/configs/c.1/"
+    fi
+    echo "$udc" > "$G/UDC"
+    echo "pdx245-usb-gadget: pdx245 bound to $udc"
+}
+
+down() {
+    if [ ! -d "$G" ]; then
+        echo "pdx245-usb-gadget: no $G; nothing done"
+        return 0
+    fi
+    echo "" > "$G/UDC" || true
+    for f in "$G"/configs/*/*; do
+        if [ -L "$f" ]; then rm "$f"; fi
+    done
+    for d in "$G"/configs/*/strings/* "$G"/configs/* \
+             "$G"/functions/* "$G"/strings/*; do
+        if [ -d "$d" ]; then rmdir "$d"; fi
+    done
+    rmdir "$G"
+    echo "pdx245-usb-gadget: pdx245 removed"
+}
+
+case "${1:-}" in
+    up) up ;;
+    down) down ;;
+    *) echo "usage: pdx245-usb-gadget up|down" >&2; exit 2 ;;
+esac

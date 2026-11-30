@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Störm
+# Makes and binds the USB network gadget pdx245 for SSH over USB. The script
+# does nothing when a gadget is bound already (Nura's start-up files bind g1
+# while boot-k14d.img is flashed). Stopping the unit leaves the gadget in place,
+# so SSH over USB is not cut.
+# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
+# assisting; revised the same day (no longer tied to the name g1).
+
+[Unit]
+Description=USB network gadget for SSH over USB (pdx245)
+Wants=sys-kernel-config.mount
+After=sys-kernel-config.mount
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/pdx245-usb-gadget up
+
+[Install]
+WantedBy=multi-user.target

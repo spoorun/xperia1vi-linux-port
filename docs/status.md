@@ -504,3 +504,10 @@
 - Found: Spotifast 0.17.3's sign-in panel is wider than the screen (S85); most likely drawn inside its own window (egui), so not the dialog-window case of S66; to try sideways.
 - Next: Störm reports only if the switcher stops working after a restart; Spotifast report if Störm wants one.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: Drop Nura Part II, step i revised; Spotifast report listed
+- Added: packages/arch/device-sm8650-sony-pdx245/ (PKGBUILD, pdx245-usb-gadget, pdx245-usb-gadget.service), package 0.1: gadget named pdx245 (Störm, 30 November); nothing done when a gadget is bound already; "down" removes only pdx245. Replaces the morning's 0.1 files, never built.
+- Verified: checksums of the three files on the laptop; makepkg on Arch finished (16:07); the script's skip, bind-only and usage paths in a mock-up; the make path waits for step vii.
+- Added: Tasks, "To file with third parties": Spotifast's sign-in panel wider than the screen upright (S85); it fits sideways (Störm).
+- Next: install and enable on Arch; the service should report g1 bound and do nothing.
+- Authors: Störm, with Claude Opus 5.5 assisting.
