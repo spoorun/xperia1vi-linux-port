@@ -480,3 +480,13 @@
 - Sources: KWin 6.8.3 (src/effect/effectloader.cpp) and Plasma Mobile 6.8.3 (kwin/mobiletaskswitcher, envmanager/config.h, bin/startplasmamobile.in).
 - Next: read why TaskSwitcher.qml cannot be created, and KWin's QML cache state (S82).
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: S82 cause found (Qt 6.12.1 change)
+- Verified: TaskList.qml:129:33 "Type annotations on default parameters are not supported" stops the task-switcher effect (main.qml:16 → TaskSwitcher.qml:792 → TaskList.qml:129); gestures are part of the same effect.
+- Found: Qt 6.12.1 commit fe1c92c5 (QTBUG-108362) sends a parameter that another parameter's default reads through the default-parameter step, which refuses type annotations; value: int is read in taskEasing's default. Only such function in Plasma Mobile 6.8.3; unchanged on Plasma/6.8; master has the same pattern in logic/TaskDrawerOffset.qml:92. Qt's 6.12 and dev branches unchanged on 30 November.
+- Found: "Atomic commit failed: EBUSY" means a dropped frame (S84; not examined further).
+- Decided: Shell Vibrations switched off (Störm). Fix for S82 to be chosen by Störm.
+- Added: scripts/qml-tdz-scan.py (read-only scan for the pattern).
+- Sources: qtdeclarative v6.12.0, v6.12.1, 6.12 and dev; plasma-mobile Plasma/6.8 and master; KWin src/backends/drm/drm_commit_thread.cpp; https://docs.kernel.org/gpu/drm-kms.html
+- Next: the QML check on the phone; scan the phone's QML; Störm chooses the fix; reports to KDE and Qt.
+- Authors: Störm, with Claude Opus 5.5 assisting.
