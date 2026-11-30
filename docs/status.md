@@ -471,3 +471,12 @@
 - Sources: Plasma Mobile, "Plasma 6 and Beyond!" (1 March 2024) and dev log (18 June 2025): the task switcher and gestures are a KWin effect shipped in plasma-mobile.
 - Next: readings of what pacman changed, the KWin journal, plasma-mobile's KWin plugins, KWin's loaded effects and kwinrc (S82).
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: S82 narrowed; S83 closed; S84 raised
+- Verified: KWin reads ~/.config/plasma-mobile/kwinrc (mobiletaskswitcherEnabled=true) and tries to load the task-switcher effect; the load fails with "main.qml:16:15: Type TaskSwitcher unavailable" (14:44:08, and again at 14:48:44 after loadEffect over D-Bus, which answered false).
+- Found: the earlier "never asked to load" was wrong; tail -n 25 had cut the failure line off. "feedbackd vibration failed" is expected: the vibration driver has been blacklisted since 24 November (pdx245-no-vibration.conf).
+- Found: the Claude app (claude-desktop-extra 6.28899.6-4) works again (Störm, 14:51); cause unknown; S83 closed unless it recurs.
+- Raised: apps slow to open (S84); on hold at Störm's request.
+- Sources: KWin 6.8.3 (src/effect/effectloader.cpp) and Plasma Mobile 6.8.3 (kwin/mobiletaskswitcher, envmanager/config.h, bin/startplasmamobile.in).
+- Next: read why TaskSwitcher.qml cannot be created, and KWin's QML cache state (S82).
+- Authors: Störm, with Claude Opus 5.5 assisting.
