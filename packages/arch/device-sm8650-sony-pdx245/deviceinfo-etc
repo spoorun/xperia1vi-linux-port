@@ -1,0 +1,10 @@
+# /etc/deviceinfo: local settings, read by boot-deploy after
+# /usr/share/deviceinfo/deviceinfo (pdx245 port).
+# Flash guard: boot-deploy must never write boot_a or boot_b from Linux;
+# boot_a is written with fastboot from the laptop only (port rule). Keep
+# "false". The post hook /usr/lib/initcpio/post/pdx245-boot-deploy refuses to
+# pack unless this reads "false", and deviceinfo_flash_method is left unset as
+# a further lock.
+# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
+# assisting.
+deviceinfo_flash_kernel_on_update="false"

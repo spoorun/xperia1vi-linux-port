@@ -556,3 +556,11 @@
 - Sources: boot-deploy 0.25.0 (boot-deploy SHA-256 5457efb1…59e59; boot-deploy-functions.sh 016eb727…fbb923), read whole.
 - Next: the full deviceinfo file; /etc/crypttab, /bin/sh and systemd-boot's folder on Arch; Störm's go on the rundown with the addendum.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: Drop Nura Part II, step iii files
+- Decided: Störm's go on the step iii rundown with its addendum (16:46).
+- Added: packages/arch/boot-deploy/ (boot-deploy 0.25.0-1: the two program files that made boot-k14d.img, os-customization for Arch, patch 0001 keeping the boot line when crypttab holds only comments); packages/arch/device-sm8650-sony-pdx245/ 0.2 (deviceinfo with the boot line and no flash method, /etc/deviceinfo flash guard, mkinitcpio drop-in and preset, post hook pdx245-boot-deploy, /init link).
+- Found: the laptop's Nura deviceinfo has no boot line (correcting the packing rundown); /etc/crypttab exists on Arch; /bin/sh is bash; systemd-boot's EFI files are present. Correction: under bash, boot.img keeps its line even without the patch (create_bootimg's "|| exit 1"); the empty line shows in the systemd-boot loader entry, and in boot.img under dash.
+- Verified: in a test folder with boot-deploy itself and AOSP mkbootimg 34.0.4: image read back right (agreeing with unpack_bootimg); refusals for flash "true", missing guard, flash method set, two device trees, empty line under dash.
+- Next: step iv (kernel and device tree, byte check), boot-deploy installed, 0.2 built; then step v.
+- Authors: Störm, with Claude Opus 5.5 assisting.

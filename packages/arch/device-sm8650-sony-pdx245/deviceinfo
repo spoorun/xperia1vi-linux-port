@@ -1,0 +1,48 @@
+# Reference: <https://postmarketos.org/deviceinfo>
+# Please use double quotes only. You can source this file in shell
+# scripts.
+#
+# Sony Xperia 1 VI (pdx245) on Arch Linux ARM, read by boot-deploy (device
+# package device-sm8650-sony-pdx245 0.2). Based on the deviceinfo in the
+# laptop's copy of Nura's system (pmbootstrap chroot_rootfs_sony-pdx245,
+# /usr/share/deviceinfo/deviceinfo, SHA-256 e5cc53aa3b588b91..., read
+# 30 November 2026). Two changes for Arch:
+#  - deviceinfo_flash_method is left out on purpose. boot-deploy's
+#    flash_updated_boot_parts stops when it is unset, so it is a further lock
+#    on writing boot_a from Linux (boot_a is written by fastboot only), beside
+#    /etc/deviceinfo's flash setting and the post hook's own refusal.
+#  - deviceinfo_kernel_cmdline is added: the words of boot-k14d.img's own boot
+#    line (read with unpack_bootimg on 28 November 2026) without Nura's pmos_
+#    words, plus root=UUID= of Arch's root partition (arch_root). The
+#    bootloader adds ro, rootwait and init=/init after these words.
+# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
+# assisting.
+
+deviceinfo_format_version="0"
+deviceinfo_name="Sony Xperia 1 VI"
+deviceinfo_manufacturer="Sony"
+deviceinfo_codename="sony-pdx245"
+deviceinfo_year="2024"
+deviceinfo_dtb="qcom/sm8650-sony-xperia-asahi-pdx245"
+deviceinfo_arch="aarch64"
+
+# Device related
+deviceinfo_chassis="handset"
+deviceinfo_external_storage="true"
+deviceinfo_drm="true"
+
+# Bootloader related (Igor Belwon's boot-image recipe: header version 0,
+# gzip kernel with the device tree appended)
+deviceinfo_generate_bootimg="true"
+deviceinfo_flash_pagesize="4096"
+deviceinfo_header_version="0"
+deviceinfo_flash_offset_base="0x00000000"
+deviceinfo_flash_offset_kernel="0x00008000"
+deviceinfo_flash_offset_ramdisk="0x01000000"
+deviceinfo_flash_offset_second="0x00f00000"
+deviceinfo_flash_offset_tags="0x00000100"
+deviceinfo_append_dtb="true"
+deviceinfo_bootimg_custom_args="--os_version 16.0.0 --os_patch_level 2026-04"
+
+# Boot line (Arch)
+deviceinfo_kernel_cmdline="console=tty0 clk_ignore_unused pd_ignore_unused fw_devlink=permissive reserve_mem=2M:4096:oops ramoops.mem_name=oops ramoops.console_size=262144 ramoops.record_size=131072 root=UUID=cfac73b8-8d2a-4acd-ab0a-3a22b5f9b4c0"

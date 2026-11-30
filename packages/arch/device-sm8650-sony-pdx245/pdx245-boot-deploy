@@ -1,0 +1,134 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Störm
+#
+# pdx245-boot-deploy: mkinitcpio post hook for the Sony Xperia 1 VI (pdx245).
+# After mkinitcpio has built /boot/pdx245/initramfs-pdx245.img (preset
+# pdx245), pack /boot/pdx245/boot.img with boot-deploy, then read the image
+# back and check it. Nothing here writes a partition: boot_a is written with
+# fastboot from the laptop only.
+#
+# mkinitcpio runs post hooks with the kernel file, then the files it made
+# (mkinitcpio 42, run_post_hooks). Any other preset is left alone.
+# Before packing: boot-deploy's settings, read as boot-deploy reads them
+# (/usr/share/deviceinfo/deviceinfo, then /etc/deviceinfo), must say "false"
+# for flashing, must name no flash method and must not ask for a Chromebook
+# image; no boot-deploy hook scripts may exist; exactly one device tree must
+# match. After packing (Android boot image, header version 0): the header
+# version, page size and size against boot_a, the boot line (deviceinfo's
+# words and root=UUID=) and the kernel part (kernel file followed by the
+# device tree).
+#
+# Sources: boot-deploy 0.25.0 (boot-deploy and boot-deploy-functions.sh, read
+# whole 30 November 2026); mkinitcpio 42 (commit d613b21, run_post_hooks);
+# the Android boot image header version 0 layout (AOSP mkbootimg, bootimg.h);
+# Image doc, step iii rundown and addendum.
+# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
+# assisting.
+
+set -eu
+
+OUT=/boot/pdx245
+KERNEL=$OUT/vmlinuz
+IMAGE=$OUT/initramfs-pdx245.img
+BOOTIMG=$OUT/boot.img
+ROOTWORD="root=UUID=cfac73b8-8d2a-4acd-ab0a-3a22b5f9b4c0"
+BOOT_A_BYTES=100663296
+
+kernel_arg=${1:-}
+initramfs_arg=${2:-}
+
+# Only our preset's start-up file.
+[ "$initramfs_arg" = "$IMAGE" ] || exit 0
+
+say() { echo "pdx245-boot-deploy: $*"; }
+die() { echo "pdx245-boot-deploy: ERROR: $*" >&2; exit 1; }
+
+[ "$kernel_arg" = "$KERNEL" ] || die "kernel file is '$kernel_arg', expected $KERNEL"
+[ -f "$KERNEL" ] || die "no kernel file at $KERNEL"
+[ -f "$IMAGE" ] || die "no start-up file at $IMAGE"
+command -v boot-deploy >/dev/null 2>&1 || die "boot-deploy is not installed"
+
+# boot-deploy reads /usr/share/misc/source_deviceinfo instead, if it exists.
+if [ -e /usr/share/misc/source_deviceinfo ]; then
+    die "/usr/share/misc/source_deviceinfo exists; boot-deploy would read other settings than checked here"
+fi
+[ -f /usr/share/deviceinfo/deviceinfo ] || die "no /usr/share/deviceinfo/deviceinfo"
+
+# One deviceinfo setting, as boot-deploy will see it.
+devinfo() {
+    (
+        set +u
+        . /usr/share/deviceinfo/deviceinfo
+        if [ -f /etc/deviceinfo ]; then
+            . /etc/deviceinfo
+        fi
+        eval "printf '%s' \"\${deviceinfo_$1:-}\""
+    )
+}
+
+flash=$(devinfo flash_kernel_on_update)
+[ "$flash" = "false" ] || die "deviceinfo_flash_kernel_on_update is '$flash', not \"false\" (set it in /etc/deviceinfo); boot-deploy must never write boot_a"
+method=$(devinfo flash_method)
+[ -z "$method" ] || die "deviceinfo_flash_method is set ('$method'); it is left out on purpose, as a lock on flashing"
+dc=$(devinfo generate_depthcharge_image)
+[ "$dc" != "true" ] || die "deviceinfo_generate_depthcharge_image is \"true\"; boot-deploy would write Chromebook kernel partitions"
+cmdline_di=$(devinfo kernel_cmdline)
+[ -n "$cmdline_di" ] || die "deviceinfo_kernel_cmdline is empty"
+case " $cmdline_di " in
+    *" $ROOTWORD "*) ;;
+    *) die "deviceinfo_kernel_cmdline lacks $ROOTWORD" ;;
+esac
+
+for h in /usr/share/boot-deploy/hooks/* /etc/boot-deploy/hooks/*; do
+    if [ -e "$h" ]; then
+        die "boot-deploy hook script present ($h); it is not checked here"
+    fi
+done
+
+dtbname=$(devinfo dtb)
+[ -n "$dtbname" ] || die "deviceinfo_dtb is empty"
+dtbs=$(find /boot -path "/boot/dtbs*/$dtbname.dtb")
+n=$(printf '%s\n' "$dtbs" | grep -c . || true)
+[ "$n" -eq 1 ] || die "expected exactly one $dtbname.dtb under /boot/dtbs*, found $n"
+dtb=$dtbs
+
+work=$(mktemp -d /tmp/pdx245-boot-deploy.XXXXXX)
+trap 'rm -rf "$work"' EXIT
+cp "$IMAGE" "$work/initramfs-pdx245.img"
+
+say "packing $BOOTIMG (kernel version ${KERNELVERSION:-not given})"
+boot-deploy -i initramfs-pdx245.img -d "$work" -o "$OUT"
+
+# Read the image back.
+[ -f "$BOOTIMG" ] || die "boot-deploy made no $BOOTIMG"
+u32() { od -An -tu4 --endian=little -j "$2" -N 4 "$1" | tr -d ' '; }
+magic=$(dd if="$BOOTIMG" bs=1 count=8 2>/dev/null)
+[ "$magic" = "ANDROID!" ] || die "$BOOTIMG has no Android boot image header"
+ksize=$(u32 "$BOOTIMG" 8)
+page=$(u32 "$BOOTIMG" 36)
+hver=$(u32 "$BOOTIMG" 40)
+[ "$hver" = "0" ] || die "header version $hver, expected 0"
+[ "$page" = "4096" ] || die "page size $page, expected 4096"
+size=$(stat -c %s "$BOOTIMG")
+[ "$size" -le "$BOOT_A_BYTES" ] || die "$BOOTIMG is $size bytes, larger than boot_a ($BOOT_A_BYTES)"
+cmd=$(dd if="$BOOTIMG" bs=1 skip=64 count=512 2>/dev/null | tr -d '\000')
+extra=$(dd if="$BOOTIMG" bs=1 skip=608 count=1024 2>/dev/null | tr -d '\000')
+packed="$cmd$extra"
+case "$packed" in
+    "$cmdline_di"*) ;;
+    *) die "the packed boot line does not start with deviceinfo_kernel_cmdline: '$packed'" ;;
+esac
+case " $packed " in
+    *" $ROOTWORD "*) ;;
+    *) die "the packed boot line lacks $ROOTWORD" ;;
+esac
+want=$(cat "$KERNEL" "$dtb" | sha256sum | cut -d' ' -f1)
+have=$(dd if="$BOOTIMG" bs="$page" skip=1 2>/dev/null | head -c "$ksize" | sha256sum | cut -d' ' -f1)
+[ "$want" = "$have" ] || die "the kernel part differs from $KERNEL followed by $dtb"
+
+sum=$(sha256sum "$BOOTIMG" | cut -d' ' -f1)
+say "checked $BOOTIMG: $size bytes, SHA-256 $sum"
+say "header version 0, page size 4096, boot line and kernel part as expected"
+say "boot line: $packed"
+say "not flashed; boot_a is written with fastboot from the laptop only"

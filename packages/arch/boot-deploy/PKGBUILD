@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: Störm
+#
+# boot-deploy 0.25.0 for Arch Linux ARM on the Sony Xperia 1 VI (pdx245):
+# postmarketOS's boot-image packer (Clayton Craft and postmarketOS
+# contributors, GPL-3.0-or-later per the files' headers; pmaports' APKBUILD
+# says GPL-2.0-or-later, and we follow the files), packaged for
+# "Drop Nura Part II", step iii.
+# The two program files are the ones that made boot-k14d.img, copied from the
+# laptop's copy of Nura's system (pmbootstrap chroot_rootfs_sony-pdx245,
+# identical to boot-deploy-0.25.0-r0.apk): boot-deploy (SHA-256 5457efb1...)
+# and boot-deploy-functions.sh (SHA-256 016eb727...), read whole 30 November
+# 2026. Upstream: https://gitlab.postmarketos.org/postmarketOS/boot-deploy
+# Our changes: os-customization for Arch, and
+# 0001-boot-deploy-empty-grep-under-set-e.patch (keeps the boot line when
+# /etc/crypttab holds only comments; see the patch header).
+# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
+# assisting. Place in the port repository: packages/arch/boot-deploy/
+# (this file as PKGBUILD).
+
+pkgname=boot-deploy
+pkgver=0.25.0
+pkgrel=1
+pkgdesc='Boot image packer from postmarketOS, for the pdx245 port'
+arch=(any)
+url='https://gitlab.postmarketos.org/postmarketOS/boot-deploy'
+license=(GPL-3.0-or-later)
+depends=(android-tools bc coreutils findutils gawk grep sed util-linux)
+makedepends=(patch)
+source=(boot-deploy-0.25.0.sh
+        boot-deploy-functions-0.25.0.sh
+        os-customization
+        0001-boot-deploy-empty-grep-under-set-e.patch)
+sha256sums=('5457efb169cda3fd2fd43a80dcaede5eafe8a77800e2e15bcea1c0ca19d59e59'
+            '016eb727563414ede0c63d0b4f7fade570d8c4491ef36d4dd088a375b3fbb923'
+            'e90e152631d5e990b6c4deeb2b9094c139185ee3cb6861c1f7f47aa7e4261b93'
+            'f09f1989c52def87f0f78cef763a0fdda7744eb209e9bce083dbdc96dc4088cf')
+
+prepare() {
+    # Work on a real copy: makepkg links the sources into $srcdir.
+    rm -f "$srcdir/boot-deploy-functions.sh"
+    cp "$srcdir/boot-deploy-functions-0.25.0.sh" "$srcdir/boot-deploy-functions.sh"
+    patch -d "$srcdir" -p1 < "$srcdir/0001-boot-deploy-empty-grep-under-set-e.patch"
+}
+
+package() {
+    install -Dm755 "$srcdir/boot-deploy-0.25.0.sh" "$pkgdir/usr/bin/boot-deploy"
+    install -Dm755 "$srcdir/boot-deploy-functions.sh" \
+        "$pkgdir/usr/share/boot-deploy/boot-deploy-functions.sh"
+    install -Dm644 "$srcdir/os-customization" \
+        "$pkgdir/usr/share/boot-deploy/os-customization"
+}

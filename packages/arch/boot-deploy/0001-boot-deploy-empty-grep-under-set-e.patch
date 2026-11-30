@@ -1,0 +1,40 @@
+boot-deploy 0.25.0: keep the boot line when /etc/crypttab or /etc/fstab has no
+entries.
+
+parse_crypttab_entry and parse_fstab_entry read the file through
+"grep -v ^# FILE | grep .". When the file holds only comments (Arch's
+/etc/crypttab as shipped), the second grep finds nothing and exits 1.
+boot-deploy runs with "set -eu", and in a shell that keeps -e inside command
+substitution (dash, and bash started as sh, which is Arch's /bin/sh)
+get_cmdline then stops and returns nothing wherever -e is in force.
+Tested with boot-deploy 0.25.0 itself, AOSP mkbootimg and a comment-only
+crypttab: under bash as sh, boot.img keeps its line (create_bootimg calls
+mkbootimg as "... || exit 1", so -e is not in force there) but the
+systemd-boot loader entry gets an empty "options" line; under dash, boot.img
+itself gets an empty boot line. busybox sh does not stop there, so
+postmarketOS does not see it. Fix: "|| true" after the grep, in both
+functions; with it, both shells give the full line in every output.
+For the pdx245 port, "Drop Nura Part II", step iii (Image doc, addendum,
+point 2, with its correction). To be reported to postmarketOS (Tasks, To file).
+Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai) assisting.
+
+--- a/boot-deploy-functions.sh
++++ b/boot-deploy-functions.sh
+@@ -1260,7 +1260,7 @@
+ 	fi
+ 
+ 	local _fstab
+-	_fstab=$(grep -v ^\# /etc/fstab | grep .)
++	_fstab=$(grep -v ^\# /etc/fstab | grep . || true)
+ 	local _ret=""
+ 
+ 	# shellcheck disable=SC3003
+@@ -1278,7 +1278,7 @@
+ # $1: mount point
+ parse_crypttab_entry() {
+ 	local _crypttab
+-	_crypttab=$(grep -v ^\# /etc/crypttab | grep .)
++	_crypttab=$(grep -v ^\# /etc/crypttab | grep . || true)
+ 	local _ret=""
+ 
+ 	# shellcheck disable=SC3003

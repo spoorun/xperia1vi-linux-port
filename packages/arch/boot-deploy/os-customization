@@ -1,0 +1,10 @@
+# boot-deploy settings for Arch Linux ARM on the Sony Xperia 1 VI (pdx245).
+# The same three settings as postmarketOS's file, with values for Arch.
+# distro_prefix names boot-deploy's extra boot-line words (arch_root_uuid,
+# arch_rootfsopts), which nothing on Arch reads; the root is found by
+# root=UUID= in deviceinfo_kernel_cmdline. distro_prefix arch decided by Störm
+# 30 November 2026 (matches the partition labels arch_boot and arch_root).
+# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai) assisting.
+distro_name="Arch Linux ARM"
+distro_prefix="arch"
+crypttab_entry="root"
