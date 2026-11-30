@@ -497,3 +497,10 @@
 - Added: configs/arch/mobiletaskswitcher-qt6121.patch (e18a88a).
 - Next: confirm it loads by itself at the next start, and the gestures; reports to KDE and Qt (Störm); remove the copy once Qt or Plasma Mobile is fixed.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: S82 gestures confirmed; reports listed; S85 raised
+- Verified: gestures work again with the user copy of the task-switcher effect (Störm, 15:31).
+- Added: Tasks, "To file with third parties": KDE (Plasma Mobile task switcher with Qt 6.12.1) and Qt (QML default-parameter regression in 6.12.1).
+- Found: Spotifast 0.17.3's sign-in panel is wider than the screen (S85); most likely drawn inside its own window (egui), so not the dialog-window case of S66; to try sideways.
+- Next: Störm reports only if the switcher stops working after a restart; Spotifast report if Störm wants one.
+- Authors: Störm, with Claude Opus 5.5 assisting.
