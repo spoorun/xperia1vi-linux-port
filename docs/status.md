@@ -594,3 +594,12 @@
 - Sources: Plasma Mobile v6.8.3 shell/contents/lockscreen (Keypad.qml, PasswordBar.qml, LockScreenState.qml); kscreenlocker v6.8.3 greeter; vitovt/KDEPlasmaPatternLock 4633ff7 (read, not copied).
 - Next: the test window on the phone; stage 2, the lock screen patch and the pacman hook; stage 3, Störm's password change.
 - Authors: Störm (decisions); Claude Opus 5.5 (files, tests).
+
+## 2026-11-30: Batch IV item 1, pattern unlock: stage 2 package, first lock screen test, pattern pad version 2
+- Verified (Störm, 18:54 and 19:15): plasma-mobile 6.8.3-1, its lock screen files identical to KDE's v6.8.3; the patched test copy matched (Keypad.qml 9b5ae36a…); kscreenlocker_greet --testing with the copy works; two drawn patterns failed because pattern pad version 1 counted each dot once; the PIN pad then succeeded.
+- Added (a3e66fb): packages/arch/pdx245-lockscreen-pattern 0.1: PKGBUILD, Keypad.qml.patch, the script pdx245-lockscreen-pattern (apply, revert, status; patches only the exact 6.8.3 file), a pacman hook after plasma-mobile installs and upgrades, the install file.
+- Decided (Störm, 19:15): dots may repeat; a swipe across dots takes them all in.
+- Changed: PatternPad.qml version 2 (b04a886e…): repeats allowed, the finger's path between touch readings followed, no digit twice in a row; package 0.2. Störm changed his account password to a PIN of 6 or more digits (the password is not recorded).
+- Found: the log's layout warnings come from the stock Keypad.qml's lines 35 and 80 (lines 60 and 105 after the patch), not from the patch.
+- Next: test version 2; install the package.
+- Authors: Störm (tests, decisions); Claude Opus 5.5 (files, tests).

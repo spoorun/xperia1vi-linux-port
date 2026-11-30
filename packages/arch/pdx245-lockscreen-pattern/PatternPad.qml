@@ -4,15 +4,20 @@
 // PatternPad.qml: a 3 x 3 pattern pad for Plasma Mobile's lock screen.
 // The dots are numbered 1 to 9 like the PIN pad (1 top left, 9 bottom right);
 // a drawn pattern is handed on as those digits, so the pattern works as the PIN.
-// Each dot counts once. Drawing straight across an unused dot picks it up
-// (1 to 3 gives 123), as on Android, so the digits a pattern gives never depend
-// on how fast it was drawn.
+// Every dot the finger passes over counts, in the order passed, and a dot may
+// count again later (1235785). Staying on a dot, or leaving it and coming
+// straight back, counts it once, so the same digit never comes twice in a row.
+// A jump straight across a dot (1 to 3, 1 to 9, 2 to 8) always takes in the
+// dot between (123, 159, 258), so the digits never depend on drawing speed.
 //
 // Written 30 November 2026 by Claude (Opus 5.5, claude.ai) for Störm's
 // Xperia 1 VI port (pdx245), Batch IV item 1 (Workspace doc, "Pattern unlock").
 // New code; the idea follows Android's pattern lock and the pattern pad of
 // vitovt/KDEPlasmaPatternLock (GPL-3.0-only, commit 4633ff7), which was read
-// but not copied. Decided by Störm 30 November 2026: at least 6 dots, trail shown.
+// but not copied. Decided by Störm 30 November 2026: at least 6 dots, trail
+// shown (18:42); dots may repeat, and a swipe across dots takes them all in
+// (19:15). Version 2, 30 November 2026: repeats allowed; the path between two
+// touch readings is followed, so a fast swipe cannot skip a dot.
 
 import QtQuick
 
@@ -83,8 +88,9 @@ Item {
         return 0;
     }
 
-    function _used(d) {
-        return _digits.indexOf(String(d)) !== -1;
+    // The last dot taken, or 0.
+    function _last() {
+        return _digits.length > 0 ? Number(_digits[_digits.length - 1]) : 0;
     }
 
     function _push(d) {
@@ -93,23 +99,32 @@ Item {
     }
 
     function _add(d) {
-        if (d === 0 || _used(d)) {
+        const last = _last();
+        if (d === 0 || d === last) {
             return;
         }
-        if (_digits.length > 0) {
-            // A dot exactly between the last dot and this one is picked up first.
-            const a = Number(_digits[_digits.length - 1]) - 1;
+        if (last !== 0) {
+            // A dot exactly between the last dot and this one is taken in first.
+            const a = last - 1;
             const b = d - 1;
             const ar = Math.floor(a / 3), ac = a % 3;
             const br = Math.floor(b / 3), bc = b % 3;
             if ((ar + br) % 2 === 0 && (ac + bc) % 2 === 0) {
-                const mid = ((ar + br) / 2) * 3 + (ac + bc) / 2 + 1;
-                if (!_used(mid)) {
-                    _push(mid);
-                }
+                _push(((ar + br) / 2) * 3 + (ac + bc) / 2 + 1);
             }
         }
         _push(d);
+    }
+
+    // Follow the finger from (x0, y0) to (x1, y1) in small steps, so that every
+    // dot on the way counts even when the touch readings are far apart.
+    function _trace(x0, y0, x1, y1) {
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        const n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) / Math.max(1, hitRadius / 3)));
+        for (let i = 1; i <= n; ++i) {
+            _add(_hit(x0 + dx * i / n, y0 + dy * i / n));
+        }
     }
 
     Canvas {
@@ -184,9 +199,9 @@ Item {
             if (!root._tracking) {
                 return;
             }
+            root._trace(root._fingerX, root._fingerY, mouse.x, mouse.y);
             root._fingerX = mouse.x;
             root._fingerY = mouse.y;
-            root._add(root._hit(mouse.x, mouse.y));
             trail.requestPaint();
         }
 

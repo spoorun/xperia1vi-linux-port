@@ -11,11 +11,12 @@
 #
 # Written 30 November 2026 by Claude (Opus 5.5, claude.ai) for Störm; Batch IV
 # item 1 (Workspace doc, "Pattern unlock (S35; Batch IV, item 1)"; decided by
-# Störm 30 November 2026, 18:42). Source of the patched file: Plasma Mobile 6.8.3
+# Störm 30 November 2026, 18:42; version 0.2 the same evening, 19:15: dots may
+# repeat, and a swipe across dots takes them all in). Source of the patched file: Plasma Mobile 6.8.3
 # (KDE, https://invent.kde.org/plasma/plasma-mobile), Keypad.qml, GPL-2.0-or-later.
 
 pkgname=pdx245-lockscreen-pattern
-pkgver=0.1
+pkgver=0.2
 pkgrel=1
 pkgdesc="Pattern unlock for Plasma Mobile's lock screen on the Xperia 1 VI port (the pattern is the PIN)"
 arch=('any')
@@ -27,7 +28,7 @@ source=('PatternPad.qml'
         'Keypad.qml.patch'
         'pdx245-lockscreen-pattern'
         '95-pdx245-lockscreen-pattern.hook')
-sha256sums=('92edde3b6231f47d73e7640e1a92c9ff08452acb084f460e52b2af2e3c9e5a8e'
+sha256sums=('b04a886ed98f9606956bb55d8aee93e7ad24a95289e2cf7ee1618d366360f5e4'
             'b91849b4f672e77768b1073f04df94f6681d4a1e141dec319142535a78065080'
             '24b45b9f04fb954212af1aeafb18876a534aff837c095f0d8bc4e1a609f8ffc3'
             'e9cf01419ef997ba31598e4c46875e1cb7757ce1871c27c7e1d551bd865ef27f')
