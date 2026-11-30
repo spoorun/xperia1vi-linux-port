@@ -580,3 +580,10 @@
 - Sources: mkbootimg 1:34.0.4-1build3 (Ubuntu package of AOSP system/tools/mkbootimg), write_header() lines 199-202.
 - Next: step vii rundown (Image doc) awaiting Störm; then the flash.
 - Authors: Störm (steps run, readings); Claude Opus 5.5 (checks, rundown).
+
+## 2026-11-30: Drop Nura Part II, step vii done: Arch starts with its own start-up files
+- Verified: boot-k14d-arch.img (0f15c8da…) flashed to boot_a with fastboot (slot-successful:a yes then no, slot-retry-count:a 6 then 7, slot-unbootable:a no); Arch started first; pdx245-qbootctl marked slot _a; same kernel; systemd-analyze 757 ms kernel + 1.566 s initrd + 13.828 s userspace; root fsck in the start-up stage clean; no failed units.
+- Found: with root= in the image's line, Qualcomm's bootloader adds neither androidboot.slot_suffix nor rootwait, ro, init=/init; qbootctl logs "Couldn't find cmdline arg: 'slot_suffix'" and falls back to the partition table; the start-up stage's clock reads Nov 10 (cause not read).
+- Sources: Qualcomm QcomModulePkg, public copy github.com/David112x/edk2-android (commit dd8e1fd): BootLinux.c lines 1132-1134, UpdateCmdLine.c lines 469-499.
+- Next: Störm's answers on the doc corrections and the follow-ups (slot_suffix, start-up clock).
+- Authors: Störm (flash, readings); Claude Opus 5.5 (rundown, checks).
