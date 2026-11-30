@@ -572,3 +572,11 @@
 - Sources: mkinitcpio tag v42.2 (github.com/archlinux/mkinitcpio): libalpm/scripts/mkinitcpio, libalpm/hooks/90-mkinitcpio-install.hook, install/systemd lines 191-192, mkinitcpio lines 1219-1220; mkbootimg 1:34.0.4-1build3 (Ubuntu package of AOSP system/tools/mkbootimg), write_header().
 - Next: step v (install 0.2), step vi (compare with boot-k14d.img), step vii (flash, Arch first, slot readings).
 - Authors: Störm (steps run, readings); Claude Opus 5.5 (files, checks).
+
+## 2026-11-30: Drop Nura Part II, steps v and vi done
+- Verified: device-sm8650-sony-pdx245 0.2-1 installed on Arch; pacman's hook ran mkinitcpio -P, preset pdx245 only, one kms warning; the post hook packed and checked /boot/pdx245/boot.img (31,498,240 bytes, SHA-256 0f15c8da…). On the laptop as build/boot-k14d-arch.img (same SHA-256); scripts/bootimg-v0-compare.py against boot-k14d.img: header values and kernel part (dc7e80c1…) the same; ramdisk and boot line different, as planned.
+- Found: c8ce15e had missed the 0.2 PKGBUILD (fixed in d29e929); mkbootimg writes the second address as 0 when there is no second part.
+- Decided: Störm agreed the Image doc note on the start-up file's name (initramfs-pdx245.img).
+- Sources: mkbootimg 1:34.0.4-1build3 (Ubuntu package of AOSP system/tools/mkbootimg), write_header() lines 199-202.
+- Next: step vii rundown (Image doc) awaiting Störm; then the flash.
+- Authors: Störm (steps run, readings); Claude Opus 5.5 (checks, rundown).
