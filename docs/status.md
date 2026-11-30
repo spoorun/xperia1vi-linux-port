@@ -537,3 +537,9 @@
 - Found: the test image is gzip, not zstd: mkinitcpio 42's own default is zstd from Linux 5.9, so Arch Linux ARM's package appears to change it; the drop-in will set COMPRESSION="zstd". boot-deploy's options live in boot-deploy-functions.sh (boot-deploy SHA-256 5457efb1…59e59).
 - Next: boot-deploy's option lines and os-customization; Arch Linux ARM's compression default; the test image's summary with sudo.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: step iii readings, second round
+- Verified: boot-deploy reads -k, -i, -d, -o and -c (boot-deploy-functions.sh lines 92 to 105); Nura's os-customization is distro_name, distro_prefix and crypttab_entry; Arch Linux ARM's mkinitcpio falls back to gzip (lines 420 and 429), upstream to zstd.
+- Verified: test start-up image 15,267,126 bytes (gzip), 47.01 MiB unpacked, eight modules (none needing firmware), 17 programs including sulogin; Nura's are 14,347,240 bytes.
+- Next: boot-deploy's usage, -k and main steps; Störm's choice of compression; Störm's go on the step iii rundown.
+- Authors: Störm, with Claude Opus 5.5 assisting.
