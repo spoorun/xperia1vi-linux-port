@@ -1,0 +1,51 @@
+# mobiletaskswitcher-qt6121.patch
+#
+# Local fix for Plasma Mobile 6.8.3's task switcher (KWin effect
+# "mobiletaskswitcher") under Qt 6.12.1. Workspace doc, S82.
+#
+# Applied to a user copy, not to the package:
+#   /home/alarm/.local/share/kwin/effects/mobiletaskswitcher/
+# copied from /usr/share/kwin/effects/mobiletaskswitcher/ (plasma-mobile 6.8.3-1,
+# Arch Linux ARM). KWin finds effects in ~/.local/share before /usr/share.
+# Apply from inside the copy:  patch -p1 < mobiletaskswitcher-qt6121.patch
+# (or the equivalent sed command in System Config).
+#
+# Fault: with Qt 6.12.1 KWin fails to load the effect:
+#   TaskList.qml:129:33: Type annotations on default parameters are not supported.
+# so the task switcher and the navigation gestures do nothing.
+# Cause: qtdeclarative commit fe1c92c5 ("V4: Properly TDZ check
+# self-referencing default parameters", Olivier De Cannière, 9 September 2026,
+# QTBUG-108362), first in Qt 6.12.1, sends a parameter that another
+# parameter's default value reads (here "value", read in taskEasing's default)
+# through the default-parameter set-up step, which refuses type annotations.
+# Fix: remove the ": int" annotation from that parameter. Nothing else changes.
+# Confirmed on the phone 30 November 2026 with a two-line QML test
+# (/usr/lib/qt6/bin/qml): "f(a: int, b = a)" fails, "f(a, b = a)" loads.
+#
+# Remove the user copy once a Qt or Plasma Mobile with a fix is installed:
+#   rm -r /home/alarm/.local/share/kwin/effects/mobiletaskswitcher
+#
+# TaskList.qml is Plasma Mobile's (GPL-2.0-or-later; SPDX header in the file).
+# SHA-256 of TaskList.qml: before d64c29d4af10c4aa1f0fdbfcfcc79c04790b2061ad8d8ce14568bd9a3a3f45b5
+#                          after  a94fdb82dfa5144572c2c7e3f11fe5949033b1d01b59e6c726fe59f23e71bbd2
+# Sources (read 30 November 2026):
+#   Plasma Mobile v6.8.3, kwin/mobiletaskswitcher/package/contents/ui/TaskList.qml
+#     https://invent.kde.org/plasma/plasma-mobile (GitHub mirror https://github.com/KDE/plasma-mobile)
+#   qtdeclarative v6.12.0 and v6.12.1, src/qml/compiler/qv4codegen.cpp,
+#     qv4compilerscanfunctions.cpp, qv4compilercontext.cpp
+#     https://code.qt.io/cgit/qt/qtdeclarative.git (GitHub mirror https://github.com/qt/qtdeclarative)
+#   KWin 6.8.3, src/effect/effectloader.cpp (where KWin looks for QML effects)
+#     https://invent.kde.org/plasma/kwin (GitHub mirror https://github.com/KDE/kwin)
+# Authors: Störm, with Claude Opus 5.5 assisting, 30 November 2026.
+#
+--- a/contents/ui/TaskList.qml
++++ b/contents/ui/TaskList.qml
+@@ -126,7 +126,7 @@
+     property bool setOffsetDurationImmediately: true
+ 
+     // set the task offset value with an animation unless specified otherwise
+-    function setTaskOffsetValue(value: int, immediately = false, taskEasing = ((taskSwitcherHelpers.notHomeScreenState || (value != 0)) && (baseTaskOffset != taskSwitcherHelpers.taskOffsetValue)) ? Easing.InOutQuart : Easing.OutQuart): void {
++    function setTaskOffsetValue(value, immediately = false, taskEasing = ((taskSwitcherHelpers.notHomeScreenState || (value != 0)) && (baseTaskOffset != taskSwitcherHelpers.taskOffsetValue)) ? Easing.InOutQuart : Easing.OutQuart): void { // pdx245 local fix 2026-11-30 (Störm, Claude Opus 5.5 assisting): ": int" removed for Qt 6.12.1, see PDX245-LOCAL-COPY.txt
+         if (baseTaskOffset == value && immediately) {
+             baseTaskOffset = value + 1;
+         }
