@@ -627,3 +627,10 @@
 ## 2026-11-30 22:46 - Login screen: plasma-login-manager-pdx245 pkgrel 3 (Störm; Claude)
 - Layout A2 chosen: pad outside the capped form box, power buttons hidden while it shows, small Restart/Shut Down row under it; keyboard closed while a pad shows.
 - Built from KDE's release tarball exactly as Arch builds plasma-login-manager 6.8.3-1, plus patches 0001 (version 2), 0002, 0003. pkgrel 2 not installed (layout overlapped on the phone).
+
+## 2026-11-30 — Patched Plasma Login Manager installed (Arch)
+
+- plasma-login-manager-pdx245 6.8.3-3 installed in place of Arch's plasma-login-manager 6.8.3-1 (built on the phone from packages/arch/plasma-login-manager-pdx245).
+- Login with the pattern pad works, clock hidden (S89, S90); PIN asked at every start (S87); wallet opened by PAM at login, apps start without a prompt (S86).
+- KWalletManager lists the wallet as closed but opens it without asking: kwalletd6 lists only wallets opened through it, and ksecretd was already unlocked by PAM (kwallet 6.32.0: kwalletd.cpp isOpen 451-459; secretserviceclient.cpp unlockCollection 458-488). Nothing to fix.
+- Next: phone readings after login; S88 (keypad open on the lock screen, pdx245-lockscreen-pattern 0.3).
