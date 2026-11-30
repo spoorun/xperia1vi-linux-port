@@ -587,3 +587,10 @@
 - Sources: Qualcomm QcomModulePkg, public copy github.com/David112x/edk2-android (commit dd8e1fd): BootLinux.c lines 1132-1134, UpdateCmdLine.c lines 469-499.
 - Next: Störm's answers on the doc corrections and the follow-ups (slot_suffix, start-up clock).
 - Authors: Störm (flash, readings); Claude Opus 5.5 (rundown, checks).
+
+## 2026-11-30: Batch IV item 1, pattern unlock: decisions and stage 1
+- Decided (Störm, 18:42): the pattern is the PIN (digits 1 to 9 handed to the lock screen as a typed PIN; PAM, pam_faillock and /etc/shadow untouched); a patch to Plasma Mobile's lock screen re-applied by a pacman hook; our own pad (GPL-2.0-or-later); at least 6 dots, trail shown, pattern pad first.
+- Added: packages/arch/pdx245-lockscreen-pattern/PatternPad.qml (92edde3b…) and PatternPadTest.qml (62d4b0ff…); load-tested offscreen with Qt 6.12.0, no warnings; paths 1-3-9-7-4-5, 1-9-3-7, 1-2, 1-2-1-3-6-9-8 gave 123698745, 159637, too short, 123698.
+- Sources: Plasma Mobile v6.8.3 shell/contents/lockscreen (Keypad.qml, PasswordBar.qml, LockScreenState.qml); kscreenlocker v6.8.3 greeter; vitovt/KDEPlasmaPatternLock 4633ff7 (read, not copied).
+- Next: the test window on the phone; stage 2, the lock screen patch and the pacman hook; stage 3, Störm's password change.
+- Authors: Störm (decisions); Claude Opus 5.5 (files, tests).
