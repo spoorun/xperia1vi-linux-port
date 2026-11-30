@@ -549,3 +549,10 @@
 - Verified: boot-deploy-functions.sh SHA-256 016eb727…fbb923; usage boot-deploy -i <file> -d <path> [-o <path>] [files...] (-k deprecated and ignored; -c local deviceinfo); main steps read (boot-deploy lines 26 to 67), ending with flash_updated_boot_parts and flash_updated_depthcharge_kernel.
 - Next: Störm attaches both boot-deploy files to read get_kernel, the config and hooks, create_bootimg and both flash functions; then the step iii files after Störm's go.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: step iii addendum, boot-deploy read whole
+- Found: boot-deploy's get_cmdline returns an empty boot line when /etc/crypttab holds only comments and /bin/sh keeps set -e inside $( ) (dash; bash as sh), because parse_crypttab_entry's grep fails; reproduced with bash --posix and dash; busybox (Nura) unaffected. Fix: "|| true" after the grep in parse_crypttab_entry and parse_fstab_entry (tested); the post hook re-reads every boot.img; report to postmarketOS (Tasks, To file).
+- Found: get_kernel takes the kernel from the output folder, so the K14d kernel goes to /boot/pdx245/vmlinuz; flash_updated_boot_parts needs deviceinfo_flash_method, so our deviceinfo leaves it out (third lock); the depthcharge writer stays idle without generate_depthcharge_image.
+- Sources: boot-deploy 0.25.0 (boot-deploy SHA-256 5457efb1…59e59; boot-deploy-functions.sh 016eb727…fbb923), read whole.
+- Next: the full deviceinfo file; /etc/crypttab, /bin/sh and systemd-boot's folder on Arch; Störm's go on the rundown with the addendum.
+- Authors: Störm, with Claude Opus 5.5 assisting.
