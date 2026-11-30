@@ -15,8 +15,14 @@ licence note, description); the diff follows. The patches apply with
 For submission they are to be moved onto plasma-login-manager's master branch
 and sent as merge requests on invent.kde.org.
 
-Built on the phone with `makepkg`; the package provides and conflicts with
-Arch's `plasma-login-manager`. Rebuild after every Plasma or Qt update.
+Built on the phone with `makepkg`, exactly as Arch builds its own package
+(same KDE release tarball and checksum, same cmake options), plus the patches;
+the package provides and conflicts with Arch's `plasma-login-manager`.
+Rebuild after every Plasma or Qt update.
+
+pkgrel 3 (30 November 2026): built from the release tarball as Arch does;
+patch 0001 version 2 places the pads outside the 10-grid-unit form box, so
+they fit a phone screen.
 The way back is Arch's own package from pacman's cache (System Config).
 
 Written 30 November 2026 by Claude Opus 5.5 (claude.ai) with Störm.

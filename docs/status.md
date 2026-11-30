@@ -623,3 +623,7 @@
 - S86 done: the wallet is opened by PAM at login.
 - packages/arch/plasma-login-manager-pdx245 6.8.3-2: patches 0001-0003 meant for upstream (PasswordInput text/pin/pattern; HideLoginFormWhenIdle; settings page). Built on the phone; same files, text and built-in paths as Arch's 6.8.3-1. Not installed yet (Arch's PKGBUILD to check first).
 - configs/arch/10-pdx245-plasmalogin.conf version 2: ShowClock=false, PasswordInput=pattern, HideLoginFormWhenIdle=false.
+
+## 2026-11-30 22:46 - Login screen: plasma-login-manager-pdx245 pkgrel 3 (Störm; Claude)
+- Layout A2 chosen: pad outside the capped form box, power buttons hidden while it shows, small Restart/Shut Down row under it; keyboard closed while a pad shows.
+- Built from KDE's release tarball exactly as Arch builds plasma-login-manager 6.8.3-1, plus patches 0001 (version 2), 0002, 0003. pkgrel 2 not installed (layout overlapped on the phone).
