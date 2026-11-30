@@ -454,3 +454,12 @@
 - Sources: boot-deploy README and functions (GitHub mirror, read in part); Kupfer package list (27 September 2026) and GitLab pages fetched by Störm; mkinitcpio-systemd-tool (Arch extra 40-1); mkinitcpio's pacman hook (master).
 - Next: rundown of packing (boot-deploy against Kupfer's updater) and the device package; then step i inside it.
 - Authors: Störm (decisions, fetched pages); text drafted with Claude.
+
+## 2026-11-28: Rundown: packing the boot image on Arch with boot-deploy
+
+- Read: boot-deploy 0.25.0 (laptop copy of Nura's system, identical to pmbootstrap's cached package), its APKBUILD and os-customization; three deviceinfo copies; generate-kernel-cmdline; Kupfer's pkgbuilds (dev) and porting page (fetched by Störm).
+- Found: boot-deploy made boot-k14d.img (same header values; boot line = deviceinfo line + pmos_ words from fstab); it writes boot_a itself only when deviceinfo_flash_kernel_on_update is "true" (unset); the pmaports deviceinfo copy lacks the boot line the installed copy has; boot-deploy's files say GPL-3.0-or-later, its package metadata GPL-2.0-or-later; Kupfer's update-bootimg writes the boot partition from Linux and Kupfer's base rewrites mkinitcpio.conf and deletes Arch's mkinitcpio hook, so neither is used.
+- Decided (Störm, 16:26): package name device-sm8650-sony-pdx245 (Kupfer's pattern).
+- Proposed: boot-deploy 0.25.0 in our PKGBUILD, run from a mkinitcpio post hook with a flash guard; device package with deviceinfo, guard, mkinitcpio drop-in, post hook, gadget service, /init link.
+- Next: four readings, then the steps.
+- Authors: Störm (decisions, fetched files); text drafted with Claude.
