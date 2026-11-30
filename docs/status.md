@@ -543,3 +543,9 @@
 - Verified: test start-up image 15,267,126 bytes (gzip), 47.01 MiB unpacked, eight modules (none needing firmware), 17 programs including sulogin; Nura's are 14,347,240 bytes.
 - Next: boot-deploy's usage, -k and main steps; Störm's choice of compression; Störm's go on the step iii rundown.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: step iii, compression decided; boot-deploy usage read
+- Decided: the start-up files keep Arch Linux ARM's gzip; no COMPRESSION line in the drop-in (Störm, 16:38).
+- Verified: boot-deploy-functions.sh SHA-256 016eb727…fbb923; usage boot-deploy -i <file> -d <path> [-o <path>] [files...] (-k deprecated and ignored; -c local deviceinfo); main steps read (boot-deploy lines 26 to 67), ending with flash_updated_boot_parts and flash_updated_depthcharge_kernel.
+- Next: Störm attaches both boot-deploy files to read get_kernel, the config and hooks, create_bootimg and both flash functions; then the step iii files after Störm's go.
+- Authors: Störm, with Claude Opus 5.5 assisting.
