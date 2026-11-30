@@ -490,3 +490,10 @@
 - Sources: qtdeclarative v6.12.0, v6.12.1, 6.12 and dev; plasma-mobile Plasma/6.8 and master; KWin src/backends/drm/drm_commit_thread.cpp; https://docs.kernel.org/gpu/drm-kms.html
 - Next: the QML check on the phone; scan the phone's QML; Störm chooses the fix; reports to KDE and Qt.
 - Authors: Störm, with Claude Opus 5.5 assisting.
+
+## 2026-11-30: S82 fixed locally
+- Verified: installed TaskList.qml matches plasma-mobile 6.8.3 (SHA-256 d64c29d4…45b5); user copy in /home/alarm/.local/share/kwin/effects/mobiletaskswitcher with ": int" removed from line 129 (SHA-256 a94fdb82…bbd2; scan finds nothing); loadEffect over D-Bus answered true and the task switcher works (Störm, 15:17).
+- Decided: option (a), a user copy of the effect; the package stays untouched (Störm).
+- Added: configs/arch/mobiletaskswitcher-qt6121.patch (e18a88a).
+- Next: confirm it loads by itself at the next start, and the gestures; reports to KDE and Qt (Störm); remove the copy once Qt or Plasma Mobile is fixed.
+- Authors: Störm, with Claude Opus 5.5 assisting.
