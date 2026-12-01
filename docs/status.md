@@ -844,3 +844,9 @@
 - Boot check after a restart (times from start-up): pdx245-modem 7.1 to 11.1 s; SIM selection 11.1 to 16.9 s (result success); ModemManager started at 16.9 s and showed the modem, disabled, at 21.4 s; csps-1, PIN2 reported and primary slot 2 as before. Enabled by hand: registered (home, LTE with 5G alongside, attached) within 10 s.
 - Messaging storages: SIM and modem memory supported, default modem memory; texts so far arrive unstored all the same.
 - The every-start work is done; data-centric is not used. Next: phase 4 (mobile data) rundown.
+
+## 2026-12-01 21:05 - Batch IV modem: SIM wait kept; phase 4 rundown
+- SIM selection at boot: modem device found after 3 s, card present after 1 s. SIM wait stays at 30 s (Störm, 20:45): with a usable SIM it costs nothing; only a boot with no usable SIM waits the full 30 s.
+- Network links: rmnet_ipa0 present (down until a data session); ModemManager uses it as the modem's data port (drivers qrtr and ipa; ports qrtr0 and rmnet_ipa0).
+- Phase 4 rundown (Sony first): Sony's Android runs Qualcomm's closed netmgrd with an open config (netmgr_config.xml), which has no SM8650 section; its SM8550 section shows the same shape as Linux: rmnet_ipa0 as the physical link, a data format agreed with the modem over QMI, multiplexed rmnet links. Sony takes APNs from AOSP's list. On Linux, ModemManager 1.24.2 always multiplexes rmnet links on an IPA port (qmapmux0.N), asks for QMAPv5 first and reads rmnet_ipa0's offload files (MAPv5 from IPA 4.5 in Linux 7.3.5); NetworkManager 1.58.1 holds the APN and gives Wi-Fi (600) priority over mobile (700) for the default route.
+- SAR: ModemManager's --sar-enable sets Sony's normal UK state 1 when the modem is at 0. Proposed order: readings, SAR state 1, a data session through mmcli without touching routes, then a NetworkManager connection tested through the mobile link only.
