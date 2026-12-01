@@ -1,0 +1,28 @@
+--- a/shell/contents/lockscreen/LockScreen.qml
++++ b/shell/contents/lockscreen/LockScreen.qml
+@@ -91,7 +91,10 @@
+ 
+         onDpmsTurnedOff: (screen) => {
+             if (screen.name === Screen.name) {
+-                flickable.goToClosePosition();
++                // pdx245: open the keypad instead of closing it, so the PIN or
++                // pattern entry is ready when the screen comes back on
++                flickable.position = flickable.keypadHeight;
++                flickable.goToOpenPosition();
+                 lockScreenState.resetPassword();
+             }
+         }
+@@ -114,9 +117,10 @@
+             keypadHeight: Kirigami.Units.gridUnit * 20
+ 
+             Component.onCompleted: {
+-                // Go to closed position when loaded
+-                flickable.position = 0;
+-                flickable.goToClosePosition();
++                // pdx245: go to open position when loaded, so the PIN or
++                // pattern entry shows straight away
++                flickable.position = flickable.keypadHeight;
++                flickable.goToOpenPosition();
+             }
+ 
+             // Unlock lockscreen if it's already unlocked and keypad is opened

@@ -2,23 +2,28 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # pdx245-lockscreen-pattern: pattern unlock for Plasma Mobile's lock screen on
-# the Xperia 1 VI port (pdx245). The pattern is the PIN: its dots go to the lock
-# screen as digits 1 to 9, exactly like a typed PIN, so PAM is not changed.
-# Our own pattern pad (PatternPad.qml) is installed into the lock screen folder;
-# Keypad.qml (owned by plasma-mobile) is patched by pdx245-lockscreen-pattern,
-# run at install and again by a pacman hook after each plasma-mobile update,
-# only when Keypad.qml is the exact Plasma Mobile 6.8.3 file.
+# the Xperia 1 VI port (pdx245), with the keypad shown straight away. The
+# pattern is the PIN: its dots go to the lock screen as digits 1 to 9, exactly
+# like a typed PIN, so PAM is not changed. Our own pattern pad (PatternPad.qml)
+# is installed into the lock screen folder; Keypad.qml and LockScreen.qml (owned
+# by plasma-mobile) are patched by pdx245-lockscreen-pattern, run at install and
+# again by a pacman hook after each plasma-mobile update, each only when it is
+# the exact Plasma Mobile 6.8.3 file.
 #
 # Written 30 November 2026 by Claude (Opus 5.5, claude.ai) for Störm; Batch IV
 # item 1 (Workspace doc, "Pattern unlock (S35; Batch IV, item 1)"; decided by
 # Störm 30 November 2026, 18:42; version 0.2 the same evening, 19:15: dots may
-# repeat, and a swipe across dots takes them all in). Source of the patched file: Plasma Mobile 6.8.3
-# (KDE, https://invent.kde.org/plasma/plasma-mobile), Keypad.qml, GPL-2.0-or-later.
+# repeat, and a swipe across dots takes them all in; version 0.3 the same night,
+# Workspace S88, decided by Störm 20:20 and 23:43: the keypad opens when the lock
+# screen loads and again at each screen-off, instead of after a swipe up).
+# Source of the patched files: Plasma Mobile 6.8.3 (KDE,
+# https://invent.kde.org/plasma/plasma-mobile, tag v6.8.3), Keypad.qml and
+# LockScreen.qml, GPL-2.0-or-later.
 
 pkgname=pdx245-lockscreen-pattern
-pkgver=0.2
+pkgver=0.3
 pkgrel=1
-pkgdesc="Pattern unlock for Plasma Mobile's lock screen on the Xperia 1 VI port (the pattern is the PIN)"
+pkgdesc="Pattern unlock for Plasma Mobile's lock screen on the Xperia 1 VI port (the pattern is the PIN), keypad shown straight away"
 arch=('any')
 url='https://github.com/spoorun/xperia1vi-linux-port'
 license=('GPL-2.0-or-later')
@@ -26,17 +31,20 @@ depends=('plasma-mobile' 'patch' 'coreutils')
 install=pdx245-lockscreen-pattern.install
 source=('PatternPad.qml'
         'Keypad.qml.patch'
+        'LockScreen.qml.patch'
         'pdx245-lockscreen-pattern'
         '95-pdx245-lockscreen-pattern.hook')
 sha256sums=('b04a886ed98f9606956bb55d8aee93e7ad24a95289e2cf7ee1618d366360f5e4'
             'b91849b4f672e77768b1073f04df94f6681d4a1e141dec319142535a78065080'
-            '24b45b9f04fb954212af1aeafb18876a534aff837c095f0d8bc4e1a609f8ffc3'
-            'e9cf01419ef997ba31598e4c46875e1cb7757ce1871c27c7e1d551bd865ef27f')
+            '982cb8b214a7c2f2a0c9b1f3bd0a06504b6f3fd6662a479e31c7d5dd148c8a94'
+            'ecabec6b16095842a1f28ff8ea8f0103e720e12d78c206bbc0d3da776571e1f8'
+            'b983b004de70f649f3943e63564900817505e4141bfcd526b5dc9a77a590d5d3')
 
 package() {
     install -Dm644 PatternPad.qml \
         "$pkgdir/usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/lockscreen/PatternPad.qml"
     install -Dm644 Keypad.qml.patch "$pkgdir/usr/share/pdx245-lockscreen-pattern/Keypad.qml.patch"
+    install -Dm644 LockScreen.qml.patch "$pkgdir/usr/share/pdx245-lockscreen-pattern/LockScreen.qml.patch"
     install -Dm755 pdx245-lockscreen-pattern "$pkgdir/usr/bin/pdx245-lockscreen-pattern"
     install -Dm644 95-pdx245-lockscreen-pattern.hook \
         "$pkgdir/usr/share/libalpm/hooks/95-pdx245-lockscreen-pattern.hook"

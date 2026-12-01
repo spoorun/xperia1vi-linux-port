@@ -1,9 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Störm
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Re-applies the pdx245 pattern unlock patch after plasma-mobile is installed or
-# upgraded; the script changes nothing unless Keypad.qml is the exact file the
+# Re-applies the pdx245 lock screen patches (pattern unlock in Keypad.qml; the
+# keypad shown straight away in LockScreen.qml) after plasma-mobile is installed
+# or upgraded; the script changes a file only when it is the exact file its
 # patch was made for. Written 30 November 2026 by Claude (Opus 5.5, claude.ai)
-# for Störm's Xperia 1 VI port (pdx245), Batch IV item 1.
+# for Störm's Xperia 1 VI port (pdx245), Batch IV item 1; version 0.3 adds
+# LockScreen.qml (Workspace S88).
 
 [Trigger]
 Type = Package
@@ -12,7 +14,7 @@ Operation = Upgrade
 Target = plasma-mobile
 
 [Action]
-Description = Re-applying the pdx245 pattern unlock patch to Plasma Mobile's lock screen...
+Description = Re-applying the pdx245 patches to Plasma Mobile's lock screen...
 When = PostTransaction
 Exec = /usr/bin/pdx245-lockscreen-pattern apply
 Depends = patch

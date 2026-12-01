@@ -634,3 +634,8 @@
 - Login with the pattern pad works, clock hidden (S89, S90); PIN asked at every start (S87); wallet opened by PAM at login, apps start without a prompt (S86).
 - KWalletManager lists the wallet as closed but opens it without asking: kwalletd6 lists only wallets opened through it, and ksecretd was already unlocked by PAM (kwallet 6.32.0: kwalletd.cpp isOpen 451-459; secretserviceclient.cpp unlockCollection 458-488). Nothing to fix.
 - Next: phone readings after login; S88 (keypad open on the lock screen, pdx245-lockscreen-pattern 0.3).
+
+## 2026-11-30 — Readings after login; lock screen package 0.3 written (Arch)
+
+- Phone readings after login: plasmalogin.service without warnings; one ksecretd started by PAM (--pam-login). The login screen showed twice after start (23:18:25, 23:19:53), so the session ended at least once; being checked.
+- pdx245-lockscreen-pattern 0.3 (S88): LockScreen.qml patched so the keypad opens when the lock screen loads and again at each screen-off, instead of after a swipe up; the script handles Keypad.qml and LockScreen.qml separately, each only from its exact Plasma Mobile 6.8.3 file. Not yet built or installed.

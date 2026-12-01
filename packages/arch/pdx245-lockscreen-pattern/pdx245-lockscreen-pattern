@@ -2,112 +2,143 @@
 # SPDX-FileCopyrightText: 2026 Störm
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# pdx245-lockscreen-pattern: apply, revert or report the pattern unlock patch to
-# Plasma Mobile's lock screen (Keypad.qml), for the Xperia 1 VI port (pdx245).
-# It patches only the exact Plasma Mobile 6.8.3 file the patch was made for, and
-# only when the result is exactly the expected file; otherwise it changes
-# nothing and the stock PIN lock screen stays. Run as root (pacman runs it).
+# pdx245-lockscreen-pattern: apply, revert or report the pdx245 patches to
+# Plasma Mobile's lock screen, for the Xperia 1 VI port (pdx245):
+#   Keypad.qml      pattern unlock (the pattern pad, PatternPad.qml)
+#   LockScreen.qml  the keypad shown straight away, and again after each
+#                   screen-off, instead of after a swipe up
+# Each file is patched only when it is the exact Plasma Mobile 6.8.3 file its
+# patch was made for, and only when the result is exactly the expected file;
+# otherwise that file is left as it is (stock behaviour). The two files are
+# handled separately. Run as root (pacman runs it).
 #
 # Written 30 November 2026 by Claude (Opus 5.5, claude.ai) for Störm; Batch IV
-# item 1 (Workspace doc, "Pattern unlock (S35; Batch IV, item 1)").
-# Source of the patched file: Plasma Mobile 6.8.3 (KDE),
-# shell/contents/lockscreen/Keypad.qml, SHA-256 below.
+# item 1 (Workspace doc, "Pattern unlock (S35; Batch IV, item 1)"); version 0.3
+# the same night adds LockScreen.qml (Workspace S88, "Rundown addendum: S88,
+# keypad straight away"; decided by Störm 30 November 2026, 23:43).
+# Source of the patched files: Plasma Mobile 6.8.3 (KDE, tag v6.8.3, commit
+# db5fae30e56962c69f95dcd4ad48d267e4e4e31c), shell/contents/lockscreen/,
+# SHA-256 sums below.
 
 set -eu
 
 DIR=/usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/lockscreen
-F=$DIR/Keypad.qml
-PATCH=/usr/share/pdx245-lockscreen-pattern/Keypad.qml.patch
+PATCHES=/usr/share/pdx245-lockscreen-pattern
 STATE=/var/lib/pdx245-lockscreen-pattern
-STOCK_SUM=385e7700400fb7eeb2b92bf3d87f5f85695ec92145387b955a4c4e1eed475ede
-PATCHED_SUM=9b5ae36a97c241971b2b10a46ee6d51e5d864e2040f99b65b9fa1d7ab859b844
+
+KEYPAD_STOCK=385e7700400fb7eeb2b92bf3d87f5f85695ec92145387b955a4c4e1eed475ede
+KEYPAD_PATCHED=9b5ae36a97c241971b2b10a46ee6d51e5d864e2040f99b65b9fa1d7ab859b844
+LOCKSCREEN_STOCK=8103683364b118863deaad32383150f36b42360501cedd301a3d6f1170ced9a1
+LOCKSCREEN_PATCHED=13a20abc0d4ed23a4889fae05d7260edb71f25c71b2513aac5bd3ac56e56d044
 
 say() { echo "pdx245-lockscreen-pattern: $*"; }
 sum() { sha256sum "$1" | cut -d' ' -f1; }
 
 replace_with() {
-    # Put file $1 in place of Keypad.qml in one step (same folder, then rename).
-    tmp=$(mktemp "$DIR/.Keypad.qml.XXXXXX")
-    cp "$1" "$tmp"
+    # Put file $2 in place of $DIR/$1 in one step (same folder, then rename).
+    tmp=$(mktemp "$DIR/.$1.XXXXXX")
+    cp "$2" "$tmp"
     chmod 644 "$tmp"
-    mv -f "$tmp" "$F"
+    mv -f "$tmp" "$DIR/$1"
 }
 
-apply() {
-    if [ ! -f "$F" ]; then
-        say "no $F; nothing done"
+apply_one() {
+    # $1 file name, $2 stock SHA-256, $3 patched SHA-256
+    f=$DIR/$1
+    if [ ! -f "$f" ]; then
+        say "no $f; nothing done"
         return 0
     fi
-    if [ ! -f "$DIR/PatternPad.qml" ]; then
-        say "no $DIR/PatternPad.qml; nothing done"
+    have=$(sum "$f")
+    if [ "$have" = "$3" ]; then
+        say "$1 is patched already"
         return 0
     fi
-    have=$(sum "$F")
-    if [ "$have" = "$PATCHED_SUM" ]; then
-        say "Keypad.qml is patched already"
-        return 0
-    fi
-    if [ "$have" != "$STOCK_SUM" ]; then
-        say "WARNING: Keypad.qml is not the Plasma Mobile 6.8.3 file this patch was made for (SHA-256 $have); not patched, the stock PIN lock screen stays"
+    if [ "$have" != "$2" ]; then
+        say "WARNING: $1 is not the Plasma Mobile 6.8.3 file its patch was made for (SHA-256 $have); not patched, the stock $1 stays"
         return 0
     fi
     work=$(mktemp -d)
-    cp "$F" "$work/Keypad.qml"
-    if ! patch -s --no-backup-if-mismatch -r - "$work/Keypad.qml" < "$PATCH" >/dev/null 2>&1; then
+    cp "$f" "$work/$1"
+    if ! patch -s --no-backup-if-mismatch -r - "$work/$1" < "$PATCHES/$1.patch" >/dev/null 2>&1; then
         rm -rf "$work"
-        say "WARNING: the patch did not apply; not patched"
+        say "WARNING: the patch to $1 did not apply; not patched"
         return 0
     fi
-    if [ "$(sum "$work/Keypad.qml")" != "$PATCHED_SUM" ]; then
+    if [ "$(sum "$work/$1")" != "$3" ]; then
         rm -rf "$work"
-        say "WARNING: the patched file is not the expected one; not patched"
+        say "WARNING: the patched $1 is not the expected file; not patched"
         return 0
     fi
     install -d -m 755 "$STATE"
-    install -m 644 "$F" "$STATE/Keypad.qml.stock"
-    replace_with "$work/Keypad.qml"
+    install -m 644 "$f" "$STATE/$1.stock"
+    replace_with "$1" "$work/$1"
     rm -rf "$work"
-    say "patched $F (SHA-256 $PATCHED_SUM); the stock file is kept as $STATE/Keypad.qml.stock"
+    say "patched $f (SHA-256 $3); the stock file is kept as $STATE/$1.stock"
 }
 
-revert() {
-    if [ ! -f "$F" ]; then
+revert_one() {
+    # $1 file name, $2 stock SHA-256, $3 patched SHA-256
+    f=$DIR/$1
+    if [ ! -f "$f" ]; then
         return 0
     fi
-    have=$(sum "$F")
-    if [ "$have" != "$PATCHED_SUM" ]; then
-        say "Keypad.qml is not the patched file; nothing to revert"
+    have=$(sum "$f")
+    if [ "$have" != "$3" ]; then
+        say "$1 is not the patched file; nothing to revert"
         return 0
     fi
-    if [ -f "$STATE/Keypad.qml.stock" ] && [ "$(sum "$STATE/Keypad.qml.stock")" = "$STOCK_SUM" ]; then
-        replace_with "$STATE/Keypad.qml.stock"
-        say "restored the stock Keypad.qml"
+    if [ -f "$STATE/$1.stock" ] && [ "$(sum "$STATE/$1.stock")" = "$2" ]; then
+        replace_with "$1" "$STATE/$1.stock"
+        say "restored the stock $1"
         return 0
     fi
     work=$(mktemp -d)
-    cp "$F" "$work/Keypad.qml"
-    if patch -s -R --no-backup-if-mismatch -r - "$work/Keypad.qml" < "$PATCH" >/dev/null 2>&1 \
-        && [ "$(sum "$work/Keypad.qml")" = "$STOCK_SUM" ]; then
-        replace_with "$work/Keypad.qml"
-        say "restored the stock Keypad.qml (from the patch)"
+    cp "$f" "$work/$1"
+    if patch -s -R --no-backup-if-mismatch -r - "$work/$1" < "$PATCHES/$1.patch" >/dev/null 2>&1 \
+        && [ "$(sum "$work/$1")" = "$2" ]; then
+        replace_with "$1" "$work/$1"
+        say "restored the stock $1 (from the patch)"
     else
-        say "WARNING: could not restore Keypad.qml; reinstall plasma-mobile (pacman -S plasma-mobile)"
+        say "WARNING: could not restore $1; reinstall plasma-mobile (pacman -S plasma-mobile)"
     fi
     rm -rf "$work"
+}
+
+status_one() {
+    # $1 file name, $2 stock SHA-256, $3 patched SHA-256
+    f=$DIR/$1
+    if [ -f "$f" ]; then
+        have=$(sum "$f")
+        case "$have" in
+            "$3") say "$1: patched" ;;
+            "$2") say "$1: stock 6.8.3, not patched" ;;
+            *) say "$1: another version (SHA-256 $have), not patched" ;;
+        esac
+    else
+        say "no $f"
+    fi
+}
+
+apply() {
+    # The pattern pad patch needs our PatternPad.qml beside it.
+    if [ -f "$DIR/PatternPad.qml" ]; then
+        apply_one Keypad.qml "$KEYPAD_STOCK" "$KEYPAD_PATCHED"
+    else
+        say "no $DIR/PatternPad.qml; Keypad.qml not patched"
+    fi
+    apply_one LockScreen.qml "$LOCKSCREEN_STOCK" "$LOCKSCREEN_PATCHED"
+}
+
+revert() {
+    revert_one Keypad.qml "$KEYPAD_STOCK" "$KEYPAD_PATCHED"
+    revert_one LockScreen.qml "$LOCKSCREEN_STOCK" "$LOCKSCREEN_PATCHED"
 }
 
 status() {
     pacman -Q plasma-mobile 2>/dev/null || say "plasma-mobile is not installed"
-    if [ -f "$F" ]; then
-        have=$(sum "$F")
-        case "$have" in
-            "$PATCHED_SUM") say "Keypad.qml: patched" ;;
-            "$STOCK_SUM") say "Keypad.qml: stock 6.8.3, not patched" ;;
-            *) say "Keypad.qml: another version (SHA-256 $have), not patched" ;;
-        esac
-    else
-        say "no $F"
-    fi
+    status_one Keypad.qml "$KEYPAD_STOCK" "$KEYPAD_PATCHED"
+    status_one LockScreen.qml "$LOCKSCREEN_STOCK" "$LOCKSCREEN_PATCHED"
     if [ -f "$DIR/PatternPad.qml" ]; then
         say "PatternPad.qml: present"
     else
