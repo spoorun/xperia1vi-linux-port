@@ -838,3 +838,9 @@
 - Störm (20:22): data-centric dropped after voice-centric passed on Lebara; nothing built for it. Next: msm-modem-uim-selection and ModemManager enabled at boot, WWAN off until phase 4, then a boot check.
 - Still registered at 20:19 (home, LTE with 5G alongside, packet service attached, csps-1), about 20 minutes after enabling.
 - Texts: the text received at 20:08 shows storage unknown and no class. ModemManager 1.24.2 sets store-and-notify routes only for class 0 and 1 messages; this one came through the modem unstored ("transfer route"), which ModemManager keeps in memory only, so it is gone once ModemManager stops. That fits the two texts from before the 19:5x restart no longer being listed. An SMS app has to save texts as they arrive (to check when Spacebar is built).
+
+## 2026-12-01 20:50 - Batch IV modem: SIM selection and ModemManager at boot
+- Enabled at boot (Störm, about 20:30): msm-modem-uim-selection (links in multi-user.target.wants and ModemManager.service.requires) and ModemManager (multi-user.target.wants and the dbus-org.freedesktop.ModemManager1 alias); pdx245-modem stays enabled; WWAN off.
+- Boot check after a restart (times from start-up): pdx245-modem 7.1 to 11.1 s; SIM selection 11.1 to 16.9 s (result success); ModemManager started at 16.9 s and showed the modem, disabled, at 21.4 s; csps-1, PIN2 reported and primary slot 2 as before. Enabled by hand: registered (home, LTE with 5G alongside, attached) within 10 s.
+- Messaging storages: SIM and modem memory supported, default modem memory; texts so far arrive unstored all the same.
+- The every-start work is done; data-centric is not used. Next: phase 4 (mobile data) rundown.
