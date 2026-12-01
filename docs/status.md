@@ -645,3 +645,9 @@
 - pdx245-lockscreen-pattern 0.3-1 built on the phone; test window from a copy: the pattern pad shows at once, swipe down and back works, the real pattern logs in. Install and wake tests next.
 - logind: the session logged out once at 23:19:52 and the login screen returned; no crash dump from plasmashell or KWin. Whether that was a manual logout is being checked.
 - New: S91, clock and notifications shown together with the PIN/pattern pad; readings first.
+
+## 2026-12-01 — Modem and GNSS rundown, version 2 (Arch)
+
+- Rewritten from Sony's Open Devices software (device-sony-common's modem services) and other ports (phonewave, Omamobile, Nura/10 VI).
+- Decisions: partition guards (kernel and unit level), own PKGBUILDs, SIM-manager log counted only, persist copy only if needed, assisted GPS from the start, 81voltd ordering fix.
+- Phase 0: modem offline (firmware not installed); kernel complete for the modem chain; backup holds modemst1, modemst2, fsg, fsc, persist and TA.
