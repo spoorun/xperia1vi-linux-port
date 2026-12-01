@@ -651,3 +651,11 @@
 - Rewritten from Sony's Open Devices software (device-sony-common's modem services) and other ports (phonewave, Omamobile, Nura/10 VI).
 - Decisions: partition guards (kernel and unit level), own PKGBUILDs, SIM-manager log counted only, persist copy only if needed, assisted GPS from the start, 81voltd ordering fix.
 - Phase 0: modem offline (firmware not installed); kernel complete for the modem chain; backup holds modemst1, modemst2, fsg, fsc, persist and TA.
+
+## 2026-12-01 01:54 - Batch IV modem/GNSS: IMS and location sources read
+- Read in full: phonewave dmail ims.rs and location.rs; 81voltd 1.2.0 server, modem and connection sources.
+- 81voltd and dmail serve the same QRTR service (770 = 0x302, v1). dmail adds the link-local session, UDP handshake, IMSA registration and voice/data-centric switching. Modem starts IMS only while voice-centric with VoLTE preferred (dmail, nx809j).
+- persist /rfs/msm/mpss holds only server_check.txt (the modem's own TFTP test write): no persist copy needed.
+- Own GNSS daemon agreed; it writes NMEA itself (dmail: the 12R engine makes none).
+- qmicli 1.38 has no usage/voice-domain option; libqmi header checks pending.
+- UK: 3G gone on all networks; Three has no 2G; calls without VoLTE need 2G.
