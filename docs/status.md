@@ -698,3 +698,9 @@
 ## 2026-12-01 03:55 - Batch IV modem: firmware on the card, IPA up
 - 197 modem/IPA firmware files in /lib/firmware/qcom/sm8650/sony/asahi (root, 644/755); from the backup copy of modem_a.
 - IPA module reloaded: "IPA driver setup completed successfully" (03:44:45); no kernel or boot-image change.
+
+## 2026-12-01 04:00 - Batch IV modem: phase 2 helpers up
+- modemst1, modemst2, fsc, fsg, persist, TA (all on sda) marked read-only with blockdev --setro until restart.
+- rmtfs 1.3-2, tqftpserv, sony-modem-qmi installed, not enabled; ModemManager stopped for the test.
+- sony-modem-qmi: 135 TA units, serving TA 0xe3, MiscTA 0xe4, MLog 0xe6; tqftpserv running.
+- Interconnects: 1600000 and 24100000 synced after the IPA came up; 1700000 not yet.
