@@ -748,3 +748,9 @@
 - Start at 12:30:27 as in runs 5 and 6 (five units active; modem running, crash restart disabled), then a restart (systemctl reboot) with the modem running: shut down and came back the usual way (Sony logo, start-up lines, Plasma login, normal screen); modem offline afterwards, rmtfs and pdx245-modem inactive; slot _a active, successful and bootable.
 - ModemManager was enabled at boot. Decided by Storm 12:40: ModemManager stays off at boot until phase 3's first step, so enabling the modem and bringing in ModemManager are two separate changes.
 - Next: disable ModemManager at boot, enable pdx245-modem.service, and check that the modem comes up by itself at the next boot.
+
+## 2026-12-01 13:00 - Batch IV modem: interim design enabled at boot; the modem comes up by itself
+- ModemManager disabled at boot (systemctl disable removed its multi-user.target.wants link and the dbus-org.freedesktop.ModemManager1.service alias, which its D-Bus activation file names, so it is not started on demand either). pdx245-modem.service enabled; rmtfs, tqftpserv and sony-modem-qmi stay disabled and are pulled in by its dependencies; the guards unit is static.
+- Next boot (times from start-up): guards 5.72 s, tqftpserv and sony-modem-qmi 5.77-5.80 s, rmtfs 5.86 s; the modem powered up at 6.01 s and was up at 9.98 s ("pdx245-modem: modem started"). All five units active, ModemManager inactive, modem running with crash restart disabled, modemst1, modemst2, fsc, fsg, persist and TA read-only.
+- tqftpserv's turned-down requests are the same as in the runs by hand. The QRTR "failed to announce new service" came this time from node 7 (6.86 s, while the modem was starting), not node 0; to be checked with qrtr-lookup.
+- Undo: sudo systemctl disable pdx245-modem.service, then sudo systemctl enable ModemManager.service.
