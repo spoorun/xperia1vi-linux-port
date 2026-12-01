@@ -639,3 +639,9 @@
 
 - Phone readings after login: plasmalogin.service without warnings; one ksecretd started by PAM (--pam-login). The login screen showed twice after start (23:18:25, 23:19:53), so the session ended at least once; being checked.
 - pdx245-lockscreen-pattern 0.3 (S88): LockScreen.qml patched so the keypad opens when the lock screen loads and again at each screen-off, instead of after a swipe up; the script handles Keypad.qml and LockScreen.qml separately, each only from its exact Plasma Mobile 6.8.3 file. Not yet built or installed.
+
+## 2026-12-01 — Lock screen package 0.3 tested; session question (Arch)
+
+- pdx245-lockscreen-pattern 0.3-1 built on the phone; test window from a copy: the pattern pad shows at once, swipe down and back works, the real pattern logs in. Install and wake tests next.
+- logind: the session logged out once at 23:19:52 and the login screen returned; no crash dump from plasmashell or KWin. Whether that was a manual logout is being checked.
+- New: S91, clock and notifications shown together with the PIN/pattern pad; readings first.
