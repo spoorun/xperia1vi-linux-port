@@ -666,3 +666,10 @@
 - AUR lpac 2.3.0 is x86_64 only without the QRTR driver; lpac-git has it but is unpinned: own build file later.
 - Phase 1 package sources sent: qrtr 29e36ae, rmtfs v1.3, tqftpserv eb4b9a0, sony-modem-qmi fa578ab with MLog count patch.
 - Linux 7.3.5 does not start the modem by itself (auto_boot false); rmtfs -s choice open.
+
+## 2026-12-01 03:05 - Batch IV modem: phase 1 built
+- qrtr 1.2.r18.g29e36ae-1 built and installed; rmtfs 1.3-1, tqftpserv 1.3.r4.geb4b9a0-1, sony-modem-qmi 0.1-1 built, not installed; nothing started.
+- Package sources added under packages/arch/ (qrtr, rmtfs, tqftpserv, sony-modem-qmi).
+- Partition device numbers: TA 8:1, fsg 8:7, fsc 259:22, modemst1 259:23, modemst2 259:24 (block-blkext needed).
+- Stock Android worked fully on both SIMs; Lebara on Vodafone; A&A SIP2SIM on EE.
+- Decided: VoLTE and calls in the modem work, step by step; call audio sized by a check.

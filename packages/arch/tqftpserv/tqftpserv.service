@@ -1,0 +1,25 @@
+# tqftpserv for the Xperia 1 VI (pdx245): Störm, 1 December 2026.
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+# From upstream's tqftpserv.service.in (linux-msm/tqftpserv eb4b9a0) and
+# phonewave's services/modem/linux-msm/tqftpserv.service (commit 547dbb7).
+# The modem asks for files while it starts, so this comes before rmtfs.
+[Unit]
+Description=Modem file server over QRTR (tqftpserv)
+Before=rmtfs.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/tqftpserv
+Restart=always
+StateDirectory=tqftpserv
+PrivateDevices=yes
+DevicePolicy=closed
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

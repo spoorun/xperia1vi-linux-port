@@ -1,0 +1,45 @@
+# Maintainer: Störm (spoorun) <https://github.com/spoorun/xperia1vi-linux-port>
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+#
+# linux-msm's tqftpserv: hands the modem the files it asks for over QRTR.
+# Read-only requests come from the folder of the modem's firmware under
+# /usr/lib/firmware; the modem's own read-write files go to
+# /var/lib/tqftpserv (translate.c), which is never copied or committed.
+# Left out on purpose (Hardware doc, modem rundown, phase 1):
+#  - tqftpserv-populate-readwrite.service and populate-readwrite.sh, which
+#    copy persist's modem files: Sony keeps none the modem needs there
+#    (decision d, 1 December 2026);
+#  - phonewave's tqftpserv-stock: its fsg mount is for Motorola's carrier
+#    configurations; Sony's Open Devices init and fstab mount no fsg.
+# Our unit replaces upstream's: same command, hardened after phonewave's.
+# Pinned to commit eb4b9a0 (v1.3 plus 4 commits, 27 October 2026), as
+# phonewave. Written 1 December 2026.
+
+pkgname=tqftpserv
+_commit=eb4b9a04ff92d2753ededf32cc3b6ed287f6e29b
+pkgver=1.3.r4.geb4b9a0
+pkgrel=1
+pkgdesc='Qualcomm modem file server over QRTR (linux-msm)'
+arch=(aarch64)
+url='https://github.com/linux-msm/tqftpserv'
+license=(BSD-3-Clause)
+depends=(glibc qrtr xz zstd)
+makedepends=(git meson)
+source=("tqftpserv::git+https://github.com/linux-msm/tqftpserv.git#commit=$_commit"
+        'tqftpserv.service')
+sha256sums=('SKIP'
+            '713702cea2c6bfe5522dd5a54239b973c11e1894d605e77c86fc0701c21c3cff')
+
+build() {
+  arch-meson tqftpserv build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  rm -f "$pkgdir/usr/lib/systemd/system/tqftpserv-populate-readwrite.service"
+  rm -r "$pkgdir/usr/libexec/tqftpserv"
+  rmdir "$pkgdir/usr/libexec"
+  install -Dm644 tqftpserv.service -t "$pkgdir/usr/lib/systemd/system"
+  install -Dm644 tqftpserv/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

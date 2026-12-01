@@ -1,0 +1,99 @@
+From: Störm (spoorun)
+Date: Tue, 1 Dec 2026 02:40:00 +0000
+Subject: [PATCH] sony-modem-qmi: count MLog lines by default, print them with -v
+
+The modem's SIM manager logs through MLog (service 0xe6), and its lines can
+carry the SIM's identifiers. Print only a running count (at 1, 10, 100 and
+every 1,000 lines) unless -v is given, so identifiers do not reach the
+journal by default. Nothing else changes: TA and MiscTA logging prints unit
+numbers and sizes only, never unit data.
+
+Applies to aports/main/sony-modem-qmi/sony-modem-qmi.c of
+https://github.com/bruno-gregorio/nura-xperia-10-vi at commit
+fa578abc767e417d43453d2ec9ab57980fa801db (BSD-3-Clause).
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+---
+--- a/sony-modem-qmi.c
++++ b/sony-modem-qmi.c
+@@ -14,7 +14,7 @@
+  * read-only. Writes are kept in memory for as long as we run and never reach
+  * the partition: the TA also holds the bootloader's unlock state and the
+  * device keys, and nothing here is sure enough of the format to rewrite it.
+- * MLog's lines go to standard output.
++ * MLog's lines are counted on standard output, or printed whole with -v.
+  */
+ #include <sys/select.h>
+ #include <sys/socket.h>
+@@ -69,6 +69,13 @@
+ static struct client *clients;
+ static volatile sig_atomic_t done;
+ 
++/*
++ * MLog's lines can carry the SIM's identifiers, so by default only a count
++ * is printed; -v prints every line.
++ */
++static bool mlog_verbose;
++static unsigned long mlog_lines;
++
+ static struct client *client_get(unsigned int node, unsigned int port)
+ {
+ 	struct client *c;
+@@ -513,11 +520,18 @@
+ 
+ 	switch (msg_id) {
+ 	case MLOG_QMI_LOG:
+-		printf("[MLog] <%u> ", tlv_u32(pkt, 1));
+-		print_text(pkt, 3);
+-		printf(":%u: ", tlv_u32(pkt, 4));
+-		print_text(pkt, 6);
+-		putchar('\n');
++		mlog_lines++;
++		if (mlog_verbose) {
++			printf("[MLog] <%u> ", tlv_u32(pkt, 1));
++			print_text(pkt, 3);
++			printf(":%u: ", tlv_u32(pkt, 4));
++			print_text(pkt, 6);
++			putchar('\n');
++		} else if (mlog_lines == 1 || mlog_lines == 10 ||
++			   mlog_lines == 100 || mlog_lines % 1000 == 0) {
++			printf("[MLog] %lu lines so far (-v prints them)\n",
++			       mlog_lines);
++		}
+ 		respond(sock, pkt, msg_id, txn, &sresp,
+ 			ta_qmi_status_resp_ei, "MLog");
+ 		return;
+@@ -643,10 +657,12 @@
+ static void usage(const char *argv0)
+ {
+ 	fprintf(stderr,
+-		"Usage: %s [-i image] [-d dir]\n"
++		"Usage: %s [-i image] [-d dir] [-v]\n"
+ 		"  -i image  raw TA partition or a copy of one, opened read-only\n"
+ 		"            (default " DEFAULT_TA_PATH ")\n"
+-		"  -d dir    units to serve in place of the image's, as dir/<partition>/<unit>\n",
++		"  -d dir    units to serve in place of the image's, as dir/<partition>/<unit>\n"
++		"  -v        print every MLog line (they can hold SIM identifiers);\n"
++		"            without it only a count is printed\n",
+ 		argv0);
+ }
+ 
+@@ -661,7 +677,7 @@
+ 	int opt;
+ 	int ret;
+ 
+-	while ((opt = getopt(argc, argv, "i:d:h")) != -1) {
++	while ((opt = getopt(argc, argv, "i:d:hv")) != -1) {
+ 		switch (opt) {
+ 		case 'i':
+ 			image = optarg;
+@@ -669,6 +685,9 @@
+ 		case 'd':
+ 			dir = optarg;
+ 			break;
++		case 'v':
++			mlog_verbose = true;
++			break;
+ 		default:
+ 			usage(argv[0]);
+ 			return opt == 'h' ? 0 : 1;

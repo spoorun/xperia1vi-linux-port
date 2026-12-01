@@ -1,0 +1,53 @@
+# Maintainer: Störm (spoorun) <https://github.com/spoorun/xperia1vi-linux-port>
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+#
+# The three QMI services Sony's modem firmware expects of Android: the trim
+# area (0xe3), MiscTA (0xe4) and the SIM manager's log (0xe6). Written by
+# Bruno Gregório for the Xperia 10 VI Nura port (BSD-3-Clause, SPDX headers;
+# APKBUILD aports/main/sony-modem-qmi, maintainer Bruno Gregório), built here
+# from that repository at commit fa578ab (20 October 2026).
+# It opens the TA partition read-only (ta.c lines 148 and 198) and keeps any
+# write the modem makes in memory only.
+# Our changes: 0001 counts MLog lines instead of printing them (they can
+# carry SIM identifiers; -v prints them), decision (c) of 1 December 2026;
+# our unit allows the service only to read block devices.
+# Written 1 December 2026.
+
+pkgname=sony-modem-qmi
+_commit=fa578abc767e417d43453d2ec9ab57980fa801db
+pkgver=0.1
+pkgrel=1
+pkgdesc="QMI services Sony's modem expects of the AP: trim area and logging"
+arch=(aarch64)
+url='https://github.com/bruno-gregorio/nura-xperia-10-vi'
+license=(BSD-3-Clause)
+depends=(glibc qrtr)
+makedepends=(git linux-api-headers)
+source=("nura-xperia-10-vi::git+https://github.com/bruno-gregorio/nura-xperia-10-vi.git#commit=$_commit"
+        '0001-mlog-count-by-default.patch'
+        'sony-modem-qmi.service'
+        'LICENSE-NOTE')
+sha256sums=('SKIP'
+            '7a00341b7d8fbf2bac88d020c8c871f7520136972f8d5bebfd2c59c44521a2e6'
+            '83f43cf1438a805241c1cca115d8a09890af7d0fc6b1006079b1ab923689cd71'
+            'a010c849412df09a78957620714916984026b0b2195ba759ca38692360ca45fe')
+
+prepare() {
+  cd nura-xperia-10-vi/aports/main/sony-modem-qmi
+  patch -Np1 < "$srcdir/0001-mlog-count-by-default.patch"
+}
+
+build() {
+  cd nura-xperia-10-vi/aports/main/sony-modem-qmi
+  ${CC:-cc} $CPPFLAGS $CFLAGS -Wall -Wextra -Wno-unused-parameter \
+    -o sony-modem-qmi \
+    sony-modem-qmi.c qmi_sony.c ta.c ta_raw.c \
+    $LDFLAGS -lqrtr
+}
+
+package() {
+  install -Dm755 nura-xperia-10-vi/aports/main/sony-modem-qmi/sony-modem-qmi \
+    -t "$pkgdir/usr/bin"
+  install -Dm644 sony-modem-qmi.service -t "$pkgdir/usr/lib/systemd/system"
+  install -Dm644 LICENSE-NOTE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

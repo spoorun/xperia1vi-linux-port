@@ -1,0 +1,32 @@
+# rmtfs for the Xperia 1 VI (pdx245): Störm, 1 December 2026.
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+# From upstream's rmtfs.service.in (linux-msm/rmtfs v1.3) and phonewave's
+# services/modem/linux-msm/rmtfs.service (commit 547dbb7).
+# -P: the modem's partitions by label; -r: its writes stay in memory, so the
+# partitions never change. No -s (as phonewave): rmtfs does not start or stop
+# the modem, so /sys can stay read-only (ProtectKernelTunables).
+# block-blkext as well as block-sd: partitions numbered above 15 on a UFS
+# disk have the extended device numbers.
+[Unit]
+Description=Modem storage from the phone's own partitions, read-only (rmtfs)
+Before=NetworkManager.service
+ConditionPathExists=/dev/qcom_rmtfs_mem1
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/rmtfs -r -P
+Restart=always
+RestartSec=1
+DevicePolicy=closed
+DeviceAllow=/dev/qcom_rmtfs_mem1 rw
+DeviceAllow=block-sd r
+DeviceAllow=block-blkext r
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

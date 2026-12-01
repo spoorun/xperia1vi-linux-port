@@ -1,0 +1,34 @@
+# Maintainer: Störm (spoorun) <https://github.com/spoorun/xperia1vi-linux-port>
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+#
+# linux-msm's QRTR library and its two tools (qrtr-cfg, qrtr-lookup), for
+# rmtfs, tqftpserv and sony-modem-qmi on the Xperia 1 VI (pdx245).
+# Pinned to the commit phonewave packages (linux-msm recipe, commit 547dbb7):
+# v1.2 plus 18 commits, which drop the userspace name service (qrtr-ns), so
+# nothing here can start a second name service beside the kernel's.
+# No unit, no udev rule: installing it starts nothing.
+# Written 1 December 2026 from upstream's meson files.
+
+pkgname=qrtr
+_commit=29e36ae164389580a0f8ea7a7fdb728140ae978d
+pkgver=1.2.r18.g29e36ae
+pkgrel=1
+pkgdesc='Qualcomm IPC Router (QRTR) library and tools (linux-msm)'
+arch=(aarch64)
+url='https://github.com/linux-msm/qrtr'
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git meson)
+provides=(libqrtr.so)
+source=("qrtr::git+https://github.com/linux-msm/qrtr.git#commit=$_commit")
+sha256sums=('SKIP')
+
+build() {
+  arch-meson qrtr build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 qrtr/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

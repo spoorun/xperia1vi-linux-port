@@ -1,0 +1,29 @@
+# sony-modem-qmi for the Xperia 1 VI (pdx245): Störm, 1 December 2026.
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+# From the Xperia 10 VI port's sony-modem-qmi.service (commit fa578ab), with
+# block-device access limited to reading (decision a, 1 December 2026).
+# The modem asks for these services while it starts, so this comes before
+# rmtfs. block-blkext as well as block-sd: partitions numbered above 15 on a
+# UFS disk have the extended device numbers.
+[Unit]
+Description=QMI services Sony's modem expects of the AP (trim area, logging)
+Before=rmtfs.service
+ConditionPathExists=/dev/disk/by-partlabel/TA
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/sony-modem-qmi
+Restart=always
+RestartSec=1
+DevicePolicy=closed
+DeviceAllow=block-sd r
+DeviceAllow=block-blkext r
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
