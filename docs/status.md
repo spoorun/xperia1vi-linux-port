@@ -731,3 +731,10 @@
 - packages/arch/rmtfs 1.3-3: rmtfs -r -P without -s (it no longer starts or stops the modem); ProtectKernelTunables back in the unit.
 - packages/arch/pdx245-modem 0.1 (new, GPL-3.0-or-later): modem-start turns the kernel's crash restart and coredumps off, waits up to 5 s for QRTR services 14, 4096, 227, 228 and 230, then writes "start" if the modem is offline; it never writes "stop". pdx245-modem.service runs it once; pdx245-modem-guards.service marks modemst1, modemst2, fsc, fsg, persist and TA read-only first. Script tested against a fake remoteproc folder (offline, missing service, running, crashed).
 - Next: build and install on the phone, nothing enabled; then start by hand, power off with the cable out, boot normally.
+
+## 2026-12-01 12:15 - Batch IV modem: run 5, first test of the interim design
+- Installed on the phone from 8ec27f7: rmtfs 1.3-3 and pdx245-modem 0.1-1; nothing enabled at boot.
+- Start passed: with ModemManager stopped, starting pdx245-modem.service pulled in the guards unit, tqftpserv, sony-modem-qmi and rmtfs, found QRTR services 14, 4096, 227, 228 and 230, and started the modem at 11:51:30 (up in about 3.4 s). Modem running with crash restart disabled; modemst1, modemst2, fsc, fsg, persist and TA read-only. Only kernel complaint: the known QRTR announce failure at modem start. The modem then ran about 6.5 minutes with no errors (Droidloom running).
+- Power-off at 11:58:14 with the modem running was done with the USB cable in: the phone shut down and started again, which it always does with the cable in. So the main question (does a power-off with the modem running switch the phone off?) is still open; to be repeated with the cable pulled once shutdown has started.
+- After the restart: modem offline, rmtfs and pdx245-modem inactive, slot _a active, successful and bootable.
+- Decided by Storm 12:04: the modem test kernel carries one change only (holding the crypto-path bandwidth vote through the modem's shutdown), flashed to boot_a; the camera, fingerprint and NFC kernel and device-tree parts go into K15 after their rundowns.
