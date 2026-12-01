@@ -738,3 +738,8 @@
 - Power-off at 11:58:14 with the modem running was done with the USB cable in: the phone shut down and started again, which it always does with the cable in. So the main question (does a power-off with the modem running switch the phone off?) is still open; to be repeated with the cable pulled once shutdown has started.
 - After the restart: modem offline, rmtfs and pdx245-modem inactive, slot _a active, successful and bootable.
 - Decided by Storm 12:04: the modem test kernel carries one change only (holding the crypto-path bandwidth vote through the modem's shutdown), flashed to boot_a; the camera, fingerprint and NFC kernel and device-tree parts go into K15 after their rundowns.
+
+## 2026-12-01 12:30 - Batch IV modem: run 6, power-off with the modem running switches the phone off
+- Same start as run 5, at 12:13:30: all five units active; modem running with crash restart disabled.
+- Power-off with the modem still running and the USB cable pulled once shutdown had started: the phone switched off and stayed off. After a normal start: modem offline, rmtfs and pdx245-modem inactive.
+- So the interim design's power-off test is passed (run 5's restart was only the cable). Next: a restart test with the modem running, then enabling pdx245-modem at boot.
