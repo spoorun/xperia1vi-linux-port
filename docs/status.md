@@ -684,3 +684,8 @@
 - Modem ID qcom,sm8650-mpss-pas (found by rmtfs -s); rmtfs_mem built into the kernel.
 - rmtfs 1.3-2 built on the phone.
 - Interconnect sync_state pending at every boot while the IPA fails to start (power; Hardware doc, Suspend and resume row).
+
+## 2026-12-01 03:45 - Batch IV modem: phase 2, firmware out of the backup
+- Backup modem_a image: image/ with ipa_fws (mdt + b00-b04), modem (mdt + b00-b37), modem_dtb (mdt + b00-b02), folders kiwi, lanai, modem_oem, modem_pr, nvconfig; verinfo/.
+- Sony mounts the modem partition read-only at /vendor/firmware_mnt (fstab.asahi line 23); tqftpserv maps those paths to the modem firmware folder.
+- Work folder outside git: /home/storm/xperia/modem-fw-2026-12-01 (firmware never committed).
