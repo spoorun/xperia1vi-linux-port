@@ -678,3 +678,9 @@
 - Kernel side complete as modules: qcom_q6v5_pas (modem remoteproc0, offline), qrtr, qrtr-smd, qcom_pd_mapper, qcom_sysmon, ipa, rmnet.
 - IPA loads after switch root (5.45 s vs 2.15 s): firmware needed on the card only, no boot-image change. Its probe fails for the missing ipa_fws.mbn, which keeps interconnect sync_state pending.
 - rmtfs 1.3-2: runs with -s (Storm's choice 03:17); ProtectKernelTunables removed.
+
+## 2026-12-01 03:35 - Batch IV modem: firmware names, phase 2 start
+- Device tree asks for modem.mbn, modem_dtb.mbn and ipa_fws.mbn, as for adsp/cdsp: Sony's split pieces with each header copied as .mbn; no device-tree change, no pil-squasher.
+- Modem ID qcom,sm8650-mpss-pas (found by rmtfs -s); rmtfs_mem built into the kernel.
+- rmtfs 1.3-2 built on the phone.
+- Interconnect sync_state pending at every boot while the IPA fails to start (power; Hardware doc, Suspend and resume row).
