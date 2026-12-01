@@ -720,3 +720,8 @@
 - Mainline v7.4-rc5 adds d5b89d55a322 (qrtr ns: keep notifying local servers after a failed send, for BYE and DEL_CLIENT); not in 7.3.6 or 7.3.7.
 - kprobe events work in the running kernel; qcom_pas_stop, qcom_q6v5_request_stop, sysmon_shutdown_interrupt, qcom_glink_smem_unregister, qcom_smd_unregister_edge, qcom_pas_shutdown, qcom_pas_handover and qcom_smem_bust_hwspin_lock_by_host can be traced (qcom_pas_unmap_carveout cannot).
 - Next: a run with Droidloom stopped, and trace points on the stop steps.
+
+## 2026-12-01 06:30 - Batch IV modem: run D traced; secure firmware refuses the modem shutdown
+- Run D (Droidloom stopped; remoteproc debug messages and 10 kprobes on): start 06:10:57 (3262.4 s), modem up at 3266.8 s; the stop at 3382.37 s reset the phone. Droidloom is not the cause.
+- Trace: shutdown-ack 3382.867; GLINK teardown done 3382.870; qcom_pas_stop; stop request returns 0; PAS shutdown (pas_id 4) returns -EINVAL after 100 ms; the decrypt-shutdown polling (every 100 ms, up to 50 tries) gets -EINVAL seven more times; the phone reset about 0.1 s after the last return (3383.708).
+- Sony's kernel (sonyxperiadev/kernel, aosp/K.P.4.0.r1, pineapple_mpss_resource) holds a maximum bandwidth vote on a crypto_ddr path (aggre2_noc MASTER_CRYPTO to EBI1) across the whole PAS shutdown and its polling. Upstream 7.3.5 votes the same path only inside each SCM call (peak only) and drops it between polls. Leading suspect; a test needs a kernel change (qcom_scm is built in).
