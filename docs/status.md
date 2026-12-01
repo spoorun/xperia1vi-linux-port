@@ -714,3 +714,9 @@
 - Linux records no reset reason (kernel log, pstore, command line; the PMIC drivers read none).
 - Working rule until found: one modem start per boot; rmtfs not stopped by hand.
 - Details: Hardware doc, phase 2 notes; Tasks, Modem item; System Config, packages row.
+
+## 2026-12-01 05:45 - Batch IV modem: QRTR announce failure explained, tracing ready
+- Run C's "failed to announce new service" at modem start is the race where the modem's HELLO arrives before ours goes out; 7.3.5's net/qrtr/af_qrtr.c already has the fix that announces local services again once our HELLO is sent (mainline 743b5c86276b, in v7.4-rc2).
+- Mainline v7.4-rc5 adds d5b89d55a322 (qrtr ns: keep notifying local servers after a failed send, for BYE and DEL_CLIENT); not in 7.3.6 or 7.3.7.
+- kprobe events work in the running kernel; qcom_pas_stop, qcom_q6v5_request_stop, sysmon_shutdown_interrupt, qcom_glink_smem_unregister, qcom_smd_unregister_edge, qcom_pas_shutdown, qcom_pas_handover and qcom_smem_bust_hwspin_lock_by_host can be traced (qcom_pas_unmap_carveout cannot).
+- Next: a run with Droidloom stopped, and trace points on the stop steps.
