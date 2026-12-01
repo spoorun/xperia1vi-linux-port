@@ -867,3 +867,9 @@
 - The modem's stored 3GPP profiles (from Android's last run): 1 empty APN (IPv4 or IPv6), 3 emergency, 4 "qdp_profile_ia" with APN globaldata (Andrews & Arnold's data APN, IPv4, types default, mms, supl, hipri, fota, ia), 5 ims. No profile for uk.lebara.mobi.
 - Next (read-only, then one runtime test): the LTE attach parameters and attach PDN list, ModemManager's initial bearer, the default profile number, the SIM's enabled-services and APN control list files; then a session through the modem's own profile 1 (empty APN, the network's default).
 - Recorded: Plasma's mobile data tools (Workspace), the KDE report task (Tasks), Lebara's credentials in lower case (Hardware doc, point 28).
+
+## 2026-12-01 21:55 - Batch IV modem: attach profile is the eSIM's; ModemManager dropped off mid-request
+- ModemManager's initial EPS bearer: APN globaldata, IPv4. The modem's LTE attach list is profile 4 and its default profile is 4 (globaldata, Andrews & Arnold's data APN, IPv4 only): the modem attaches and builds unprofiled sessions on the eSIM's settings from Android's last run. That fits the IPv6 refusal (ip-version-mismatch on an IPv4-only default profile; an inference).
+- The SIM: enabled-services file reads 00 00 00 (nothing switched on) and the APN control list file is not provisioned, so a SIM-side APN list is ruled out. LTE attach parameters: information unavailable.
+- A session through the modem's profile 1 (empty APN): ModemManager left the bus mid-request ("Remote peer disconnected"); afterwards no bearers and the modem disabled, so ModemManager had restarted. Cause to be read from its log and any crash record before anything else.
+- Stock netmgr config: the 14 November backup skipped super, so the vendor image (and its netmgr_config.xml) is not in it.
