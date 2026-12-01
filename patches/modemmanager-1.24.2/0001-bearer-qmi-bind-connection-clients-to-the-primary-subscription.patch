@@ -1,0 +1,138 @@
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 22:50:00 +0000
+Subject: [PATCH] bearer-qmi: bind connection clients to the primary subscription
+
+On modems with more than one subscription (dual-SIM), a WDS client that
+is not bound to a subscription may be served on the modem's default data
+subscription, which need not be the SIM ModemManager is using. Start
+Network is then refused; on a Sony Xperia 1 VI (SM8650, QRTR with an IPA
+data port, a nano SIM plus an eSIM slot) every attempt ended with call
+end reason generic-no-service and verbose reason [cm] acl-failure
+(3,1042). A fresh WDS client there reports its binding as "any"; the same
+request from a client bound to the primary subscription connects, and
+one bound to the default subscription is refused as above.
+
+Bind each connection client (IPv4 and IPv6) to the primary subscription,
+i.e. the SIM application in the primary provisioning session, after
+binding it to the data port. Errors are not fatal, so modems that do not
+know the request keep the previous behaviour. Needs libqmi built with
+WDS Bind Subscription (1.37 or later); without it the step is skipped.
+
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
+---
+--- a/src/mm-bearer-qmi.c
++++ b/src/mm-bearer-qmi.c
+@@ -473,6 +473,7 @@
+     CONNECT_STEP_IPV4,
+     CONNECT_STEP_WDS_CLIENT_IPV4,
+     CONNECT_STEP_BIND_DATA_PORT_IPV4,
++    CONNECT_STEP_BIND_SUBSCRIPTION_IPV4,
+     CONNECT_STEP_IP_FAMILY_IPV4,
+     CONNECT_STEP_ENABLE_INDICATIONS_IPV4,
+     CONNECT_STEP_START_NETWORK_IPV4,
+@@ -481,6 +482,7 @@
+     CONNECT_STEP_IPV6,
+     CONNECT_STEP_WDS_CLIENT_IPV6,
+     CONNECT_STEP_BIND_DATA_PORT_IPV6,
++    CONNECT_STEP_BIND_SUBSCRIPTION_IPV6,
+     CONNECT_STEP_IP_FAMILY_IPV6,
+     CONNECT_STEP_ENABLE_INDICATIONS_IPV6,
+     CONNECT_STEP_START_NETWORK_IPV6,
+@@ -1596,6 +1598,64 @@
+     connect_context_step (task);
+ }
+ 
++#if defined HAVE_QMI_MESSAGE_WDS_BIND_SUBSCRIPTION
++
++/* On modems with more than one subscription (e.g. dual-SIM), a WDS client
++ * that is not bound to a subscription may be served on the modem's default
++ * data subscription, which need not be the SIM in use; calls are then
++ * refused. Bind each connection client to the primary subscription, i.e.
++ * the SIM application in the primary provisioning session. Errors are not
++ * fatal: modems that do not know the request keep the previous behaviour. */
++static void
++bind_subscription_ready (QmiClientWds *client,
++                         GAsyncResult *res,
++                         GTask        *task)
++{
++    MMBearerQmi                                    *self;
++    ConnectContext                                 *ctx;
++    g_autoptr(GError)                               error = NULL;
++    g_autoptr(QmiMessageWdsBindSubscriptionOutput)  output = NULL;
++
++    self = g_task_get_source_object (task);
++    ctx  = g_task_get_task_data (task);
++
++    g_assert (ctx->running_ipv4 || ctx->running_ipv6);
++    g_assert (!(ctx->running_ipv4 && ctx->running_ipv6));
++
++    output = qmi_client_wds_bind_subscription_finish (client, res, &error);
++    if (!output || !qmi_message_wds_bind_subscription_output_get_result (output, &error))
++        mm_obj_dbg (self, "couldn't bind to the primary subscription: %s", error->message);
++
++    /* Keep on */
++    ctx->step++;
++    connect_context_step (task);
++}
++
++static void
++connect_bind_subscription (GTask        *task,
++                           QmiClientWds *client)
++{
++    MMBearerQmi                                   *self;
++    ConnectContext                                *ctx;
++    g_autoptr(QmiMessageWdsBindSubscriptionInput)  input = NULL;
++
++    self = g_task_get_source_object (task);
++    ctx  = g_task_get_task_data (task);
++
++    mm_obj_dbg (self, "binding %s client to the primary subscription",
++                ctx->running_ipv4 ? "IPv4" : "IPv6");
++    input = qmi_message_wds_bind_subscription_input_new ();
++    qmi_message_wds_bind_subscription_input_set_subscription_id (input, QMI_SUBSCRIPTION_TYPE_PRIMARY, NULL);
++    qmi_client_wds_bind_subscription (client,
++                                      input,
++                                      10,
++                                      g_task_get_cancellable (task),
++                                      (GAsyncReadyCallback)bind_subscription_ready,
++                                      task);
++}
++
++#endif /* HAVE_QMI_MESSAGE_WDS_BIND_SUBSCRIPTION */
++
+ static void
+ bind_data_port_ready (QmiClientWds *client,
+                       GAsyncResult *res,
+@@ -2106,6 +2166,15 @@
+         ctx->step++;
+         /* fall through */
+ 
++    case CONNECT_STEP_BIND_SUBSCRIPTION_IPV4:
++#if defined HAVE_QMI_MESSAGE_WDS_BIND_SUBSCRIPTION
++        connect_bind_subscription (task, ctx->client_ipv4);
++        return;
++#else
++        ctx->step++;
++#endif
++        /* fall through */
++
+     case CONNECT_STEP_IP_FAMILY_IPV4:
+         /* If client is new enough, select IP family */
+         if (!ctx->no_ip_family_preference) {
+@@ -2251,6 +2320,15 @@
+         ctx->step++;
+         /* fall through */
+ 
++    case CONNECT_STEP_BIND_SUBSCRIPTION_IPV6:
++#if defined HAVE_QMI_MESSAGE_WDS_BIND_SUBSCRIPTION
++        connect_bind_subscription (task, ctx->client_ipv6);
++        return;
++#else
++        ctx->step++;
++#endif
++        /* fall through */
++
+     case CONNECT_STEP_IP_FAMILY_IPV6: {
+         QmiMessageWdsSetIpFamilyInput *input;
+ 
