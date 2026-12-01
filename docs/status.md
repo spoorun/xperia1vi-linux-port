@@ -873,3 +873,8 @@
 - The SIM: enabled-services file reads 00 00 00 (nothing switched on) and the APN control list file is not provisioned, so a SIM-side APN list is ruled out. LTE attach parameters: information unavailable.
 - A session through the modem's profile 1 (empty APN): ModemManager left the bus mid-request ("Remote peer disconnected"); afterwards no bearers and the modem disabled, so ModemManager had restarted. Cause to be read from its log and any crash record before anything else.
 - Stock netmgr config: the 14 November backup skipped super, so the vendor image (and its netmgr_config.xml) is not in it.
+
+## 2026-12-01 22:00 - Batch IV modem: ModemManager crashed on a profile-1 connect
+- ModemManager 1.24.2-2 (Arch Linux ARM) died with SIGSEGV (SEGV_MAPERR, program counter 0x30, called from ModemManager + 0x1940ac; no symbols) about 1.6 s after creating qmapmux0.0 (mux 1) for `--simple-connect="profile-id=1"` (stored profile 1: empty APN, IPv4 or IPv6). systemd restarted it (restart counter 1); SIM selection ran again (result success); the modem, ADSP and CDSP stayed running; SAR stayed at state 1, so the SAR state lives in the modem and survives a ModemManager restart.
+- Seen at ModemManager's start: "couldn't reset QMI port 'qrtr0' with data interface 'rmnet_ipa0': ... /dev/qrtr0 ... No such file or directory" (a warning; QRTR has no device node).
+- Not to be repeated; a report to ModemManager needs a symbolised backtrace first. Next (agreed by Störm): set the attach profile to uk.lebara.mobi, IPv4, then retry the APN session.
