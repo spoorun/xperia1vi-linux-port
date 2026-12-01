@@ -25,7 +25,7 @@ makedepends=(meson)
 source=("msm-modem-$pkgver.tar.gz::https://gitlab.nura.eco/nura/msm-modem/-/archive/$pkgver/msm-modem-$pkgver.tar.gz"
         'pdx245.conf')
 sha256sums=('1718fb1d9888e99f8e3ddff5a549076b3f74d9efbb47d7700b6afa4238c77f7f'
-            '849bb107af020c7563ffca28a5ce2e999c652451794e7efc6e35bc52015730c3')
+            'e11ab3d32cdde1303494990d1f2ba2154aa38e90389b8fb0bb6c46faf0e33ea9')
 
 build() {
   arch-meson "msm-modem-$pkgver" build \
