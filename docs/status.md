@@ -782,3 +782,9 @@
 - Before ModemManager: DMS operating mode "shutting-down" (libqmi: "in the process of shutting down"; cause not known); registration "not-registered-searching", CS and PS detached.
 - WWAN switch off; ModemManager started by hand: one modem (plugin qcom-soc, port qrtr0), state disabled, power state unknown (ModemManager 1.24.2 has no mapping for "shutting-down"), unlock-required sim-pin2 (ModemManager treats PIN2 as not blocking), current modes 2G to 5G with 5G preferred, primary SIM slot 2 although the SIM is in slot 1 (ModemManager takes the last physical slot marked active as primary).
 - Data-centric: mmcli reported "EPS UE mode of operation wasn't updated" and still showed csps-1, but the modem then reported usage preference data-centric (voice over PS preferred unchanged).
+
+## 2026-12-01 15:05 - Batch IV modem: registered on 4G, data-centric holds
+- Physical SIM slots (UIM slot status): slot 1 card present, slot active, logical slot 1, not an eUICC; slot 2 card absent, slot active, logical slot 2. Both slots are active, which is why ModemManager shows slot 2 as primary. NetworkManager now shows WWAN-HW enabled (a modem device exists), WWAN disabled.
+- Data-centric set again: ModemManager now reads back csps-2.
+- Enabled by hand at 14:36:35 (mmcli -e, returned within the second). First reading at 14:36:41: registered (home, Lebara), LTE, packet service attached, signal 71 %. Two minutes of readings every 5 s: registered and attached throughout, LTE, signal 60-80 %, csps-2 throughout; no packet-service drop.
+- Afterwards: DMS operating mode online; preferences gsm, umts, lte, 5gnr; usage data-centric; voice over PS preferred.
