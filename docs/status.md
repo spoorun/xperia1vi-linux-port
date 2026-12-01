@@ -694,3 +694,7 @@
 - To the phone: modem, modem_dtb, ipa_fws (mdt + pieces + .mbn header copies) and modem_pr, modem_oem, nvconfig, lanai: 197 files, about 190 MB.
 - Left out: kiwi (Wi-Fi uses public ath12k files), .jsn maps (kernel pd-mapper used), TrustZone/HDCP/other subsystems' files, fw_ipa_gsi elf, verinfo.
 - Then: IPA module reload to load ipa_fws.
+
+## 2026-12-01 03:55 - Batch IV modem: firmware on the card, IPA up
+- 197 modem/IPA firmware files in /lib/firmware/qcom/sm8650/sony/asahi (root, 644/755); from the backup copy of modem_a.
+- IPA module reloaded: "IPA driver setup completed successfully" (03:44:45); no kernel or boot-image change.
