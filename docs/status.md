@@ -659,3 +659,10 @@
 - Own GNSS daemon agreed; it writes NMEA itself (dmail: the 12R engine makes none).
 - qmicli 1.38 has no usage/voice-domain option; libqmi header checks pending.
 - UK: 3G gone on all networks; Three has no 2G; calls without VoLTE need 2G.
+
+## 2026-12-01 02:35 - Batch IV modem: networks, libqmi, phase 1 sources
+- SIMs: Lebara (network to confirm from Lebara's own page); A&A SIP2SIM eSIM on EE (VoLTE best, 2G fallback).
+- libqmi 1.38 has usage and voice-domain fields; ModemManager sets data-centric with mmcli --3gpp-set-eps-ue-mode-operation=csps-2.
+- AUR lpac 2.3.0 is x86_64 only without the QRTR driver; lpac-git has it but is unpinned: own build file later.
+- Phase 1 package sources sent: qrtr 29e36ae, rmtfs v1.3, tqftpserv eb4b9a0, sony-modem-qmi fa578ab with MLog count patch.
+- Linux 7.3.5 does not start the modem by itself (auto_boot false); rmtfs -s choice open.
