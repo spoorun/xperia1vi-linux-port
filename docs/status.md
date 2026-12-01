@@ -900,3 +900,8 @@
 - Run in place of the system ModemManager (masked with --runtime and stopped for the run, then unmasked and started again): modem found, enabled, registered on LTE and 5G NR, attached; Simple.Connect with APN uk.lebara.mobi, PAP, IPv4 reached "connected" (simple connect 10/10) and disconnected cleanly. The unpatched 1.24.2-2 was refused with (3,1042) [cm] acl-failure for the same session earlier on 1 December 2026.
 - Bearer details were not read: the test command used mmcli --list-bearers, which mmcli 1.24.2 does not have.
 - Next: a control connect with the system ModemManager, then the read-only check of the modem's dual standby preference with libqmi !476 (Overview decision 22:58); stage 2 (our own package from Arch's recipe) after that.
+
+## 2026-12-01 23:40 - Batch IV modem: control confirms the patch; libqmi !476 read
+- Control with the system ModemManager 1.24.2-2, same session (uk.lebara.mobi, PAP, IPv4): refused, "Call failed: cm error: acl-failure". SIM selection had run again when the system ModemManager restarted (23:25:19, result success, slot 1). So the patch is what made the stage 1 session connect.
+- libqmi !476 fetched on the phone (refs/merge-requests/476/head: 6c036300 "nas: add the dual standby preference messages", b34da8c6 "qmicli: add --nas-set/get-dual-standby-preference") and read in full. Get Dual Standby Preference (NAS 0x005C) takes no input and returns the standby preference, the priority, active, default data and default voice subscriptions, and the active subscriptions mask; in NAS's numbering primary is 0, secondary 1, tertiary 2. qmicli prints only those fields.
+- Next: build that branch in /home/alarm/Dev (not installed) and read the modem's dual standby preference once (Overview decision 22:58); no Set.
