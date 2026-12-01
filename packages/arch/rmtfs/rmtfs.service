@@ -3,11 +3,12 @@
 # From upstream's rmtfs.service.in (linux-msm/rmtfs v1.3) and phonewave's
 # services/modem/linux-msm/rmtfs.service (commit 547dbb7).
 # -P: the modem's partitions by label; -r: its writes stay in memory, so the
-# partitions never change; -s (as upstream; Störm's choice, 1 December 2026):
-# rmtfs starts the modem once it serves, and when stopped takes the modem
-# down first, serving until it is down (rmtfs.c, rproc.c). -s writes the
-# modem's remoteproc state in /sys, so ProtectKernelTunables, which makes
-# /sys read-only, is left out.
+# partitions never change.
+# No -s since pkgrel 3 (Störm, 1 December 2026, 11:31): with -s, rmtfs also
+# stopped the modem when it exited, and on this phone that stop resets the
+# whole phone (Hardware doc, modem phase 2, run D). The modem is now started
+# once by pdx245-modem.service and never stopped; rmtfs only serves it, so
+# /sys stays read-only (ProtectKernelTunables), as in phonewave's unit.
 # block-blkext as well as block-sd: partitions numbered above 15 on a UFS
 # disk have the extended device numbers (fsc, modemst1, modemst2 here).
 [Unit]
@@ -17,7 +18,7 @@ ConditionPathExists=/dev/qcom_rmtfs_mem1
 
 [Service]
 Type=exec
-ExecStart=/usr/bin/rmtfs -r -P -s
+ExecStart=/usr/bin/rmtfs -r -P
 Restart=always
 RestartSec=1
 DevicePolicy=closed
@@ -27,6 +28,7 @@ DeviceAllow=block-blkext r
 ProtectSystem=strict
 ProtectHome=yes
 NoNewPrivileges=yes
+ProtectKernelTunables=yes
 ProtectKernelModules=yes
 PrivateTmp=yes
 

@@ -725,3 +725,9 @@
 - Run D (Droidloom stopped; remoteproc debug messages and 10 kprobes on): start 06:10:57 (3262.4 s), modem up at 3266.8 s; the stop at 3382.37 s reset the phone. Droidloom is not the cause.
 - Trace: shutdown-ack 3382.867; GLINK teardown done 3382.870; qcom_pas_stop; stop request returns 0; PAS shutdown (pas_id 4) returns -EINVAL after 100 ms; the decrypt-shutdown polling (every 100 ms, up to 50 tries) gets -EINVAL seven more times; the phone reset about 0.1 s after the last return (3383.708).
 - Sony's kernel (sonyxperiadev/kernel, aosp/K.P.4.0.r1, pineapple_mpss_resource) holds a maximum bandwidth vote on a crypto_ddr path (aggre2_noc MASTER_CRYPTO to EBI1) across the whole PAS shutdown and its polling. Upstream 7.3.5 votes the same path only inside each SCM call (peak only) and drops it between polls. Leading suspect; a test needs a kernel change (qcom_scm is built in).
+
+## 2026-12-01 11:45 - Batch IV modem: interim design packaged (start once, never stop)
+- Agreed by Storm 11:31 (Hardware doc, modem rundown, point 29): the modem is started once and never stopped, until a kernel fix makes its shutdown work.
+- packages/arch/rmtfs 1.3-3: rmtfs -r -P without -s (it no longer starts or stops the modem); ProtectKernelTunables back in the unit.
+- packages/arch/pdx245-modem 0.1 (new, GPL-3.0-or-later): modem-start turns the kernel's crash restart and coredumps off, waits up to 5 s for QRTR services 14, 4096, 227, 228 and 230, then writes "start" if the modem is offline; it never writes "stop". pdx245-modem.service runs it once; pdx245-modem-guards.service marks modemst1, modemst2, fsc, fsg, persist and TA read-only first. Script tested against a fake remoteproc folder (offline, missing service, running, crashed).
+- Next: build and install on the phone, nothing enabled; then start by hand, power off with the cable out, boot normally.

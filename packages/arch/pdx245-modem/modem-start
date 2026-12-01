@@ -1,0 +1,67 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 Störm
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Starts the Xperia 1 VI (pdx245) modem once, after the services it looks for
+# while it boots, and never stops it. Run by pdx245-modem.service, as root.
+#
+# Why it never stops the modem: on this phone the secure firmware refuses the
+# modem's shutdown and the phone resets (Hardware doc, modem phase 2, run D).
+# So nothing here writes "stop", not even for a crashed modem, and the
+# kernel's restart after a crash is turned off, since that restart goes
+# through the same shutdown. A crashed modem stays down until the next boot.
+#
+# Modelled on phonewave's services/modem/dmail/packaging/modem-setup (MIT,
+# commit 547dbb7), which writes "stop" for a crashed modem; this does not.
+# Written 1 December 2026 by Claude (Opus 5.5, claude.ai) for Störm (Hardware
+# doc, modem rundown, interim design; agreed by Störm 1 December 2026, 11:31).
+set -euo pipefail
+
+mss=
+for p in /sys/class/remoteproc/remoteproc*; do
+	[[ -e $p/name && $(<"$p/name") == modem ]] && mss=$p
+done
+if [[ -z $mss ]]; then
+	echo "pdx245-modem: no modem remote processor" >&2
+	exit 1
+fi
+
+state=$(<"$mss/state")
+case $state in
+offline | running) ;;
+*)
+	echo "pdx245-modem: the modem is $state; left alone (a stop would reset the phone)" >&2
+	exit 1
+	;;
+esac
+
+# No restart behind our back, and no memory dumps.
+echo disabled >"$mss/recovery"
+echo disabled >"$mss/coredump"
+
+if [[ $state == running ]]; then
+	echo "pdx245-modem: the modem is already running"
+	exit 0
+fi
+
+# The modem looks for these while it boots: rmtfs (14), tqftpserv (4096) and
+# Sony's TA, MiscTA and MLog services (0xe3, 0xe4, 0xe6 = 227, 228, 230).
+want=(14 4096 227 228 230)
+published() {
+	local list s
+	list=$(qrtr-lookup) || return 1
+	for s in "${want[@]}"; do
+		awk -v s="$s" '$1 == s { found = 1 } END { exit !found }' <<<"$list" || return 1
+	done
+}
+for _ in {1..25}; do
+	published && break
+	sleep 0.2
+done
+if ! published; then
+	echo "pdx245-modem: not all of QRTR services ${want[*]} are published; modem not started" >&2
+	exit 1
+fi
+
+echo start >"$mss/state"
+echo "pdx245-modem: modem started"

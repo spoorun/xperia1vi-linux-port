@@ -1,0 +1,18 @@
+# pdx245-modem-guards: Störm, 1 December 2026.
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+# Marks the modem's storage partitions, persist and TA read-only in the
+# kernel until the next restart, before the services that open them start,
+# as in the phase 2 tests (System Config). Those services already open them
+# read-only; this is a second guard. Pulled in by pdx245-modem.service.
+[Unit]
+Description=Mark the modem's partitions, persist and TA read-only (Xperia 1 VI)
+Before=sony-modem-qmi.service rmtfs.service
+ConditionPathExists=/dev/disk/by-partlabel/TA
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/blockdev --setro /dev/disk/by-partlabel/modemst1 /dev/disk/by-partlabel/modemst2 /dev/disk/by-partlabel/fsc /dev/disk/by-partlabel/fsg /dev/disk/by-partlabel/persist /dev/disk/by-partlabel/TA
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes

@@ -1,0 +1,22 @@
+# pdx245-modem: Störm, 1 December 2026.
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+# Starts the modem once its boot-time services are up, and never stops it:
+# there is no ExecStop, and nothing else writes "stop" (Hardware doc, modem
+# rundown, interim design). Stopping this unit stops nothing.
+[Unit]
+Description=Start the modem once and never stop it (Xperia 1 VI)
+Requires=pdx245-modem-guards.service tqftpserv.service sony-modem-qmi.service rmtfs.service
+After=pdx245-modem-guards.service tqftpserv.service sony-modem-qmi.service rmtfs.service
+Before=ModemManager.service
+ConditionPathExists=/dev/qcom_rmtfs_mem1
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/pdx245-modem/modem-start
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

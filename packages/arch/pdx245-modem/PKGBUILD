@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Störm
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# pdx245-modem: starts the Xperia 1 VI (pdx245) modem once, after the services
+# it looks for while it boots, and never stops it, because stopping it resets
+# this phone (Hardware doc, modem phase 2, run D). Interim design, agreed by
+# Störm 1 December 2026, 11:31 (Hardware doc, modem rundown); to be replaced
+# once a kernel fix makes the modem's shutdown work.
+#  - modem-start: turns the kernel's crash restart and coredumps off, waits for
+#    the QRTR services of rmtfs, tqftpserv and sony-modem-qmi, then starts the
+#    modem if it is offline; never writes "stop".
+#  - pdx245-modem.service: runs it once; no stop command.
+#  - pdx245-modem-guards.service: marks the six partitions read-only first.
+# Nothing is enabled or started by installing this.
+# Written 1 December 2026 by Claude (Opus 5.5, claude.ai) for Störm.
+
+pkgname=pdx245-modem
+pkgver=0.1
+pkgrel=1
+pkgdesc="Starts the Xperia 1 VI (pdx245) modem once and never stops it"
+arch=(any)
+url='https://github.com/spoorun/xperia1vi-linux-port'
+license=(GPL-3.0-or-later)
+depends=(bash gawk qrtr rmtfs sony-modem-qmi systemd tqftpserv util-linux)
+source=('modem-start'
+        'pdx245-modem.service'
+        'pdx245-modem-guards.service')
+sha256sums=('002710b0a0e5276f33d795b903e8d6a6a8a705b019717ecfd6e2839b56334fc8'
+            'ea4bb42aa61cc2f022b6caca4ea8dcebe3d4bf9f9899598d25d7bdcf3e38832f'
+            '4125df1e24eddcf3270761114f9180029d6112503468a89793260b23fcdbba52')
+
+package() {
+  install -Dm755 modem-start -t "$pkgdir/usr/lib/pdx245-modem"
+  install -Dm644 pdx245-modem.service pdx245-modem-guards.service \
+    -t "$pkgdir/usr/lib/systemd/system"
+}

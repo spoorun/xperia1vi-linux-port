@@ -4,8 +4,10 @@
 # linux-msm's rmtfs: serves the modem its storage partitions (modemst1,
 # modemst2, fsg, fsc). Run with -r, it reads each partition once into memory
 # (opened O_RDONLY, storage.c) and keeps the modem's writes in memory only;
-# sync does nothing. With -s (pkgrel 2, Störm's choice 1 December 2026) it
-# also starts the modem, and on exit stops the modem first. Our unit
+# sync does nothing. Pkgrel 2 ran it with -s (it also started the modem and,
+# on exit, stopped it); pkgrel 3 drops -s (Störm, 1 December 2026, 11:31),
+# because stopping the modem resets this phone (Hardware doc, modem phase 2,
+# run D): pdx245-modem.service now starts the modem once. Our unit
 # (rmtfs.service) forbids the service any block-device access but reading,
 # after phonewave's.
 # Left out on purpose (Hardware doc, modem rundown, phase 1):
@@ -18,7 +20,7 @@
 pkgname=rmtfs
 _commit=b30a3eb38f9af283f18dbd3c7755653efc52c094
 pkgver=1.3
-pkgrel=2
+pkgrel=3
 pkgdesc="Qualcomm modem storage service, from the phone's own partitions, read-only"
 arch=(aarch64)
 url='https://github.com/linux-msm/rmtfs'
@@ -28,7 +30,7 @@ makedepends=(git)
 source=("rmtfs::git+https://github.com/linux-msm/rmtfs.git#commit=$_commit"
         'rmtfs.service')
 sha256sums=('SKIP'
-            '8bcc9a8e1cd44264cdf6395b2eeff989d952cd315dfc33b90cecbf55b44190d1')
+            '7a1db5e426235dad9f0bc405d7a56d4f37fa2cbfcec9b20fcddb4c040c0dda0e')
 
 build() {
   cd rmtfs
