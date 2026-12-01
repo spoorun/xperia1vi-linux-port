@@ -800,3 +800,11 @@
 - SMS: two received messages listed by ModemManager (contents not read here).
 - Arch has Qt 6.12.1 and KDE Frameworks 6.32.0 (modemmanager-qt 6.32.0, pulseaudio-qt 1.9.0), above the Qt 6.11 and Frameworks 6.30 that Spacebar and Plasma Dialer v6.8.3 need.
 - Störm asked whether lpac alone could replace the GTK eSIM Manager: lpac is the command-line engine underneath (LPAC_APDU=qmi_qrtr, LPAC_APDU_QMI_UIM_SLOT for the slot); by default it does not verify the eSIM server's TLS certificate (LPAC_HTTP_SSL_VERIFY default false), so that would be set.
+
+## 2026-12-01 15:50 - Batch IV modem: phase 3 done (SMS sent and received)
+- SMS sent from the phone with mmcli (create, then send) and received on Störm's other phone; reception already worked (two messages: Lebara's roaming notice of 28 November and Störm's test).
+- Phase 3 is complete: ModemManager, SIM selection, data-centric, registration (6 s after enabling; 4G with 5G alongside), SMS both ways, operator profile listed. All by hand so far; nothing modem-related starts ModemManager or sets data-centric at boot yet.
+- GTK4, Libadwaita and blueprint-compiler are not installed on Arch (python-gobject is), so the GTK eSIM Manager would bring them in; Störm leans to plain lpac.
+- Operator profile: a read recipe is in the Workspace doc. Activating a profile by hand is expected to restart the modem (libqmi's note in qmicli-pdc.c), which on this phone resets it or leaves the modem down, so no profile changes before the modem test kernel. Whether the modem picks the profile from the SIM by itself is not known yet (task).
+- UK networks (Ofcom, last updated 4 November 2026; pages copied by Störm): 3G is off; 2G goes by 2033 at the latest, EE from May 2029, Vodafone's in spring 2030, O2 from summer 2029; Lebara uses Vodafone's network. Without VoLTE, calls fall back to 2G only where it still exists.
+- Next: a rundown for data-centric at every modem start and ModemManager at boot; then phase 4 (mobile data).
