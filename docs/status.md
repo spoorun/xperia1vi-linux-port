@@ -689,3 +689,8 @@
 - Backup modem_a image: image/ with ipa_fws (mdt + b00-b04), modem (mdt + b00-b37), modem_dtb (mdt + b00-b02), folders kiwi, lanai, modem_oem, modem_pr, nvconfig; verinfo/.
 - Sony mounts the modem partition read-only at /vendor/firmware_mnt (fstab.asahi line 23); tqftpserv maps those paths to the modem firmware folder.
 - Work folder outside git: /home/storm/xperia/modem-fw-2026-12-01 (firmware never committed).
+
+## 2026-12-01 03:55 - Batch IV modem: phase 2, firmware set chosen
+- To the phone: modem, modem_dtb, ipa_fws (mdt + pieces + .mbn header copies) and modem_pr, modem_oem, nvconfig, lanai: 197 files, about 190 MB.
+- Left out: kiwi (Wi-Fi uses public ath12k files), .jsn maps (kernel pd-mapper used), TrustZone/HDCP/other subsystems' files, fw_ipa_gsi elf, verinfo.
+- Then: IPA module reload to load ipa_fws.
