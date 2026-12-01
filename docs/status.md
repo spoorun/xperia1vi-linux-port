@@ -808,3 +808,9 @@
 - Operator profile: a read recipe is in the Workspace doc. Activating a profile by hand is expected to restart the modem (libqmi's note in qmicli-pdc.c), which on this phone resets it or leaves the modem down, so no profile changes before the modem test kernel. Whether the modem picks the profile from the SIM by itself is not known yet (task).
 - UK networks (Ofcom, last updated 4 November 2026; pages copied by Störm): 3G is off; 2G goes by 2033 at the latest, EE from May 2029, Vodafone's in spring 2030, O2 from summer 2029; Lebara uses Vodafone's network. Without VoLTE, calls fall back to 2G only where it still exists.
 - Next: a rundown for data-centric at every modem start and ModemManager at boot; then phase 4 (mobile data).
+
+## 2026-12-01 16:15 - Batch IV modem: 5G standalone not offered here; eSIM next steps
+- System information (read-only, location fields left out): LTE service available; 5G NSA available yes; DCNR restriction no; 5G SA service none (status and true status); GSM and WCDMA none. So the phone uses 5G non-standalone on a 4G link here; nothing on the phone side shown so far blocks standalone (SA bands allowed, no disabled modes).
+- Plasma Mobile's mobile network settings show SIM 1 (Lebara) and no SIM 2, offer to set a data APN and to choose a network operator: left untouched until phase 4 sets up mobile data.
+- eSIM: Störm has asked Andrews & Arnold for the eSIM's PIN, how to re-activate it under Linux, and how to switch on Wi-Fi calling. The eSIM tool for now: plain lpac (Störm). A new activation code is not asked for yet: the profile installed under Android lives on the eSIM chip, and Linux cannot reach the chip yet (slot 2 shows card absent).
+- Rule recorded in the Overview: the phone is a test phone only until Störm says otherwise.
