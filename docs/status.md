@@ -743,3 +743,8 @@
 - Same start as run 5, at 12:13:30: all five units active; modem running with crash restart disabled.
 - Power-off with the modem still running and the USB cable pulled once shutdown had started: the phone switched off and stayed off. After a normal start: modem offline, rmtfs and pdx245-modem inactive.
 - So the interim design's power-off test is passed (run 5's restart was only the cable). Next: a restart test with the modem running, then enabling pdx245-modem at boot.
+
+## 2026-12-01 12:45 - Batch IV modem: restart with the modem running is normal
+- Start at 12:30:27 as in runs 5 and 6 (five units active; modem running, crash restart disabled), then a restart (systemctl reboot) with the modem running: shut down and came back the usual way (Sony logo, start-up lines, Plasma login, normal screen); modem offline afterwards, rmtfs and pdx245-modem inactive; slot _a active, successful and bootable.
+- ModemManager was enabled at boot. Decided by Storm 12:40: ModemManager stays off at boot until phase 3's first step, so enabling the modem and bringing in ModemManager are two separate changes.
+- Next: disable ModemManager at boot, enable pdx245-modem.service, and check that the modem comes up by itself at the next boot.
