@@ -788,3 +788,8 @@
 - Data-centric set again: ModemManager now reads back csps-2.
 - Enabled by hand at 14:36:35 (mmcli -e, returned within the second). First reading at 14:36:41: registered (home, Lebara), LTE, packet service attached, signal 71 %. Two minutes of readings every 5 s: registered and attached throughout, LTE, signal 60-80 %, csps-2 throughout; no packet-service drop.
 - Afterwards: DMS operating mode online; preferences gsm, umts, lte, 5gnr; usage data-centric; voice over PS preferred.
+
+## 2026-12-01 15:20 - Batch IV modem: software comparison recorded
+- Comparison of modem software (modem service, SIM session, SMS, calls, VoLTE, eSIM, GNSS) written to the Workspace doc, section "Modem software: comparison (1 December 2026)", with Störm's choices marked: ModemManager, msm-modem, Spacebar, Plasma Dialer, 81voltd, Luca Weiss's eSIM Manager (lpa-gtk, which needs lpac), our own GNSS daemon with GeoClue.
+- From it: Spacebar needs ModemManager (KF6 ModemManagerQt), so oFono is out while Spacebar is the SMS app; Spacebar and Plasma Dialer v6.8.3 need Qt 6.11 and KDE Frameworks 6.30; the AUR's spacebar recipe is 6.3.4. Störm, 14:57: Wi-Fi calls through VoIP apps, and Plasma Dialer against GNOME Calls, to try later.
+- Still to run: access technologies (5G beside 4G?), the active operator profile, the Qt and Frameworks versions on Arch, and an SMS receive test.
