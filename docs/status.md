@@ -905,3 +905,9 @@
 - Control with the system ModemManager 1.24.2-2, same session (uk.lebara.mobi, PAP, IPv4): refused, "Call failed: cm error: acl-failure". SIM selection had run again when the system ModemManager restarted (23:25:19, result success, slot 1). So the patch is what made the stage 1 session connect.
 - libqmi !476 fetched on the phone (refs/merge-requests/476/head: 6c036300 "nas: add the dual standby preference messages", b34da8c6 "qmicli: add --nas-set/get-dual-standby-preference") and read in full. Get Dual Standby Preference (NAS 0x005C) takes no input and returns the standby preference, the priority, active, default data and default voice subscriptions, and the active subscriptions mask; in NAS's numbering primary is 0, secondary 1, tertiary 2. qmicli prints only those fields.
 - Next: build that branch in /home/alarm/Dev (not installed) and read the modem's dual standby preference once (Overview decision 22:58); no Set.
+
+## 2026-12-01 23:54 - Batch IV modem: the modem's data default is the inactive second subscription
+- Read once with qmicli from libqmi !476 (branch head b34da8c6, built in /home/alarm/Dev/qmi-mr476-build, not installed; NAS Get Dual Standby Preference, read-only): standby preference single-standby; priority, active and default voice subscription primary; default data subscription secondary; active subscriptions mask primary only.
+- So the modem's default data subscription is one that is not active. This is consistent with the 22:25 finding (a WDS client bound to the default subscription is refused, one bound to the primary connects) and with every unbound ModemManager attempt being refused. The setting is most likely Android's last choice, read back at each boot from storage that Linux never writes (rmtfs -r).
+- !476's Get answers on SM8650 with values that decode sensibly; the merge request was tested only on MSM8994.
+- No Set sent (Overview decision 22:58). Next: Störm's choice on a reversible Set test, then stage 2.
