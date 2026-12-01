@@ -673,3 +673,8 @@
 - Partition device numbers: TA 8:1, fsg 8:7, fsc 259:22, modemst1 259:23, modemst2 259:24 (block-blkext needed).
 - Stock Android worked fully on both SIMs; Lebara on Vodafone; A&A SIP2SIM on EE.
 - Decided: VoLTE and calls in the modem work, step by step; call audio sized by a check.
+
+## 2026-12-01 03:20 - Batch IV modem: kernel checks, rmtfs -s
+- Kernel side complete as modules: qcom_q6v5_pas (modem remoteproc0, offline), qrtr, qrtr-smd, qcom_pd_mapper, qcom_sysmon, ipa, rmnet.
+- IPA loads after switch root (5.45 s vs 2.15 s): firmware needed on the card only, no boot-image change. Its probe fails for the missing ipa_fws.mbn, which keeps interconnect sync_state pending.
+- rmtfs 1.3-2: runs with -s (Storm's choice 03:17); ProtectKernelTunables removed.
