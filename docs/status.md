@@ -754,3 +754,8 @@
 - Next boot (times from start-up): guards 5.72 s, tqftpserv and sony-modem-qmi 5.77-5.80 s, rmtfs 5.86 s; the modem powered up at 6.01 s and was up at 9.98 s ("pdx245-modem: modem started"). All five units active, ModemManager inactive, modem running with crash restart disabled, modemst1, modemst2, fsc, fsg, persist and TA read-only.
 - tqftpserv's turned-down requests are the same as in the runs by hand. The QRTR "failed to announce new service" came this time from node 7 (6.86 s, while the modem was starting), not node 0; to be checked with qrtr-lookup.
 - Undo: sudo systemctl disable pdx245-modem.service, then sudo systemctl enable ModemManager.service.
+
+## 2026-12-01 13:15 - Batch IV modem: node 7 is the Wi-Fi chip; phase 3 next
+- MiscTA at the boot start: the modem read units 2010 (627 bytes), 2209 (1 byte) and 2003 (2254 bytes); 2015 absent; the same as run A.
+- qrtr-lookup after boot: node 0 52 services, node 1 7, node 5 13, node 7 1, node 10 5. Node 7's one service is 69, version 1, instance 1: the WLAN firmware service (QMI_SERVICE_ID_WLFW 0x45 in Linux 7.3.5 include/linux/soc/qcom/qmi.h; ath12k looks it up with instance 1 for WCN7850). So the hello at 6.86 s that Linux failed to answer came from the Wi-Fi chip, not the modem. The DSPs were up earlier (CDSP 5.27 s, ADSP 5.82 s). Whether this happens on boots without the modem: to check.
+- Decided by Storm 12:54: phase 3 (ModemManager and the network) first; the modem test kernel after the camera, NFC and fingerprint kernel and device-tree rundowns, unless the modem keeps crashing.
