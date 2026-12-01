@@ -793,3 +793,10 @@
 - Comparison of modem software (modem service, SIM session, SMS, calls, VoLTE, eSIM, GNSS) written to the Workspace doc, section "Modem software: comparison (1 December 2026)", with Störm's choices marked: ModemManager, msm-modem, Spacebar, Plasma Dialer, 81voltd, Luca Weiss's eSIM Manager (lpa-gtk, which needs lpac), our own GNSS daemon with GeoClue.
 - From it: Spacebar needs ModemManager (KF6 ModemManagerQt), so oFono is out while Spacebar is the SMS app; Spacebar and Plasma Dialer v6.8.3 need Qt 6.11 and KDE Frameworks 6.30; the AUR's spacebar recipe is 6.3.4. Störm, 14:57: Wi-Fi calls through VoIP apps, and Plasma Dialer against GNOME Calls, to try later.
 - Still to run: access technologies (5G beside 4G?), the active operator profile, the Qt and Frameworks versions on Arch, and an SMS receive test.
+
+## 2026-12-01 15:30 - Batch IV modem: phase 3 readings (5G alongside 4G, operator profile, SMS received)
+- Access technologies: lte and 5gnr together.
+- Operator profiles (PDC, read-only): platform HW_PDX-245_A4-LA active (1 loaded); software UK-VoLTE-Vodafone active (25 loaded). The Lebara SIM uses Vodafone's network (Störm).
+- SMS: two received messages listed by ModemManager (contents not read here).
+- Arch has Qt 6.12.1 and KDE Frameworks 6.32.0 (modemmanager-qt 6.32.0, pulseaudio-qt 1.9.0), above the Qt 6.11 and Frameworks 6.30 that Spacebar and Plasma Dialer v6.8.3 need.
+- Störm asked whether lpac alone could replace the GTK eSIM Manager: lpac is the command-line engine underneath (LPAC_APDU=qmi_qrtr, LPAC_APDU_QMI_UIM_SLOT for the slot); by default it does not verify the eSIM server's TLS certificate (LPAC_HTTP_SSL_VERIFY default false), so that would be set.
