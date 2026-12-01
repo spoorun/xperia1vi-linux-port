@@ -704,3 +704,13 @@
 - rmtfs 1.3-2, tqftpserv, sony-modem-qmi installed, not enabled; ModemManager stopped for the test.
 - sony-modem-qmi: 135 TA units, serving TA 0xe3, MiscTA 0xe4, MLog 0xe6; tqftpserv running.
 - Interconnects: 1600000 and 24100000 synced after the IPA came up; 1700000 not yet.
+
+## 2026-12-01 05:25 - Batch IV modem: phase 2 runs and three resets
+- Run A, 03:54:44: rmtfs (-r -P -s) started the modem; up 14 min 35 s, no 120-second crash; services listed on QRTR node 0 (location service 16 missing); clean stop at about 04:09. A second start at 04:13:50 reset the phone at once; slot _a still marked successful.
+- Run B, next boot: start at 880.22 s normal; the stop at 970.16 s (after 90 s) reset the phone between "received modem stopping event" and "received modem offline event".
+- Run C, next boot, remoteproc debug messages on: start 05:00:07 (1764.7 s), up at 1768.3 s; the stop at 2731.1 s (after 16 min) reset the phone after sysmon's "shutdown request completed", so after the modem had accepted the shutdown; no error printed.
+- Run length is not the cause (A clean after 14.5 min, C reset after 16 min). Droidloom ran in all three.
+- At the modem start in run C the QRTR name server logged "failed to announce new service" while handling the modem's hello: it stops at the first failure, so some Linux services may not have been announced to the modem.
+- Linux records no reset reason (kernel log, pstore, command line; the PMIC drivers read none).
+- Working rule until found: one modem start per boot; rmtfs not stopped by hand.
+- Details: Hardware doc, phase 2 notes; Tasks, Modem item; System Config, packages row.
