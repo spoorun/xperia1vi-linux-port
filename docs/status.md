@@ -920,3 +920,8 @@
 ## 2026-12-02 00:12 - Batch IV modem: NAS supported-messages list refused too
 - qmicli --nas-get-supported-messages was refused with QMI protocol error 94, NotSupported, so the modem's own list cannot show whether NAS Set Dual Standby Preference is unimplemented or only refused in single standby. Read-back: default data subscription still secondary, active mask primary.
 - The question is parked as a task (how this modem sets the data default and dual standby; needed before the eSIM can be on standby alongside Lebara). Next: stage 2, our own ModemManager package from Arch's recipe with the patch.
+
+## 2026-12-02 00:27 - Batch IV modem: stage 2 recipe for ModemManager
+- packages/arch/modemmanager/: Arch's modemmanager recipe (tag 1.24.2-2, commit 92daa21; its PKGBUILD is 0BSD per the recipe folder's REUSE.toml) with aarch64 added, pkgrel 2.1, and patches/modemmanager-1.24.2/0001-… applied with git apply at the end of prepare(), after Arch's two cherry-picks (docs, Fibocom plugin; neither touches mm-bearer-qmi.c). Docs package kept, as in Arch's recipe (Störm, 741 b i).
+- Störm's choices: pkgrel 2.1 with IgnorePkg = modemmanager libmm-glib (741 a i); signed tag checked by makepkg against the two keys Arch pins, imported from Arch's recipe folder keys/pgp (741 c i).
+- Next on the phone: import the keys, install the build tools Arch's recipe needs (gtk-doc, vala, gobject-introspection, bash-completion), build with makepkg in /home/alarm/Dev/pkg-modemmanager.

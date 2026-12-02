@@ -25,3 +25,16 @@ the time; these are the files as recorded in the System Config document
 Not checked on 23 November 2026: the licence statements of the two
 repositories the third-party patches come from. To check before the
 repository is published.
+
+## Later additions
+
+- `modemmanager/` (2 December 2026): Arch Linux's modemmanager recipe (tag
+  1.24.2-2, commit 92daa21; 0BSD, Arch Linux contributors) with aarch64
+  added, pkgrel 2.1 and our bearer-qmi patch, which binds ModemManager's
+  connection WDS clients to the primary subscription. The patch file is a
+  copy of `patches/modemmanager-1.24.2/0001-…`, kept next to the recipe for
+  makepkg. Installed with `IgnorePkg = modemmanager libmm-glib` in
+  /etc/pacman.conf (Störm, 2 December 2026), so a newer Arch release is held
+  back, with a warning, until it is rebuilt with the patch. The signed tag is
+  checked against the two keys Arch's recipe pins, imported from Arch's
+  recipe folder (keys/pgp).
