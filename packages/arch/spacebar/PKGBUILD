@@ -1,0 +1,77 @@
+# Maintainer: Störm (spoorun) <https://github.com/spoorun/xperia1vi-linux-port>
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+#
+# Spacebar, KDE's SMS and MMS app for Plasma Mobile (released with KDE
+# Plasma; project page https://invent.kde.org/plasma-mobile/spacebar).
+# Neither Arch Linux nor Arch Linux ARM packages it. This recipe is based on
+# the AUR's (spacebar 6.3.4-1, maintainer Marcos_Chay).
+# Ours: version 6.8.4; the dependencies taken from Spacebar 6.8.4's
+# CMakeLists.txt and QML imports, under Arch's current package names
+# (futuresql, qcoro; kcrash, curl, qt6-base and qt6-5compat added); KDE's
+# signature checked against the four Plasma release keys that Arch's
+# plasma-mobile 6.8.3 recipe pins (6.8.4 is signed by a subkey of Bhushan
+# Shah's key 58743C0A..., which is also in KDE's release keyring as
+# bshah@key2.asc); helper programs in /usr/lib as in Arch's KDE recipes;
+# KDE's own licence text installed; Spacebar's test program
+# spacebar-fakeserver (a stand-in for ModemManager on D-Bus, which Spacebar's
+# build installs) left out of the package. Written 2 December 2026.
+
+pkgname=spacebar
+pkgver=6.8.4
+pkgrel=1
+pkgdesc='SMS and MMS messaging app for Plasma Mobile'
+arch=(aarch64 x86_64)
+url='https://apps.kde.org/spacebar'
+license=('GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL'
+         'GPL-2.0-or-later')
+depends=(
+  c-ares
+  curl
+  futuresql
+  kconfig
+  kcontacts
+  kcoreaddons
+  kcrash
+  kdbusaddons
+  ki18n
+  kio
+  kirigami
+  kirigami-addons
+  knotifications
+  kpeople
+  kwindowsystem
+  libphonenumber
+  modemmanager-qt
+  qcoro
+  qt6-5compat
+  qt6-base
+  qt6-declarative
+)
+makedepends=(
+  cmake
+  extra-cmake-modules
+)
+source=("https://download.kde.org/stable/plasma/$pkgver/$pkgname-$pkgver.tar.xz"{,.sig})
+sha256sums=('02f63aa5b8c30f01a158ebb32ca6b9626eea40876c647e281970884b954bc938'
+            'SKIP')
+validpgpkeys=(
+  E0A3EB202F8E57528E13E72FD7574483BB57B18D # Jonathan Esk-Riddell <jr@jriddell.org>
+  58743C0A93487794BC44ECE873C3D7758E7A544A # Bhushan Shah <bshah@kde.org>
+  D07BD8662C56CB291B316EB2F5675605C74E02CF # David Edmundson <davidedmundson@kde.org>
+  1FA881591C26B276D7A5518EEAAF29B42A678C20 # Marco Martin <notmart@gmail.com>
+)
+
+build() {
+  cmake -B build -S $pkgname-$pkgver \
+    -D KDE_INSTALL_LIBEXECDIR=lib \
+    -D BUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  # Test program only; not needed to send or receive messages.
+  rm -f "$pkgdir"/usr/bin/spacebar-fakeserver
+  install -Dm644 $pkgname-$pkgver/LICENSES/LicenseRef-KDE-Accepted-GPL.txt \
+    -t "$pkgdir"/usr/share/licenses/$pkgname/
+}

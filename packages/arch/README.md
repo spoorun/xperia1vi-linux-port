@@ -38,3 +38,12 @@ repository is published.
   back, with a warning, until it is rebuilt with the patch. The signed tag is
   checked against the two keys Arch's recipe pins, imported from Arch's
   recipe folder (keys/pgp).
+- `spacebar/` (2 December 2026): KDE's Spacebar 6.8.4, the SMS and MMS app
+  for Plasma Mobile, which neither Arch Linux nor Arch Linux ARM packages.
+  Based on the AUR's recipe (spacebar 6.3.4-1, maintainer Marcos_Chay), with
+  the dependencies taken from Spacebar 6.8.4's build files under Arch's
+  current names. KDE's signature is checked against the four Plasma release
+  keys that Arch's plasma-mobile 6.8.3 recipe pins, imported from that
+  recipe's keys/pgp folder; 6.8.4 is signed by a subkey of Bhushan Shah's
+  key 58743C0A..., which KDE's release keyring also holds (bshah@key2.asc).
+  The test program spacebar-fakeserver is left out of the package.
