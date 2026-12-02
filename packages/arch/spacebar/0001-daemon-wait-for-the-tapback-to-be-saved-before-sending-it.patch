@@ -1,0 +1,33 @@
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 15:00:00 +0000
+Subject: [PATCH] daemon: wait for the tapback to be saved before sending it
+
+sendTapbackHandler() calls the coroutine handleTapbackReaction() without
+awaiting it, passing its local message by reference and a temporary
+string (m_ownNumber.toInternational()) as reactNumber. handleTapbackReaction()
+suspends in saveTapback() on the database query, sendTapbackHandler() goes
+on, sends the tapback and returns, and its frame (with message) and the
+temporary are freed. When saveTapback() resumes it reads both and writes
+message.id into freed memory.
+
+On a Sony Xperia 1 VI with Arch Linux ARM the daemon was aborted by glibc
+("malloc(): unaligned tcache chunk detected", SIGABRT) after it had sent
+a text and a tapback.
+
+Await the call, so that message and the temporary stay alive until the
+tapback has been saved.
+
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
+---
+--- a/daemon/channellogger.cpp
++++ b/daemon/channellogger.cpp
+@@ -759,7 +759,7 @@
+         }
+     }
+ 
+-    handleTapbackReaction(message, m_ownNumber.toInternational());
++    co_await handleTapbackReaction(message, m_ownNumber.toInternational());
+     Q_EMIT messageUpdated(numbers, message.id);
+ 
+     for (const auto &phoneNumber : PhoneNumberList(numbers)) {

@@ -15,10 +15,14 @@
 # KDE's own licence text installed; Spacebar's test program
 # spacebar-fakeserver (a stand-in for ModemManager on D-Bus, which Spacebar's
 # build installs) left out of the package. Written 2 December 2026.
+# pkgrel 2 (2 December 2026): our patch 0001, which makes the daemon wait
+# for an outgoing tapback to be saved before sending it (without it the
+# daemon writes into freed memory; on the phone glibc aborted it after it
+# had sent a tapback).
 
 pkgname=spacebar
 pkgver=6.8.4
-pkgrel=1
+pkgrel=2
 pkgdesc='SMS and MMS messaging app for Plasma Mobile'
 arch=(aarch64 x86_64)
 url='https://apps.kde.org/spacebar'
@@ -51,15 +55,23 @@ makedepends=(
   cmake
   extra-cmake-modules
 )
-source=("https://download.kde.org/stable/plasma/$pkgver/$pkgname-$pkgver.tar.xz"{,.sig})
+source=("https://download.kde.org/stable/plasma/$pkgver/$pkgname-$pkgver.tar.xz"{,.sig}
+        0001-daemon-wait-for-the-tapback-to-be-saved-before-sending-it.patch)
 sha256sums=('02f63aa5b8c30f01a158ebb32ca6b9626eea40876c647e281970884b954bc938'
-            'SKIP')
+            'SKIP'
+            'c621c79fc03c801132b261263f79f12d91375a3169565c5a922ce557d6ae81ad')
 validpgpkeys=(
   E0A3EB202F8E57528E13E72FD7574483BB57B18D # Jonathan Esk-Riddell <jr@jriddell.org>
   58743C0A93487794BC44ECE873C3D7758E7A544A # Bhushan Shah <bshah@kde.org>
   D07BD8662C56CB291B316EB2F5675605C74E02CF # David Edmundson <davidedmundson@kde.org>
   1FA881591C26B276D7A5518EEAAF29B42A678C20 # Marco Martin <notmart@gmail.com>
 )
+
+prepare() {
+  cd $pkgname-$pkgver
+  # Wait for an outgoing tapback to be saved before sending it (pdx245)
+  patch -Np1 -i "$srcdir/0001-daemon-wait-for-the-tapback-to-be-saved-before-sending-it.patch"
+}
 
 build() {
   cmake -B build -S $pkgname-$pkgver \
