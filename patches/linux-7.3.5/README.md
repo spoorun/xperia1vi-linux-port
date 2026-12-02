@@ -17,9 +17,14 @@ Apply in order on plain Linux 7.3.5 with `git am`.
 patches change the device tree only. See docs/status.md, 2026-11-21.
 
 - 0046 (2 December 2026): IPA v5.5's modem data endpoints, 24 and 22 in
-  place of v5.0's 23 and 21, from the downstream IPA 5.5 table. Not yet
-  tested; first as a lone ipa.ko on K14d (Störm's choice of 2 December
-  2026), then in the next kernel.
+  place of v5.0's 23 and 21, from the downstream IPA 5.5 table. Tested
+  2 December 2026 as a lone ipa.ko on K14d (Störm's choice of that day):
+  the endpoints read 24 and 2 and mobile data works (ping and HTTPS over
+  the mobile link, packets received). To go into the next kernel.
+- 0047 (2 December 2026): the modem's quota and drop statistics sizes sent
+  as the regions' sizes, without the shared memory base added, as the
+  downstream IPA driver does (ipa_qmi_service.c). Not yet tested; next as a
+  lone ipa.ko with 0046 (Störm's choice of 2 December 2026).
 
 ## 22 November 2026: patch 0001 split; authors
 

@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 03:35:00 +0000
+Subject: [PATCH] net: ipa: send the modem the sizes of its statistics regions
+
+The INIT_DRIVER request tells the modem where its quota and drop
+statistics regions are: a base address and a size for each. The base
+addresses are ipa->mem_offset + mem->offset, but the sizes are also sent
+as ipa->mem_offset + mem->size, so whenever the shared memory base is not
+zero the modem is given sizes larger than the regions.
+
+The downstream IPA driver (Qualcomm's dataipa as published by Sony,
+kernel-techpack-dataipa, branch aosp/LA.VENDOR.13.2.0.r1,
+drivers/platform/msm/ipa/ipa_v3/ipa_qmi_service.c) sends the bare sizes:
+IPA_MEM_PART(stats_quota_q6_size) and IPA_MEM_PART(stats_drop_size),
+while adding the restricted shared memory bytes to the base addresses
+only. The Nubia Z60 Ultra (SM8650) mainline project makes the same
+correction (https://github.com/ycrrongos/SM8650-mainline_linux-cerro,
+patches/cellular-ipa-init-stats-size-c1).
+
+Send mem->size for both sizes.
+
+Not yet tested on this phone.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ drivers/net/ipa/ipa_qmi.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/net/ipa/ipa_qmi.c b/drivers/net/ipa/ipa_qmi.c
+index d771f3a71f94..bf358771ac95 100644
+--- a/drivers/net/ipa/ipa_qmi.c
++++ b/drivers/net/ipa/ipa_qmi.c
+@@ -380,7 +380,7 @@ init_modem_driver_req(struct ipa_qmi *ipa_qmi)
+ 			req.hw_stats_quota_base_addr =
+ 				ipa->mem_offset + mem->offset;
+ 			req.hw_stats_quota_size_valid = 1;
+-			req.hw_stats_quota_size = ipa->mem_offset + mem->size;
++			req.hw_stats_quota_size = mem->size;
+ 		}
+ 
+ 		/* If the DROP stats region is defined, include it */
+@@ -390,7 +390,7 @@ init_modem_driver_req(struct ipa_qmi *ipa_qmi)
+ 			req.hw_stats_drop_base_addr =
+ 				ipa->mem_offset + mem->offset;
+ 			req.hw_stats_drop_size_valid = 1;
+-			req.hw_stats_drop_size = ipa->mem_offset + mem->size;
++			req.hw_stats_drop_size = mem->size;
+ 		}
+ 	}
+ 
+-- 
+2.43.0
+
