@@ -3,7 +3,7 @@
 # gyroscope reader and the status entry into the port repository and stages
 # them. It commits nothing and pushes nothing. Safe to run twice.
 #
-# Authors: Störm (spoorun) with Claude, 22 November 2026.
+# Authors: Störm (spoorun) assisted by Claude, 22 November 2026.
 #
 # What it changes in /home/storm/xperia/port:
 #   patches/linux-7.3.5/0001-pdx245-patches-0001-to-0013.patch   removed (git rm)

@@ -4,8 +4,8 @@
 # version (7.3.5-sm8650) from that file and uses only that module folder.
 # After each build, the post hook pdx245-boot-deploy packs /boot/pdx245/boot.img
 # with boot-deploy and checks it. Nothing here writes a partition.
-# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
-# assisting.
+# Written 30 November 2026 by Störm, assisted by Claude Opus 5.5
+# (claude.ai).
 ALL_kver="/boot/pdx245/vmlinuz"
 PRESETS=('default')
 default_image="/boot/pdx245/initramfs-pdx245.img"

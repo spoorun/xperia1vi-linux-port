@@ -15,8 +15,8 @@
 #    line (read with unpack_bootimg on 28 November 2026) without Nura's pmos_
 #    words, plus root=UUID= of Arch's root partition (arch_root). The
 #    bootloader adds ro, rootwait and init=/init after these words.
-# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
-# assisting.
+# Written 30 November 2026 by Störm, assisted by Claude Opus 5.5
+# (claude.ai).
 
 deviceinfo_format_version="0"
 deviceinfo_name="Sony Xperia 1 VI"

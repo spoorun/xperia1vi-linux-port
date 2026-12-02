@@ -45,7 +45,7 @@
  
      // set the task offset value with an animation unless specified otherwise
 -    function setTaskOffsetValue(value: int, immediately = false, taskEasing = ((taskSwitcherHelpers.notHomeScreenState || (value != 0)) && (baseTaskOffset != taskSwitcherHelpers.taskOffsetValue)) ? Easing.InOutQuart : Easing.OutQuart): void {
-+    function setTaskOffsetValue(value, immediately = false, taskEasing = ((taskSwitcherHelpers.notHomeScreenState || (value != 0)) && (baseTaskOffset != taskSwitcherHelpers.taskOffsetValue)) ? Easing.InOutQuart : Easing.OutQuart): void { // pdx245 local fix 2026-11-30 (Störm, Claude Opus 5.5 assisting): ": int" removed for Qt 6.12.1, see PDX245-LOCAL-COPY.txt
++    function setTaskOffsetValue(value, immediately = false, taskEasing = ((taskSwitcherHelpers.notHomeScreenState || (value != 0)) && (baseTaskOffset != taskSwitcherHelpers.taskOffsetValue)) ? Easing.InOutQuart : Easing.OutQuart): void { // pdx245 local fix 2026-11-30 (Störm, assisted by Claude Opus 5.5): ": int" removed for Qt 6.12.1, see PDX245-LOCAL-COPY.txt
          if (baseTaskOffset == value && immediately) {
              baseTaskOffset = value + 1;
          }

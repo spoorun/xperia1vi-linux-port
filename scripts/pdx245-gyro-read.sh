@@ -2,7 +2,7 @@
 # pdx245-gyro-read.sh - build and run pdx245-gyro-read.c beside this script
 # (Sony Xperia 1 VI, pdx245; Arch).
 #
-# Authors: Störm (spoorun) with Claude, 22 November 2026.
+# Authors: Störm (spoorun) assisted by Claude, 22 November 2026.
 #
 # Run it as the ordinary user (alarm), not with sudo. It builds the program
 # as that user and then runs the program alone as root, through sudo, which

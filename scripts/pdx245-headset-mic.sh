@@ -2,7 +2,7 @@
 # pdx245-headset-mic.sh - checks and a recording test for the wired headset's
 # microphone (Sony Xperia 1 VI, pdx245; sound profile version 9 or later).
 #
-# Authors: Störm (spoorun) with Claude, 24 November 2026.
+# Authors: Störm (spoorun) assisted by Claude, 24 November 2026.
 # Version 2 (24 November 2026, evening): records two channels and reports
 # each separately; the check also lists PipeWire's profiles for the card.
 # SPDX-License-Identifier: GPL-3.0-or-later

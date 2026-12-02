@@ -1,6 +1,6 @@
 Subject: [PATCH 2/3] greeter: add option to keep the login form shown
 Upstream: KDE plasma-login-manager, against release 6.8.3 (tag v6.8.3, commit 74977cb6d2c004e30ceff121f26f059ced39dff9); not yet submitted
-Author: Störm; written with Claude Opus 5.5 (claude.ai), 30 November 2026
+Author: Störm, assisted by Claude Opus 5.5 (claude.ai), 30 November 2026
 Assisted-by: Claude Opus 5.5 (claude.ai)
 Licence: changes to existing files under each file's own licence; new files GPL-2.0-or-later (to check against KDE's licensing policy before submitting)
 Port record: Xperia 1 VI (pdx245) port, Workspace S89

@@ -4,8 +4,8 @@
 # does nothing when a gadget is bound already (Nura's start-up files bind g1
 # while boot-k14d.img is flashed). Stopping the unit leaves the gadget in place,
 # so SSH over USB is not cut.
-# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
-# assisting; revised the same day (no longer tied to the name g1).
+# Written 30 November 2026 by Störm, assisted by Claude Opus 5.5
+# (claude.ai); revised the same day (no longer tied to the name g1).
 
 [Unit]
 Description=USB network gadget for SSH over USB (pdx245)

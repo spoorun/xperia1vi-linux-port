@@ -56,9 +56,9 @@ source=(https://download.kde.org/stable/plasma/$_dirver/$_pkgname-$pkgver.tar.xz
         0002-greeter-add-option-to-keep-the-login-form-shown.patch
         0003-kcm-show-the-password-entry-and-idle-hiding-settings.patch)
 sha256sums=('5969f5a6bbf23a911db5dc1a44cc0ba6f341ce3af8edfe3374d75610b39a8d9d'
-            '2967e01d60cc7e400e9a03848705d117faeaf1ca1df89b3f71d2f22e52658638'
-            'fc08a9a8a87bd19bfe52c9a5b9973fdda252e476bfd8a8040362ca9246c7ccdd'
-            '769c8cd6fd9a769dd3c21ccfb8824b355b4de1fb6cb96a1af2bc5ea62d5f1e26')
+            '75818dee3f37d3d7344bdab7863bcd7171003c0f68f72d5e0888927eac485903'
+            '678f8ab12f0e739be70816384467620b1b12e6fe4db4ff3473100c5ca9c35519'
+            'e2468155c1d81efe598694819f4aa416f808fcc6da92d1449400b375d2288bff')
 
 prepare() {
   cd $_pkgname-$pkgver

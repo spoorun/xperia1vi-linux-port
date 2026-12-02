@@ -16,7 +16,7 @@ postmarketOS does not see it. Fix: "|| true" after the grep, in both
 functions; with it, both shells give the full line in every output.
 For the pdx245 port, "Drop Nura Part II", step iii (Image doc, addendum,
 point 2, with its correction). To be reported to postmarketOS (Tasks, To file).
-Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai) assisting.
+Written 30 November 2026 by Störm, assisted by Claude Opus 5.5 (claude.ai).
 
 --- a/boot-deploy-functions.sh
 +++ b/boot-deploy-functions.sh

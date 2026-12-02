@@ -405,14 +405,14 @@
 - Changed (docs, agreed by Störm 28 Nov 2026): Manual "A new kernel" Steps D to F written for Arch first; Nura-only recipes moved unchanged into a new last section "Nura (rescue card)" with when-to-use, start and return steps. Central Guide: Section AJ table row and item 8 for SmechMobile Coalition's smaports; dated note at the top of Section AA. Tasks: SmechMobile line; Move-to-Arch line updated. Overview: Decisions entry.
 - Source: smaports README, read 28 Nov 2026, https://github.com/SmechMobile-Coalition/smaports (CONTRIBUTING.md and org-policy not yet read).
 - Next: Central Guide Sections E, I, R and AB to AK for Arch.
-- Authors: Störm (decisions, readings); text drafted with Claude.
+- Authors: Störm (decisions, readings), assisted by Claude.
 - Decided later the same day (Störm): Assisted-by: lines replace Co-Authored-By everywhere in our own repo, from this commit on ("Assisted-by: Claude Opus 5.5 (claude.ai)"); the patch files' co-author lines and the kernel tree's commits follow (Tasks). Also added: licence table in Central Guide Section AJ; Tasks lines for the Batch IV boot image and fallback, and for the Assisted-by switch; Overview decision; Image doc note.
 
 ## 2026-11-28: Sign-off on commits from now; patch-header rewrite to be prepared
 
 - Decided (Störm): commits carry Störm's sign-off (git commit -s) from now on, as smaports requires; the patch headers' Co-Authored-By lines are to be rewritten to Assisted-by (preparation agreed).
 - Changed (docs): Tasks, Assisted-by line; Overview, Decisions entry.
-- Authors: Störm (decisions); text drafted with Claude.
+- Authors: Störm (decisions), assisted by Claude.
 
 ## 2026-11-28: Our kernel patches' co-author lines switched to Assisted-by; mkinitcpio before K15
 
@@ -420,7 +420,7 @@
 - Kept as found: imported patches keep their authors' trailers. iio-sensor-proxy patch 0005, imported from yzddmr6's onepluspad-2pro-mainline project, keeps its own "Assisted-by: LLM" and "Co-Authored-By: Claude Fable 5.1" lines. Igor Belwon's patches and the other imports (hexagonrpcd 0001 to 0007, iio-sensor-proxy 0001 to 0004) carry no such lines.
 - Decided (Störm): Arch's own start-up files (mkinitcpio and mkbootimg) come in Batch III with the K14d kernel unchanged, before K15, replacing the plan of 25 November to build K15's image with pmbootstrap on the laptop; a rundown comes first. Störm asked SmechMobile whether an Arch port is accepted: https://github.com/SmechMobile-Coalition/org-policy/issues/1
 - Open: the laptop's kernel tree commits still carry 14 Co-Authored-By lines; the K15 tree is to be made from the new series. Credit checks for kernel patch 0001-10 and iio-sensor-proxy patches 0005 and 0006 (Tasks).
-- Authors: Störm (decisions, commands); text drafted with Claude.
+- Authors: Störm (decisions, commands), assisted by Claude.
 
 ## 2026-11-28: Credit fixed for kernel patch 0001-10 and the iio-sensor-proxy patches
 
@@ -428,7 +428,7 @@
 - Changed: packages/arch/iio-sensor-proxy-pdx245/PKGBUILD records the provenance of patches 0001 to 0006: yzddmr6's onepluspad-2pro-mainline, commit 7b862f9; 0001 to 0004 first from his xiaomipad-6pro-mainline, commit e08c148; 0005 and 0006 that project's own work. The patch files stay exactly as found.
 - Open: the laptop's kernel tree commit for 0001-10 still names spoorun; the K15 tree is to be made from the series.
 - Sources: https://github.com/torvalds/linux/commit/5121d76cb9dd and https://ratatoskr.run/linux-pci/2026/09/17525884/t (read 28 Nov 2026); onepluspad-2pro-mainline's packaging/sensors/sources.json and NOTICE.
-- Authors: Störm (decisions, commands); text drafted with Claude.
+- Authors: Störm (decisions, commands), assisted by Claude.
 
 ## 2026-11-28: Credit fixed for kernel patch 0001-10 and the iio-sensor-proxy patches
 
@@ -436,7 +436,7 @@
 - Changed: packages/arch/iio-sensor-proxy-pdx245/PKGBUILD records the provenance of patches 0001 to 0006: yzddmr6's onepluspad-2pro-mainline, commit 7b862f9; 0001 to 0004 first from his xiaomipad-6pro-mainline, commit e08c148; 0005 and 0006 that project's own work. The patch files stay exactly as found.
 - Open: the laptop's kernel tree commit for 0001-10 still names spoorun; the K15 tree is to be made from the series.
 - Sources: https://github.com/torvalds/linux/commit/5121d76cb9dd and https://ratatoskr.run/linux-pci/2026/09/17525884/t (read 28 Nov 2026); onepluspad-2pro-mainline's packaging/sensors/sources.json and NOTICE.
-- Authors: Störm (decisions, commands); text drafted with Claude.
+- Authors: Störm (decisions, commands), assisted by Claude.
 
 ## 2026-11-28: Rundown for Arch's own start-up files (Drop Nura Part II) completed
 
@@ -445,7 +445,7 @@
 - Found: Nura's start-up files open a rescue shell (screen, USB serial, telnet 172.16.42.1:23) on failure or Volume Down; mkinitcpio's systemd start-up files have none by default; meanwhile rescue is by fastboot with boot-k14d.img. USB host mode still does not work (14 November 2026), so no USB keyboard. mkinitcpio's pacman hook also fires on firmware, systemd and udev changes.
 - Decided (Störm): mkinitcpio's systemd hook set; an Arch service makes the USB gadget, serial string pdx245; a link /init to /usr/lib/systemd/systemd on Arch's root.
 - Open: device package or hand-placed files; boot-deploy or own packing script; rescue in the start-up stage (mkinitcpio-systemd-tool) to weigh later.
-- Authors: Störm (decisions, readings, fetched sources); text drafted with Claude.
+- Authors: Störm (decisions, readings, fetched sources), assisted by Claude.
 
 ## 2026-11-28: Arch boot images: device package and boot-deploy chosen; rescue and encryption tasks
 
@@ -453,7 +453,7 @@
 - Found: USB host mode works since 18 November 2026 (Nura, K13; thumb drive), but the port's role is switched by the ADSP, which starts only from the root system. boot-deploy can write the boot partition itself (deviceinfo_flash_kernel_on_update), which our rules forbid. Kupfer has no boot-deploy; it has its own boot-android-bootimg-updater.
 - Sources: boot-deploy README and functions (GitHub mirror, read in part); Kupfer package list (27 September 2026) and GitLab pages fetched by Störm; mkinitcpio-systemd-tool (Arch extra 40-1); mkinitcpio's pacman hook (master).
 - Next: rundown of packing (boot-deploy against Kupfer's updater) and the device package; then step i inside it.
-- Authors: Störm (decisions, fetched pages); text drafted with Claude.
+- Authors: Störm (decisions, fetched pages), assisted by Claude.
 
 ## 2026-11-28: Rundown: packing the boot image on Arch with boot-deploy
 
@@ -462,7 +462,7 @@
 - Decided (Störm, 16:26): package name device-sm8650-sony-pdx245 (Kupfer's pattern).
 - Proposed: boot-deploy 0.25.0 in our PKGBUILD, run from a mkinitcpio post hook with a flash guard; device package with deviceinfo, guard, mkinitcpio drop-in, post hook, gadget service, /init link.
 - Next: four readings, then the steps.
-- Authors: Störm (decisions, fetched files); text drafted with Claude.
+- Authors: Störm (decisions, fetched files), assisted by Claude.
 
 ## 2026-11-30: Arch full upgrade; gestures and task switcher lost (S82)
 - Verified: sudo pacman -Syu, 93 packages; Qt 6.12.0 to 6.12.1; kwin rebuilt (6.8.3-3); plasma-mobile not in it (stays 6.8.3-1); two tpm2-tss .pacnew files left unmerged; restarted 14:21.
@@ -470,7 +470,7 @@
 - Decided: none.
 - Sources: Plasma Mobile, "Plasma 6 and Beyond!" (1 March 2024) and dev log (18 June 2025): the task switcher and gestures are a KWin effect shipped in plasma-mobile.
 - Next: readings of what pacman changed, the KWin journal, plasma-mobile's KWin plugins, KWin's loaded effects and kwinrc (S82).
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: S82 narrowed; S83 closed; S84 raised
 - Verified: KWin reads ~/.config/plasma-mobile/kwinrc (mobiletaskswitcherEnabled=true) and tries to load the task-switcher effect; the load fails with "main.qml:16:15: Type TaskSwitcher unavailable" (14:44:08, and again at 14:48:44 after loadEffect over D-Bus, which answered false).
@@ -479,7 +479,7 @@
 - Raised: apps slow to open (S84); on hold at Störm's request.
 - Sources: KWin 6.8.3 (src/effect/effectloader.cpp) and Plasma Mobile 6.8.3 (kwin/mobiletaskswitcher, envmanager/config.h, bin/startplasmamobile.in).
 - Next: read why TaskSwitcher.qml cannot be created, and KWin's QML cache state (S82).
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: S82 cause found (Qt 6.12.1 change)
 - Verified: TaskList.qml:129:33 "Type annotations on default parameters are not supported" stops the task-switcher effect (main.qml:16 → TaskSwitcher.qml:792 → TaskList.qml:129); gestures are part of the same effect.
@@ -489,40 +489,40 @@
 - Added: scripts/qml-tdz-scan.py (read-only scan for the pattern).
 - Sources: qtdeclarative v6.12.0, v6.12.1, 6.12 and dev; plasma-mobile Plasma/6.8 and master; KWin src/backends/drm/drm_commit_thread.cpp; https://docs.kernel.org/gpu/drm-kms.html
 - Next: the QML check on the phone; scan the phone's QML; Störm chooses the fix; reports to KDE and Qt.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: S82 fixed locally
 - Verified: installed TaskList.qml matches plasma-mobile 6.8.3 (SHA-256 d64c29d4…45b5); user copy in /home/alarm/.local/share/kwin/effects/mobiletaskswitcher with ": int" removed from line 129 (SHA-256 a94fdb82…bbd2; scan finds nothing); loadEffect over D-Bus answered true and the task switcher works (Störm, 15:17).
 - Decided: option (a), a user copy of the effect; the package stays untouched (Störm).
 - Added: configs/arch/mobiletaskswitcher-qt6121.patch (e18a88a).
 - Next: confirm it loads by itself at the next start, and the gestures; reports to KDE and Qt (Störm); remove the copy once Qt or Plasma Mobile is fixed.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: S82 gestures confirmed; reports listed; S85 raised
 - Verified: gestures work again with the user copy of the task-switcher effect (Störm, 15:31).
 - Added: Tasks, "To file with third parties": KDE (Plasma Mobile task switcher with Qt 6.12.1) and Qt (QML default-parameter regression in 6.12.1).
 - Found: Spotifast 0.17.3's sign-in panel is wider than the screen (S85); most likely drawn inside its own window (egui), so not the dialog-window case of S66; to try sideways.
 - Next: Störm reports only if the switcher stops working after a restart; Spotifast report if Störm wants one.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: Drop Nura Part II, step i revised; Spotifast report listed
 - Added: packages/arch/device-sm8650-sony-pdx245/ (PKGBUILD, pdx245-usb-gadget, pdx245-usb-gadget.service), package 0.1: gadget named pdx245 (Störm, 30 November); nothing done when a gadget is bound already; "down" removes only pdx245. Replaces the morning's 0.1 files, never built.
 - Verified: checksums of the three files on the laptop; makepkg on Arch finished (16:07); the script's skip, bind-only and usage paths in a mock-up; the make path waits for step vii.
 - Added: Tasks, "To file with third parties": Spotifast's sign-in panel wider than the screen upright (S85); it fits sideways (Störm).
 - Next: install and enable on Arch; the service should report g1 bound and do nothing.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: Drop Nura Part II, step i done
 - Verified: device-sm8650-sony-pdx245 0.1-1 built with makepkg (package file .pkg.tar.xz on Arch Linux ARM), installed with pacman -U, service enabled; at 16:11:27 it logged "gadget g1 is bound already; nothing done"; SSH stayed up; systemd-analyze verify silent.
 - Found: mkinitcpio's install hook builds only for kernels with /usr/lib/modules/*/pkgbase and presets in /etc/mkinitcpio.d (mkinitcpio libalpm/scripts/mkinitcpio, upstream d613b21, 21 November 2026).
 - Next: step ii, install mkinitcpio and bc, read the shipped settings.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: Drop Nura Part II, step ii done
 - Verified: no /usr/lib/modules/*/pkgbase or vmlinuz and no presets, so mkinitcpio's install hook built nothing; mkinitcpio 42.2-1 and bc 1.08.2-1 installed (pacman -S --needed).
 - Found: shipped HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block filesystems fsck); MODULES, BINARIES and FILES empty; no COMPRESSION line; /etc/mkinitcpio.conf.d and /etc/mkinitcpio.d empty. Module folders 7.3.4-sm8650, 7.3.4-sm8650.k12 and 7.3.5-sm8650; the preset must name 7.3.5-sm8650.
 - Next: Störm chooses boot-deploy's distro_prefix (proposed: arch, matching arch_boot and arch_root); then the step iii rundown (device package 0.2) in the Image doc.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: Drop Nura Part II, step iii rundown
 - Decided: boot-deploy's distro_prefix is arch (Störm, 16:20).
@@ -530,32 +530,32 @@
 - Found: "rw rootwait" are not needed on the boot line (the bootloader's later ro wins; it adds rootwait itself); a preset pinning /boot/vmlinuz-pdx245 (7.3.5-sm8650) is needed; installing 0.2 starts a build by itself, so step iv comes first; microcode is dropped from the hook line (Intel and AMD only).
 - Sources: mkinitcpio commit d613b21 (mkinitcpio script, libalpm hook and script, install/ hooks).
 - Next: four readings (boot-deploy's options; a test build in /tmp; /init, vconsole.conf, /boot, free space; boot_a's size); then Störm's go on the rundown.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: step iii readings, first round
 - Verified: test build with the shipped settings ran every hook; microcode skips itself on aarch64; kms warns harmlessly (no privacy-screen module); no firmware warnings; /init absent; /etc/vconsole.conf present; /boot a plain folder; root 165 GB free; boot_a 96 MiB (boot-k14d.img's parts 30.6 MB).
 - Found: the test image is gzip, not zstd: mkinitcpio 42's own default is zstd from Linux 5.9, so Arch Linux ARM's package appears to change it; the drop-in will set COMPRESSION="zstd". boot-deploy's options live in boot-deploy-functions.sh (boot-deploy SHA-256 5457efb1…59e59).
 - Next: boot-deploy's option lines and os-customization; Arch Linux ARM's compression default; the test image's summary with sudo.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: step iii readings, second round
 - Verified: boot-deploy reads -k, -i, -d, -o and -c (boot-deploy-functions.sh lines 92 to 105); Nura's os-customization is distro_name, distro_prefix and crypttab_entry; Arch Linux ARM's mkinitcpio falls back to gzip (lines 420 and 429), upstream to zstd.
 - Verified: test start-up image 15,267,126 bytes (gzip), 47.01 MiB unpacked, eight modules (none needing firmware), 17 programs including sulogin; Nura's are 14,347,240 bytes.
 - Next: boot-deploy's usage, -k and main steps; Störm's choice of compression; Störm's go on the step iii rundown.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: step iii, compression decided; boot-deploy usage read
 - Decided: the start-up files keep Arch Linux ARM's gzip; no COMPRESSION line in the drop-in (Störm, 16:38).
 - Verified: boot-deploy-functions.sh SHA-256 016eb727…fbb923; usage boot-deploy -i <file> -d <path> [-o <path>] [files...] (-k deprecated and ignored; -c local deviceinfo); main steps read (boot-deploy lines 26 to 67), ending with flash_updated_boot_parts and flash_updated_depthcharge_kernel.
 - Next: Störm attaches both boot-deploy files to read get_kernel, the config and hooks, create_bootimg and both flash functions; then the step iii files after Störm's go.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: step iii addendum, boot-deploy read whole
 - Found: boot-deploy's get_cmdline returns an empty boot line when /etc/crypttab holds only comments and /bin/sh keeps set -e inside $( ) (dash; bash as sh), because parse_crypttab_entry's grep fails; reproduced with bash --posix and dash; busybox (Nura) unaffected. Fix: "|| true" after the grep in parse_crypttab_entry and parse_fstab_entry (tested); the post hook re-reads every boot.img; report to postmarketOS (Tasks, To file).
 - Found: get_kernel takes the kernel from the output folder, so the K14d kernel goes to /boot/pdx245/vmlinuz; flash_updated_boot_parts needs deviceinfo_flash_method, so our deviceinfo leaves it out (third lock); the depthcharge writer stays idle without generate_depthcharge_image.
 - Sources: boot-deploy 0.25.0 (boot-deploy SHA-256 5457efb1…59e59; boot-deploy-functions.sh 016eb727…fbb923), read whole.
 - Next: the full deviceinfo file; /etc/crypttab, /bin/sh and systemd-boot's folder on Arch; Störm's go on the rundown with the addendum.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: Drop Nura Part II, step iii files
 - Decided: Störm's go on the step iii rundown with its addendum (16:46).
@@ -563,7 +563,7 @@
 - Found: the laptop's Nura deviceinfo has no boot line (correcting the packing rundown); /etc/crypttab exists on Arch; /bin/sh is bash; systemd-boot's EFI files are present. Correction: under bash, boot.img keeps its line even without the patch (create_bootimg's "|| exit 1"); the empty line shows in the systemd-boot loader entry, and in boot.img under dash.
 - Verified: in a test folder with boot-deploy itself and AOSP mkbootimg 34.0.4: image read back right (agreeing with unpack_bootimg); refusals for flash "true", missing guard, flash method set, two device trees, empty line under dash.
 - Next: step iv (kernel and device tree, byte check), boot-deploy installed, 0.2 built; then step v.
-- Authors: Störm, with Claude Opus 5.5 assisting.
+- Authors: Störm, assisted by Claude Opus 5.5.
 
 ## 2026-11-30: Drop Nura Part II, step iv done, boot-deploy installed, device 0.2 built
 - Verified: K14d's Image.gz from linux-sony-pdx245-7.3.5_p20261121155036-r0.apk (b2237d63…) followed by sm8650-sony-xperia-asahi-pdx245.dtb hashes to dc7e80c1…, boot-k14d.img's kernel part; the same on the phone at /boot/pdx245/vmlinuz and /boot/dtbs/qcom/; mkinitcpio reads 7.3.5-sm8650 from the file.
@@ -930,3 +930,8 @@
 - Built on the phone with makepkg in /home/alarm/Dev/pkg-modemmanager (exit 0): the signed tag passed makepkg's check against the two keys Arch's recipe pins (imported from Arch's recipe folder, fingerprints confirmed), both checksums passed, and our patch applied cleanly; packages modemmanager, libmm-glib and modemmanager-docs 1.24.2-2.1 (aarch64). Build tools installed for it: gtk-doc, vala, gobject-introspection and bash-completion (31 packages with dependencies).
 - Author credits: "with Claude" changed to "assisted by Claude" in the author lines of README.md, configs/README.md, configs/arch/mobiletaskswitcher-qt6121.patch (header comment), device-tree/README.md, docs/status-2026-11-13-to-20.md, kernel-config/README.md and packages/arch/README.md (Störm's standing rule, 2 December 2026). The other occurrences (packaged files with checksums, patch headers, this log's earlier entries) are left for Störm's decision.
 - Next: install modemmanager and libmm-glib 1.24.2-2.1, add IgnorePkg, restart ModemManager and test the Lebara session.
+
+## 2026-12-02 00:52 - Batch IV modem: stage 2 done, the packaged ModemManager connects; credits
+- Our modemmanager and libmm-glib 1.24.2-2.1 installed with pacman -U; IgnorePkg = modemmanager libmm-glib set in /etc/pacman.conf (the previous file kept as /etc/pacman.conf.pre-ignorepkg); ModemManager restarted and reports version 1.24.2-2.1. Lebara session (uk.lebara.mobi, PAP, IPv4) through the installed ModemManager: connected, multiplexed, interface qmapmux0.0, IPv4 method static; disconnected and the modem disabled afterwards.
+- Author credits (Störm's choice 772 a): every remaining "with Claude" and "Claude … assisting" credit changed to "assisted by Claude" (scripts, sound files, the kernel patch notes, recipes and their packaged files, patch headers, and this log's earlier entries). The checksums of the 12 changed packaged files in boot-deploy, device-sm8650-sony-pdx245 and plasma-login-manager-pdx245 are updated and checked; the changes are comments only, so no pkgrel change, and the installed packages keep the old wording until their next rebuild.
+- Next: a NetworkManager connection through Plasma ("Add APN" with Lebara's values).

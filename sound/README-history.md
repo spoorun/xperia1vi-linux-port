@@ -1,6 +1,6 @@
 # Earlier versions of the sound profile and topology
 
-Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+Authors of this note: Störm (spoorun) assisted by Claude, 23 November 2026.
 
 Kept as history (Störm, 23 November 2026). None of these is installed; the
 profile in use is `sound/ucm/PDX245/` (version 7) with topology version 4.

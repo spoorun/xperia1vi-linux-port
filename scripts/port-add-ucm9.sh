@@ -4,7 +4,7 @@
 # headset microphone script, and a status entry.
 # It commits nothing and pushes nothing. Safe to run twice.
 #
-# Authors: Störm (spoorun) with Claude, 24 November 2026.
+# Authors: Störm (spoorun) assisted by Claude, 24 November 2026.
 set -eu
 SRC=/home/storm/Downloads/pdx245-ucm9
 PORT=/home/storm/xperia/port

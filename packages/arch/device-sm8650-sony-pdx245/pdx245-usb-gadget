@@ -17,8 +17,8 @@
 # the NCM function are built into the kernel (K14 settings), so no module is
 # loaded. The network device is usb0, as with Nura's gadget. Written from the
 # Linux kernel's documentation, Documentation/usb/gadget_configfs.rst.
-# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
-# assisting. Revised the same day: gadget name pdx245; nothing done when any
+# Written 30 November 2026 by Störm, assisted by Claude Opus 5.5
+# (claude.ai). Revised the same day: gadget name pdx245; nothing done when any
 # gadget is bound; down removes only pdx245. Replaces the first 0.1 files of
 # that morning, which were never built.
 

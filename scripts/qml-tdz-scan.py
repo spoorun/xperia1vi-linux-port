@@ -23,7 +23,7 @@
 # https://github.com/qt/qtdeclarative ; Plasma Mobile 6.8.3,
 # kwin/mobiletaskswitcher/package/contents/ui/TaskList.qml line 129,
 # https://github.com/KDE/plasma-mobile
-# Authors: Störm, with Claude Opus 5.5 assisting, 30 November 2026.
+# Authors: Störm, assisted by Claude Opus 5.5, 30 November 2026.
 import os
 import re
 import sys

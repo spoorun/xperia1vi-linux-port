@@ -23,8 +23,8 @@
 # whole 30 November 2026); mkinitcpio 42 (commit d613b21, run_post_hooks);
 # the Android boot image header version 0 layout (AOSP mkbootimg, bootimg.h);
 # Image doc, step iii rundown and addendum.
-# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
-# assisting.
+# Written 30 November 2026 by Störm, assisted by Claude Opus 5.5
+# (claude.ai).
 
 set -eu
 

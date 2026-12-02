@@ -14,8 +14,8 @@
 # Our changes: os-customization for Arch, and
 # 0001-boot-deploy-empty-grep-under-set-e.patch (keeps the boot line when
 # /etc/crypttab holds only comments; see the patch header).
-# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
-# assisting. Place in the port repository: packages/arch/boot-deploy/
+# Written 30 November 2026 by Störm, assisted by Claude Opus 5.5
+# (claude.ai). Place in the port repository: packages/arch/boot-deploy/
 # (this file as PKGBUILD).
 
 pkgname=boot-deploy
@@ -33,8 +33,8 @@ source=(boot-deploy-0.25.0.sh
         0001-boot-deploy-empty-grep-under-set-e.patch)
 sha256sums=('5457efb169cda3fd2fd43a80dcaede5eafe8a77800e2e15bcea1c0ca19d59e59'
             '016eb727563414ede0c63d0b4f7fade570d8c4491ef36d4dd088a375b3fbb923'
-            'e90e152631d5e990b6c4deeb2b9094c139185ee3cb6861c1f7f47aa7e4261b93'
-            'f09f1989c52def87f0f78cef763a0fdda7744eb209e9bce083dbdc96dc4088cf')
+            '4d14a0497256d4e985f5951917e9a393d88cda853a4ee86a4f667ff3bba25d04'
+            '57accec0c45059b74e21a6acf0900a0b0f37f0770e4aabf8f75dcfc629b2cbf3')
 
 prepare() {
     # Work on a real copy: makepkg links the sources into $srcdir.

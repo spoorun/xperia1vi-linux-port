@@ -1,7 +1,7 @@
 /* pdx245-gyro-read.c - read the gyroscope through iio-sensor-proxy
  * (Sony Xperia 1 VI, pdx245).
  *
- * Authors: Störm (spoorun) with Claude, 22 November 2026.
+ * Authors: Störm (spoorun) assisted by Claude, 22 November 2026.
  * Source for the interface: our iio-sensor-proxy patch 0006
  * (0006-iio-sensor-proxy-expose-the-SSC-gyroscope.patch, from the OnePlus
  * Pad 2 Pro port), which adds to net.hadess.SensorProxy the property

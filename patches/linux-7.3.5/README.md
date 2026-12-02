@@ -18,7 +18,7 @@ patches change the device tree only. See docs/status.md, 2026-11-21.
 
 ## 22 November 2026: patch 0001 split; authors
 
-Authors of this note: Störm (spoorun) with Claude, 22 November 2026.
+Authors of this note: Störm (spoorun) assisted by Claude, 22 November 2026.
 
 Patch 0001 was one combined commit, "pdx245 patches 0001 to 0013", under
 Störm's name. It is now thirteen files, 0001-01 to 0001-13, in the order of
@@ -45,15 +45,15 @@ on 22 November 2026 by applying all 56 files to plain 7.3.5 and comparing).
 Authors: the patches written in this project name Störm (spoorun) as
 author. 0001-09 to 0001-13 and 0028 to 0044 carry a Co-Authored-By line for
 Claude; 0028 to 0044 named Claude as author until this date. 0002 to 0027
-were written with Claude too and carry no such line. Patch 0017's title has
+were also written assisted by Claude and carry no such line. Patch 0017's title has
 lost a stray "]". Apart from these header lines, no patch's content has
 changed.
 
 ## 23 November 2026: co-author lines on 0002 to 0027
 
-Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+Authors of this note: Störm (spoorun) assisted by Claude, 23 November 2026.
 
-Patches 0002 to 0027 were written with Claude and now say so: each carries
+Patches 0002 to 0027 were written assisted by Claude and now say so: each carries
 "Co-Authored-By: Claude <noreply@anthropic.com>" and a Claude-Session line,
 as 0001-09 to 0001-13 and 0028 to 0044 already did (Störm's decision of
 23 November 2026). The line names no model, because which model wrote these
@@ -72,7 +72,7 @@ The device tree these patches produce is also kept whole, for reading, in
 
 ## 23 November 2026: patch 0045, the device tree's title and copyright line
 
-Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+Authors of this note: Störm (spoorun) assisted by Claude, 23 November 2026.
 
 Patch 0045 adds two things to the header comment of the device tree: the
 title "Störm Xperia 1 VI Device Tree for Arch Linux" and the line
@@ -84,7 +84,7 @@ the same device tree. The series is now 57 files.
 
 ## 23 November 2026, later: the address in patch 0045's copyright line
 
-Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+Authors of this note: Störm (spoorun) assisted by Claude, 23 November 2026.
 
 Patch 0045 was written again, an hour after it was first committed: its
 copyright line now reads "Copyright (c) 2026, Störm

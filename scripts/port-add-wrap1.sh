@@ -6,7 +6,7 @@
 # status summary for 13 to 20 November 2026 and the status entry of
 # 23 November 2026. It commits nothing and pushes nothing. Safe to run twice.
 #
-# Authors: Störm (spoorun) with Claude, 23 November 2026.
+# Authors: Störm (spoorun) assisted by Claude, 23 November 2026.
 #
 # What it changes in /home/storm/xperia/port:
 #   patches/linux-7.3.5/0045-...                      added

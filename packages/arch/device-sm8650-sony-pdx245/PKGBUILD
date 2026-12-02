@@ -16,8 +16,8 @@
 #   Installing it starts mkinitcpio by itself (its pacman hook watches
 #   /usr/lib/initcpio/), so the kernel file and device tree must be in place
 #   first (step iv).
-# Written 30 November 2026 by Störm, with Claude Opus 5.5 (claude.ai)
-# assisting. Place in the port repository:
+# Written 30 November 2026 by Störm, assisted by Claude Opus 5.5
+# (claude.ai). Place in the port repository:
 # packages/arch/device-sm8650-sony-pdx245/ (this file as PKGBUILD).
 
 pkgname=device-sm8650-sony-pdx245
@@ -37,13 +37,13 @@ source=(pdx245-usb-gadget
         pdx245-mkinitcpio.conf
         pdx245.preset
         pdx245-boot-deploy)
-sha256sums=('6a84ae01912f1c2e3c4bca2408fb87942e69f5f18cb2334a67d097a309d4ba4b'
-            '0fef064e22ea10d7ebdc56abae924eec7f7f5cf465ae147df46303006922db42'
-            '3bd78fe608156f0287112a5dae3c5f3f771eed075264a91a4b2572219a8a4cc8'
-            'd57e37c7c59b033b91f940bf2175058f69ffde79b66eb0974290f4dedcee7bd6'
-            '86deae1f0f9c7380f92f11dc70042528a60ab277b7a5219e12b94451eaaf3775'
-            '6e35936db1136e50581e2908b9463320e51ed925d506b270e832e33391da02cb'
-            'e308a1e348a67382f7515831c542a94c253538a677f5aab0a3890fa681a02489')
+sha256sums=('a9210c061201b6dd32c0e071102615ad12bb61ff94fe08f210540a6776e731ae'
+            '115fa5d24cfc1e7412539ea9a606c20a23914221421c8e7e11c9ce28d9b80b6a'
+            '4f93fa89a324bb39ffa112a0ba266069723d3d0044149a3be759575cf6a58bc4'
+            'd72cb03e774359570ef5d4782c2b4305d7949a81b595cd4ef7a9eb57c6839a7f'
+            'dafce9e72c180f3f9b85805825c5824f624e6d0b1137b032f4af44a03828f355'
+            '79e955df9ab176fef0f2e441bae632cef295a9f0f5ca6c7ebae85ed753998e72'
+            '1bad48d4a89256e7ed6946431ebcab7f76fdb2009a9bf44a4702dbba850875c0')
 
 package() {
     install -Dm755 "$srcdir/pdx245-usb-gadget" "$pkgdir/usr/bin/pdx245-usb-gadget"
