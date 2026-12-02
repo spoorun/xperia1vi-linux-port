@@ -1,0 +1,27 @@
+# pdx245-sar: Störm, 2 December 2026 (decision 783).
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+# Sets the modem's SAR (transmit power limit) state to 1 once per boot, before
+# ModemManager (and so NetworkManager) uses the modem. The modem starts each boot at
+# state 0, which Sony never uses; 1 is Sony's state for normal use in the UK
+# and for an unknown country (Hardware doc, SAR row). The state survives
+# ModemManager restarts, so once per boot is enough. qmicli (libqmi) talks to
+# the modem's SAR service directly; the loop waits up to 45 s for the modem's
+# services after it has been started. Sony's moving (6) and earpiece (5)
+# states are left for a later service.
+[Unit]
+Description=Set the modem's SAR state to 1 once per boot (Xperia 1 VI)
+Requires=pdx245-modem.service
+After=pdx245-modem.service msm-modem-uim-selection.service
+Before=ModemManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'for i in $(seq 1 45); do /usr/bin/qmicli -d qrtr://0 --sar-rf-set-state=1 && exit 0; sleep 1; done; exit 1'
+ExecStartPost=/usr/bin/qmicli -d qrtr://0 --sar-rf-get-state
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

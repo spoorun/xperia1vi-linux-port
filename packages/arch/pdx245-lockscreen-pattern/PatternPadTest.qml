@@ -6,8 +6,8 @@
 // It shows the digits a pattern gives, so draw test patterns only, never the
 // one you will use. It touches nothing on the system.
 //
-// Written 30 November 2026 by Claude (Opus 5.5, claude.ai) for Störm's
-// Xperia 1 VI port (pdx245), Batch IV item 1.
+// Written 30 November 2026 by Störm, assisted by Claude Opus 5.5 (claude.ai),
+// for the Xperia 1 VI port (pdx245), Batch IV item 1.
 
 import QtQuick
 import QtQuick.Window

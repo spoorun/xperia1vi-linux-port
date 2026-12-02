@@ -1,5 +1,5 @@
 # Maintainer: Störm (Xperia 1 VI Linux port, pdx245)
-# Written 30 November 2026 by Claude Opus 5.5 (claude.ai) with Störm.
+# Written 30 November 2026 by Störm, assisted by Claude Opus 5.5 (claude.ai).
 #
 # KDE's Plasma Login Manager 6.8.3 with three patches meant for upstream:
 #   0001 greeter: add number pad and pattern pad password entry
@@ -56,7 +56,7 @@ source=(https://download.kde.org/stable/plasma/$_dirver/$_pkgname-$pkgver.tar.xz
         0002-greeter-add-option-to-keep-the-login-form-shown.patch
         0003-kcm-show-the-password-entry-and-idle-hiding-settings.patch)
 sha256sums=('5969f5a6bbf23a911db5dc1a44cc0ba6f341ce3af8edfe3374d75610b39a8d9d'
-            '75818dee3f37d3d7344bdab7863bcd7171003c0f68f72d5e0888927eac485903'
+            '783f45d8c778b7208a8cec5489e5e722618605157e2aede8b622ec71aa8ef3f7'
             '678f8ab12f0e739be70816384467620b1b12e6fe4db4ff3473100c5ca9c35519'
             'e2468155c1d81efe598694819f4aa416f808fcc6da92d1449400b375d2288bff')
 

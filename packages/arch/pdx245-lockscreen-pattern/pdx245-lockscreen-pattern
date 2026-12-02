@@ -12,7 +12,7 @@
 # otherwise that file is left as it is (stock behaviour). The two files are
 # handled separately. Run as root (pacman runs it).
 #
-# Written 30 November 2026 by Claude (Opus 5.5, claude.ai) for Störm; Batch IV
+# Written 30 November 2026 by Störm, assisted by Claude Opus 5.5 (claude.ai); Batch IV
 # item 1 (Workspace doc, "Pattern unlock (S35; Batch IV, item 1)"); version 0.3
 # the same night adds LockScreen.qml (Workspace S88, "Rundown addendum: S88,
 # keypad straight away"; decided by Störm 30 November 2026, 23:43).

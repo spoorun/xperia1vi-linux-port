@@ -25,5 +25,5 @@ patch 0001 version 2 places the pads outside the 10-grid-unit form box, so
 they fit a phone screen.
 The way back is Arch's own package from pacman's cache (System Config).
 
-Written 30 November 2026 by Claude Opus 5.5 (claude.ai) with Störm.
+Written 30 November 2026 by Störm, assisted by Claude Opus 5.5 (claude.ai).
 Records: Workspace S89, System Config, Tasks.

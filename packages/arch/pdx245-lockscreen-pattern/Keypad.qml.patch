@@ -6,8 +6,8 @@
 +//
 +// Patched for the Xperia 1 VI port (pdx245): a pattern pad (PatternPad.qml) is
 +// shown first, the PIN pad one tap away; a pattern goes in as the digits of its
-+// dots, exactly like a typed PIN. Patch written 30 November 2026 by Claude
-+// (Opus 5.5, claude.ai) for Störm, against Plasma Mobile 6.8.3.
++// dots, exactly like a typed PIN. Patch written 30 November 2026 by Störm, assisted by
++// Claude Opus 5.5 (claude.ai), against Plasma Mobile 6.8.3.
  
  import QtQuick
  import QtQuick.Controls

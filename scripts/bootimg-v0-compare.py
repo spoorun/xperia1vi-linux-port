@@ -3,7 +3,7 @@
 # field by field, and the kernel, ramdisk and second parts by SHA-256.
 # Reads only; writes nothing.
 #
-# Author: Claude (Opus 5.5, claude.ai), for Störm's Xperia 1 VI port (pdx245).
+# Author: Störm, assisted by Claude Opus 5.5 (claude.ai), for the Xperia 1 VI port (pdx245).
 # Date: 30 November 2026.
 # Source of the header layout: AOSP system/tools/mkbootimg
 #   (https://android.googlesource.com/platform/system/tools/mkbootimg/),

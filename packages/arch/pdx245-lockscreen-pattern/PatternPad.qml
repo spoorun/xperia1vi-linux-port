@@ -10,8 +10,8 @@
 // A jump straight across a dot (1 to 3, 1 to 9, 2 to 8) always takes in the
 // dot between (123, 159, 258), so the digits never depend on drawing speed.
 //
-// Written 30 November 2026 by Claude (Opus 5.5, claude.ai) for Störm's
-// Xperia 1 VI port (pdx245), Batch IV item 1 (Workspace doc, "Pattern unlock").
+// Written 30 November 2026 by Störm, assisted by Claude Opus 5.5 (claude.ai),
+// for the Xperia 1 VI port (pdx245), Batch IV item 1 (Workspace doc, "Pattern unlock").
 // New code; the idea follows Android's pattern lock and the pattern pad of
 // vitovt/KDEPlasmaPatternLock (GPL-3.0-only, commit 4633ff7), which was read
 // but not copied. Decided by Störm 30 November 2026: at least 6 dots, trail

@@ -10,7 +10,7 @@
 # again by a pacman hook after each plasma-mobile update, each only when it is
 # the exact Plasma Mobile 6.8.3 file.
 #
-# Written 30 November 2026 by Claude (Opus 5.5, claude.ai) for Störm; Batch IV
+# Written 30 November 2026 by Störm, assisted by Claude Opus 5.5 (claude.ai); Batch IV
 # item 1 (Workspace doc, "Pattern unlock (S35; Batch IV, item 1)"; decided by
 # Störm 30 November 2026, 18:42; version 0.2 the same evening, 19:15: dots may
 # repeat, and a swipe across dots takes them all in; version 0.3 the same night,
@@ -34,11 +34,11 @@ source=('PatternPad.qml'
         'LockScreen.qml.patch'
         'pdx245-lockscreen-pattern'
         '95-pdx245-lockscreen-pattern.hook')
-sha256sums=('b04a886ed98f9606956bb55d8aee93e7ad24a95289e2cf7ee1618d366360f5e4'
-            'b91849b4f672e77768b1073f04df94f6681d4a1e141dec319142535a78065080'
+sha256sums=('9b43b77c7f27ab61b6d18f41c61a002266c36b980160b993beadf6e32c202e93'
+            'bf17de484c73f42bce82adb2434e0b1c3330ddbd2e6abb38489200277fa06684'
             '982cb8b214a7c2f2a0c9b1f3bd0a06504b6f3fd6662a479e31c7d5dd148c8a94'
-            'ecabec6b16095842a1f28ff8ea8f0103e720e12d78c206bbc0d3da776571e1f8'
-            'b983b004de70f649f3943e63564900817505e4141bfcd526b5dc9a77a590d5d3')
+            '5805e12c0d61a9e8ab392cb71964e55ee9cc2f6abe173e24dd277d8e25e80a35'
+            '2352d33c862083eb231e4c4deb992dbf6198249b7102c106bcd29cf0d69ceff4')
 
 package() {
     install -Dm644 PatternPad.qml \

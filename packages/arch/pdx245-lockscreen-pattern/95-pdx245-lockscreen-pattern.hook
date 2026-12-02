@@ -3,8 +3,8 @@
 # Re-applies the pdx245 lock screen patches (pattern unlock in Keypad.qml; the
 # keypad shown straight away in LockScreen.qml) after plasma-mobile is installed
 # or upgraded; the script changes a file only when it is the exact file its
-# patch was made for. Written 30 November 2026 by Claude (Opus 5.5, claude.ai)
-# for Störm's Xperia 1 VI port (pdx245), Batch IV item 1; version 0.3 adds
+# patch was made for. Written 30 November 2026 by Störm, assisted by Claude Opus 5.5
+# (claude.ai), for the Xperia 1 VI port (pdx245), Batch IV item 1; version 0.3 adds
 # LockScreen.qml (Workspace S88).
 
 [Trigger]
