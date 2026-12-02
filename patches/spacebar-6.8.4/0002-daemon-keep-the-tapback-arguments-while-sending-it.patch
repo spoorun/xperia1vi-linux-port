@@ -1,0 +1,47 @@
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 15:20:00 +0000
+Subject: [PATCH] daemon: keep the tapback arguments while sending it
+
+sendTapback() is a D-Bus method; it calls the coroutine
+sendTapbackHandler() without awaiting it, and sendTapbackHandler() takes
+all its arguments by reference. It suspends at once on the database
+query, sendTapback() returns, and the strings the references point to
+(the arguments of the D-Bus call) are freed. When sendTapbackHandler()
+resumes it reads tapback, isRemoved and numbers from freed memory: the
+tapback is then not found among TAPBACK_KEYS, the index runs past the end
+of TAPBACK_ADDED/TAPBACK_REMOVED, and the numbers are parsed from freed
+memory.
+
+On a Sony Xperia 1 VI with Arch Linux ARM the daemon was aborted by glibc
+("malloc(): unaligned tcache chunk detected", SIGABRT) after each
+outgoing tapback, also with the previous patch applied; the backtrace
+ends in libphonenumber's PhoneNumberUtil::Parse called from the daemon.
+
+Take the arguments by value, so that they are copied into the coroutine
+frame.
+
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
+---
+--- a/daemon/channellogger.cpp
++++ b/daemon/channellogger.cpp
+@@ -740,7 +740,7 @@
+     co_return false;
+ }
+ 
+-QCoro::Task<void> ChannelLogger::sendTapbackHandler(const QString &numbers, const QString &id, const QString &tapback, const bool &isRemoved)
++QCoro::Task<void> ChannelLogger::sendTapbackHandler(QString numbers, QString id, QString tapback, bool isRemoved)
+ {
+     Message message = (co_await m_database.messagesForNumber(PhoneNumberList(numbers), id)).front();
+     const int idx = std::find(TAPBACK_KEYS.cbegin(), TAPBACK_KEYS.cend(), tapback) - TAPBACK_KEYS.cbegin();
+--- a/daemon/channellogger.h
++++ b/daemon/channellogger.h
+@@ -96,7 +96,7 @@
+                                   std::span<const QStringView> list,
+                                   const bool &isAdd,
+                                   const bool &isImage);
+-    QCoro::Task<void> sendTapbackHandler(const QString &numbers, const QString &id, const QString &tapback, const bool &isRemoved);
++    QCoro::Task<void> sendTapbackHandler(QString numbers, QString id, QString tapback, bool isRemoved);
+ 
+     Database m_database;
+ 
