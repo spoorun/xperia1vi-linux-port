@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 10:45:00 +0000
+Subject: [PATCH] cellular: wait for the autoconnect update before activating
+ mobile data
+
+When mobile data is switched on, setMobileDataEnabled() sets the last
+used connection to autoconnect, sends the update to NetworkManager and
+activates the connection at the same moment. NetworkManager takes a copy
+of the connection when an activation starts and refuses secrets to that
+activation once the saved connection no longer matches the copy
+(nm_settings_connection_has_unmodified_applied_connection(), which
+ignores only secrets and timestamps). The update lands after the copy,
+so a modem connection that needs secrets fails in need-auth:
+
+  modem["qrtr0"]: modem-secrets: The connection was modified since activation
+  device (qrtr0): state change: need-auth -> failed (reason 'no-secrets', managed-type: 'full')
+
+This happens on every switch-on that follows a switch-off, because
+switching off sets autoconnect to false on every connection of the
+modem. Activating the same connection from the APN list works, since
+activateProfile() changes autoconnect only on its local copies and does
+not send an update before activating.
+
+Activate once the update has completed.
+
+Seen on a Sony Xperia 1 VI with Plasma Mobile 6.8.3, NetworkManager
+1.58.1 and ModemManager 1.24.2 (Arch Linux ARM), with the connection's
+password stored by NetworkManager (password-flags 0).
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ libs/cellular/cellularmodem.cpp | 20 +++++++++++++++++---
+ 1 file changed, 17 insertions(+), 3 deletions(-)
+
+diff --git a/libs/cellular/cellularmodem.cpp b/libs/cellular/cellularmodem.cpp
+index 2485a313f..d5b9dde6f 100644
+--- a/libs/cellular/cellularmodem.cpp
++++ b/libs/cellular/cellularmodem.cpp
+@@ -16,6 +16,7 @@
+ #include <KLocalizedString>
+ #include <KUser>
+ #include <NetworkManagerQt/Settings>
++#include <QDBusPendingCallWatcher>
+ #include <QDBusReply>
+ 
+ using namespace Qt::Literals::StringLiterals;
+@@ -222,11 +223,24 @@ void CellularModem::setMobileDataEnabled(bool enabled)
+             }
+         }
+ 
+-        // if we found the last used connection, set it to autoconnect and connect it immediately
++        // if we found the last used connection, set it to autoconnect and connect it
+         if (!latestCon.isNull()) {
+             latestCon->settings()->setAutoconnect(true);
+-            latestCon->update(latestCon->settings()->toMap());
+-            NetworkManager::activateConnection(latestCon->path(), m_nmModem->uni(), QString());
++
++            // Activate only once NetworkManager has saved the change: it refuses
++            // secrets to an activation whose connection was modified after the
++            // activation started ("The connection was modified since activation"),
++            // so activating at the same time as the update fails with no-secrets.
++            auto *watcher = new QDBusPendingCallWatcher(latestCon->update(latestCon->settings()->toMap()), this);
++            connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, latestCon](QDBusPendingCallWatcher *call) {
++                call->deleteLater();
++                if (call->isError()) {
++                    qCWarning(PLASMA_NM_CELLULAR_LOG) << "Error updating connection" << latestCon->uuid() << ":" << call->error().message();
++                }
++                if (m_nmModem) {
++                    NetworkManager::activateConnection(latestCon->path(), m_nmModem->uni(), QString());
++                }
++            });
+         }
+ 
+     } else {
+-- 
+2.43.0
+
