@@ -16,6 +16,11 @@ Apply in order on plain Linux 7.3.5 with `git am`.
 0001 to 0041 together give K14c; 0001 to 0044 give K14d. The three K14d
 patches change the device tree only. See docs/status.md, 2026-11-21.
 
+- 0046 (2 December 2026): IPA v5.5's modem data endpoints, 24 and 22 in
+  place of v5.0's 23 and 21, from the downstream IPA 5.5 table. Not yet
+  tested; first as a lone ipa.ko on K14d (Störm's choice of 2 December
+  2026), then in the next kernel.
+
 ## 22 November 2026: patch 0001 split; authors
 
 Authors of this note: Störm (spoorun) assisted by Claude, 22 November 2026.
