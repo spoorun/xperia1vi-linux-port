@@ -26,10 +26,13 @@ made the same change for the same symptom and reports working data with
 it (https://github.com/ycrrongos/SM8650-mainline_linux-cerro,
 patches/cellular-ipa-wan-ep-c1).
 
-Not yet tested on this phone.
+Tested on this phone on 2 December 2026, as a lone ipa.ko on the 7.3.5
+kernel it was built for: the modem endpoints read 24 and 2, and mobile
+data works (ping and HTTPS over the mobile link, packets received).
 
 Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  drivers/net/ipa/data/ipa_data-v5.5.c | 4 ++--
  1 file changed, 2 insertions(+), 2 deletions(-)
