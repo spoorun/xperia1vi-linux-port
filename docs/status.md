@@ -911,3 +911,8 @@
 - So the modem's default data subscription is one that is not active. This is consistent with the 22:25 finding (a WDS client bound to the default subscription is refused, one bound to the primary connects) and with every unbound ModemManager attempt being refused. The setting is most likely Android's last choice, read back at each boot from storage that Linux never writes (rmtfs -r).
 - !476's Get answers on SM8650 with values that decode sensibly; the merge request was tested only on MSM8994.
 - No Set sent (Overview decision 22:58). Next: Störm's choice on a reversible Set test, then stage 2.
+
+## 2026-12-02 00:08 - Batch IV modem: the modem refuses NAS Set Dual Standby Preference
+- Set test (Störm's decision 720 a): qmicli from libqmi !476, --nas-set-dual-standby-preference="active-subs-mask=primary,default-data-subs=primary-subscription" was refused with QMI protocol error 94, NotSupported. A refused request changes nothing, so no undo was needed and the read-back, control and undo steps were skipped.
+- Android does switch the data SIM on this phone, and the data default left from Android (secondary) shows it set one. Sony's tree ships Qualcomm's closed dynamic DDS HAL for that (vendor.qti.hardware.data.dynamicdds 1.0 and 1.1, device-sony-common common-odm.mk); which QMI request it sends is not public.
+- Next: read which NAS requests the modem lists as supported (read-only), to tell "not implemented" from "refused in this state" (single standby); stage 2 with the patch is unaffected.
