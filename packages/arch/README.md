@@ -37,7 +37,11 @@ repository is published.
   /etc/pacman.conf (Störm, 2 December 2026), so a newer Arch release is held
   back, with a warning, until it is rebuilt with the patch. The signed tag is
   checked against the two keys Arch's recipe pins, imported from Arch's
-  recipe folder (keys/pgp).
+  recipe folder (keys/pgp). pkgrel 2.2 (2 December 2026) adds our second
+  patch, 0002 (copy of `patches/modemmanager-1.24.2/0002-…`): when the 3GPP
+  location source is enabled on a QMI modem, ModemManager re-runs the
+  registration checks, as it already does for the CDMA source, so that
+  GeoClue gets the cell at once instead of at the next registration update.
 - `spacebar/` (2 December 2026): KDE's Spacebar 6.8.4, the SMS and MMS app
   for Plasma Mobile, which neither Arch Linux nor Arch Linux ARM packages.
   Based on the AUR's recipe (spacebar 6.3.4-1, maintainer Marcos_Chay), with

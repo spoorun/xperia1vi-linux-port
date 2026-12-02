@@ -1,0 +1,35 @@
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 14:30:00 +0000
+Subject: [PATCH] broadband-modem-qmi: fill the 3GPP location when it is enabled
+
+When the 3GPP LAC/CI location source is enabled on a QMI modem, nothing
+else is done, so the location stays empty until the next registration
+update. A client that enables the source for a request (GeoClue does so
+each time a location is asked for, and disables it when the last request
+ends) then waits for that update: on a Sony Xperia 1 VI (SM8650) the cell
+arrived 11 s and 74 s after the request in two runs, and a 60-second
+request ended without it.
+
+Re-run the registration checks when the source is enabled, as is already
+done for the CDMA BS source, so that the location is filled in at once.
+
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
+---
+--- a/src/mm-broadband-modem-qmi.c
++++ b/src/mm-broadband-modem-qmi.c
+@@ -9306,9 +9306,13 @@
+ 
+     source = (MMModemLocationSource) GPOINTER_TO_UINT (g_task_get_task_data (task));
+ 
+-    /* Nothing else needed in the QMI side for LAC/CI */
++    /* 3GPP modems need to re-run registration checks when enabling the
++     * LAC/CI location source, so that the location is filled in right away
++     * instead of at the next registration update. Note that we don't care
++     * for when the registration checks get finished. */
+     if (source == MM_MODEM_LOCATION_SOURCE_3GPP_LAC_CI &&
+         mm_iface_modem_is_3gpp (MM_IFACE_MODEM (self))) {
++        mm_iface_modem_3gpp_run_registration_checks (MM_IFACE_MODEM_3GPP (self), NULL, NULL);
+         self->priv->enabled_sources |= source;
+         g_task_return_boolean (task, TRUE);
+         g_object_unref (task);
