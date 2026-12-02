@@ -23,8 +23,9 @@ patches change the device tree only. See docs/status.md, 2026-11-21.
   the mobile link, packets received). To go into the next kernel.
 - 0047 (2 December 2026): the modem's quota and drop statistics sizes sent
   as the regions' sizes, without the shared memory base added, as the
-  downstream IPA driver does (ipa_qmi_service.c). Not yet tested; next as a
-  lone ipa.ko with 0046 (Störm's choice of 2 December 2026).
+  downstream IPA driver does (ipa_qmi_service.c). Tested 2 December 2026
+  as a lone ipa.ko with 0046 on K14d: mobile data works as with 0046 alone,
+  no difference seen. To go into the next kernel with 0046.
 
 ## 22 November 2026: patch 0001 split; authors
 

@@ -20,7 +20,10 @@ patches/cellular-ipa-init-stats-size-c1).
 
 Send mem->size for both sizes.
 
-Not yet tested on this phone.
+Tested on this phone on 2 December 2026, with 0046, as a lone ipa.ko on
+the 7.3.5 kernel it was built for: mobile data works as with 0046 alone.
+No difference was seen, as expected if the shared memory base is zero
+there; the driver does not print it.
 
 Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
