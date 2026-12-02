@@ -36,7 +36,7 @@
 #     https://code.qt.io/cgit/qt/qtdeclarative.git (GitHub mirror https://github.com/qt/qtdeclarative)
 #   KWin 6.8.3, src/effect/effectloader.cpp (where KWin looks for QML effects)
 #     https://invent.kde.org/plasma/kwin (GitHub mirror https://github.com/KDE/kwin)
-# Authors: Störm, with Claude Opus 5.5 assisting, 30 November 2026.
+# Authors: Störm, assisted by Claude Opus 5.5, 30 November 2026.
 #
 --- a/contents/ui/TaskList.qml
 +++ b/contents/ui/TaskList.qml

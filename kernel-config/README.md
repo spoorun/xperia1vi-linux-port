@@ -1,6 +1,6 @@
 # Kernel settings of the port, as one file
 
-Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+Authors of this note: Störm (spoorun) assisted by Claude, 23 November 2026.
 
 `pdx245_defconfig` is the kernel settings file the patches in
 `patches/linux-7.3.5/` produce (in the kernel tree:

@@ -1,6 +1,6 @@
 # Linux on the Sony Xperia 1 VI (pdx245): the port's files
 
-Authors: Störm (spoorun) with Claude. The port began on 13 November 2026;
+Authors: Störm (spoorun) assisted by Claude. The port began on 13 November 2026;
 this file was written on 24 November 2026.
 
 These are the files of a port of mainline Linux (7.3.5), Arch Linux ARM and

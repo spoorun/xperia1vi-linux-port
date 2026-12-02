@@ -1,6 +1,6 @@
 # Störm Xperia 1 VI Device Tree for Arch Linux
 
-Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+Authors of this note: Störm (spoorun) assisted by Claude, 23 November 2026.
 
 `sm8650-sony-xperia-asahi-pdx245.dts` is the device tree of this port for
 the Sony Xperia 1 VI (XQ-EC54, Sony's code name pdx245, Qualcomm SM8650).
@@ -21,7 +21,7 @@ the Sony Xperia 1 VI (XQ-EC54, Sony's code name pdx245, Qualcomm SM8650).
 - Licence: GPL-2.0 OR BSD-3-Clause (the file's first line).
 - Authors: Igor Belwon wrote the base (patches 0001-01, 0001-04, 0001-06
   and 0001-07, 4 to 30 May 2026; https://github.com/BotchedRPR/linux,
-  branch master, commit 7386351189). Störm (spoorun) with Claude wrote the
+  branch master, commit 7386351189). Störm (spoorun), assisted by Claude, wrote the
   rest, 14 to 23 November 2026. By `git blame`, 951 lines were last written
   by Igor's patches and 373 by ours.
 - Sony's sources used for our parts: https://github.com/sonyxperiadev/kernel-copyleft-dts

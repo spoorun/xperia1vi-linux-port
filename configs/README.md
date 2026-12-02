@@ -1,6 +1,6 @@
 # Config files of the port
 
-Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+Authors of this note: Störm (spoorun) assisted by Claude, 23 November 2026.
 
 The files under `configs/arch/files/` and `configs/nura/files/` are system files made or changed for the port between 16 and 19 November 2026, laid out by the path each has on the phone. They were written here on 23 November 2026 from the text recorded in the System Config document (revision 168, "File contents" and "File and script contents"). They were not read back from the phone that day, so a file changed on the phone since its entry may differ. The files directly in `configs/arch/` and `configs/nura/` are later ones, committed as they were made (21 November 2026 onwards). Nura (postmarketOS) is being dropped; its files are kept as a record.
 

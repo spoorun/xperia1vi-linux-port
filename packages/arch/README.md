@@ -1,6 +1,6 @@
 # Arch packages of the port
 
-Authors of this note: Störm (spoorun) with Claude, 23 November 2026.
+Authors of this note: Störm (spoorun) assisted by Claude, 23 November 2026.
 
 Three package recipes made for the sensor work of 20 and 21 November 2026
 (Batch III) and installed on Arch on the phone. They were not committed at
