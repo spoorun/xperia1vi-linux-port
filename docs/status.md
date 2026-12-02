@@ -916,3 +916,7 @@
 - Set test (Störm's decision 720 a): qmicli from libqmi !476, --nas-set-dual-standby-preference="active-subs-mask=primary,default-data-subs=primary-subscription" was refused with QMI protocol error 94, NotSupported. A refused request changes nothing, so no undo was needed and the read-back, control and undo steps were skipped.
 - Android does switch the data SIM on this phone, and the data default left from Android (secondary) shows it set one. Sony's tree ships Qualcomm's closed dynamic DDS HAL for that (vendor.qti.hardware.data.dynamicdds 1.0 and 1.1, device-sony-common common-odm.mk); which QMI request it sends is not public.
 - Next: read which NAS requests the modem lists as supported (read-only), to tell "not implemented" from "refused in this state" (single standby); stage 2 with the patch is unaffected.
+
+## 2026-12-02 00:12 - Batch IV modem: NAS supported-messages list refused too
+- qmicli --nas-get-supported-messages was refused with QMI protocol error 94, NotSupported, so the modem's own list cannot show whether NAS Set Dual Standby Preference is unimplemented or only refused in single standby. Read-back: default data subscription still secondary, active mask primary.
+- The question is parked as a task (how this modem sets the data default and dual standby; needed before the eSIM can be on standby alongside Lebara). Next: stage 2, our own ModemManager package from Arch's recipe with the patch.
