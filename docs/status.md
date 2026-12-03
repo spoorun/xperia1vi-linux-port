@@ -1197,3 +1197,11 @@
 - Wi-Fi switch-on (Störm: about 14 s): NetworkManager's log on the phone shows the radio on, then 13.8 s of scanning before the connection starts; authentication to "activated" took 2.0 s. Recorded as Workspace S95.
 - AUR recipes read on the phone: octopi, alpm_octopi_utils and qt-sudo list x86_64 only; pamac-aur and libpamac-aur list aarch64; shelly lists x86_64 and aarch64. PackageKit is not installed.
 - Decisions (Störm): charge-limit page, keep instant saving and fix the two faults (Batch VI, item 10); package tools, the command line (pacman, yay) to install and remove, Octopi for information and searching, Discover for Flatpak; Upstream doc, one table per product with the same columns including Project, after a sweep of the other docs (Batch VI).
+
+## 2026-12-03 22:10 - Wi-Fi slow first scan: likely causes found; UPower; GNSS decisions; Droidloom requests
+
+- UPower 1.91.5 on the phone lists no charge threshold for qcom-battmgr-bat (Störm); why, to check with the charge-limit work (Batch VI, item 10).
+- Wi-Fi slow first scan (Workspace S95; added by Störm to the end of the current batch): two reports on the same chip read in full (omarchy-pkgs issue 3502, Surface Laptop 7: the first full scan under the world regulatory domain, about 100 channels, and host scans sent at the lowest priority so the firmware's own scan pre-empts them; wlanpi-kernel issue 56: a full scan of 13.6 s on the WCN7850 against 3.7 s on an Intel BE200). Linux 7.3 and master of 3 December 2026 (7.4-rc5): ath12k_wmi_send_scan_start_cmd sets the scan priority but never copies it into the zeroed command, so host scans go out at the lowest priority. Our kernel config has neither CFG80211_CERTIFICATION_ONUS nor ATH_REG_DYNAMIC_USER_REG_HINTS.
+- GeoClue 2.8.2: its modem GPS refresh-rate and A-GPS calls live in the code shared by the modem GPS, 3G and CDMA sources (src/gclue-modem-manager.c, try_modem_location and try_modem), so switching off the modem GPS source alone does not stop them.
+- Location daemon (Störm): written from scratch in Rust, also offering org.dmail.Location1 for Droidloom's Android apps; XTRA once a day; beaconDB later; first step a GeoClue drop-in.
+- Droidloom (release 57): no Bluetooth for Android apps (no device node; listed among protected host assets) and no widget host; both recorded as Upstream requests (Störm).
