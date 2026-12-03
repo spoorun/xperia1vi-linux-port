@@ -22,10 +22,18 @@
 # makes the daemon copy the tapback's arguments instead of keeping
 # references to the D-Bus call's strings, which are freed while it waits
 # (with 0001 alone it was still aborted after each outgoing tapback).
+# pkgrel 4 (3 December 2026): our patches for MMS. 0003 makes the decoder
+# read a notification's MMS headers from the end of its push headers (it
+# started two bytes early and dropped Lebara's notifications as "Unknown
+# message type"); 0004 lets the MMSC insert the sender when the modem
+# reports no own number (the sender was sent as "/TYPE=PLMN", and Lebara's
+# MMSC refused it); 0005 fixes the MMSC name lookup used without a proxy
+# (it wrote past a buffer when the name had two addresses, and glibc
+# aborted the daemon).
 
 pkgname=spacebar
 pkgver=6.8.4
-pkgrel=3
+pkgrel=4
 pkgdesc='SMS and MMS messaging app for Plasma Mobile'
 arch=(aarch64 x86_64)
 url='https://apps.kde.org/spacebar'
@@ -60,11 +68,17 @@ makedepends=(
 )
 source=("https://download.kde.org/stable/plasma/$pkgver/$pkgname-$pkgver.tar.xz"{,.sig}
         0001-daemon-wait-for-the-tapback-to-be-saved-before-sending-it.patch
-        0002-daemon-keep-the-tapback-arguments-while-sending-it.patch)
+        0002-daemon-keep-the-tapback-arguments-while-sending-it.patch
+        0003-mms-read-the-notification-headers-from-the-end-of-the-push-headers.patch
+        0004-mms-let-the-mmsc-insert-the-sender-when-the-own-number-is-unknown.patch
+        0005-daemon-fix-the-mmsc-name-lookup-without-a-proxy.patch)
 sha256sums=('02f63aa5b8c30f01a158ebb32ca6b9626eea40876c647e281970884b954bc938'
             'SKIP'
             'c621c79fc03c801132b261263f79f12d91375a3169565c5a922ce557d6ae81ad'
-            '7cd6bcf7c0854ce7e25792b5d0d6bda18d0b02a86d0f3f5a647e3e6e79f1f38b')
+            '7cd6bcf7c0854ce7e25792b5d0d6bda18d0b02a86d0f3f5a647e3e6e79f1f38b'
+            '10572b112af96bcc8d4bb1ae027a454a350bc3ef76beb6489ca7900621a18c4b'
+            'ffecfb706ed1c981946fa0cf18dfd5195ff423df4c9fb2e5981aacae418e21bf'
+            '0c40f50893971a787ec70f529fa0ec70115b251f214f191eb5e0c58ac209d94e')
 validpgpkeys=(
   E0A3EB202F8E57528E13E72FD7574483BB57B18D # Jonathan Esk-Riddell <jr@jriddell.org>
   58743C0A93487794BC44ECE873C3D7758E7A544A # Bhushan Shah <bshah@kde.org>
@@ -78,6 +92,12 @@ prepare() {
   patch -Np1 -i "$srcdir/0001-daemon-wait-for-the-tapback-to-be-saved-before-sending-it.patch"
   # Copy the tapback's arguments instead of keeping references (pdx245)
   patch -Np1 -i "$srcdir/0002-daemon-keep-the-tapback-arguments-while-sending-it.patch"
+  # Decode MMS notifications from the end of the push headers (pdx245)
+  patch -Np1 -i "$srcdir/0003-mms-read-the-notification-headers-from-the-end-of-the-push-headers.patch"
+  # Let the MMSC insert the sender when the own number is unknown (pdx245)
+  patch -Np1 -i "$srcdir/0004-mms-let-the-mmsc-insert-the-sender-when-the-own-number-is-unknown.patch"
+  # Fix the MMSC name lookup without a proxy (pdx245)
+  patch -Np1 -i "$srcdir/0005-daemon-fix-the-mmsc-name-lookup-without-a-proxy.patch"
 }
 
 build() {

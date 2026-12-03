@@ -1,0 +1,36 @@
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 03:30:00 +0000
+Subject: [PATCH] mms: let the MMSC insert the sender when the own number is
+ unknown
+
+Mms::encodeMessage() appends "/TYPE=PLMN" to the own number before passing
+it to encodeFromValue(). When the modem reports no own number (ModemManager's
+OwnNumbers is empty for many SIMs), the From header becomes the address
+"/TYPE=PLMN" instead of the insert-address token, which encodeFromValue()
+already uses for an empty value and which asks the MMSC to fill in the
+sender.
+
+On a Sony Xperia 1 VI with a Lebara (Vodafone UK) SIM, whose modem reports no
+own number, the MMSC refused every message with "Message Failed Invalid
+Address".
+
+Append "/TYPE=PLMN" only to a non-empty number.
+
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
+---
+diff --git a/lib/mms/mms.cpp b/lib/mms/mms.cpp
+index e861d04..b5c0b45 100644
+--- a/lib/mms/mms.cpp
++++ b/lib/mms/mms.cpp
+@@ -244,7 +244,9 @@ void Mms::encodeMessage(MmsMessage &message, QByteArray &data, const QStringList
+     data.append(encodeLongInteger(QDateTime::currentSecsSinceEpoch())); // optional
+ 
+     data.append(MMS_HEADER_FROM);
+-    data.append(encodeFromValue(message.from.remove(SL("-")).remove(SL(" ")) + SL("/TYPE=PLMN")));
++    // with no own number known, send an empty sender so that the MMSC inserts it
++    const QString from = message.from.remove(SL("-")).remove(SL(" "));
++    data.append(encodeFromValue(from.isEmpty() ? QString() : from + SL("/TYPE=PLMN")));
+     message.from.clear();
+ 
+     for (auto &number : message.to) {

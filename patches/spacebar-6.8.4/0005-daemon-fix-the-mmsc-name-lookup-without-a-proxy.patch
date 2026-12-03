@@ -1,0 +1,72 @@
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 03:30:00 +0000
+Subject: [PATCH] daemon: fix the MMSC name lookup without a proxy
+
+Without an MMS proxy, ECurl::networkRequest() resolves the MMSC's host name
+with c-ares when curl cannot bind its resolver to the modem's interface.
+Three faults on that path:
+
+- aresResolveCallback() copies the first address with strdup() and then
+  strcat()s ",", and a second strdup() of each further address, onto that
+  buffer, writing past its end (and leaking the copies). With a name that
+  resolves to two addresses the heap is corrupted; on a Sony Xperia 1 VI
+  glibc then aborted the daemon ("munmap_chunk(): invalid pointer"), with
+  the daemon's callback inside ares_process() on the stack. The address is
+  only used in a single CURLOPT_RESOLVE entry, so keep the first one.
+- hostname starts as a pointer into a temporary QByteArray; if
+  curl_url_get() fails it is left dangling and later passed to curl_free().
+  Start it as NULL.
+- The CURLOPT_RESOLVE string is taken with constData() from a temporary
+  QByteArray that is destroyed before curl_slist_append() copies it. Keep
+  the QByteArray until then.
+
+The last two are fixed the same way in Spacebar's master branch.
+
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
+---
+diff --git a/daemon/ecurl.cpp b/daemon/ecurl.cpp
+index 1745ea5..3ae6c1a 100644
+--- a/daemon/ecurl.cpp
++++ b/daemon/ecurl.cpp
+@@ -54,7 +54,7 @@ QByteArray ECurl::networkRequest(const QString &url, const QByteArray &data) con
+ 
+                 CURLU *curlUrl = curl_url();
+                 curl_url_set(curlUrl, CURLUPART_URL, url.toUtf8().constData(), 0);
+-                char *hostname = url.toUtf8().data();
++                char *hostname = NULL;
+                 curl_url_get(curlUrl, CURLUPART_HOST, &hostname, 0);
+                 curl_url_cleanup(curlUrl);
+ 
+@@ -66,8 +66,8 @@ QByteArray ECurl::networkRequest(const QString &url, const QByteArray &data) con
+                     qDebug() << "Failed to resolve:" << hostname;
+                 }
+ 
+-                const char *resolve = QByteArray("+").append(hostname).append(":80:[").append(hostIp).append("]").constData();
+-                host = curl_slist_append(NULL, resolve);
++                QByteArray resolve = QByteArray("+").append(hostname).append(":80:[").append(hostIp).append("]");
++                host = curl_slist_append(NULL, resolve.constData());
+                 curl_easy_setopt(curl, CURLOPT_RESOLVE, host);
+ 
+                 curl_free(hostname);
+@@ -138,15 +138,11 @@ void ECurl::aresResolveCallback(void *arg, int status, int timeouts, struct host
+ 
+     char ip[INET6_ADDRSTRLEN];
+ 
+-    for (int i = 0; host->h_addr_list[i]; ++i) {
+-        ares_inet_ntop(host->h_addrtype, host->h_addr_list[i], ip, sizeof(ip));
+-        if (i > 0) {
+-            strcat(*hostIp, ",");
+-            strcat(*hostIp, strdup(ip));
+-        } else {
+-            *hostIp = strdup(ip);
+-        }
+-
++    // keep the first address only: the resolve entry built from it takes one
++    // address, and appending further ones wrote past the end of this buffer
++    if (*hostIp == NULL && host->h_addr_list[0]) {
++        ares_inet_ntop(host->h_addrtype, host->h_addr_list[0], ip, sizeof(ip));
++        *hostIp = strdup(ip);
+         qDebug() << "Found IP for" << host->h_name << *hostIp;
+     }
+ 

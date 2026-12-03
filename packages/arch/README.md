@@ -51,3 +51,7 @@ repository is published.
   recipe's keys/pgp folder; 6.8.4 is signed by a subkey of Bhushan Shah's
   key 58743C0A..., which KDE's release keyring also holds (bshah@key2.asc).
   The test program spacebar-fakeserver is left out of the package.
+  pkgrel 4 (3 December 2026) adds our MMS patches 0003 to 0005
+  (patches/spacebar-6.8.4): notifications decoded from the end of the push
+  headers, the sender left for the MMSC to insert when the modem reports no
+  own number, and the MMSC name lookup without a proxy fixed.

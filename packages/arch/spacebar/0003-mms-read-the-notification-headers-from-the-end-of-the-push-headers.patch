@@ -1,0 +1,48 @@
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 03:30:00 +0000
+Subject: [PATCH] mms: read the notification headers from the end of the push
+ headers
+
+Mms::decodeNotification() reads the WSP push header length and then, after
+the content type, sets its position to that length instead of to the start
+of the push headers plus that length. Its position is the last byte read,
+so with a one-byte transaction id and a one-byte length it starts reading
+the MMS headers two bytes before they begin. This works by chance when the
+push headers end in "af 84" (X-Wap-Application-Id: x-wap-application:mms.ua):
+Spacebar's header table knows 0xaf ("start", short integer), swallows 0x84,
+and then meets 0x8c, the message type. Notifications whose push headers end
+otherwise stop at once: no message type is decoded and the daemon logs
+"Unknown message type" and drops the notification.
+
+On a Sony Xperia 1 VI with a Lebara (Vodafone UK) SIM, every notification
+was dropped: its push headers (58 bytes, the content type as text) end in
+"8d f0 c3 93", the decoder met 0xc3 and stopped, while the MMS headers begin
+two bytes later with "8c 82 98".
+
+Remember where the push headers end and carry on from there.
+
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+Assisted-by: Claude Opus 5.5 (claude.ai)
+---
+diff --git a/lib/mms/mms.cpp b/lib/mms/mms.cpp
+index e861d04..02ccad3 100644
+--- a/lib/mms/mms.cpp
++++ b/lib/mms/mms.cpp
+@@ -152,6 +152,8 @@ void Mms::decodeNotification(MmsMessage &message, const QByteArray &data)
+         return;
+ 
+     int headerLen = unsignedInt(data, pos);
++    // the headers start after the length value; carry on from their end
++    const int headersEnd = pos + headerLen;
+ 
+     if (data.at(pos) == 40) {
+         // skip the open parenthesis
+@@ -164,7 +166,7 @@ void Mms::decodeNotification(MmsMessage &message, const QByteArray &data)
+         return;
+     }
+ 
+-    pos += headerLen - pos;
++    pos = headersEnd;
+     while (decodeHeader(message, data, pos))
+         ;
+ 
