@@ -1,0 +1,92 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 22:26:35 +0000
+Subject: [PATCH 2/2] modem-manager: leave the modem's GPS alone when modem-gps
+ is disabled
+
+The modem manager is shared by the 3g, cdma and modem-gps sources, and
+it sets the GPS refresh rate and enables assisted GPS for any of them.
+Both settings serve only the modem-gps source. When that source is
+disabled in the configuration, for example because another program
+drives the modem's GNSS engine and hands GeoClue its fixes through
+network-nmea, GeoClue should not reconfigure that engine through
+ModemManager.
+
+Skip both when the modem-gps source is disabled.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ src/gclue-modem-manager.c | 20 ++++++++++++++++----
+ 1 file changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/src/gclue-modem-manager.c b/src/gclue-modem-manager.c
+index 67f927c338e0..18a930419681 100644
+--- a/src/gclue-modem-manager.c
++++ b/src/gclue-modem-manager.c
+@@ -24,6 +24,7 @@
+ #include <string.h>
+ #include <libmm-glib.h>
+ #include "gclue-modem-manager.h"
++#include "gclue-config.h"
+ #include "gclue-nmea-utils.h"
+ #include "gclue-marshal.h"
+ #include "gclue-3g-tower.h"
+@@ -702,6 +703,17 @@ modem_has_caps (GClueModemManager    *manager,
+         return ((caps & avail_caps) != 0);
+ }
+ 
++/* The GPS refresh rate and assisted GPS matter only to the modem GPS
++ * source; with that source disabled, leave the modem's GPS alone. */
++static gboolean
++modem_gps_wanted (GClueModemManager *manager)
++{
++        GClueConfig *config = gclue_config_get_singleton ();
++
++        return gclue_config_get_enable_modem_gps_source (config)
++                && modem_has_caps (manager, MM_MODEM_LOCATION_SOURCE_GPS_NMEA);
++}
++
+ static void
+ on_enable_agps_ready (GObject      *source,
+                       GAsyncResult *result,
+@@ -805,7 +817,7 @@ try_modem_location (GClueModemManager *manager,
+         g_assert (!manager->priv->modem_location);
+         manager->priv->modem_location = g_object_ref (modem_location);
+ 
+-        if (modem_has_caps (manager, MM_MODEM_LOCATION_SOURCE_GPS_NMEA))
++        if (modem_gps_wanted (manager))
+                 mm_modem_location_set_gps_refresh_rate (manager->priv->modem_location,
+                                                         manager->priv->time_threshold,
+                                                         manager->priv->cancellable,
+@@ -842,7 +854,7 @@ try_modem (GClueModemManager *manager,
+         if (modem_is_enabled) {
+                 g_object_notify_by_pspec (G_OBJECT (manager), gParamSpecs[PROP_IS_3G_AVAILABLE]);
+                 g_object_notify_by_pspec (G_OBJECT (manager), gParamSpecs[PROP_IS_CDMA_AVAILABLE]);
+-                if (gclue_modem_manager_get_is_gps_available (GCLUE_MODEM (manager)))
++                if (modem_gps_wanted (manager))
+                         enable_agps (manager);
+         } else {
+                 g_debug ("3G or CDMA are not available on non-enabled modem '%s'", path);
+@@ -895,7 +907,7 @@ on_mm_modem_state_notify (GObject    *gobject,
+                 g_assert (manager->priv->modem_location);
+                 g_object_notify_by_pspec (G_OBJECT (manager), gParamSpecs[PROP_IS_3G_AVAILABLE]);
+                 g_object_notify_by_pspec (G_OBJECT (manager), gParamSpecs[PROP_IS_CDMA_AVAILABLE]);
+-                if (gclue_modem_manager_get_is_gps_available (GCLUE_MODEM (manager)))
++                if (modem_gps_wanted (manager))
+                         enable_agps (manager);
+         }
+ }
+@@ -1165,7 +1177,7 @@ gclue_modem_manager_set_time_threshold (GClueModem *modem,
+         manager->priv->time_threshold = time_threshold;
+ 
+         if (manager->priv->modem_location != NULL
+-            && modem_has_caps (manager, MM_MODEM_LOCATION_SOURCE_GPS_NMEA)) {
++            && modem_gps_wanted (manager)) {
+                 mm_modem_location_set_gps_refresh_rate
+                         (manager->priv->modem_location,
+                          time_threshold,
+-- 
+2.43.0
+

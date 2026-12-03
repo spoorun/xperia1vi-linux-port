@@ -26,6 +26,15 @@ patches change the device tree only. See docs/status.md, 2026-11-21.
   downstream IPA driver does (ipa_qmi_service.c). Tested 2 December 2026
   as a lone ipa.ko with 0046 on K14d: mobile data works as with 0046 alone,
   no difference seen. To go into the next kernel with 0046.
+- 0048 (3 December 2026): ath12k sends the scan priority it computes to the
+  Wi-Fi firmware; without it every host scan goes out at priority 0
+  (VERY_LOW). Edouard Durand's patch, carried under his name with his
+  message unchanged, from ROCKNIX (https://github.com/ROCKNIX/distribution,
+  pull request 3189, commit 8638e1d190de,
+  projects/ROCKNIX/devices/SM8550/patches/linux/1020-wifi-ath12k-send-the-computed-scan-priority-to-the-f.patch);
+  only the line numbers and index line were regenerated for 7.3.5. Agreed by
+  Störm 3 December 2026 (chat point 65 a). Not yet built or tested here. For
+  the next kernel (K15), with 0046 and 0047.
 
 ## 22 November 2026: patch 0001 split; authors
 

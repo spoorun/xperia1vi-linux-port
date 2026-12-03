@@ -55,3 +55,7 @@ repository is published.
   (patches/spacebar-6.8.4): notifications decoded from the end of the push
   headers, the sender left for the MMSC to insert when the modem reports no
   own number, and the MMSC name lookup without a proxy fixed.
+- `geoclue/` (3 December 2026): two patches on GeoClue 2.8.2 that stop its
+  GPS calls to ModemManager on a modem without GPS, and whenever the
+  modem-gps source is disabled. The recipe (Arch's 2.8.2-2) is still to add;
+  see geoclue/README.md.
