@@ -16,8 +16,8 @@ made against the 2.8.2 release's `src/gclue-modem-manager.c`:
   not touched by either patch.
 
 Status, 3 December 2026: syntax-checked with gcc against GLib 2.80 and
-libmm-glib 1.24 headers; not yet built or tested on the phone; not yet
-compared with GeoClue's main branch (gitlab.freedesktop.org cannot be
-reached from Claude's workspace). The recipe still to add: Arch's geoclue
-2.8.2-2 recipe with these two patches and pkgrel 2.1, once Störm has copied
-Arch's recipe.
+libmm-glib 1.24 headers; not yet built or tested on the phone. GeoClue's
+main branch (Störm's copy of 3 December 2026) has the same
+src/gclue-modem-manager.c as 2.8.2, so main does not fix this. Whether to
+carry these patches in a package at all is still being discussed (status.md,
+3 December 2026, 23:00); no recipe until then.
