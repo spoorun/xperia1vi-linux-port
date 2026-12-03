@@ -19,5 +19,7 @@ Status, 3 December 2026: syntax-checked with gcc against GLib 2.80 and
 libmm-glib 1.24 headers; not yet built or tested on the phone. GeoClue's
 main branch (Störm's copy of 3 December 2026) has the same
 src/gclue-modem-manager.c as 2.8.2, so main does not fix this. Whether to
-carry these patches in a package at all is still being discussed (status.md,
-3 December 2026, 23:00); no recipe until then.
+Decided by Störm the same evening (answers 116 d and 119 a): no patched
+package for now, since today the calls only log a warning; the patches go to
+GeoClue with the other reports in Batch VI, and our location daemon warns at
+start if ModemManager lists GPS on the modem. No recipe here.
