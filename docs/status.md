@@ -425,7 +425,7 @@
 ## 2026-11-28: Credit fixed for kernel patch 0001-10 and the iio-sensor-proxy patches
 
 - Changed: kernel patch 0001-10 ("PCI: qcom: Honor IOMMU provider's #iommu-cells in qcom_pcie_config_sid_1_9_0()") now names its author, Manivannan Sadhasivam (mainline commit 5121d76cb9dde74662962cd5678a64abeaf3b3e4), with the mainline trailers (Fixes, Reported-by, Signed-off-by, two Tested-by, Link) and our backport note; it named spoorun before. Checked: git mailinfo reads the new author, and everything from the --- line down is unchanged.
-- Changed: packages/arch/iio-sensor-proxy-pdx245/PKGBUILD records the provenance of patches 0001 to 0006: yzddmr6's onepluspad-2pro-mainline, commit 7b862f9; 0001 to 0004 first from his xiaomipad-6pro-mainline, commit e08c148; 0005 and 0006 that project's own work. The patch files stay exactly as found.
+- Changed: packages/arch/iio-sensor-proxy-pdx245/PKGBUILD records the provenance of patches 0001 to 0006: yzddmr6's onepluspad-2pro-mainline, commit 7b862f9; 0001 to 0004 first from zeir xiaomipad-6pro-mainline, commit e08c148; 0005 and 0006 that project's own work. The patch files stay exactly as found.
 - Open: the laptop's kernel tree commit for 0001-10 still names spoorun; the K15 tree is to be made from the series.
 - Sources: https://github.com/torvalds/linux/commit/5121d76cb9dd and https://ratatoskr.run/linux-pci/2026/09/17525884/t (read 28 Nov 2026); onepluspad-2pro-mainline's packaging/sensors/sources.json and NOTICE.
 - Authors: Störm (decisions, commands), assisted by Claude.
@@ -433,7 +433,7 @@
 ## 2026-11-28: Credit fixed for kernel patch 0001-10 and the iio-sensor-proxy patches
 
 - Changed: kernel patch 0001-10 ("PCI: qcom: Honor IOMMU provider's #iommu-cells in qcom_pcie_config_sid_1_9_0()") now names its author, Manivannan Sadhasivam (mainline commit 5121d76cb9dde74662962cd5678a64abeaf3b3e4), with the mainline trailers (Fixes, Reported-by, Signed-off-by, two Tested-by, Link) and our backport note; it named spoorun before. Checked: git mailinfo reads the new author, and everything from the --- line down is unchanged.
-- Changed: packages/arch/iio-sensor-proxy-pdx245/PKGBUILD records the provenance of patches 0001 to 0006: yzddmr6's onepluspad-2pro-mainline, commit 7b862f9; 0001 to 0004 first from his xiaomipad-6pro-mainline, commit e08c148; 0005 and 0006 that project's own work. The patch files stay exactly as found.
+- Changed: packages/arch/iio-sensor-proxy-pdx245/PKGBUILD records the provenance of patches 0001 to 0006: yzddmr6's onepluspad-2pro-mainline, commit 7b862f9; 0001 to 0004 first from zeir xiaomipad-6pro-mainline, commit e08c148; 0005 and 0006 that project's own work. The patch files stay exactly as found.
 - Open: the laptop's kernel tree commit for 0001-10 still names spoorun; the K15 tree is to be made from the series.
 - Sources: https://github.com/torvalds/linux/commit/5121d76cb9dd and https://ratatoskr.run/linux-pci/2026/09/17525884/t (read 28 Nov 2026); onepluspad-2pro-mainline's packaging/sensors/sources.json and NOTICE.
 - Authors: Störm (decisions, commands), assisted by Claude.
@@ -599,7 +599,7 @@
 - Verified (Störm, 18:54 and 19:15): plasma-mobile 6.8.3-1, its lock screen files identical to KDE's v6.8.3; the patched test copy matched (Keypad.qml 9b5ae36a…); kscreenlocker_greet --testing with the copy works; two drawn patterns failed because pattern pad version 1 counted each dot once; the PIN pad then succeeded.
 - Added (a3e66fb): packages/arch/pdx245-lockscreen-pattern 0.1: PKGBUILD, Keypad.qml.patch, the script pdx245-lockscreen-pattern (apply, revert, status; patches only the exact 6.8.3 file), a pacman hook after plasma-mobile installs and upgrades, the install file.
 - Decided (Störm, 19:15): dots may repeat; a swipe across dots takes them all in.
-- Changed: PatternPad.qml version 2 (b04a886e…): repeats allowed, the finger's path between touch readings followed, no digit twice in a row; package 0.2. Störm changed their account password to a PIN of 6 or more digits (the password is not recorded).
+- Changed: PatternPad.qml version 2 (b04a886e…): repeats allowed, the finger's path between touch readings followed, no digit twice in a row; package 0.2. Störm changed zeir account password to a PIN of 6 or more digits (the password is not recorded).
 - Found: the log's layout warnings come from the stock Keypad.qml's lines 35 and 80 (lines 60 and 105 after the patch), not from the patch.
 - Next: test version 2; install the package.
 - Authors: Störm (tests, decisions); Claude Opus 5.5 (files, tests).
@@ -1147,3 +1147,15 @@
 - Printing (Störm): resolved's own mDNS off by a drop-in file, nss-mdns 0.15.1-3 installed, mdns_minimal added to the hosts line (nsswitch.conf copied first), avahi-daemon enabled and started, CUPS restarted. The host command is not installed, so the wiki's SOA check is still to do; no printers seen (the printer arrives on Sunday).
 - New: patches/plasma-nm-6.8.3/0002, the Wi-Fi switch fix (onToggled in place of onCheckedChanged); the package recipe waits for Arch's plasma-nm recipe.
 - Docs: Overview, new rule "Settings page first"; System Config, four rows (resolved drop-in, nss-mdns, hosts line, avahi-daemon); Upstream, a Networking row (Wi-Fi switch) and three Plasma Mobile shell rows (notifications deleted by a swipe, notification groups, automatic brightness in quick settings); Tasks, four Workspace tasks and one System task (defaults for future users).
+
+## 2026-12-03 17:15 - Zey; Droidloom 57 and its graphics line; calendar bands; readings for notifications, light sensor and Avahi; decisions
+
+- Pronouns: Störm is referred to by name or as zey (zey, zem, zeir), which is better than "they" (Störm, 3 December 2026, 16:17). Updated: the "they"/"their" written for Störm earlier today and two older ones (System Config 3, Tasks 1, Workspace 6, this file 1), and the gendered pronouns assumed for other people, now zey forms or "personally" (this file 2, Central Guide 1, Tasks 2, Upstream 3 cells, the old beginner's guide 1).
+- System upgrade by Störm (pacman, 22 packages, among them openssl 4.1.1 with openssl-3 3.5.10 alongside, libffi 3.8.2, firefox 161.0.1, droidloom-runtime and droidloom-image 0.1.0-57); Flatpaks through Discover. Droidloom's line "Android renders natively on the Qualcomm GPU ... (Mesa); GPU forwarding is off" is the expected one: forwarding exists for NVIDIA GPUs, which have no Android driver; others render natively with Mesa (Droidloom docs/gpu-forwarding.md, release 57).
+- Business Calendar Pro (through Droidloom) leaves narrow bands at the top and bottom (Störm; Workspace S93). Likely cause, to confirm: Droidloom reports a fixed 33.6 dp status bar and 16.8 dp navigation indicator to Android apps (docs/contracts/navigation-insets.md).
+- Notifications: plasmanotifyrc holds no per-app history switch and has LowPriorityHistory=true, so settings do not explain the notifications that only flash. Merlin's notifications show as popups and in the list (Störm).
+- Charge limit: Störm was asked for the password and gave it when applying 85 %; the thresholds still read 80 and 70. Diagnosis continues.
+- Light sensor: monitor-sensor over SSH was refused ("Sensor claim not allowed"). KWin's stored curve has two points, 0 lux and about 237 lux, both at brightness 0.3, so automatic brightness keeps 30 %; KWin has had lux readings.
+- Avahi: hosts line complete; avahi-daemon.conf has Arch's upstream defaults; Avahi joined lo, usb0, wlan0 and dlh1000 (Droidloom's host-side network link, named dlh plus the user id in Droidloom's development_network.rs); the phone's own .local name resolves; the network shows a printer and scanner (IPP, PDL, LPD and eSCL services). drill is not installed. Störm's printer: Epson Expression Premium XP-6100, arriving on Sunday.
+- Decisions (Overview): notifications, a swipe keeps the notification and timeout-0 popups hide after the popup time except critical ones, both as switches in the Notifications page, on by default for the port; charge limit 80 %, charging again below 70 %.
+- Docs: Workspace, the notifications bullet, S67's findings, S93; Upstream, the paper-size objective in Störm's words, Störm's placement for the brightness control, the notifications design; Tasks, the agreed charge-limit values and notifications design; Overview, the two decisions.
