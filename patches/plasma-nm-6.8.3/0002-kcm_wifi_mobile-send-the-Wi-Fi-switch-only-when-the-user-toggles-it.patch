@@ -1,0 +1,45 @@
+From c118535780f554e07586328e24f36ac61333801e Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 15:41:37 +0000
+Subject: [PATCH] kcm_wifi_mobile: send the Wi-Fi switch only when the user
+ toggles it
+
+The Wi-Fi switch called handler.enableWireless() from onCheckedChanged
+and then rebound checked to enabledConnections.wirelessEnabled. Every
+change of checked, including the one caused by the rebinding and the
+ones caused by NetworkManager's own state reports, sent a new request,
+so after a tap the switch could keep flipping Wi-Fi off and on until it
+happened to settle. NetworkManager's log shows radio-control
+wireless-enabled alternating about every 0.1 s from the settings app,
+with rfkill reporting "Wi-Fi now enabled/disabled by radio killswitch",
+until it stopped on "off".
+
+Use onToggled, which is emitted only for user interaction, as the
+hotspot and roaming switches already do.
+
+Seen on a Sony Xperia 1 VI with Plasma Mobile 6.8.3 and
+NetworkManager 1.58.1 (Arch Linux ARM). Possibly the cause of KDE bugs
+515489 and 515490.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ kcms/kcm_wifi_mobile/ui/main.qml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/kcms/kcm_wifi_mobile/ui/main.qml b/kcms/kcm_wifi_mobile/ui/main.qml
+index 3640b47..92e374e 100644
+--- a/kcms/kcm_wifi_mobile/ui/main.qml
++++ b/kcms/kcm_wifi_mobile/ui/main.qml
+@@ -86,7 +86,7 @@ SimpleKCM {
+                 id: wifiSwitch
+                 text: i18n("Wi-Fi")
+                 checked: enabledConnections.wirelessEnabled
+-                onCheckedChanged: {
++                onToggled: {
+                     handler.enableWireless(checked);
+                     checked = Qt.binding(() => enabledConnections.wirelessEnabled);
+                 }
+-- 
+2.43.0
+
