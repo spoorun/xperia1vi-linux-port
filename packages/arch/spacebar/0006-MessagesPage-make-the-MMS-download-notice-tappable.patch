@@ -1,0 +1,59 @@
+From 20374e36d5516f732781f69fbdcbf4d87945cefc Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 17:45:39 +0000
+Subject: [PATCH 6/7] MessagesPage: make the MMS download notice tappable
+
+The download notice of an MMS message that has not been fetched yet
+put a MouseArea inside a RowLayout and sized it with width and height
+bindings to its parent. A RowLayout lays out its children itself and
+gives the MouseArea no size of its own, so it ended up 0 x 0 and a tap
+on the notice did nothing: the message could not be downloaded by hand.
+
+Use a TapHandler instead, which handles taps over the whole RowLayout,
+and keep the message menu on a long press as the rest of the bubble
+does.
+
+Seen on a Sony Xperia 1 VI with Spacebar 6.8.4 and Qt 6.12.1 (Arch
+Linux ARM); the TapHandler was checked with a cut-down copy of the
+delegate in Qt 6.12 (offscreen): a tap reaches it and a long press
+opens the bubble's menu.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ src/contents/ui/MessagesPage.qml | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/src/contents/ui/MessagesPage.qml b/src/contents/ui/MessagesPage.qml
+index dc77f0e..b1faeb5 100644
+--- a/src/contents/ui/MessagesPage.qml
++++ b/src/contents/ui/MessagesPage.qml
+@@ -432,11 +432,12 @@ Kirigami.ScrollablePage {
+                         visible: model.pendingDownload
+                         Layout.maximumWidth: Math.round(delegateParent.width * 0.7)
+ 
+-                        MouseArea {
++                        // A MouseArea here would get no size from the RowLayout (it is
++                        // laid out as a 0 x 0 item), so it could not be tapped. A
++                        // TapHandler covers its parent, the whole download notice.
++                        TapHandler {
+                             enabled: parent.visible && model.deliveryState != MessageModel.Pending
+-                            width: parent.width
+-                            height: parent.height
+-                            onClicked: {
++                            onTapped: {
+                                 model.deliveryState = MessageModel.Pending
+ 
+                                 // check if expired
+@@ -447,6 +448,8 @@ Kirigami.ScrollablePage {
+                                     messageModel.downloadMessage(model.id, model.contentLocation, model.expires)
+                                 }
+                             }
++                            // keep the message menu on a long press, as elsewhere in the bubble
++                            onLongPressed: rectMouse.pressAndHold(null)
+                         }
+ 
+                         Timer {
+-- 
+2.43.0
+

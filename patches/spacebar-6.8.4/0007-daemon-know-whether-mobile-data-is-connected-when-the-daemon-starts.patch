@@ -1,0 +1,63 @@
+From d97119f87b6500df3590ad181c6a1001a326c517 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 17:46:32 +0000
+Subject: [PATCH 7/7] daemon: know whether mobile data is connected when the
+ daemon starts
+
+The daemon downloads an MMS message only while m_dataConnected is true.
+The flag was declared without a value and was set only when a bearer's
+connected state changed. When mobile data was already connected before
+the daemon started, ModemManagerQt announces the existing bearer with
+bearerAdded, but its state does not change afterwards, so the flag kept
+an undefined value. Incoming MMS notifications are then stored for a
+manual download instead of being fetched, and a manual download would
+return at once as empty.
+
+Start the flag as false, and report the bearer's current state when it
+is added, so a bearer that is already connected counts as connected.
+
+Seen on a Sony Xperia 1 VI with Spacebar 6.8.4, ModemManager 1.24.2 and
+ModemManagerQt (Arch Linux ARM), with mobile data connected before the
+daemon started: the daemon's log showed no download attempt for
+incoming MMS notifications.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ daemon/channellogger.h                   | 2 +-
+ lib/telephonySupport/modemcontroller.cpp | 6 ++++++
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/daemon/channellogger.h b/daemon/channellogger.h
+index 70303e8..d77a16f 100644
+--- a/daemon/channellogger.h
++++ b/daemon/channellogger.h
+@@ -108,7 +108,7 @@ private:
+ 
+     PhoneNumber m_ownNumber;
+ 
+-    bool m_dataConnected;
++    bool m_dataConnected = false;
+ 
+     QStringList m_deferredIndicators;
+ 
+diff --git a/lib/telephonySupport/modemcontroller.cpp b/lib/telephonySupport/modemcontroller.cpp
+index 18c9127..2cedc75 100644
+--- a/lib/telephonySupport/modemcontroller.cpp
++++ b/lib/telephonySupport/modemcontroller.cpp
+@@ -97,6 +97,12 @@ void ModemController::init(std::optional<QString> modemPath)
+             ifaceName = iface;
+             qDebug() << "interface changed:" << ifaceName;
+         });
++
++        // A bearer that was already connected when it was added (for example
++        // one set up before the daemon started) sends no connectedChanged, so
++        // report its current state now.
++        Q_EMIT modemDataConnectedChanged(m_bearer->isConnected());
++        qDebug() << "bearer added, connected:" << m_bearer->isConnected();
+     });
+ 
+     connect(m_modem.get(), &ModemManager::ModemDevice::interfaceAdded, this, [this](ModemManager::ModemDevice::InterfaceType type) {
+-- 
+2.43.0
+

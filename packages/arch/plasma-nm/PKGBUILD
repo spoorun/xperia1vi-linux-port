@@ -1,0 +1,92 @@
+# Maintainer: Störm (spoorun) <https://github.com/spoorun/xperia1vi-linux-port>
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+#
+# Arch Linux's plasma-nm recipe (6.8.3-1, from
+# https://gitlab.archlinux.org/archlinux/packaging/packages/plasma-nm, copied
+# by Störm on 3 December 2026; maintainers Felix Yan and Antonio Rojas,
+# contributor Andrea Scarpino) with four changes for the Xperia 1 VI (pdx245):
+# aarch64 added; pkgrel 1.1, so Arch's next release sorts above it; and our
+# two patches:
+# 0001 (2 December 2026): the mobile data switch waits for NetworkManager to
+#   save the connection's autoconnect change before activating it (without
+#   it, switching mobile data on after switching it off fails with
+#   "no-secrets");
+# 0002 (3 December 2026): the mobile Wi-Fi page's switch sends its request
+#   only when tapped (onToggled), so Wi-Fi no longer flips off and on.
+# Both are also in patches/plasma-nm-6.8.3 of this repository, with notes.
+# Written 3 December 2026.
+
+pkgname=plasma-nm
+pkgver=6.8.3
+_dirver=$(echo $pkgver | cut -d. -f1-3)
+pkgrel=1.1
+pkgdesc='Plasma applet written in QML for managing network connections'
+arch=(x86_64 aarch64)
+url='https://kde.org/plasma-desktop/'
+license=(GPL-2.0-or-later)
+depends=(glib2
+         glibc
+         kcmutils
+         kcolorscheme
+         kcompletion
+         kconfig
+         kcoreaddons
+         kdbusaddons
+         kdeclarative
+         ki18n
+         kio
+         kirigami
+         kirigami-addons
+         kjobwidgets
+         knotifications
+         kquickcharts
+         kservice
+         kwidgetsaddons
+         kwindowsystem
+         libnm
+         libplasma
+         libstdc++
+         modemmanager-qt
+         networkmanager-qt
+         openssl
+         plasma-workspace
+         prison
+         qcoro
+         qt6-base
+         qt6-declarative
+         qtkeychain-qt6
+         solid)
+makedepends=(extra-cmake-modules
+             openconnect
+             qt6-webengine)
+optdepends=('openconnect: Cisco AnyConnect VPN plugin'
+            'qrca: QR code scanner'
+            'qt6-webengine: Cisco AnyConnect VPN plugin')
+groups=(plasma)
+source=(https://download.kde.org/stable/plasma/$_dirver/$pkgname-$pkgver.tar.xz{,.sig}
+        0001-cellular-wait-for-the-autoconnect-update-before-activating-mobile-data.patch
+        0002-kcm_wifi_mobile-send-the-Wi-Fi-switch-only-when-the-user-toggles-it.patch)
+sha256sums=('dd5e6e01efde63220110401f713165c77433ad7fb78664e3c94dc36bb4011554'
+            'SKIP'
+            '480b5ad5ff3085708a57a2b95999c80276997f5073079c0e79d60e713e5ac5ce'
+            '289554bfb2a7bfae674d81ddd18ef67ddf92b03dac83003cfa5054c2c4045c38')
+validpgpkeys=('E0A3EB202F8E57528E13E72FD7574483BB57B18D'  # Jonathan Esk-Riddell <jr@jriddell.org>
+              '58743C0A93487794BC44ECE873C3D7758E7A544A'  # Bhushan Shah <bshah@kde.org>
+              'D07BD8662C56CB291B316EB2F5675605C74E02CF'  # David Edmundson <davidedmundson@kde.org>
+              '1FA881591C26B276D7A5518EEAAF29B42A678C20') # Marco Martin <notmart@gmail.com>
+
+prepare() {
+  cd $pkgname-$pkgver
+  patch -Np1 -i ../0001-cellular-wait-for-the-autoconnect-update-before-activating-mobile-data.patch
+  patch -Np1 -i ../0002-kcm_wifi_mobile-send-the-Wi-Fi-switch-only-when-the-user-toggles-it.patch
+}
+
+build() {
+  cmake -B build  -S $pkgname-$pkgver \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
