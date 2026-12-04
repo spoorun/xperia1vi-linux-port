@@ -40,3 +40,11 @@ contributors; its checksum matches Arch's), aarch64 added, pkgrel 2.1, and
 our 0001 to 0003 applied after Arch's patch with git apply -3. All four
 apply in order to GeoClue 2.8.2 (checked on the release's sources, whose
 files match the tag Arch builds from). Not yet built.
+
+- 0004 (4 December 2026, pkgrel 2.2): adds net.hadess.SensorProxy.claim-sensor
+  to GeoClue's polkit rules (data/org.freedesktop.GeoClue2.rules.in), so its
+  service user may claim iio-sensor-proxy's compass; iio-sensor-proxy's
+  policy otherwise allows claims only from active sessions. Agreed by Störm
+  (answer 276) after a test with the same grant in
+  /etc/polkit-1/rules.d/50-pdx245-geoclue-compass.rules: GeoClue claimed the
+  compass and its Wi-Fi locations carried the heading. Not yet built.

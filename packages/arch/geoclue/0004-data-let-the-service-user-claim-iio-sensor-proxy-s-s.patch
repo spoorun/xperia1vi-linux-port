@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 02:01:33 +0000
+Subject: [PATCH] data: let the service user claim iio-sensor-proxy's sensors
+
+GeoClue's compass source claims the compass from iio-sensor-proxy, whose
+README says only the GeoClue daemon, as its own user, may use the
+compass. But iio-sensor-proxy checks every claim against the polkit
+action net.hadess.SensorProxy.claim-sensor, which by default allows only
+callers in an active session (allow_any and allow_inactive are "no").
+GeoClue runs as a system user outside any session, so the claim fails
+with "Not Authorized: Sensor claim not allowed" and locations never get
+a heading from the compass.
+
+Grant that action to the service user in GeoClue's polkit rules, as is
+already done for the two ModemManager actions it needs.
+
+Tested on a Sony Xperia 1 VI with iio-sensor-proxy 3.9: with the same
+grant in a rules file, GeoClue claims the compass and its Wi-Fi
+locations carry the compass heading.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ data/org.freedesktop.GeoClue2.rules.in | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/data/org.freedesktop.GeoClue2.rules.in b/data/org.freedesktop.GeoClue2.rules.in
+index 511e46f486b8..f213eff62846 100644
+--- a/data/org.freedesktop.GeoClue2.rules.in
++++ b/data/org.freedesktop.GeoClue2.rules.in
+@@ -1,6 +1,7 @@
+ polkit.addRule(function(action, subject) {
+         if ((action.id == "org.freedesktop.ModemManager1.Device.Control" ||
+-             action.id == "org.freedesktop.ModemManager1.Location") &&
++             action.id == "org.freedesktop.ModemManager1.Location" ||
++             action.id == "net.hadess.SensorProxy.claim-sensor") &&
+             subject.user == "@dbus_srv_user@") {
+                 return polkit.Result.YES;
+         }
+-- 
+2.43.0
+
