@@ -1,0 +1,81 @@
+# Maintainer: Störm (spoorun) <https://github.com/spoorun/xperia1vi-linux-port>
+#
+# Plasma Dialer, KDE's phone app for Plasma Mobile (project page
+# https://invent.kde.org/plasma-mobile/plasma-dialer). Neither Arch Linux nor
+# Arch Linux ARM packages it. Based on the AUR's recipe (plasma-dialer
+# 6.8.0-1, maintainer User8395).
+# Ours: KDE's development version, pinned to commit 87a526b of 1 December
+# 2026 (version 6.8.80), because it switches speaker, earpiece and mute
+# itself through pulseaudio-qt; release 6.8.4 still needs callaudiod, whose
+# last release only prints warnings (Störm, answer 844 b). Fetched from KDE's
+# git by that commit's full hash, in place of a signature check. arch is
+# aarch64 and x86_64, not "any": the package holds compiled programs. The
+# dependencies are taken from the build files and QML imports at 87a526b,
+# under Arch's current package names; the AUR's recipe lacked qt6-multimedia
+# and named callaudiod, which this version no longer uses. Helper programs in
+# /usr/lib as in Arch's KDE recipes; KDE's own licence texts installed; the
+# test program plasma-dialer-fakeserver (a stand-in for ModemManager on
+# D-Bus, which the build always installs) left out of the package. The
+# optional KTactileFeedback library (keypad haptics, marked work in progress
+# upstream) is not used. Written 4 December 2026.
+
+pkgname=plasma-dialer
+_commit=87a526b6049b87880282520b200375062f781e0d
+pkgver=6.8.80.r95.g87a526b
+pkgrel=1
+pkgdesc='Phone app for Plasma Mobile (development version)'
+arch=(aarch64 x86_64)
+url='https://invent.kde.org/plasma-mobile/plasma-dialer'
+license=('GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL'
+         'LicenseRef-KDE-Accepted-GPL'
+         'GPL-2.0-or-later'
+         'LGPL-2.0-or-later'
+         'LGPL-2.1-or-later'
+         'LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL')
+depends=(
+  kconfig
+  kcontacts
+  kcoreaddons
+  kcrash
+  kdbusaddons
+  ki18n
+  kio
+  kirigami
+  kirigami-addons
+  knotifications
+  kpeople
+  kwindowsystem
+  libphonenumber
+  modemmanager-qt
+  pulseaudio-qt
+  qt6-5compat
+  qt6-base
+  qt6-declarative
+  qt6-multimedia
+  qt6-wayland
+  wayland
+)
+makedepends=(
+  cmake
+  extra-cmake-modules
+  git
+  plasma-wayland-protocols
+)
+source=("git+https://invent.kde.org/plasma-mobile/plasma-dialer.git#commit=$_commit")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S $pkgname \
+    -D KDE_INSTALL_LIBEXECDIR=lib \
+    -D BUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  # Test program only; not needed to place or receive calls.
+  rm -f "$pkgdir"/usr/bin/plasma-dialer-fakeserver
+  install -Dm644 $pkgname/LICENSES/LicenseRef-KDE-Accepted-GPL.txt \
+    $pkgname/LICENSES/LicenseRef-KDE-Accepted-LGPL.txt \
+    -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
