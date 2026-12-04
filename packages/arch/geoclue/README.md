@@ -48,3 +48,16 @@ files match the tag Arch builds from). Not yet built.
   (answer 276) after a test with the same grant in
   /etc/polkit-1/rules.d/50-pdx245-geoclue-compass.rules: GeoClue claimed the
   compass and its Wi-Fi locations carried the heading. Not yet built.
+
+Tested on the phone, 4 December 2026 (Störm):
+
+- 2.8.2-2.1 (0001 to 0003), installed about 01:50: with Wi-Fi off, a cell
+  fix ("3GPP", 185 m) within a second, and neither "Failed to set GPS
+  refresh rate" nor the enable_agps assertion in GeoClue's log.
+- 2.8.2-2.2 (0001 to 0004), built 02:07 and installed with the test rule
+  removed: "IIO compass claimed" at 02:09:55 and released at 02:10:15, so
+  patch 0004 alone lets GeoClue use the compass.
+- Seen while testing: GeoClue sends a new location for every compass heading
+  change, about 5.2 a second (2 to 7) with the phone lying still (heading
+  changes logged from 01:59:01 to 01:59:52). Looked at under Roadmap Batch
+  IV 36 (port docs: Tasks; Workspace S98).
