@@ -31,7 +31,7 @@ backup=(
   etc/gnss-bridged.conf
   etc/geoclue/conf.d/50-gnss-bridged.conf
 )
-_commit=c402279b3e5d3bb626034f4d038ce2b49625a532
+_commit=c7e2c9f42888c87f598fd66944894b9dba56b2ce
 source=("git+https://github.com/spoorun/gnss-linux-bridge.git#commit=$_commit")
 b2sums=('SKIP')
 
