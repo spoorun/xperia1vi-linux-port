@@ -1275,3 +1275,9 @@
 - geoclue 2.8.2-2.1 built on the phone (Störm; makepkg finished 01:36:53, recipe pkgrel 2.1 confirmed). Not yet installed. Decision (Störm, answer 274): add geoclue to IgnorePkg in /etc/pacman.conf, as with modemmanager.
 - Compass (System Config S97): agreed by Störm (answer 276): a test rule file in /etc/polkit-1/rules.d first, then patch 0004 for our geoclue package. Recorded as an upstream bug (Upstream, System issues table; Störm, answer 275). GeoClue main's polkit rules file is the same as 2.8.2's.
 - System Config: catch-up line for the plasma-nm 6.8.3-1.1 and Spacebar 6.8.4-3 to 6.8.4-6 installs, which it lacked.
+
+## 2026-12-04 02:40 - The cell source works again (geoclue 2.8.2-2.1); IgnorePkg edit missed; compass needs a Wi-Fi run
+
+- geoclue 2.8.2-2.1 installed (Störm, about 01:50; sudo pacman -U; its hooks recreated the system user and reloaded the bus configuration). Run with Wi-Fi off at 01:52: a cell fix ("3GPP", 185 m) within a second; GeoClue's log shows "3GPP new fix available" followed by "New location available from GClue3G", and neither "Failed to set GPS refresh rate" nor the enable_agps assertion. So patches 0001 to 0003 work: the cell source, silent since ModemManager 1.24.2-2.2 on 2 December, is back.
+- IgnorePkg: /etc/pacman.conf copied to /etc/pacman.conf.pre-geoclue, but the sed did not match, because the line reads "IgnorePkg   = modemmanager libmm-glib" (aligned with extra spaces), not as recorded; geoclue is not yet on it.
+- Compass test rule /etc/polkit-1/rules.d/50-pdx245-geoclue-compass.rules written (S97). The Wi-Fi-off run could not test it: GeoClue's cell and IP sources never use the compass (compute-movement false in src/gclue-3g.c and src/gclue-ip.c); the Wi-Fi source does. A run with Wi-Fi on is next. GeoClue logs "IIO compass claimed" (debug) on success (src/gclue-compass.c).
