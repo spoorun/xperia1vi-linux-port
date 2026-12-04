@@ -75,7 +75,7 @@ iio-sensor-proxy is GPL-3.0-only. Asking that author to confirm GPL-3 for
   2.8.2-2 with aarch64 added and pkgrel 2.1; see geoclue/README.md.
 - `gnss-bridged/` (4 December 2026): ours, from
   https://github.com/spoorun/gnss-linux-bridge (formerly qlocationd-linux),
-  pinned to a commit: the daemon that bridges the modem's GNSS engine to
+  pinned to a commit (c402279 since 4 December 2026): the daemon that bridges the modem's GNSS engine to
   GeoClue (NMEA socket) and Droidloom (org.dmail.Location1), with its
   service, D-Bus policy, group dmail and GeoClue drop-in
   (/etc/geoclue/conf.d/50-gnss-bridged.conf). Crates are fetched into the
