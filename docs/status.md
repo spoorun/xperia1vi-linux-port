@@ -1359,7 +1359,7 @@
 - qlocationd-linux dc6c587: renamed to gnss-bridged (paths /etc/gnss-bridged.conf, /run/gnss-bridged/nmea.sock, /var/lib/gnss-bridged); GeoClue drop-in 50-gnss-bridged.conf; packaging/gnss-bridged.service (modelled on dmail's, root for now, asks should-start first, conflicts with dmail.service). The GitHub repository still has its old name until Störm renames it.
 - packages/arch/gnss-bridged: Arch recipe pinned to dc6c587; installs the program, service, sysusers file (group dmail), D-Bus policy, settings file and GeoClue drop-in; crates fetched into the build folder. Not yet built. The hand-installed /etc/geoclue/conf.d/91-qlocationd.conf points at the old socket path and has to be moved away before the package is used, or it would override the new drop-in.
 
-## 2026-12-04 14:24 - Location1 first test with Droidloom: reached the daemon, then released; no position yet
+## 2026-12-04 14:21 - Location1 first test with Droidloom: reached the daemon, then released; no position yet
 
 - Phone (Störm): the D-Bus policy is in effect (the daemon, as the temporary unit qlocationd-test from 88ee47d, took org.dmail, and alarm read Location1: State "off", SatellitesTracked 0); alarm's session has group dmail after the restart.
 - OsmAnd in Droidloom (0.1.0-57), by a window, about 3 minutes: no position shown. Location1 read "searching" with 0 satellites used and 0 tracked, then "off". So Droidloom's broker called Start and the engine was started, and then the hold was released.
