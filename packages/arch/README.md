@@ -70,5 +70,6 @@ iio-sensor-proxy is GPL-3.0-only. Asking that author to confirm GPL-3 for
   when it lacks one.
 - `geoclue/` (3 December 2026): two patches on GeoClue 2.8.2 that stop its
   GPS calls to ModemManager on a modem without GPS, and whenever the
-  modem-gps source is disabled. The recipe (Arch's 2.8.2-2) is still to add;
-  see geoclue/README.md.
+  modem-gps source is disabled; a third (4 December 2026) that keeps the
+  cell when ModemManager reports LTE together with 5G. Recipe: Arch's
+  2.8.2-2 with aarch64 added and pkgrel 2.1; see geoclue/README.md.

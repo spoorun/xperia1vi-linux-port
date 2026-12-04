@@ -31,4 +31,12 @@ start if ModemManager lists GPS on the modem.
   or after 0001 and 0002. Syntax-checked; not yet built or tested. Störm
   agreed our own geoclue package for this, since upstream will be slower
   (answer 181 d). 0001 and 0002 go into the same package (Störm, answer
-  202). The recipe waits for Arch's geoclue 2.8.2-2 recipe.
+  202).
+
+The recipe (4 December 2026): Arch Linux's geoclue recipe, tag 2.8.2-2
+(commit 460fe14; 0BSD, Arch Linux Contributors), copied by Störm, with
+Arch's own 0001-Lock-user-account.patch (GPL-2.0-or-later, geoclue
+contributors; its checksum matches Arch's), aarch64 added, pkgrel 2.1, and
+our 0001 to 0003 applied after Arch's patch with git apply -3. All four
+apply in order to GeoClue 2.8.2 (checked on the release's sources, whose
+files match the tag Arch builds from). Not yet built.

@@ -1,0 +1,95 @@
+# Maintainer: Störm (spoorun) <https://github.com/spoorun/xperia1vi-linux-port>
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+#
+# Arch Linux's geoclue recipe (tag 2.8.2-2, commit 460fe14 of
+# https://gitlab.archlinux.org/archlinux/packaging/packages/geoclue,
+# 0BSD, Arch Linux Contributors; maintainer Jan Alexander Steffens (heftig),
+# contributor György Balló), with Arch's own patch 0001-Lock-user-account.patch
+# (GPL-2.0-or-later, geoclue contributors) kept, and these changes for the
+# Xperia 1 VI (pdx245), 4 December 2026: aarch64 added; pkgrel 2.1, so that
+# Arch's next release sorts above it; and our three patches on
+# src/gclue-modem-manager.c (see README.md):
+#   0001 checks for GPS before the GPS refresh-rate and assisted-GPS calls;
+#   0002 skips both when the modem-gps source is disabled;
+#   0003 counts any access technology that includes LTE as LTE, so that a
+#        cell on LTE with a 5G leg ("lte, 5gnr") is no longer dropped.
+
+pkgname=geoclue
+pkgver=2.8.2
+pkgrel=2.1
+pkgdesc="Modular geoinformation service built on the D-Bus messaging system"
+url="https://gitlab.freedesktop.org/geoclue/geoclue/-/wikis/home"
+arch=(aarch64 x86_64)
+license=(
+  LGPL-2.1-or-later
+  GPL-2.0-or-later
+)
+depends=(
+  avahi
+  glib2
+  glibc
+  json-glib
+  libgcc
+  libmm-glib
+  libsoup3
+)
+makedepends=(
+  git
+  glib2-devel
+  gobject-introspection
+  gtk-doc
+  libnotify
+  meson
+  systemd
+  vala
+)
+optdepends=('libnotify: Demo Agent')
+provides=("geoclue2=$pkgver-$pkgrel")
+conflicts=(geoclue2)
+replaces=(geoclue2)
+backup=(etc/geoclue/geoclue.conf)
+source=(
+  "git+https://gitlab.freedesktop.org/geoclue/geoclue.git#tag=$pkgver"
+  0001-Lock-user-account.patch
+  0001-modem-manager-check-for-GPS-before-the-GPS-calls.patch
+  0002-modem-manager-leave-the-modem-s-GPS-alone-when-modem.patch
+  0003-modem-manager-recognise-LTE-when-it-is-reported-toge.patch
+)
+b2sums=('4a143cb4e001ca545fd64969cb4a96c89c954fafbd94442135fef27858320d1eed1428b7867adccd9df26570ec8bdb1006ce01cffe40aa5d8deb33be47cd9830'
+        '9b3a9679f5b44cfd69b97e969a06cd7867ec105bdd805fa92fff9f85203c32939424a67e253a0b5236ecc27228ef5b75be1536e0a8ffadf38eb03037c1ba20e9'
+        'acea95d64a1a07283f4659a3c49631bc61258e886ec9a9baebfbd87978b8aea0c2f15fd8c053c0a5544d5fde642a54ab2a692e27f673b4bbd82b7e6e6bbce913'
+        '2c65bb49503ce1c13d73a24e418eb53a0236b50e6a8dc484b638af932f8f00a4b224e0685d8d1c9a1c3bed29684b5e8c5a0ad9876e8b7813dc59b7d030c2818e'
+        '7a66399d195bc5f7dcd4fb6ea51e82e243397d263be2f9b5d04a4810d9e0573216dba4d925b528bd8073864708cf58af758750dd97aa68f68fd2fbce5c706ea4')
+
+prepare() {
+  cd geoclue
+  git apply -3 ../0001-Lock-user-account.patch
+  # Check for GPS before the GPS calls (pdx245)
+  git apply -3 ../0001-modem-manager-check-for-GPS-before-the-GPS-calls.patch
+  # Leave the modem's GPS alone when modem-gps is disabled (pdx245)
+  git apply -3 ../0002-modem-manager-leave-the-modem-s-GPS-alone-when-modem.patch
+  # Recognise LTE when it is reported together with 5G (pdx245)
+  git apply -3 ../0003-modem-manager-recognise-LTE-when-it-is-reported-toge.patch
+}
+
+build() {
+  local meson_options=(
+    -D dbus-srv-user=geoclue
+  )
+
+  arch-meson geoclue build "${meson_options[@]}"
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  echo 'd /var/lib/geoclue 0755 geoclue geoclue' |
+    install -Dm644 /dev/stdin "$pkgdir/usr/lib/tmpfiles.d/geoclue.conf"
+}
+
+# vim:set sw=2 sts=-1 et:
