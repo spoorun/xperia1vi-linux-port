@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 00:53:39 +0000
+Subject: [PATCH] modem-manager: recognise LTE when it is reported together
+ with 5G
+
+on_get_3gpp_ready() maps ModemManager's access technologies to a tower
+technology by exact comparison, so a modem that reports LTE together
+with another technology gets GCLUE_TOWER_TEC_UNKNOWN. gclue_mozilla_set_tower()
+then drops the tower, and the 3G source never queries ("3GPP cell tower
+info unavailable"), although ModemManager delivers the cell.
+
+This happens on LTE with a non-standalone 5G NR leg, where ModemManager
+reports "lte, 5gnr". Seen on a Qualcomm SM8650 modem (Sony Xperia 1 VI)
+through ModemManager's QMI plugin; a query to the location service with
+the same cell as LTE (tracking area code and cell id) returns a position.
+
+Treat any access technology that includes LTE as LTE.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ src/gclue-modem-manager.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/gclue-modem-manager.c b/src/gclue-modem-manager.c
+index 18a930419681..adec87503b33 100644
+--- a/src/gclue-modem-manager.c
++++ b/src/gclue-modem-manager.c
+@@ -410,7 +410,9 @@ on_get_3gpp_ready (GObject      *source_object,
+                    modem_access_tec == MM_MODEM_ACCESS_TECHNOLOGY_HSPA ||
+                    modem_access_tec == MM_MODEM_ACCESS_TECHNOLOGY_HSPA_PLUS) {
+                 tec = GCLUE_TOWER_TEC_3G;
+-        } else if (modem_access_tec == MM_MODEM_ACCESS_TECHNOLOGY_LTE) {
++        } else if (modem_access_tec & MM_MODEM_ACCESS_TECHNOLOGY_LTE) {
++                /* Also when the modem reports LTE together with 5GNR, as
++                 * on LTE with a non-standalone 5G NR leg */
+                 lac = mm_location_3gpp_get_tracking_area_code(location_3gpp);
+                 tec = GCLUE_TOWER_TEC_4G;
+         } else {
+-- 
+2.43.0
+
