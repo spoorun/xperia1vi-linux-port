@@ -17,7 +17,11 @@
 # test program plasma-dialer-fakeserver (a stand-in for ModemManager on
 # D-Bus, which the build always installs) left out of the package. The
 # optional KTactileFeedback library (keypad haptics, marked work in progress
-# upstream) is not used. Written 4 December 2026.
+# upstream) is not used. No qt6-wayland: in Qt 6.12.1 the Wayland client
+# library, its platform plugin and qtwaylandscanner are part of qtbase
+# (src/plugins/platforms/wayland, src/tools/qtwaylandscanner), so qt6-base
+# provides them; Plasma Mobile runs on the phone without qt6-wayland.
+# Written 4 December 2026.
 
 pkgname=plasma-dialer
 _commit=87a526b6049b87880282520b200375062f781e0d
@@ -52,7 +56,6 @@ depends=(
   qt6-base
   qt6-declarative
   qt6-multimedia
-  qt6-wayland
   wayland
 )
 makedepends=(

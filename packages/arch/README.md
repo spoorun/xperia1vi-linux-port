@@ -80,3 +80,11 @@ iio-sensor-proxy is GPL-3.0-only. Asking that author to confirm GPL-3 for
   service, D-Bus policy, group dmail and GeoClue drop-in
   (/etc/geoclue/conf.d/50-gnss-bridged.conf). Crates are fetched into the
   build folder. Not yet built on the phone.
+- `plasma-dialer/` (4 December 2026): KDE's Plasma Dialer, development version
+  pinned to commit 87a526b (version 6.8.80), which neither Arch Linux nor Arch
+  Linux ARM packages. Based on the AUR's recipe (plasma-dialer 6.8.0-1,
+  maintainer User8395), with the dependencies taken from the build files and
+  QML imports at that commit under Arch's current names; fetched by the
+  commit's full hash in place of a signature check; no callaudiod, because
+  this version switches speaker, earpiece and mute itself through
+  pulseaudio-qt; the test program plasma-dialer-fakeserver left out.
