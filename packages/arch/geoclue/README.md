@@ -30,5 +30,5 @@ start if ModemManager lists GPS on the modem.
   never queried ("3GPP cell tower info unavailable"). Applies on 2.8.2 alone
   or after 0001 and 0002. Syntax-checked; not yet built or tested. Störm
   agreed our own geoclue package for this, since upstream will be slower
-  (answer 181 d). Whether 0001 and 0002 go into the same package is Störm's
-  choice. The recipe waits for Arch's geoclue 2.8.2-2 recipe.
+  (answer 181 d). 0001 and 0002 go into the same package (Störm, answer
+  202). The recipe waits for Arch's geoclue 2.8.2-2 recipe.

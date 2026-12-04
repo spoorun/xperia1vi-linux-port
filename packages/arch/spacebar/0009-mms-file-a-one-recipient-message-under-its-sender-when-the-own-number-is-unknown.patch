@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 01:09:04 +0000
+Subject: [PATCH 09/10] mms: file a one-recipient message under its sender when
+ the own number is unknown
+
+An incoming MMS message's participants are its To numbers and its From
+number, less the phone's own number. When the own number is unknown it
+cannot be removed, so a one-to-one message from a contact lands in a
+two-member conversation with the user's own number.
+
+When the own number is unknown and a message from a valid sender is
+addressed to a single number, that number must be ours: file the
+message under its sender alone. Messages to several numbers are left as
+they are, since only the own number would tell which To number is ours.
+Outgoing messages are not affected: with the own number unknown their
+From is empty.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ lib/mms/mms.cpp | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/lib/mms/mms.cpp b/lib/mms/mms.cpp
+index 07bbe24b79da..38f63514f84c 100644
+--- a/lib/mms/mms.cpp
++++ b/lib/mms/mms.cpp
+@@ -219,6 +219,11 @@ void Mms::decodeMessage(MmsMessage &message, const QByteArray &data)
+     const int index = message.phoneNumberList.indexOf(message.ownNumber);
+     if (index >= 0) {
+         message.phoneNumberList.removeAt(index);
++    } else if (!message.ownNumber.isValid() && message.to.length() == 1 && PhoneNumber(message.from).isValid()) {
++        // with the own number unknown, a message from a valid sender to a
++        // single number reached us, so that number is ours: file the
++        // message under its sender alone
++        message.phoneNumberList = PhoneNumberList(message.from);
+     }
+ 
+     if (message.contentType == SL("application/vnd.wap.multipart.*") || message.contentType == SL("application/vnd.wap.multipart.mixed")
+-- 
+2.43.0
+

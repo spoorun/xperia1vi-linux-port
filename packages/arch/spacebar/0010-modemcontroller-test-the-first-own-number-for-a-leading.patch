@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 01:09:04 +0000
+Subject: [PATCH 10/10] modemcontroller: test the first own number for a
+ leading "+"
+
+ownNumber() means to add a "+" only to a number that lacks one, but it
+calls startsWith() on the list of numbers, which compares the first
+number with "+" itself. That is never true, so a "+" is always added,
+and a number ModemManager reports as "+447..." becomes "++447...",
+which then fails to match the user's number in incoming messages.
+
+Test the first number instead.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ lib/telephonySupport/modemcontroller.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lib/telephonySupport/modemcontroller.cpp b/lib/telephonySupport/modemcontroller.cpp
+index 2cedc750487d..9dc398e9673a 100644
+--- a/lib/telephonySupport/modemcontroller.cpp
++++ b/lib/telephonySupport/modemcontroller.cpp
+@@ -195,7 +195,7 @@ QString ModemController::ownNumber()
+     const QStringList numbers = m_interface->ownNumbers();
+ 
+     if (!numbers.isEmpty()) {
+-        if (numbers.startsWith(QStringLiteral("+"))) {
++        if (numbers.first().startsWith(QStringLiteral("+"))) {
+             return numbers.first();
+         }
+         return QStringLiteral("+") + numbers.first();
+-- 
+2.43.0
+

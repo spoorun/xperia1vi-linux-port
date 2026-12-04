@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 01:09:04 +0000
+Subject: [PATCH 08/10] settings: let the user set the phone's own number
+
+Spacebar takes the phone's own number from ModemManager, which reads it
+from the SIM. Many SIMs do not hold it, and then an incoming MMS message
+keeps the user's own number among its participants, so a one-to-one
+message lands in a separate two-member conversation, while the user's
+replies and the download notice stay in the one-to-one conversation.
+
+Add an own-number entry to the MMS settings page. The daemon uses it
+when ModemManager reports no number, and picks it up again when the
+settings are saved (syncSettings).
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ daemon/channellogger.cpp                     | 11 ++++++++++-
+ lib/config/settingsmanager.kcfg              |  4 ++++
+ src/contents/ui/settings/MMSSettingsPage.qml | 10 ++++++++++
+ 3 files changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/daemon/channellogger.cpp b/daemon/channellogger.cpp
+index 3716f4a78659..bb5ac77014fb 100644
+--- a/daemon/channellogger.cpp
++++ b/daemon/channellogger.cpp
+@@ -87,7 +87,13 @@ void ChannelLogger::checkMessages()
+ 
+ QString ChannelLogger::ownNumber()
+ {
+-    return ModemController::instance().ownNumber();
++    // the SIM's own number from ModemManager, or else the number set in
++    // Spacebar's settings, for SIMs that do not provide it
++    const QString number = ModemController::instance().ownNumber();
++    if (!number.isEmpty()) {
++        return number;
++    }
++    return SettingsManager::self()->ownNumber().trimmed();
+ }
+ 
+ QString ChannelLogger::countryCode()
+@@ -794,6 +800,9 @@ QCoro::Task<void> ChannelLogger::sendTapbackHandler(QString numbers, QString id,
+ void ChannelLogger::syncSettings()
+ {
+     SettingsManager::self()->load();
++
++    // the own number may come from the settings
++    m_ownNumber = PhoneNumber(ownNumber());
+ }
+ 
+ QCoro::Task<QByteArray> ChannelLogger::uploadMessage(const QByteArray &data)
+diff --git a/lib/config/settingsmanager.kcfg b/lib/config/settingsmanager.kcfg
+index 3a66d8c1c1f2..f41ce36b07b1 100644
+--- a/lib/config/settingsmanager.kcfg
++++ b/lib/config/settingsmanager.kcfg
+@@ -23,6 +23,10 @@
+         </entry>
+     </group>
+     <group name="Multimedia messages">
++        <entry name="ownNumber" type="String">
++            <label>The phone's own number, used when the SIM does not provide it</label>
++            <default></default>
++        </entry>
+         <entry name="mmsc" type="String">
+             <label>MMSC URL</label>
+             <default></default>
+diff --git a/src/contents/ui/settings/MMSSettingsPage.qml b/src/contents/ui/settings/MMSSettingsPage.qml
+index 1adc505d0f5b..a96f13262c90 100644
+--- a/src/contents/ui/settings/MMSSettingsPage.qml
++++ b/src/contents/ui/settings/MMSSettingsPage.qml
+@@ -31,6 +31,16 @@ Kirigami.ScrollablePage {
+         }
+ 
+         FormCard.FormCard {
++            FormCard.FormTextFieldDelegate {
++                id: ownNumber
++                placeholderText: i18n("Only needed when the SIM doesn't provide it")
++                text: SettingsManager.ownNumber
++                label: i18n("Your phone number")
++                onTextChanged: SettingsManager.ownNumber = text.trim()
++            }
++
++            FormCard.FormDelegateSeparator {}
++
+             FormCard.FormTextFieldDelegate {
+                 id: mmsc
+                 placeholderText: "http://example.com/mms/wapenc"
+-- 
+2.43.0
+

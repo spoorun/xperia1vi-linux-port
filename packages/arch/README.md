@@ -63,6 +63,11 @@ iio-sensor-proxy is GPL-3.0-only. Asking that author to confirm GPL-3 for
   (patches/spacebar-6.8.4): notifications decoded from the end of the push
   headers, the sender left for the MMSC to insert when the modem reports no
   own number, and the MMSC name lookup without a proxy fixed.
+  pkgrel 6 (4 December 2026) adds 0008 to 0010: an own-number entry on the
+  MMS settings page, used when the SIM does not provide the number; an
+  incoming MMS addressed to a single number filed under its sender while the
+  own number is unknown; and a "+" added to ModemManager's own number only
+  when it lacks one.
 - `geoclue/` (3 December 2026): two patches on GeoClue 2.8.2 that stop its
   GPS calls to ModemManager on a modem without GPS, and whenever the
   modem-gps source is disabled. The recipe (Arch's 2.8.2-2) is still to add;

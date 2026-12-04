@@ -36,10 +36,16 @@
 # the daemon know that mobile data is already connected when it starts (its
 # flag was never set from an existing connection, so incoming MMS were not
 # fetched).
+# pkgrel 6 (4 December 2026): our patches for the phone's own number. 0008
+# adds an own-number entry to the MMS settings page, used when the SIM does
+# not provide the number; 0009 files an incoming MMS addressed to a single
+# number under its sender alone while the own number is unknown (it landed in
+# a two-member thread with the user's own number); 0010 makes the own number
+# from ModemManager get a "+" only when it lacks one.
 
 pkgname=spacebar
 pkgver=6.8.4
-pkgrel=5
+pkgrel=6
 pkgdesc='SMS and MMS messaging app for Plasma Mobile'
 arch=(aarch64 x86_64)
 url='https://apps.kde.org/spacebar'
@@ -79,7 +85,10 @@ source=("https://download.kde.org/stable/plasma/$pkgver/$pkgname-$pkgver.tar.xz"
         0004-mms-let-the-mmsc-insert-the-sender-when-the-own-number-is-unknown.patch
         0005-daemon-fix-the-mmsc-name-lookup-without-a-proxy.patch
         0006-MessagesPage-make-the-MMS-download-notice-tappable.patch
-        0007-daemon-know-whether-mobile-data-is-connected-when-the-daemon-starts.patch)
+        0007-daemon-know-whether-mobile-data-is-connected-when-the-daemon-starts.patch
+        0008-settings-let-the-user-set-the-phone-s-own-number.patch
+        0009-mms-file-a-one-recipient-message-under-its-sender-when-the-own-number-is-unknown.patch
+        0010-modemcontroller-test-the-first-own-number-for-a-leading.patch)
 sha256sums=('02f63aa5b8c30f01a158ebb32ca6b9626eea40876c647e281970884b954bc938'
             'SKIP'
             'c621c79fc03c801132b261263f79f12d91375a3169565c5a922ce557d6ae81ad'
@@ -88,7 +97,10 @@ sha256sums=('02f63aa5b8c30f01a158ebb32ca6b9626eea40876c647e281970884b954bc938'
             'ffecfb706ed1c981946fa0cf18dfd5195ff423df4c9fb2e5981aacae418e21bf'
             '0c40f50893971a787ec70f529fa0ec70115b251f214f191eb5e0c58ac209d94e'
             '6833c1a140eda47b6dcb29fbe336d89ecb020d39c08557e641d2c70a2909d5c2'
-            '338fd535d0ebcf7726b41eb8f905795f5575e6b41b7cf75505892bc1343bde67')
+            '338fd535d0ebcf7726b41eb8f905795f5575e6b41b7cf75505892bc1343bde67'
+            'df95fe2003efeb66f1a800e821b5b3bfea50d63cac225989e24c9fc6fd5de45f'
+            '25d0681e28c257ccc69adff2e1be713c5ffda4f607bd520e1b592e6ddd4d608d'
+            'a56952b1120df789eb8c4ef8e1fafc0d2afdd0ff075016da9dd16de8ed4f0d62')
 validpgpkeys=(
   E0A3EB202F8E57528E13E72FD7574483BB57B18D # Jonathan Esk-Riddell <jr@jriddell.org>
   58743C0A93487794BC44ECE873C3D7758E7A544A # Bhushan Shah <bshah@kde.org>
@@ -112,6 +124,12 @@ prepare() {
   patch -Np1 -i "$srcdir/0006-MessagesPage-make-the-MMS-download-notice-tappable.patch"
   # Know that mobile data is connected when the daemon starts (pdx245)
   patch -Np1 -i "$srcdir/0007-daemon-know-whether-mobile-data-is-connected-when-the-daemon-starts.patch"
+  # Let the user set the phone's own number (pdx245)
+  patch -Np1 -i "$srcdir/0008-settings-let-the-user-set-the-phone-s-own-number.patch"
+  # File a one-recipient MMS under its sender while the own number is unknown (pdx245)
+  patch -Np1 -i "$srcdir/0009-mms-file-a-one-recipient-message-under-its-sender-when-the-own-number-is-unknown.patch"
+  # Add a "+" to ModemManager's own number only when it lacks one (pdx245)
+  patch -Np1 -i "$srcdir/0010-modemcontroller-test-the-first-own-number-for-a-leading.patch"
 }
 
 build() {
