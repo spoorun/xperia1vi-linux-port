@@ -1386,3 +1386,11 @@
 - Not yet shown: whether a fix travels from Location1 through Droidloom to an app; that needs a fix, so a test outdoors.
 - The daemon logged nothing between "searching" and the stop, so what the engine heard is unknown. gnss-linux-bridge c7e2c9f: the running session is summed up in the log every 30 s until the first fix and every 5 minutes after (satellites heard by system, strongest signal, satellites used, accuracy; never a position). packages/arch/gnss-bridged pinned to c7e2c9f.
 - Decided (Störm, answer 671): GeoClue's 0 m accuracy (HDOP table) waits for Batch VI.
+
+## 2026-12-04 15:02 - gnss-bridged package installed; service enabled and running
+
+- Phone (Störm): gnss-bridged 0.1.0-1 built with makepkg in /home/alarm/Dev/pkg-gnss-bridged (recipe from the port repo, pinned to gnss-linux-bridge c7e2c9f) and installed with sudo pacman -U (3.09 MiB). pacman's hooks ran sysusers (group dmail already there), reloaded systemd and reloaded the system bus configuration. gnss-bridged.service enabled (link in multi-user.target.wants) and started: active; settings read, location service on port 167, NMEA socket /run/gnss-bridged/nmea.sock, Location1 served at org.dmail; State "off" (no reader).
+- Still to confirm: that the two hand-installed files (/etc/geoclue/conf.d/91-qlocationd.conf, /etc/dbus-1/system.d/qlocationd.conf) were moved to /home/alarm/Dev/copies (step 683; its output was not sent).
+- Rule (Störm): builds and installs run in the foreground, never detached in the background (setsid, nohup and the like). A detached build leaves Störm unable to tell when it has finished, and restarting the phone to get SSH back while it still runs is worse than a dropped connection; after a drop, the build is run again.
+- Docs (agreed by Störm): Upstream, System issues table, HDOP row: next step now "Batch VI (Störm, answer 671)"; Tasks, location daemon task, open step (a): the second test, the session summary, the outdoor test still needed.
+- Next: a test outdoors with the installed service: GeoClue (where-am-i) and OsmAnd in Droidloom, then both logs.
