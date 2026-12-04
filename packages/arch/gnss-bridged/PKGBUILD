@@ -1,0 +1,60 @@
+# Maintainer: Störm (spoorun) <https://github.com/spoorun/xperia1vi-linux-port>
+# Assisted-by: Claude Opus 5.5 (claude.ai)
+#
+# gnss-bridged from https://github.com/spoorun/gnss-linux-bridge (formerly
+# qlocationd-linux): bridges the phone's GNSS engine to GeoClue and to
+# Droidloom. Ours, GPL-3.0-or-later, with phonewave dmail's code under MIT.
+# Recipe written 4 December 2026. Crates are fetched into the build folder
+# (CARGO_HOME below), not into the home folder.
+
+pkgname=gnss-bridged
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Bridges a GNSS engine to GeoClue and Droidloom (first backend: Qualcomm modems over QRTR)"
+arch=(aarch64 x86_64)
+url="https://github.com/spoorun/gnss-linux-bridge"
+license=(
+  GPL-3.0-or-later
+  MIT
+)
+depends=(
+  curl
+  glibc
+  libgcc
+)
+makedepends=(
+  git
+  rust
+)
+optdepends=('geoclue: positions for Linux apps through its NMEA source')
+backup=(
+  etc/gnss-bridged.conf
+  etc/geoclue/conf.d/50-gnss-bridged.conf
+)
+_commit=dc6c5877cd1049a6f16487b62ecb61a7cbb0b82e
+source=("git+https://github.com/spoorun/gnss-linux-bridge.git#commit=$_commit")
+b2sums=('SKIP')
+
+prepare() {
+  cd gnss-linux-bridge
+  export CARGO_HOME="$srcdir/cargo-home"
+  cargo fetch --locked
+}
+
+build() {
+  cd gnss-linux-bridge
+  export CARGO_HOME="$srcdir/cargo-home"
+  cargo build --frozen --release
+}
+
+package() {
+  cd gnss-linux-bridge
+  install -Dm0755 target/release/gnss-bridged -t "$pkgdir/usr/bin/"
+  install -Dm0644 packaging/gnss-bridged.service -t "$pkgdir/usr/lib/systemd/system/"
+  install -Dm0644 packaging/gnss-bridged.sysusers "$pkgdir/usr/lib/sysusers.d/gnss-bridged.conf"
+  install -Dm0644 packaging/dbus/gnss-bridged.conf -t "$pkgdir/usr/share/dbus-1/system.d/"
+  install -Dm0644 packaging/gnss-bridged.conf -t "$pkgdir/etc/"
+  install -Dm0644 packaging/geoclue/50-gnss-bridged.conf -t "$pkgdir/etc/geoclue/conf.d/"
+  install -Dm0644 LICENSES/MIT-phonewave.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -Dm0644 README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

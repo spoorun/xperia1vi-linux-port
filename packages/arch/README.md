@@ -73,3 +73,10 @@ iio-sensor-proxy is GPL-3.0-only. Asking that author to confirm GPL-3 for
   modem-gps source is disabled; a third (4 December 2026) that keeps the
   cell when ModemManager reports LTE together with 5G. Recipe: Arch's
   2.8.2-2 with aarch64 added and pkgrel 2.1; see geoclue/README.md.
+- `gnss-bridged/` (4 December 2026): ours, from
+  https://github.com/spoorun/gnss-linux-bridge (formerly qlocationd-linux),
+  pinned to a commit: the daemon that bridges the modem's GNSS engine to
+  GeoClue (NMEA socket) and Droidloom (org.dmail.Location1), with its
+  service, D-Bus policy, group dmail and GeoClue drop-in
+  (/etc/geoclue/conf.d/50-gnss-bridged.conf). Crates are fetched into the
+  build folder. Not yet built on the phone.
