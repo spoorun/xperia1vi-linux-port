@@ -1366,7 +1366,7 @@
 - Possible cause, to check in the log: Droidloom's broker allows Start 5 s (CALL_TIMEOUT, runtime/droidloom-devices/src/location.rs line 29, used for the Start call at line 278), while the daemon answers Start only once the engine is started (several QMI requests, each allowed up to 10 s). On a time-out the broker logs "no location from dmail", reports the engine unavailable and closes its connection (lines 380 to 387), which the daemon counts as the reader leaving. Other possibility: OsmAnd stopped asking.
 - GitHub still reported the repository as spoorun/qlocationd-linux at 14:20 (API), although the rename to gnss-linux-bridge was reported done.
 
-## 2026-12-04 14:33 - Repository renamed; first test's log not in the current boot; docs updated
+## 2026-12-04 14:29 - Repository renamed; first test's log not in the current boot; docs updated
 
 - The GitHub repository is now spoorun/gnss-linux-bridge (Störm; GitHub showed the rename at 14:27 and forwards the old address).
 - The log of the first Location1 test is not in the current boot's journal, read as alarm and as root ("-- No entries --"), and Droidloom's broker shows no location line there either. Likely the phone restarted between the test and the reading; the previous boot's journal is to be read next.
