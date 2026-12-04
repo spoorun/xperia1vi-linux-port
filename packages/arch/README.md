@@ -24,7 +24,15 @@ the time; these are the files as recorded in the System Config document
 
 Not checked on 23 November 2026: the licence statements of the two
 repositories the third-party patches come from. To check before the
-repository is published.
+repository is published. Checked 4 December 2026, after Störm made the
+repository public on 3 December: Armada's LICENSE.md licenses Armada's own
+work GPL-2.0-or-later and says modifications to bundled software are under
+that software's licence, so its hexagonrpcd patches follow hexagonrpcd
+(GPL-3.0-or-later). yzddmr6/onepluspad-2pro-mainline's top-level LICENSE is
+the Linux kernel's GPL-2.0 file; of the six iio-sensor-proxy patches from
+it, 0006 carries a GPL-3 notice and 0001 to 0005 carry none, while
+iio-sensor-proxy is GPL-3.0-only. Asking that author to confirm GPL-3 for
+0001 to 0005 would settle it (Störm's decision).
 
 ## Later additions
 
