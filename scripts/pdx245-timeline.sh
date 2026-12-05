@@ -1,0 +1,55 @@
+#!/bin/sh
+# pdx245-timeline.sh - one line per event from the journal, time first:
+# USB link lost and gained, display and USB controller errors, the test
+# rail's mode, NetworkManager's and ModemManager's modem states,
+# ModemManager leaving, returning and crashing, and the test commands run
+# with sudo (qmicli, pdx245-nfc.py, modprobe, the bind file, systemctl).
+#
+# It prints times, fixed labels and those command lines only; no address,
+# name or number from any other log line.
+#
+# usage: sh pdx245-timeline.sh "SINCE" ["UNTIL"]
+#   e.g. sh pdx245-timeline.sh "2026-12-05 22:30:00"
+#   With - as SINCE it reads journal text from standard input (for tests).
+#
+# Stoerm (spoorun), including assistance from Claude. GPL-3.0-or-later.
+
+set -u
+since=${1:?usage: pdx245-timeline.sh SINCE [UNTIL]}
+until=${2:-}
+
+if [ "$since" = "-" ]; then
+    src() { cat; }
+elif [ -n "$until" ]; then
+    src() { journalctl --since "$since" --until "$until" --no-pager -o short; }
+else
+    src() { journalctl --since "$since" --no-pager -o short; }
+fi
+
+src | awk '
+    function state(s) { sub(/ \(reason.*/, "", s); sub(/\).*/, "", s); gsub(/ /, "", s); return s }
+    /usb0: Lost carrier/   { print $3, "USB-LOST"; next }
+    /usb0: Gained carrier/ { print $3, "USB-GAINED"; next }
+    /dsi_err_worker: status/ { print $3, "DISPLAY-ERR"; next }
+    /dwc3/ && /-110|STALL/ { print $3, "DWC3-ERR"; next }
+    /RAIL (idle|normal)/   { print $3, "RAIL-" $NF; next }
+    / sudo\[[0-9]+\]:/ && /COMMAND=/ {
+        if ($0 !~ /qmicli|pdx245-nfc|slg51000|modprobe|systemctl/) next
+        t = $3; c = $0; sub(/.*COMMAND=/, "", c)
+        if (c ~ /qmicli/) { n = split(c, a, " "); c = "qmicli " a[n] }
+        print t, "CMD", substr(c, 1, 80); next
+    }
+    /NetworkManager\[/ && /device \(qrtr0\): state change: / {
+        s = $0; sub(/.*state change: /, "", s); print $3, "NM", state(s); next
+    }
+    /ModemManager no longer available/ { print $3, "MM-GONE"; next }
+    /ModemManager now available/       { print $3, "MM-BACK"; next }
+    /\(ModemManager\) of user [0-9]+ dumped core/ { print $3, "MM-CRASH"; next }
+    /ModemManager\[/ && /\] state changed \(/ {
+        s = $0; sub(/.*\] state changed \(/, "", s); print $3, "MM", state(s); next
+    }
+    /ModemManager\[/ && /SIM hot swap|will reprobe|sim-missing|couldn.t initialize|Failed to (initialize|load)/ {
+        print $3, "MM-NOTE"; next
+    }
+    /remoteproc/ && /crash|fatal/ { print $3, "MODEM-FATAL"; next }
+' | uniq -c
