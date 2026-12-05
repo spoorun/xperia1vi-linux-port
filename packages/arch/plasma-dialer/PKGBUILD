@@ -22,11 +22,17 @@
 # (src/plugins/platforms/wayland, src/tools/qtwaylandscanner), so qt6-base
 # provides them; Plasma Mobile runs on the phone without qt6-wayland.
 # Written 4 December 2026.
+# pkgrel 2 (5 December 2026): the build folder is replaced by
+# /usr/src/debug/plasma-dialer in the source-file names the compiler keeps
+# in the programs (-ffile-prefix-map); pkgrel 1 kept
+# /home/alarm/Dev/pkg-plasma-dialer/src there,
+# and makepkg warned "Package contains reference to $srcdir" (Störm, answer
+# 965: remove them).
 
 pkgname=plasma-dialer
 _commit=87a526b6049b87880282520b200375062f781e0d
 pkgver=6.8.80.r95.g87a526b
-pkgrel=1
+pkgrel=2
 pkgdesc='Phone app for Plasma Mobile (development version)'
 arch=(aarch64 x86_64)
 url='https://invent.kde.org/plasma-mobile/plasma-dialer'
@@ -68,6 +74,8 @@ source=("git+https://invent.kde.org/plasma-mobile/plasma-dialer.git#commit=$_com
 sha256sums=('SKIP')
 
 build() {
+  CFLAGS+=" -ffile-prefix-map=$srcdir=/usr/src/debug/$pkgname"
+  CXXFLAGS+=" -ffile-prefix-map=$srcdir=/usr/src/debug/$pkgname"
   cmake -B build -S $pkgname \
     -D KDE_INSTALL_LIBEXECDIR=lib \
     -D BUILD_TESTING=OFF
