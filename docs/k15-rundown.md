@@ -223,7 +223,9 @@ patches follow as modules (35b). Patch 0001-09 is dropped from K15. L2B and
 L14B go to Sony's 3.3 V (draft 0062). The short-tap vibration changes (S77)
 stay after K15. The eSIM test is a separate start once K15 is settled. The
 release name is -sm8650-k15. Readings: the laptop has clang 23.1.1, Arch
-offers 23.1.5, and Arch's kernel journal holds no "CFI failure" line.
+offers 23.1.5, and Arch's kernel journal holds no "CFI failure" line for
+the current start (the command asked for read that start only; a reading
+of all starts is requested).
 
 ### Base version: 7.3.7 in place of 7.3.5 (proposed)
 
