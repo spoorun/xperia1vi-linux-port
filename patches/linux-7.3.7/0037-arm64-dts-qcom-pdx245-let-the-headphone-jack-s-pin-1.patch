@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 10:33:01 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: let the headphone jack's pin 166
+ wake the system
+
+Main pin 166 carries the headphone jack's wake interrupt to the audio
+DSP. Sony marks it wake-capable (bit 7 of its interrupt configuration
+register at 0xf1a6008); mainline never set it, so a plug was not noticed
+while the sound buses slept (tested 16 November 2026: setting the bit by
+hand made the wake interrupt fire). Name the pin in the new
+qcom,wakeup-enable-pins property, so the pin driver sets the bit at
+start, instead of the start-up script.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts      | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 2dfb444d6..824c19a43 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -1084,6 +1084,13 @@ &tlmm {
+ 	/* Reserved I/Os for NFC */
+ 	gpio-reserved-ranges = <32 8>, <60 4>, <74 1>; // maybe 32 -> 36 and 8 ->4?
+ 
++	/*
++	 * The headphone jack's wake interrupt belongs to the audio DSP; Sony
++	 * marks it wake-capable (va_swr_gpios, qcom,chip-wakeup-reg). Without
++	 * this a plug is not noticed while the sound buses sleep.
++	 */
++	qcom,wakeup-enable-pins = <166>;
++
+ 	disp0_reset_n_active: disp0-reset-n-active-state {
+ 		mux {
+ 			pins = "gpio133";

@@ -1,0 +1,129 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 10:27:11 +0000
+Subject: [PATCH] drm/panel: s6e3fae: manage the vddr supply in Sony's power-on
+ order
+
+Sony's tree gives this panel a third supply, vddr (PMIC g LDO2, raised
+to 1.7 V), and switches the supplies on as vddio, 20 ms, vci, vddr,
+20 ms (somc-asahi-display.dtsi). The driver only knew vddio and vci, so
+vddr stayed as the bootloader left it, on, even in suspend, and no power
+cycle of the panel was complete.
+
+Request vddr too and switch the three in Sony's order, off in reverse.
+Without a vddr-supply in the device tree the regulator core supplies a
+dummy, so older trees keep working.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../display/panel/samsung,s6e3fae.yaml        |  3 +
+ drivers/gpu/drm/panel/panel-samsung-s6e3fae.c | 56 ++++++++++++++++---
+ 2 files changed, 52 insertions(+), 7 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/display/panel/samsung,s6e3fae.yaml b/Documentation/devicetree/bindings/display/panel/samsung,s6e3fae.yaml
+index 92f8629ab..65ed30e50 100644
+--- a/Documentation/devicetree/bindings/display/panel/samsung,s6e3fae.yaml
++++ b/Documentation/devicetree/bindings/display/panel/samsung,s6e3fae.yaml
+@@ -31,6 +31,9 @@ properties:
+   vci-supply:
+     description: VCI regulator
+ 
++  vddr-supply:
++    description: VDDR regulator, switched on after vci
++
+ required:
+   - compatible
+   - reset-gpios
+diff --git a/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c b/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
+index 0fa598b64..1a0b13670 100644
+--- a/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
++++ b/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
+@@ -28,11 +28,52 @@ struct s6e3fae {
+ 	struct regulator_bulk_data *supplies;
+ };
+ 
++/*
++ * Sony's tree switches the supplies on in this order: vddio, 20 ms, vci,
++ * vddr (L2G at 1.7 V, enable load 600 mA), 20 ms; off in reverse.
++ */
++enum { S6E3FAE_VDDIO, S6E3FAE_VCI, S6E3FAE_VDDR };
++
+ static const struct regulator_bulk_data s6e3fae_supplies[] = {
+-	{ .supply = "vddio" },
+-	{ .supply = "vci" },
++	[S6E3FAE_VDDIO] = { .supply = "vddio" },
++	[S6E3FAE_VCI] = { .supply = "vci" },
++	[S6E3FAE_VDDR] = { .supply = "vddr" },
+ };
+ 
++static int s6e3fae_power_on(struct s6e3fae *priv)
++{
++	int ret;
++
++	ret = regulator_enable(priv->supplies[S6E3FAE_VDDIO].consumer);
++	if (ret)
++		return ret;
++	msleep(20);
++
++	ret = regulator_enable(priv->supplies[S6E3FAE_VCI].consumer);
++	if (ret)
++		goto err_vddio;
++
++	ret = regulator_enable(priv->supplies[S6E3FAE_VDDR].consumer);
++	if (ret)
++		goto err_vci;
++	msleep(20);
++
++	return 0;
++
++err_vci:
++	regulator_disable(priv->supplies[S6E3FAE_VCI].consumer);
++err_vddio:
++	regulator_disable(priv->supplies[S6E3FAE_VDDIO].consumer);
++	return ret;
++}
++
++static void s6e3fae_power_off(struct s6e3fae *priv)
++{
++	regulator_disable(priv->supplies[S6E3FAE_VDDR].consumer);
++	regulator_disable(priv->supplies[S6E3FAE_VCI].consumer);
++	regulator_disable(priv->supplies[S6E3FAE_VDDIO].consumer);
++}
++
+ static inline
+ struct s6e3fae *to_s6e3fae_amb646fj01_fhd(struct drm_panel *panel)
+ {
+@@ -227,7 +268,7 @@ static int s6e3fae_amb646fj01_fhd_prepare(struct drm_panel *panel)
+ 	struct drm_dsc_picture_parameter_set pps;
+ 	int ret;
+ 
+-	ret = regulator_bulk_enable(ARRAY_SIZE(s6e3fae_supplies), priv->supplies);
++	ret = s6e3fae_power_on(priv);
+ 	if (ret < 0)
+ 		return ret;
+ 
+@@ -264,7 +305,9 @@ static int s6e3fae_amb646fj01_fhd_unprepare(struct drm_panel *panel)
+ 	struct s6e3fae *priv = to_s6e3fae_amb646fj01_fhd(panel);
+ 	gpiod_set_value_cansleep(priv->reset_gpio, 1);
+ 
+-	return regulator_bulk_disable(ARRAY_SIZE(s6e3fae_supplies), priv->supplies);
++	s6e3fae_power_off(priv);
++
++	return 0;
+ }
+ 
+ static const struct drm_display_mode s6e3fae_amb646fj01_fhd_mode = {
+@@ -383,10 +426,9 @@ static int s6e3fae_amb646fj01_fhd_probe(struct mipi_dsi_device *dsi)
+ 	 * with reset already asserted: take the supplies and release them, so
+ 	 * that they are really switched off before the first prepare.
+ 	 */
+-	ret = regulator_bulk_enable(ARRAY_SIZE(s6e3fae_supplies), priv->supplies);
++	ret = s6e3fae_power_on(priv);
+ 	if (ret == 0) {
+-		regulator_bulk_disable(ARRAY_SIZE(s6e3fae_supplies),
+-				       priv->supplies);
++		s6e3fae_power_off(priv);
+ 		msleep(120);
+ 		dev_info(dev, "power-cycled panel before first use\n");
+ 	}

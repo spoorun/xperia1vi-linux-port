@@ -1,0 +1,89 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 10:32:18 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: add the CS40L25A vibration chip
+
+The vibration motor is driven by a Cirrus Logic CS40L25A at 0x40 on
+I2C hub 1 (Sony's qupv3_hub_i2c1, 1 MHz), interrupt on GPIO 68, reset
+on GPIO 78. Add the node with Sony's values from
+somc-asahi-audio-common.dtsi (boost converter, firmware ID 0x1400D0,
+resonance and resistance limits, hibernation, auto-recovery) and the two
+pins as Sony sets them (pineapple-asahi-common.dtsi), for Sony's
+cs40l2x driver. The reset line keeps Sony's GPIO_ACTIVE_HIGH flag,
+because that driver releases reset by driving it high.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 51 +++++++++++++++++++
+ 1 file changed, 51 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 8e96b87e2..ab0f52a7d 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -845,6 +845,41 @@ &i2c_master_hub_0 {
+ 	status = "okay";
+ };
+ 
++&i2c_hub_1 {
++	clock-frequency = <1000000>;
++	status = "okay";
++
++	/*
++	 * Vibration: Cirrus Logic CS40L25A, for Sony's cs40l2x driver. All
++	 * values from Sony's tree (somc-asahi-audio-common.dtsi); the boost
++	 * settings protect the chip and must stay as Sony's. Sony's driver
++	 * brings the chip out of reset by driving the line high, hence
++	 * GPIO_ACTIVE_HIGH, as in Sony's tree. Firmware ID 0x1400D0 makes the
++	 * driver load cs40l25a_a2h.wmfw.
++	 */
++	haptics@40 {
++		compatible = "cirrus,cs40l25a";
++		reg = <0x40>;
++		interrupts-extended = <&tlmm 68 IRQ_TYPE_LEVEL_LOW>;
++		reset-gpios = <&tlmm 78 GPIO_ACTIVE_HIGH>;
++		pinctrl-0 = <&haptics_int_n>, <&haptics_reset_n>;
++		pinctrl-names = "default";
++
++		cirrus,boost-ind-nanohenry = <1000>;
++		cirrus,boost-cap-microfarad = <15>;
++		cirrus,boost-ipk-milliamp = <3500>;
++		cirrus,hiber-enable;
++		cirrus,fw-id-remap = <0x1400d0>;
++		cirrus,f0-default = <2768896>;
++		cirrus,f0-min = <2605056>;
++		cirrus,f0-max = <2932736>;
++		cirrus,redc-default = <355821>;
++		cirrus,redc-min = <302112>;
++		cirrus,redc-max = <409530>;
++		cirrus,auto-recovery;
++	};
++};
++
+ &i2c_hub_3 {
+ 	clock-frequency = <1000000>;
+ 	status = "okay";
+@@ -1045,6 +1080,22 @@ config {
+ 		};
+ 	};
+ 
++	haptics_int_n: haptics-int-n-state {
++		pins = "gpio68";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++		input-enable;
++	};
++
++	haptics_reset_n: haptics-reset-n-state {
++		pins = "gpio78";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++		output-low;
++	};
++
+ 	spk_amp_int_n: spk-amp-int-n-state {
+ 		pins = "gpio182";
+ 		function = "gpio";

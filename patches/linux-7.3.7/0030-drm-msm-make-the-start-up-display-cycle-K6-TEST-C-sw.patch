@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 10:27:22 +0000
+Subject: [PATCH] drm/msm: make the start-up display cycle (K6, TEST C)
+ switchable
+
+K6 takes the whole display chain down and up once, 3 seconds after the
+display driver starts, which cures pdx245's dark start. Add a module
+setting so it can be switched off without a rebuild, to test other cures
+such as managing the panel's vddr supply: msm.dark_start_cycle=0 on the
+kernel command line. On by default, so nothing changes otherwise.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/gpu/drm/msm/msm_drv.c | 18 ++++++++++++++++--
+ 1 file changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/msm_drv.c b/drivers/gpu/drm/msm/msm_drv.c
+index 1b319b3d3..ff43efe5a 100644
+--- a/drivers/gpu/drm/msm/msm_drv.c
++++ b/drivers/gpu/drm/msm/msm_drv.c
+@@ -113,6 +113,16 @@ static int msm_drm_uninit(struct device *dev, const struct component_ops *gpu_op
+  */
+ static struct device *msm_test_c_dev;
+ 
++/*
++ * K6 switch: on by default. msm.dark_start_cycle=0 on the kernel command
++ * line leaves the display chain alone, to test whether the panel now
++ * lights at start without it (for example once vddr is managed).
++ */
++static bool dark_start_cycle = true;
++module_param(dark_start_cycle, bool, 0444);
++MODULE_PARM_DESC(dark_start_cycle,
++		 "Take the display chain down and up once, 3 s after start (default: on)");
++
+ static void msm_test_c_work(struct work_struct *work)
+ {
+ 	struct device *dev = msm_test_c_dev;
+@@ -206,8 +216,12 @@ static int msm_drm_init(struct device *dev, const struct drm_driver *drv,
+ 	if (priv->kms_init) {
+ 		msm_drm_kms_post_init(dev);
+ 
+-		msm_test_c_dev = dev;
+-		schedule_delayed_work(&msm_test_c, msecs_to_jiffies(3000));
++		if (dark_start_cycle) {
++			msm_test_c_dev = dev;
++			schedule_delayed_work(&msm_test_c, msecs_to_jiffies(3000));
++		} else {
++			dev_info(dev, "TEST C: start-up display cycle switched off\n");
++		}
+ 	}
+ 
+ 	return 0;

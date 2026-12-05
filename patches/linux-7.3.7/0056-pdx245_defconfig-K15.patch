@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 03:51:13 +0000
+Subject: [PATCH] pdx245_defconfig: K15
+
+- LOCALVERSION "-sm8650-k15": a release name of its own, so K15's
+  modules go to /usr/lib/modules/7.3.5-sm8650-k15 and never mix with
+  K14d's in 7.3.5-sm8650; falling back to K14d is then a flash only.
+- RTC_DRV_PM8XXX built in (was a module): the clock driver is there from
+  the first moment of every start.
+- REGULATOR_SLG51000 as a module: the camera power chip (SLG51000 at 0x75
+  on the I2C hub bus 4).
+- REGULATOR_VIRTUAL_CONSUMER as a module: a test driver for switching
+  one supply by hand (the L2G test; the camera supplies).
+
+No other setting changes as a result (olddefconfig before and after).
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ arch/arm64/configs/pdx245_defconfig | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/arch/arm64/configs/pdx245_defconfig b/arch/arm64/configs/pdx245_defconfig
+index 5bbbc8bee..5ccd85b4c 100644
+--- a/arch/arm64/configs/pdx245_defconfig
++++ b/arch/arm64/configs/pdx245_defconfig
+@@ -35,7 +35,7 @@ CONFIG_THREAD_INFO_IN_TASK=y
+ CONFIG_INIT_ENV_ARG_LIMIT=32
+ # CONFIG_COMPILE_TEST is not set
+ # CONFIG_WERROR is not set
+-CONFIG_LOCALVERSION="-sm8650"
++CONFIG_LOCALVERSION="-sm8650-k15"
+ # CONFIG_LOCALVERSION_AUTO is not set
+ CONFIG_BUILD_SALT=""
+ CONFIG_DEFAULT_INIT=""
+@@ -4081,7 +4081,7 @@ CONFIG_MFD_VEXPRESS_SYSREG=y
+ CONFIG_REGULATOR=y
+ # CONFIG_REGULATOR_DEBUG is not set
+ CONFIG_REGULATOR_FIXED_VOLTAGE=y
+-# CONFIG_REGULATOR_VIRTUAL_CONSUMER is not set
++CONFIG_REGULATOR_VIRTUAL_CONSUMER=m
+ # CONFIG_REGULATOR_USERSPACE_CONSUMER is not set
+ # CONFIG_REGULATOR_NETLINK_EVENTS is not set
+ # CONFIG_REGULATOR_88PG86X is not set
+@@ -4169,7 +4169,7 @@ CONFIG_REGULATOR_QCOM_USB_VBUS=m
+ CONFIG_REGULATOR_S2MPS11=y
+ # CONFIG_REGULATOR_S5M8767 is not set
+ # CONFIG_REGULATOR_SGM3804 is not set
+-# CONFIG_REGULATOR_SLG51000 is not set
++CONFIG_REGULATOR_SLG51000=m
+ # CONFIG_REGULATOR_SY8106A is not set
+ # CONFIG_REGULATOR_SY8824X is not set
+ # CONFIG_REGULATOR_SY8827N is not set
+@@ -6437,7 +6437,7 @@ CONFIG_RTC_DRV_CROS_EC=y
+ # CONFIG_RTC_DRV_PL031 is not set
+ # CONFIG_RTC_DRV_CADENCE is not set
+ # CONFIG_RTC_DRV_FTRTC010 is not set
+-CONFIG_RTC_DRV_PM8XXX=m
++CONFIG_RTC_DRV_PM8XXX=y
+ CONFIG_RTC_DRV_IMX_BBM_SCMI=y
+ # CONFIG_RTC_DRV_R7301 is not set
+ # CONFIG_RTC_DRV_ASPEED is not set

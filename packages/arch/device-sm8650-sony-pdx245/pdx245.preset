@@ -1,7 +1,7 @@
 # /etc/mkinitcpio.d/pdx245.preset: start-up files for the pdx245 port's
-# kernel. The kernel file is placed by hand (K14d: Image.gz from
-# linux-sony-pdx245-7.3.5_p20261121155036-r0, step iv); mkinitcpio reads its
-# version (7.3.5-sm8650) from that file and uses only that module folder.
+# kernel. The kernel file comes from the package linux-pdx245 (K15: Image.gz,
+# Linux 7.3.7; up to K14d it was placed by hand); mkinitcpio reads its
+# version (7.3.7-sm8650-k15) from that file and uses only that module folder.
 # After each build, the post hook pdx245-boot-deploy packs /boot/pdx245/boot.img
 # with boot-deploy and checks it. Nothing here writes a partition.
 # Written 30 November 2026 by Störm, assisted by Claude Opus 5.5

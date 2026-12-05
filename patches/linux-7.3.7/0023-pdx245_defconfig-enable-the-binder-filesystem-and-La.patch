@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Mon, 16 Nov 2026 15:43:49 +0000
+Subject: [PATCH] pdx245_defconfig: enable the binder filesystem and Landlock
+
+Assisted-by: Claude (model not recorded)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ arch/arm64/configs/pdx245_defconfig | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm64/configs/pdx245_defconfig b/arch/arm64/configs/pdx245_defconfig
+index 4c73bb2ae..4e75fe03a 100644
+--- a/arch/arm64/configs/pdx245_defconfig
++++ b/arch/arm64/configs/pdx245_defconfig
+@@ -9176,3 +9176,4 @@ CONFIG_MEMTEST=y
+ CONFIG_IO_URING_ZCRX=y
+ CONFIG_IO_URING_BPF=y
+ CONFIG_IO_URING_BPF_OPS=y
++CONFIG_SECURITY_LANDLOCK=y

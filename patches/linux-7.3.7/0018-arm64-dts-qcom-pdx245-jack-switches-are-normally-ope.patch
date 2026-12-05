@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sun, 15 Nov 2026 12:20:06 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: jack switches are normally open
+
+Assisted-by: Claude (model not recorded)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 33d128aae..e2c23a03e 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -109,6 +109,8 @@ platform {
+ 	/*
+ 	 * Headphone codec for the 3.5 mm jack. No USB-C analogue audio on
+ 	 * this phone, so there is no connection to a USB-C switch.
++	 * Both jack switches are normally open (Sony: hphl-swh and gnd-swh
++	 * are 1), which is the default here, so no jack-type property.
+ 	 */
+ 	wcd939x: audio-codec {
+ 		compatible = "qcom,wcd9395-codec", "qcom,wcd9390-codec";
+@@ -123,8 +125,6 @@ wcd939x: audio-codec {
+ 		qcom,mbhc-buttons-vthreshold-microvolt = <75000 150000 237000 500000 500000 500000 500000 500000>;
+ 		qcom,mbhc-headset-vthreshold-microvolt = <1700000>;
+ 		qcom,mbhc-headphone-vthreshold-microvolt = <50000>;
+-		qcom,hphl-jack-type-normally-closed;
+-		qcom,ground-jack-type-normally-closed;
+ 		qcom,rx-device = <&wcd_rx>;
+ 		qcom,tx-device = <&wcd_tx>;
+ 

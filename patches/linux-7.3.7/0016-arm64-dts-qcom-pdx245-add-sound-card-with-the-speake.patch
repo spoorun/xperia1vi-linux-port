@@ -1,0 +1,95 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 22:53:12 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: add sound card with the speaker
+ amplifiers
+
+Assisted-by: Claude (model not recorded)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 51 +++++++++++++++++++
+ 1 file changed, 51 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index e47e6b44f..4334789a3 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -64,6 +64,30 @@ key-volume-down {
+ 		};
+ 	};
+ 
++	sound {
++		compatible = "qcom,sm8650-sndcard", "qcom,sm8450-sndcard";
++		model = "SM8650-PDX245";
++
++		pinctrl-0 = <&spk_amp_i2s_active>;
++		pinctrl-names = "default";
++
++		speaker-dai-link {
++			link-name = "Senary MI2S Playback";
++
++			codec {
++				sound-dai = <&cs35l45_l 0>, <&cs35l45_r 0>;
++			};
++
++			cpu {
++				sound-dai = <&q6apmbedai SENARY_MI2S_RX>;
++			};
++
++			platform {
++				sound-dai = <&q6apm>;
++			};
++		};
++	};
++
+ 	pmic-glink {
+ 		compatible = "qcom,sm8650-pmic-glink",
+ 			     "qcom,sm8550-pmic-glink",
+@@ -755,6 +779,7 @@ cs35l45_l: speaker-amp@30 {
+ 		pinctrl-names = "default";
+ 		cirrus,asp-sdout-hiz-ctrl = <(CS35L45_ASP_TX_HIZ_UNUSED | CS35L45_ASP_TX_HIZ_DISABLED)>;
+ 		#sound-dai-cells = <1>;
++		sound-name-prefix = "Left";
+ 
+ 		cirrus,gpio-ctrl2 {
+ 			gpio-ctrl = <0x2>;
+@@ -768,6 +793,7 @@ cs35l45_r: speaker-amp@31 {
+ 		reset-gpios = <&tlmm 183 GPIO_ACTIVE_HIGH>;
+ 		cirrus,asp-sdout-hiz-ctrl = <(CS35L45_ASP_TX_HIZ_UNUSED | CS35L45_ASP_TX_HIZ_DISABLED)>;
+ 		#sound-dai-cells = <1>;
++		sound-name-prefix = "Right";
+ 
+ 		cirrus,gpio-ctrl2 {
+ 			gpio-ctrl = <0x2>;
+@@ -782,6 +808,31 @@ &ipa {
+ 	status = "okay";
+ };
+ 
++&lpass_tlmm {
++	spk_amp_i2s_active: spk-amp-i2s-active-state {
++		clk-pins {
++			pins = "gpio10";
++			function = "i2s2_clk";
++			drive-strength = <2>;
++			bias-disable;
++		};
++
++		ws-pins {
++			pins = "gpio11";
++			function = "i2s2_ws";
++			drive-strength = <2>;
++			bias-disable;
++		};
++
++		data-pins {
++			pins = "gpio15", "gpio16";
++			function = "i2s2_data";
++			drive-strength = <2>;
++			bias-disable;
++		};
++	};
++};
++
+ &remoteproc_adsp {
+ 	firmware-name = "qcom/sm8650/sony/asahi/adsp.mbn",
+ 			"qcom/sm8650/sony/asahi/adsp_dtb.mbn";

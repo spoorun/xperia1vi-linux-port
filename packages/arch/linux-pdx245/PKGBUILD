@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: Störm
+#
+# Kernel package for the Sony Xperia 1 VI (pdx245, SM8650) on Arch Linux ARM:
+# kernel K15 (Linux 7.3.7 with the port's series, patches/linux-7.3.7/), its
+# device tree and its modules. Built on a computer, not on the phone:
+#
+#     CARCH=aarch64 makepkg
+#
+# with clang, lld and llvm installed (the kernel's LLVM=1 build). Nothing of
+# Nura (postmarketOS) is used: plain source from kernel.org, the patches from
+# this repository, the kernel's own build, makepkg.
+#
+# What it installs, in the places device package 0.2/0.3 already reads:
+#   /boot/pdx245/vmlinuz                                     the kernel (Image.gz)
+#   /boot/dtbs/qcom/sm8650-sony-xperia-asahi-pdx245.dtb      the device tree
+#   /usr/lib/modules/7.3.7-sm8650-k15/                       modules, settings, System.map
+# It packs no boot image and writes no partition: mkinitcpio's preset pdx245
+# and its post hook (device package) do the packing; boot_a is written with
+# fastboot from the laptop only. K14d's kernel file and device tree were
+# placed by hand under the same names: move them aside before installing.
+#
+# Checks made during the build, each printed on a line starting "K15-CHECK:":
+# the source archive against the git tag, the patch files against their
+# list, the release name, the device tree against the one compiled and
+# compared in the port's work tree. With K14D_CONFIG=<file> (K14d's running
+# settings, from /proc/config.gz) the settings are compared and the
+# differences written to <file>.diff-k15.
+#
+# Written 5 December 2026 by Störm (spoorun), including assistance from
+# Claude (Claude Fable 5.2, claude.ai).
+
+pkgname=linux-pdx245
+_kver=7.3.7
+_krel=${_kver}-sm8650-k15
+pkgver=7.3.7.k15
+pkgrel=1
+pkgdesc='Linux for the Sony Xperia 1 VI (pdx245): kernel K15, device tree and modules'
+arch=(aarch64)
+url='https://github.com/spoorun/xperia1vi-linux-port'
+license=(GPL-2.0-only)
+depends=(kmod)
+makedepends=(bc bison clang cpio flex libelf lld llvm openssl pahole patch perl python tar xz zstd)
+options=(!strip !debug)
+install=linux-pdx245.install
+source=("https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-${_kver}.tar.xz")
+# The .xz file is checked in prepare() by its unpacked content instead.
+sha256sums=('SKIP')
+
+# SHA-256 of the unpacked archive, as "git archive --format=tar
+# --prefix=linux-7.3.7/ v7.3.7" gives it from the stable tree
+# (commit c75c928bb4af01748aa107d9fb254e7ac79c49a9).
+_tar_sha256=4a12ea1fa8309e0e8f9d2e6366ba437fcaef062a414e2a57ebc09ae13178f0c5
+# SHA-256 of the device tree as the kernel's build gives it for this series.
+_dtb=arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dtb
+_dtb_sha256=d4c3d0ccb3478b92c5dbbf3c33deeec18353c4218a9f5a06dd970e045ba08f4c
+_patches="$startdir/../../../patches/linux-${_kver}"
+
+_make() {
+    make ARCH=arm64 LLVM=1 LOCALVERSION= "$@"
+}
+
+prepare() {
+    local have n=0 p
+    have=$(xz -dc "$srcdir/linux-${_kver}.tar.xz" | sha256sum | cut -d' ' -f1)
+    if [ "$have" != "$_tar_sha256" ]; then
+        echo "K15-CHECK: FAILED: the source archive is not git tag v${_kver} ($have)"
+        return 1
+    fi
+    echo "K15-CHECK: source archive matches git tag v${_kver}"
+
+    [ -f "$_patches/series" ] || { echo "K15-CHECK: FAILED: no $_patches/series"; return 1; }
+    (cd "$_patches" && sha256sum -c --quiet SHA256SUMS) ||
+        { echo "K15-CHECK: FAILED: a patch file differs from SHA256SUMS"; return 1; }
+    cd "$srcdir/linux-${_kver}"
+    while read -r p; do
+        patch -Np1 -F0 --no-backup-if-mismatch -i "$_patches/$p" > /dev/null ||
+            { echo "K15-CHECK: FAILED: $p does not apply"; return 1; }
+        n=$((n + 1))
+    done < "$_patches/series"
+    echo "K15-CHECK: $n patches applied"
+}
+
+build() {
+    local rel have
+    cd "$srcdir/linux-${_kver}"
+    # Keep the builder's user and computer names out of the kernel.
+    export KBUILD_BUILD_USER=spoorun KBUILD_BUILD_HOST=pdx245-port
+
+    _make pdx245_defconfig
+    rel=$(_make -s kernelrelease)
+    if [ "$rel" != "$_krel" ]; then
+        echo "K15-CHECK: FAILED: release name is '$rel', expected $_krel"
+        return 1
+    fi
+    echo "K15-CHECK: release name $rel"
+    echo "K15-CHECK: compiler $(clang --version | head -n1); linker $(ld.lld --version | head -n1)"
+
+    if [ -n "${K14D_CONFIG:-}" ] && [ -f "${K14D_CONFIG}" ]; then
+        diff <(grep -E '^(CONFIG_|# CONFIG_)' "$K14D_CONFIG" | sort) \
+             <(grep -E '^(CONFIG_|# CONFIG_)' .config | sort) > "${K14D_CONFIG}.diff-k15" || true
+        echo "K15-CHECK: settings compared with K14d's: $(grep -c '^[<>]' "${K14D_CONFIG}.diff-k15") differing lines, in ${K14D_CONFIG}.diff-k15"
+    else
+        echo "K15-CHECK: settings not compared (no K14D_CONFIG file given)"
+    fi
+
+    _make -j"$(nproc)" Image.gz modules qcom/sm8650-sony-xperia-asahi-pdx245.dtb
+
+    have=$(sha256sum "$_dtb" | cut -d' ' -f1)
+    if [ "$have" != "$_dtb_sha256" ]; then
+        echo "K15-CHECK: FAILED: the device tree differs from the checked one ($have)"
+        return 1
+    fi
+    echo "K15-CHECK: device tree matches the checked one"
+}
+
+package() {
+    local moddir="$pkgdir/usr/lib/modules/$_krel"
+    cd "$srcdir/linux-${_kver}"
+
+    _make INSTALL_MOD_PATH="$pkgdir/usr" INSTALL_MOD_STRIP=1 \
+        DEPMOD=/doesnt/exist modules_install
+    rm -f "$moddir/build" "$moddir/source"
+
+    install -Dm644 arch/arm64/boot/Image.gz "$pkgdir/boot/pdx245/vmlinuz"
+    install -Dm644 "$_dtb" \
+        "$pkgdir/boot/dtbs/qcom/sm8650-sony-xperia-asahi-pdx245.dtb"
+    install -Dm644 .config "$moddir/config"
+    install -Dm644 System.map "$moddir/System.map"
+
+    echo "K15-CHECK: $(find "$moddir" -name '*.ko*' | wc -l) modules; kernel file $(stat -c %s "$pkgdir/boot/pdx245/vmlinuz") bytes"
+}

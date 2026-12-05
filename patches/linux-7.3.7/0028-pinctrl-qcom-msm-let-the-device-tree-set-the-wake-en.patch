@@ -1,0 +1,115 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 10:26:43 +0000
+Subject: [PATCH] pinctrl: qcom: msm: let the device tree set the wake-enable
+ bit of pins owned by another processor
+
+On pdx245 the headphone jack's wake interrupt (main pin 166) belongs to
+the audio DSP. Sony's tree marks it wake-capable (va_swr_gpios,
+qcom,chip-wakeup-reg); mainline only sets the wake-enable bit when Linux
+itself requests a pin as an interrupt, which would take this pin from
+the DSP. Without the bit a plug is not noticed while the sound buses
+sleep.
+
+Add qcom,wakeup-enable-pins: the listed pins get their wake-enable bit
+set once at probe, if the hardware marks them wake-capable. This replaces
+the start-up script that set bit 7 at 0xf1a6008 through /dev/mem.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../bindings/pinctrl/qcom,tlmm-common.yaml    |  8 +++
+ drivers/pinctrl/qcom/pinctrl-msm.c            | 54 +++++++++++++++++++
+ 2 files changed, 62 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/pinctrl/qcom,tlmm-common.yaml b/Documentation/devicetree/bindings/pinctrl/qcom,tlmm-common.yaml
+index aec72e8c0..eb5543df0 100644
+--- a/Documentation/devicetree/bindings/pinctrl/qcom,tlmm-common.yaml
++++ b/Documentation/devicetree/bindings/pinctrl/qcom,tlmm-common.yaml
+@@ -51,6 +51,14 @@ properties:
+       should not be accessed by the OS. Please see the ../gpio/gpio.txt for more
+       information.
+ 
++  qcom,wakeup-enable-pins:
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    description:
++      Pins whose interrupts belong to another processor, such as the audio
++      DSP, but must still wake the system through the PDC. The OS sets the
++      wake-enable bit of each listed pin's interrupt configuration once, if
++      the hardware marks the pin wake-capable, without taking the pin over.
++
+ patternProperties:
+   "-hog(-[0-9]+)?$":
+     type: object
+diff --git a/drivers/pinctrl/qcom/pinctrl-msm.c b/drivers/pinctrl/qcom/pinctrl-msm.c
+index 27f06bbc1..5513fb8bc 100644
+--- a/drivers/pinctrl/qcom/pinctrl-msm.c
++++ b/drivers/pinctrl/qcom/pinctrl-msm.c
+@@ -1588,6 +1588,58 @@ SIMPLE_DEV_PM_OPS(msm_pinctrl_dev_pm_ops, msm_pinctrl_suspend,
+ 
+ EXPORT_SYMBOL(msm_pinctrl_dev_pm_ops);
+ 
++/*
++ * A pin whose interrupt belongs to another processor, such as the audio DSP,
++ * never passes through msm_gpio_irq_reqres(), so its wake-enable bit stays
++ * clear and its interrupt does not reach the PDC while that processor's
++ * buses sleep. Requesting the pin as an interrupt here is not an option, as
++ * that would take it from the other processor. Let the device tree name such
++ * pins, and set the bit once at probe, as the vendor's audio pin driver does.
++ */
++static void msm_pinctrl_set_wakeup_pins(struct msm_pinctrl *pctrl)
++{
++	static const char prop[] = "qcom,wakeup-enable-pins";
++	struct device *dev = pctrl->dev;
++	const struct msm_pingroup *g;
++	unsigned long flags;
++	int i, count;
++	u32 pin, val;
++
++	count = of_property_count_u32_elems(dev->of_node, prop);
++	for (i = 0; i < count; i++) {
++		if (of_property_read_u32_index(dev->of_node, prop, i, &pin))
++			break;
++
++		if (pin >= pctrl->chip.ngpio ||
++		    !gpiochip_line_is_valid(&pctrl->chip, pin)) {
++			dev_warn(dev, "%s: pin %u is not usable\n", prop, pin);
++			continue;
++		}
++
++		g = &pctrl->soc->groups[pin];
++		if (!g->intr_wakeup_present_bit) {
++			dev_warn(dev, "%s: pin %u has no wake-enable bit\n",
++				 prop, pin);
++			continue;
++		}
++
++		raw_spin_lock_irqsave(&pctrl->lock, flags);
++		val = msm_readl_intr_cfg(pctrl, g);
++		if (val & BIT(g->intr_wakeup_present_bit)) {
++			val |= BIT(g->intr_wakeup_enable_bit);
++			msm_writel_intr_cfg(val, pctrl, g);
++		}
++		raw_spin_unlock_irqrestore(&pctrl->lock, flags);
++
++		if (val & BIT(g->intr_wakeup_enable_bit))
++			dev_info(dev, "pin %u: wake-enable bit set (0x%x)\n",
++				 pin, val);
++		else
++			dev_warn(dev, "pin %u: not marked wake-capable (0x%x)\n",
++				 pin, val);
++	}
++}
++
+ int msm_pinctrl_probe(struct platform_device *pdev,
+ 		      const struct msm_pinctrl_soc_data *soc_data)
+ {
+@@ -1663,6 +1715,8 @@ int msm_pinctrl_probe(struct platform_device *pdev,
+ 	if (ret)
+ 		return ret;
+ 
++	msm_pinctrl_set_wakeup_pins(pctrl);
++
+ 	platform_set_drvdata(pdev, pctrl);
+ 
+ 	dev_dbg(&pdev->dev, "Probed Qualcomm pinctrl driver\n");

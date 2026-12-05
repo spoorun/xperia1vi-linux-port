@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sun, 15 Nov 2026 13:16:48 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: add the headset capture link (jack
+ detection)
+
+Assisted-by: Claude (model not recorded)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 25 ++++++++++++++++++-
+ 1 file changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index e2c23a03e..8ee46f2da 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -68,7 +68,9 @@ sound {
+ 		compatible = "qcom,sm8650-sndcard", "qcom,sm8450-sndcard";
+ 		model = "SM8650-PDX245";
+ 		audio-routing = "IN1_HPHL", "HPHL_OUT",
+-				"IN2_HPHR", "HPHR_OUT";
++				"IN2_HPHR", "HPHR_OUT",
++				"AMIC2", "MIC BIAS2",
++				"TX SWR_INPUT1", "ADC2_OUTPUT";
+ 
+ 		pinctrl-0 = <&spk_amp_i2s_active>;
+ 		pinctrl-names = "default";
+@@ -104,6 +106,27 @@ platform {
+ 				sound-dai = <&q6apm>;
+ 			};
+ 		};
++
++		/*
++		 * Headset microphone. The sound card driver attaches jack
++		 * detection to the codec through this capture link, so
++		 * the headphones are not detected without it.
++		 */
++		wcd-capture-dai-link {
++			link-name = "WCD Capture";
++
++			codec {
++				sound-dai = <&wcd939x 1>, <&swr2 0>, <&lpass_txmacro 0>;
++			};
++
++			cpu {
++				sound-dai = <&q6apmbedai TX_CODEC_DMA_TX_3>;
++			};
++
++			platform {
++				sound-dai = <&q6apm>;
++			};
++		};
+ 	};
+ 
+ 	/*

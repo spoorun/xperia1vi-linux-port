@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 03:51:26 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: headphone codec PX supply and 75 mV
+ threshold
+
+- vdd-px-supply: L15B, as Sony's tree gives it (the reference phone's
+  pineapple-audio-qrd.dtsi replaces Qualcomm's L3C at 1.2 V with L15B at
+  1.8 V). L15B is already on for the codec's other supplies, so this
+  only names it and silences the "dummy regulator" message.
+- Headphone detection threshold 75 mV in place of 50 mV, as in Sony's
+  code (agreed 24 November 2026).
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 3037a0e00..9a9e1d80f 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -60,7 +60,7 @@ wcd939x: audio-codec {
+ 		qcom,mbhc-buttons-vthreshold-microvolt = <75000 150000 237000 500000
+ 							  500000 500000 500000 500000>;
+ 		qcom,mbhc-headset-vthreshold-microvolt = <1700000>;
+-		qcom,mbhc-headphone-vthreshold-microvolt = <50000>;
++		qcom,mbhc-headphone-vthreshold-microvolt = <75000>;
+ 		qcom,rx-device = <&wcd_rx>;
+ 		qcom,tx-device = <&wcd_tx>;
+ 
+@@ -69,6 +69,8 @@ wcd939x: audio-codec {
+ 		vdd-buck-supply = <&vreg_l15b_1p8>;
+ 		vdd-io-supply = <&vreg_l15b_1p8>;
+ 		vdd-mic-bias-supply = <&vreg_bob1>;
++		/* Sony's PX supply is L15B at 1.8 V (pineapple-audio-qrd.dtsi). */
++		vdd-px-supply = <&vreg_l15b_1p8>;
+ 		vdd-rxtx-supply = <&vreg_l15b_1p8>;
+ 
+ 		#sound-dai-cells = <1>;

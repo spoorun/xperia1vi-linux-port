@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 03:51:12 +0000
+Subject: [PATCH] TEST: phy: qualcomm: eusb2-repeater: print the tuning, and a
+ switch to the earlier values
+
+Test scaffolding for the Sony Xperia 1 VI, not for upstream.
+
+K15 moves the repeater from the Xperia 1 V tuning to the values of
+Qualcomm's SM8650 QRD, which Sony's Xperia 1 VI build uses, as a test for
+the USB link drops (known issue S54). To compare both on one kernel:
+
+- earlier_tuning (bool, default off): writes the tuning used before K15
+  (amplitude 0xf, squelch 0x3, pre-emphasis 0x7, disconnect threshold
+  0x6; eUSB slew left as it is) over the device tree's. It can be given
+  on the kernel command line (phy_qcom_eusb2_repeater.earlier_tuning=1)
+  or written in /sys/module/phy_qcom_eusb2_repeater/parameters/, and
+  takes effect at the repeater's next initialisation.
+- The five tuning registers are read back and printed once, and again
+  whenever they change, so the kernel log shows which set is in use.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../phy/qualcomm/phy-qcom-eusb2-repeater.c    | 50 +++++++++++++++++++
+ 1 file changed, 50 insertions(+)
+
+diff --git a/drivers/phy/qualcomm/phy-qcom-eusb2-repeater.c b/drivers/phy/qualcomm/phy-qcom-eusb2-repeater.c
+index 6e5fe0fe7..3057e5a16 100644
+--- a/drivers/phy/qualcomm/phy-qcom-eusb2-repeater.c
++++ b/drivers/phy/qualcomm/phy-qcom-eusb2-repeater.c
+@@ -68,8 +68,22 @@ struct eusb2_repeater {
+ 	const struct eusb2_repeater_cfg *cfg;
+ 	u32 base;
+ 	enum phy_mode mode;
++	u32 shown_tuning;
+ };
+ 
++/*
++ * Test scaffolding for the Sony Xperia 1 VI (not for upstream): with
++ * earlier_tuning set, the repeater gets the tuning the phone used before
++ * kernel K15 (amplitude 0xf, squelch 0x3, pre-emphasis 0x7, disconnect
++ * threshold 0x6, eUSB slew left as it is) in place of the device tree's,
++ * so the USB link can be compared both ways on one kernel. It can be set
++ * on the kernel command line (phy_qcom_eusb2_repeater.earlier_tuning=1)
++ * or at run time; it takes effect at the repeater's next initialisation.
++ */
++static bool earlier_tuning;
++module_param(earlier_tuning, bool, 0644);
++MODULE_PARM_DESC(earlier_tuning, "Test only: use the tuning from before K15 in place of the device tree's");
++
+ static const char * const pm8550b_vreg_l[] = {
+ 	"vdd18", "vdd3",
+ };
+@@ -138,6 +152,33 @@ static int eusb2_repeater_init_vregs(struct eusb2_repeater *rptr)
+ 	return devm_regulator_bulk_get(dev, num, rptr->vregs);
+ }
+ 
++/* Print the tuning registers once, and again whenever they change. */
++static void eusb2_repeater_show_tuning(struct eusb2_repeater *rptr)
++{
++	static const unsigned int regs[] = {
++		EUSB2_TUNE_IUSB2, EUSB2_TUNE_SQUELCH_U, EUSB2_TUNE_USB2_PREEM,
++		EUSB2_TUNE_HSDISC, EUSB2_TUNE_EUSB_SLEW,
++	};
++	unsigned int v[ARRAY_SIZE(regs)];
++	u32 packed = BIT(31);
++	int i;
++
++	for (i = 0; i < ARRAY_SIZE(regs); i++) {
++		if (regmap_read(rptr->regmap, rptr->base + regs[i], &v[i]))
++			return;
++		packed |= (v[i] & 0x3f) << (6 * i);
++	}
++
++	if (packed == rptr->shown_tuning)
++		return;
++	rptr->shown_tuning = packed;
++
++	dev_info(rptr->dev,
++		 "tuning%s: amplitude 0x%x, squelch 0x%x, pre-emphasis 0x%x, disconnect 0x%x, eUSB slew 0x%x\n",
++		 earlier_tuning ? " (earlier values, test switch)" : "",
++		 v[0], v[1], v[2], v[3], v[4]);
++}
++
+ static int eusb2_repeater_init(struct phy *phy)
+ {
+ 	struct eusb2_repeater *rptr = phy_get_drvdata(phy);
+@@ -186,6 +227,15 @@ static int eusb2_repeater_init(struct phy *phy)
+ 		}
+ 	}
+ 
++	if (earlier_tuning) {
++		regmap_write(regmap, base + EUSB2_TUNE_IUSB2, 0xf);
++		regmap_write(regmap, base + EUSB2_TUNE_SQUELCH_U, 0x3);
++		regmap_write(regmap, base + EUSB2_TUNE_USB2_PREEM, 0x7);
++		regmap_write(regmap, base + EUSB2_TUNE_HSDISC, 0x6);
++	}
++
++	eusb2_repeater_show_tuning(rptr);
++
+ 	/* Wait for status OK */
+ 	ret = regmap_read_poll_timeout(regmap, base + EUSB2_RPTR_STATUS, poll_val,
+ 				       poll_val & RPTR_OK, 10, 5);

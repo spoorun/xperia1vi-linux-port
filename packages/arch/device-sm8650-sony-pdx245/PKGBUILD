@@ -16,17 +16,24 @@
 #   Installing it starts mkinitcpio by itself (its pacman hook watches
 #   /usr/lib/initcpio/), so the kernel file and device tree must be in place
 #   first (step iv).
+# 0.3 (5 December 2026): for kernel K15. The kernel file, device tree and
+#   modules now come from the package linux-pdx245 (no file placed by hand),
+#   so that package is a dependency; the preset and the post hook work as in
+#   0.2 (the preset's comment is brought up to date). New:
+#   /usr/lib/modprobe.d/pdx245-first-load.conf keeps the video unit's
+#   driver (qcom_iris) from loading by itself until a first load by hand
+#   has passed.
 # Written 30 November 2026 by Störm, assisted by Claude Opus 5.5
 # (claude.ai). Place in the port repository:
 # packages/arch/device-sm8650-sony-pdx245/ (this file as PKGBUILD).
 
 pkgname=device-sm8650-sony-pdx245
-pkgver=0.2
+pkgver=0.3
 pkgrel=1
 pkgdesc='Sony Xperia 1 VI (pdx245): device files for Arch Linux ARM'
 arch=(any)
 license=(GPL-3.0-or-later)
-depends=(systemd mkinitcpio boot-deploy android-tools bc)
+depends=(systemd mkinitcpio boot-deploy android-tools bc linux-pdx245)
 backup=(etc/deviceinfo
         etc/mkinitcpio.conf.d/pdx245.conf
         etc/mkinitcpio.d/pdx245.preset)
@@ -36,14 +43,16 @@ source=(pdx245-usb-gadget
         deviceinfo-etc
         pdx245-mkinitcpio.conf
         pdx245.preset
-        pdx245-boot-deploy)
+        pdx245-boot-deploy
+        pdx245-first-load.conf)
 sha256sums=('a9210c061201b6dd32c0e071102615ad12bb61ff94fe08f210540a6776e731ae'
             '115fa5d24cfc1e7412539ea9a606c20a23914221421c8e7e11c9ce28d9b80b6a'
             '4f93fa89a324bb39ffa112a0ba266069723d3d0044149a3be759575cf6a58bc4'
             'd72cb03e774359570ef5d4782c2b4305d7949a81b595cd4ef7a9eb57c6839a7f'
             'dafce9e72c180f3f9b85805825c5824f624e6d0b1137b032f4af44a03828f355'
-            '79e955df9ab176fef0f2e441bae632cef295a9f0f5ca6c7ebae85ed753998e72'
-            '1bad48d4a89256e7ed6946431ebcab7f76fdb2009a9bf44a4702dbba850875c0')
+            '86e235de856167b2a4e8845860736ff9370a0ba7d9bb16c0db743cccc7c6f218'
+            '1bad48d4a89256e7ed6946431ebcab7f76fdb2009a9bf44a4702dbba850875c0'
+            '7710aac81130c7ff8ccf8c421a0c670a8e90db6c0108849bd0524a6dd2a14cdd')
 
 package() {
     install -Dm755 "$srcdir/pdx245-usb-gadget" "$pkgdir/usr/bin/pdx245-usb-gadget"
@@ -56,5 +65,7 @@ package() {
     install -Dm644 "$srcdir/pdx245.preset" "$pkgdir/etc/mkinitcpio.d/pdx245.preset"
     install -Dm755 "$srcdir/pdx245-boot-deploy" \
         "$pkgdir/usr/lib/initcpio/post/pdx245-boot-deploy"
+    install -Dm644 "$srcdir/pdx245-first-load.conf" \
+        "$pkgdir/usr/lib/modprobe.d/pdx245-first-load.conf"
     ln -s /usr/lib/systemd/systemd "$pkgdir/init"
 }

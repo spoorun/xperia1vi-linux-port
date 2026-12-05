@@ -1,0 +1,84 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 15:34:20 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: describe L2G, unused, as a handle
+ for a by-hand test
+
+L2G (PMIC g LDO2) is the panel's vddr supply in Sony's tree. Given to
+the panel, it stopped the phone from starting twice: at 1.7 V the
+regulator device failed to register (K14), and at 1.704 V the phone
+reset about 10 seconds after the bootloader's logo, in a loop (K14b).
+The cause of the reset is not established. K14c took L2G out again.
+
+To test L2G alone, from a running system, Linux needs a handle on it.
+This adds two things and connects neither to the panel:
+
+- the LDO at 1.704 V, with no initial mode and no always-on or boot-on
+  flag. qcom-rpmh-regulator caches the voltage and sends nothing until
+  the LDO is first switched on or off (rpmh_regulator_vrm_set_voltage_sel
+  with enabled == -EINVAL), and the core's late clean-up skips a
+  regulator whose state it cannot read, so registering it changes
+  nothing on the hardware. K14b registered the same LDO (with an
+  initial mode on top) and ran until something used it;
+
+- a regulator-virtual-consumer device on it. Its driver
+  (CONFIG_REGULATOR_VIRTUAL_CONSUMER) is not set in pdx245_defconfig,
+  so the device stays unbound unless that driver is loaded by hand.
+  With it loaded, writing a voltage to the device's min_microvolts and
+  max_microvolts switches the LDO on, and writing 0 switches it off.
+
+Test scaffolding, not for upstream.
+
+Assisted-by: Claude (model not recorded)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 29 +++++++++++++++++++
+ 1 file changed, 29 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 8d41590c3..7f679e986 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -295,6 +295,19 @@ vreg_pmu_pcie_1p8: ldo9 {
+ 		};
+ 	};
+ 
++	/*
++	 * Test handle only: a hand-operated user of L2G, for switching the
++	 * LDO from a running system (the kernel's test driver
++	 * regulator-virtual-consumer, CONFIG_REGULATOR_VIRTUAL_CONSUMER).
++	 * That driver is not part of our kernel or its packaged modules,
++	 * so this device stays unbound, and does nothing, unless the
++	 * driver is loaded by hand.
++	 */
++	l2g-test {
++		compatible = "regulator-virtual-consumer";
++		default-supply = <&vreg_l2g_1p7>;
++	};
++
+ 	reserved-memory {
+ 		/* We need to keep this in for our previous bootloader. */
+ 		splashmem: splash_region {
+@@ -587,6 +600,22 @@ vreg_l1g_0p91: ldo1 {
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/*
++		 * Test handle only. PMIC g LDO2 is the panel's vddr in Sony's
++		 * tree (1.7 V asked; this LDO steps in 8 mV from 0.32 V, so
++		 * 1.704 V is the nearest step). Giving it to the panel stopped
++		 * the phone from starting (K14, K14b), so it is described here
++		 * with nothing using it. The regulator driver sends this LDO's
++		 * first request only when something switches it on or off, and
++		 * there is no initial mode, so registering it sends nothing;
++		 * the bootloader's state stays as it is, as on K14c.
++		 */
++		vreg_l2g_1p7: ldo2 {
++			regulator-name = "vreg_l2g_1p7";
++			regulator-min-microvolt = <1704000>;
++			regulator-max-microvolt = <1704000>;
++		};
++
+ 		vreg_l3g_0p91: ldo3 {
+ 			regulator-name = "vreg_l3g_0p91";
+ 			regulator-min-microvolt = <880000>;

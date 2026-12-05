@@ -1,0 +1,78 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 17:53:51 +0000
+Subject: [PATCH] Revert "TEST A: repeat the first panel switch-on after a
+ power cut"
+
+This reverts commit c482dcc78de5604cd1f7c50fa454ba9f1eefabd9.
+
+Assisted-by: Claude (model not recorded)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/gpu/drm/panel/panel-samsung-s6e3fae.c | 32 +------------------
+ 1 file changed, 1 insertion(+), 31 deletions(-)
+
+diff --git a/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c b/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
+index 6da9a19c6..0fa598b64 100644
+--- a/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
++++ b/drivers/gpu/drm/panel/panel-samsung-s6e3fae.c
+@@ -26,7 +26,6 @@ struct s6e3fae {
+ 	struct drm_dsc_config dsc;
+ 	struct gpio_desc *reset_gpio;
+ 	struct regulator_bulk_data *supplies;
+-	bool first_cycle_done;
+ };
+ 
+ static const struct regulator_bulk_data s6e3fae_supplies[] = {
+@@ -220,7 +219,7 @@ static int s6e3fae_disable(struct drm_panel *panel)
+ 	return ctx.accum_err;
+ }
+ 
+-static int s6e3fae_amb646fj01_fhd_prepare_once(struct drm_panel *panel)
++static int s6e3fae_amb646fj01_fhd_prepare(struct drm_panel *panel)
+ {
+ 	struct s6e3fae *priv = to_s6e3fae_amb646fj01_fhd(panel);
+ 	struct mipi_dsi_device *dsi = priv->dsi;
+@@ -238,7 +237,6 @@ static int s6e3fae_amb646fj01_fhd_prepare_once(struct drm_panel *panel)
+ 
+ 	ret = s6e3fae_amb646fj01_fhd_on(priv);
+ 	if (ret < 0) {
+-		dev_err(panel->dev, "TEST: on-sequence failed: %d\n", ret);
+ 		gpiod_set_value_cansleep(priv->reset_gpio, 1);
+ 		return 0;
+ 	}
+@@ -261,34 +259,6 @@ static int s6e3fae_amb646fj01_fhd_prepare_once(struct drm_panel *panel)
+ 	return 0;
+ }
+ 
+-/*
+- * TEST (dark start): the first switch-on after boot leaves the panel dark,
+- * and every later one works. On the first call only, run the switch-on,
+- * cut the panel's power with the DSI host still up, and run it again.
+- */
+-static int s6e3fae_amb646fj01_fhd_prepare(struct drm_panel *panel)
+-{
+-	struct s6e3fae *priv = to_s6e3fae_amb646fj01_fhd(panel);
+-	int ret;
+-
+-	ret = s6e3fae_amb646fj01_fhd_prepare_once(panel);
+-	dev_info(panel->dev, "TEST: prepare returned %d (first_cycle_done=%d)\n",
+-		 ret, priv->first_cycle_done);
+-	if (ret || priv->first_cycle_done)
+-		return ret;
+-
+-	priv->first_cycle_done = true;
+-
+-	gpiod_set_value_cansleep(priv->reset_gpio, 1);
+-	regulator_bulk_disable(ARRAY_SIZE(s6e3fae_supplies), priv->supplies);
+-	msleep(150);
+-
+-	ret = s6e3fae_amb646fj01_fhd_prepare_once(panel);
+-	dev_info(panel->dev, "TEST: second prepare after power cut returned %d\n",
+-		 ret);
+-	return ret;
+-}
+-
+ static int s6e3fae_amb646fj01_fhd_unprepare(struct drm_panel *panel)
+ {
+ 	struct s6e3fae *priv = to_s6e3fae_amb646fj01_fhd(panel);

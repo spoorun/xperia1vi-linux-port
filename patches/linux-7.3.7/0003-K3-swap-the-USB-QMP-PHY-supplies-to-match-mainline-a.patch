@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 16:45:56 +0000
+Subject: [PATCH] K3: swap the USB QMP PHY supplies to match mainline and Sony
+
+Assisted-by: Claude (model not recorded)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index ff767c790..e40e50840 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -952,8 +952,8 @@ &usb_1_hsphy {
+ };
+ 
+ &usb_dp_qmpphy {
+-	vdda-phy-supply = <&vreg_l3i_1p2>;
+-	vdda-pll-supply = <&vreg_l3g_0p91>;
++	vdda-phy-supply = <&vreg_l3g_0p91>;
++	vdda-pll-supply = <&vreg_l3i_1p2>;
+ 
+ 	status = "okay";
+ };

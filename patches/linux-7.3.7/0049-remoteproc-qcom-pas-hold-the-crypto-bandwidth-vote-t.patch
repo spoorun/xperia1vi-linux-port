@@ -1,0 +1,187 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 03:51:11 +0000
+Subject: [PATCH] remoteproc: qcom: pas: hold the crypto bandwidth vote through
+ shutdown
+
+On the Sony Xperia 1 VI (SM8650), stopping the modem resets the phone.
+With remoteproc debug messages and kprobes on, the stop runs as
+follows: the modem acknowledges the shutdown request, GLINK is torn
+down, the first PAS shutdown call (pas_id 4) returns -EINVAL after
+100 ms, the decrypt-shutdown polling gets -EINVAL seven more times, and
+the phone resets about 0.1 s after the last return, with nothing printed.
+
+qcom_scm votes the SCM device's interconnect path (aggre2_noc
+MASTER_CRYPTO to EBI1 on SM8650) only inside each SCM call, at peak
+bandwidth only, and drops it between the polled calls. Qualcomm's
+downstream driver as published by Sony (sonyxperiadev/kernel, branch
+aosp/K.P.4.0.r1, drivers/remoteproc/qcom_q6v5_pas.c, adsp_stop()) sets
+its "crypto_ddr" path to UINT_MAX average and peak before the first
+shutdown call and drops it only after the dtb shutdown, so the vote is
+held across the whole decrypt shutdown.
+
+Add qcom_scm_pas_bw_hold() and qcom_scm_pas_bw_release(), which hold
+the SCM path at full average and peak bandwidth across any number of
+SCM calls, and take that hold in qcom_pas_stop() from the first
+shutdown call to the last. The SCM path is the same crypto-to-DDR path
+that the downstream driver names on the remoteproc nodes, so no device
+tree change is needed.
+
+Not yet tested.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/firmware/qcom/qcom_scm.c       | 64 +++++++++++++++++++++++++-
+ drivers/remoteproc/qcom_q6v5_pas.c     | 15 +++++-
+ include/linux/firmware/qcom/qcom_scm.h |  2 +
+ 3 files changed, 78 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/firmware/qcom/qcom_scm.c b/drivers/firmware/qcom/qcom_scm.c
+index db23e8815..4287f6fef 100644
+--- a/drivers/firmware/qcom/qcom_scm.c
++++ b/drivers/firmware/qcom/qcom_scm.c
+@@ -57,6 +57,7 @@ struct qcom_scm {
+ 	/* control access to the interconnect path */
+ 	struct mutex scm_bw_lock;
+ 	int scm_vote_count;
++	int scm_hold_count;
+ 
+ 	u64 dload_mode_addr;
+ 	void __iomem *minidump_sram;
+@@ -218,7 +219,7 @@ static int qcom_scm_bw_enable(void)
+ 
+ 	guard(mutex)(&__scm->scm_bw_lock);
+ 
+-	if (!__scm->scm_vote_count) {
++	if (!__scm->scm_vote_count && !__scm->scm_hold_count) {
+ 		ret = icc_set_bw(__scm->path, 0, UINT_MAX);
+ 		if (ret < 0) {
+ 			dev_err(__scm->dev, "failed to set bandwidth request\n");
+@@ -236,11 +237,70 @@ static void qcom_scm_bw_disable(void)
+ 		return;
+ 
+ 	mutex_lock(&__scm->scm_bw_lock);
+-	if (__scm->scm_vote_count-- == 1)
++	if (__scm->scm_vote_count-- == 1 && !__scm->scm_hold_count)
+ 		icc_set_bw(__scm->path, 0, 0);
+ 	mutex_unlock(&__scm->scm_bw_lock);
+ }
+ 
++/**
++ * qcom_scm_pas_bw_hold() - Hold the full bandwidth vote on the SCM path
++ *
++ * Votes the maximum average and peak bandwidth on the interconnect path of
++ * the SCM device (the crypto engine's path to DDR) until
++ * qcom_scm_pas_bw_release() is called, across any number of SCM calls in
++ * between. A peripheral's shutdown can keep the secure world busy between
++ * the shutdown calls (the modem's decrypt shutdown, polled every 100 ms);
++ * the vote that each call takes for itself is dropped in those gaps.
++ * Qualcomm's downstream kernels hold such a vote on the crypto path from
++ * the first shutdown call to the last.
++ *
++ * Return: 0 on success, or a negative error from the interconnect framework.
++ */
++int qcom_scm_pas_bw_hold(void)
++{
++	int ret;
++
++	if (!__scm || !__scm->path)
++		return 0;
++
++	guard(mutex)(&__scm->scm_bw_lock);
++
++	if (!__scm->scm_hold_count) {
++		ret = icc_set_bw(__scm->path, UINT_MAX, UINT_MAX);
++		if (ret < 0) {
++			dev_err(__scm->dev, "failed to hold bandwidth request\n");
++			return ret;
++		}
++	}
++	__scm->scm_hold_count++;
++
++	return 0;
++}
++EXPORT_SYMBOL_GPL(qcom_scm_pas_bw_hold);
++
++/**
++ * qcom_scm_pas_bw_release() - Release a hold taken by qcom_scm_pas_bw_hold()
++ *
++ * When the last hold is released, the path goes back to the per-call vote
++ * if an SCM call is in progress, otherwise to no vote.
++ */
++void qcom_scm_pas_bw_release(void)
++{
++	if (!__scm || !__scm->path)
++		return;
++
++	guard(mutex)(&__scm->scm_bw_lock);
++
++	if (WARN_ON(!__scm->scm_hold_count))
++		return;
++
++	if (--__scm->scm_hold_count)
++		return;
++
++	icc_set_bw(__scm->path, 0, __scm->scm_vote_count ? UINT_MAX : 0);
++}
++EXPORT_SYMBOL_GPL(qcom_scm_pas_bw_release);
++
+ enum qcom_scm_convention qcom_scm_convention = SMC_CONVENTION_UNKNOWN;
+ static DEFINE_SPINLOCK(scm_query_lock);
+ 
+diff --git a/drivers/remoteproc/qcom_q6v5_pas.c b/drivers/remoteproc/qcom_q6v5_pas.c
+index a005546c2..7c0a6ba7a 100644
+--- a/drivers/remoteproc/qcom_q6v5_pas.c
++++ b/drivers/remoteproc/qcom_q6v5_pas.c
+@@ -404,6 +404,7 @@ static void qcom_pas_handover(struct qcom_q6v5 *q6v5)
+ static int qcom_pas_stop(struct rproc *rproc)
+ {
+ 	struct qcom_pas *pas = rproc->priv;
++	bool bw_held;
+ 	int handover;
+ 	int dtb_ret;
+ 	int ret;
+@@ -412,6 +413,14 @@ static int qcom_pas_stop(struct rproc *rproc)
+ 	if (ret == -ETIMEDOUT)
+ 		dev_err(pas->dev, "timed out on wait\n");
+ 
++	/*
++	 * Keep the crypto engine's path to DDR at full bandwidth from the
++	 * first shutdown call to the last, as Qualcomm's downstream kernels
++	 * do. The modem's decrypt shutdown runs on in the secure world
++	 * between the polled calls, whose own votes drop in the gaps.
++	 */
++	bw_held = !qcom_scm_pas_bw_hold();
++
+ 	ret = qcom_pas_shutdown(pas->pas_id);
+ 	if (ret && pas->decrypt_shutdown)
+ 		ret = qcom_pas_shutdown_poll_decrypt(pas);
+@@ -426,9 +435,13 @@ static int qcom_pas_stop(struct rproc *rproc)
+ 
+ 		if (!ret && dtb_ret)
+ 			ret = dtb_ret;
++	}
+ 
++	if (bw_held)
++		qcom_scm_pas_bw_release();
++
++	if (pas->dtb_pas_id)
+ 		qcom_pas_unmap_carveout(rproc, pas->dtb_mem_phys, pas->dtb_mem_size);
+-	}
+ 
+ 	qcom_pas_unmap_carveout(rproc, pas->mem_phys, pas->mem_size);
+ 
+diff --git a/include/linux/firmware/qcom/qcom_scm.h b/include/linux/firmware/qcom/qcom_scm.h
+index 5747bd191..e324d59b2 100644
+--- a/include/linux/firmware/qcom/qcom_scm.h
++++ b/include/linux/firmware/qcom/qcom_scm.h
+@@ -87,6 +87,8 @@ void qcom_scm_pas_metadata_release(struct qcom_scm_pas_context *ctx);
+ int qcom_scm_pas_mem_setup(u32 pas_id, phys_addr_t addr, phys_addr_t size);
+ int qcom_scm_pas_auth_and_reset(u32 pas_id);
+ int qcom_scm_pas_shutdown(u32 pas_id);
++int qcom_scm_pas_bw_hold(void);
++void qcom_scm_pas_bw_release(void);
+ bool qcom_scm_pas_supported(u32 pas_id);
+ struct resource_table *qcom_scm_pas_get_rsc_table(struct qcom_scm_pas_context *ctx,
+ 						  void *input_rt, size_t input_rt_size,

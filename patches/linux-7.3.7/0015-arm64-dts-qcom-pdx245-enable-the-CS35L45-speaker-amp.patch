@@ -1,0 +1,79 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 22:13:28 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: enable the CS35L45 speaker
+ amplifiers
+
+Assisted-by: Claude (model not recorded)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 30 ++++++++++++++-----
+ 1 file changed, 23 insertions(+), 7 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index e40e50840..e47e6b44f 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -741,23 +741,27 @@ &i2c_hub_3 {
+ 	clock-frequency = <1000000>;
+ 	status = "okay";
+ 
+-	// both cs35l45: Timeout waiting for OTP boot
+-	cs35l41_l: speaker-amp@30 {
++	/*
++	 * Without the hub timings in i2c-qcom-geni these amplifiers answer
++	 * only single-byte reads ("Timeout waiting for OTP boot").
++	 * Both share one reset line and one interrupt line.
++	 */
++	cs35l45_l: speaker-amp@30 {
+ 		compatible = "cirrus,cs35l45";
+ 		reg = <0x30>;
+ 		interrupts-extended = <&tlmm 182 IRQ_TYPE_LEVEL_LOW>;
+ 		reset-gpios = <&tlmm 183 GPIO_ACTIVE_HIGH>;
++		pinctrl-0 = <&spk_amp_int_n>, <&spk_amp_reset_n>;
++		pinctrl-names = "default";
+ 		cirrus,asp-sdout-hiz-ctrl = <(CS35L45_ASP_TX_HIZ_UNUSED | CS35L45_ASP_TX_HIZ_DISABLED)>;
+ 		#sound-dai-cells = <1>;
+ 
+-		status = "fail";
+-
+ 		cirrus,gpio-ctrl2 {
+ 			gpio-ctrl = <0x2>;
+ 		};
+ 	};
+ 
+-	cs35l41_r: speaker-amp@31 {
++	cs35l45_r: speaker-amp@31 {
+ 		compatible = "cirrus,cs35l45";
+ 		reg = <0x31>;
+ 		interrupts-extended = <&tlmm 182 IRQ_TYPE_LEVEL_LOW>;
+@@ -765,8 +769,6 @@ cs35l41_r: speaker-amp@31 {
+ 		cirrus,asp-sdout-hiz-ctrl = <(CS35L45_ASP_TX_HIZ_UNUSED | CS35L45_ASP_TX_HIZ_DISABLED)>;
+ 		#sound-dai-cells = <1>;
+ 
+-		status = "fail";
+-
+ 		cirrus,gpio-ctrl2 {
+ 			gpio-ctrl = <0x2>;
+ 		};
+@@ -849,6 +851,20 @@ config {
+ 		};
+ 	};
+ 
++	spk_amp_int_n: spk-amp-int-n-state {
++		pins = "gpio182";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	spk_amp_reset_n: spk-amp-reset-n-state {
++		pins = "gpio183";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
+ 	mdp_vsync: mdp-vsync-state {
+ 		pins = "gpio86";
+ 		function = "mdp_vsync";

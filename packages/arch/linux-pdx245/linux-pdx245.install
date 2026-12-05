@@ -1,0 +1,27 @@
+# linux-pdx245: module lists for kernel K15 (7.3.7-sm8650-k15).
+# The package packs no boot image: after installing, mkinitcpio's preset
+# pdx245 (device package) builds the start-up file and packs and checks
+# /boot/pdx245/boot.img. Nothing writes a partition.
+
+_krel=7.3.7-sm8650-k15
+
+post_install() {
+    depmod "$_krel"
+    echo "linux-pdx245: module lists written for $_krel"
+    echo "linux-pdx245: no boot image packed and nothing flashed;"
+    echo "linux-pdx245: run 'mkinitcpio -p pdx245' (or install the device package) to pack /boot/pdx245/boot.img"
+}
+
+post_upgrade() {
+    post_install
+}
+
+post_remove() {
+    rm -f /usr/lib/modules/"$_krel"/modules.alias /usr/lib/modules/"$_krel"/modules.alias.bin \
+        /usr/lib/modules/"$_krel"/modules.builtin.alias.bin /usr/lib/modules/"$_krel"/modules.builtin.bin \
+        /usr/lib/modules/"$_krel"/modules.dep /usr/lib/modules/"$_krel"/modules.dep.bin \
+        /usr/lib/modules/"$_krel"/modules.devname /usr/lib/modules/"$_krel"/modules.softdep \
+        /usr/lib/modules/"$_krel"/modules.symbols /usr/lib/modules/"$_krel"/modules.symbols.bin \
+        /usr/lib/modules/"$_krel"/modules.weakdep
+    rmdir /usr/lib/modules/"$_krel" 2>/dev/null || true
+}

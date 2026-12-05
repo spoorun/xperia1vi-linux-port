@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 12:22:55 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: drop the simple framebuffer again
+
+Sony drives this panel in DSI command mode (dsi-panel-s6e3fae-
+amb646fj01-fhd_plus.dtsi: qcom,mdss-dsi-panel-type = dsi_cmd_mode, with
+the tearing-effect pin), so the bootloader's logo sits in the panel's
+own memory and the display controller sends a frame only when asked.
+Nothing simpledrm writes to the splash memory reaches the screen, so the
+framebuffer added for K14 cannot show anything. Remove it again; the
+splash region stays reserved as before.
+
+This reverts commit ae40be1e7 (add a simple framebuffer on the splash
+memory).
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts    | 17 -----------------
+ 1 file changed, 17 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 8238cb5c6..895a573d0 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -29,23 +29,6 @@ aliases {
+ 		serial1 = &uart14;
+ 	};
+ 
+-	chosen {
+-		/*
+-		 * The bootloader leaves its splash on screen in this memory,
+-		 * which stays reserved. simpledrm shows the console there until
+-		 * the display driver takes over. Values as in Igor Belwon's
+-		 * U-Boot tree for pdx245.
+-		 */
+-		framebuffer0: framebuffer {
+-			compatible = "simple-framebuffer";
+-			memory-region = <&splashmem>;
+-			width = <1080>;
+-			height = <2340>;
+-			stride = <(1080 * 4)>;
+-			format = "a8r8g8b8";
+-		};
+-	};
+-
+ 	gpio-keys {
+ 		compatible = "gpio-keys";
+ 		label = "gpio-keys";

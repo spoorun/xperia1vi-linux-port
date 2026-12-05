@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 13:08:33 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: take the panel's vddr supply (L2G)
+ out again
+
+With L2G described and given to the panel, K14 did not start: at 1.7 V
+the regulator device failed to probe (the LDO has 8 mV steps), and at
+1.704 V the phone reset about 10 seconds after the bootloader's logo, in
+a loop. The first vote Linux ever sends for this LDO is the panel
+driver's, at probe (voltage, then enable, then disable). Why the phone
+resets is not established.
+
+Remove the regulator node and the panel's vddr-supply, so the LDO stays
+as the bootloader leaves it, as on K13. The panel driver keeps its vddr
+code and gets the regulator core's dummy supply. L2G is to be tested
+separately, by hand from a running system.
+
+This reverts "L2G at 1.704 V, a voltage the LDO can set" and "give the
+panel its vddr supply (L2G, 1.7 V)".
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 15 ---------------
+ 1 file changed, 15 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 895a573d0..5168781d4 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -566,20 +566,6 @@ vreg_l1g_0p91: ldo1 {
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+-		/*
+-		 * The panel's vddr. Qualcomm's default is 1.2 V; Sony raises it
+-		 * to 1.7 V (pineapple-asahi-common.dtsi) and asks 600 mA of it
+-		 * when on (somc-asahi-display.dtsi), hence high-power mode.
+-		 * This LDO steps in 8 mV from 0.32 V, so 1.7 V itself cannot be
+-		 * set; 1.704 V is the nearest step at or above it.
+-		 */
+-		vreg_l2g_1p7: ldo2 {
+-			regulator-name = "vreg_l2g_1p7";
+-			regulator-min-microvolt = <1704000>;
+-			regulator-max-microvolt = <1704000>;
+-			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+-		};
+-
+ 		vreg_l3g_0p91: ldo3 {
+ 			regulator-name = "vreg_l3g_0p91";
+ 			regulator-min-microvolt = <880000>;
+@@ -685,7 +671,6 @@ panel@0 {
+ 
+ 		vddio-supply = <&vreg_l12b_1p8>;
+ 		vci-supply = <&vreg_l13b_3p0>;
+-		vddr-supply = <&vreg_l2g_1p7>;
+ 
+ 		pinctrl-0 = <&disp0_reset_n_active>, <&mdp_vsync>;
+ 		pinctrl-1 = <&disp0_reset_n_suspend>, <&mdp_vsync>;

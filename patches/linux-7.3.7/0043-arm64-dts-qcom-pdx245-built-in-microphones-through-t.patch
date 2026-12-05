@@ -1,0 +1,101 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 15:01:26 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: built-in microphones through the VA
+ macro
+
+The built-in microphones (DMIC1, DMIC3 and DMIC5) were routed through
+the TX macro, as in Sony's tree ('TX DMIC1' and so on). Recordings made
+that way on K14c ran without error and held only silence.
+
+In mainline the TX macro's 'TX DMICn' widgets are plain inputs: nothing
+in lpass-tx-macro.c starts the digital microphones' clock. The VA macro
+does (va_macro_enable_dmic / va_dmic_clk_enable in lpass-va-macro.c),
+and every mainline board and upstream sound profile that records
+built-in digital microphones uses the VA macro for it. Sony's kernel
+differs: its TX macro asks the shared block for the clock itself.
+
+So: route VA DMIC1, VA DMIC3 and VA DMIC5 with the same codec microphone
+supplies as before (MIC BIAS1, MIC BIAS3, MIC BIAS4), add a 'VA Capture'
+link on the VA macro's own back end (VA_CODEC_DMA_TX_0, as on SM8750 and
+the other SM8650 board with a VA link), and move the six pins from the
+TX macro to the VA macro. The microphone clock is 2.4 MHz, Sony's rate
+for normal recording (qcom,tx-dmic-sample-rate; its 600 kHz VA rate is
+the low-power listening rate).
+
+The sound card's topology file needs a VA_CODEC_DMA_TX_0 back end for
+this link to be usable (topology version 4); with version 3 the link
+exists and is not reachable, and everything else works as before.
+
+Assisted-by: Claude (model not recorded)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 38 ++++++++++++++++---
+ 1 file changed, 32 insertions(+), 6 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 63ad30d36..8d41590c3 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -71,9 +71,9 @@ sound {
+ 				"IN2_HPHR", "HPHR_OUT",
+ 				"AMIC2", "MIC BIAS2",
+ 				"TX SWR_INPUT1", "ADC2_OUTPUT",
+-				"TX DMIC1", "MIC BIAS1",
+-				"TX DMIC3", "MIC BIAS3",
+-				"TX DMIC5", "MIC BIAS4";
++				"VA DMIC1", "MIC BIAS1",
++				"VA DMIC3", "MIC BIAS3",
++				"VA DMIC5", "MIC BIAS4";
+ 
+ 		pinctrl-0 = <&spk_amp_i2s_active>;
+ 		pinctrl-names = "default";
+@@ -130,6 +130,27 @@ platform {
+ 				sound-dai = <&q6apm>;
+ 			};
+ 		};
++
++		/*
++		 * The three built-in microphones. In mainline only the VA
++		 * macro starts the digital microphones' clock, so they are
++		 * recorded through it and its own back end.
++		 */
++		va-dai-link {
++			link-name = "VA Capture";
++
++			codec {
++				sound-dai = <&lpass_vamacro 0>;
++			};
++
++			cpu {
++				sound-dai = <&q6apmbedai VA_CODEC_DMA_TX_0>;
++			};
++
++			platform {
++				sound-dai = <&q6apm>;
++			};
++		};
+ 	};
+ 
+ 	/*
+@@ -646,12 +667,17 @@ touchscreen@28 {
+ };
+ 
+ /*
+- * Three digital microphones on the SoC's TX macro: DMIC1, DMIC3 and DMIC5
+- * (Sony's tree), one per clock and data pair.
++ * Three digital microphones on the SoC's own inputs: DMIC1, DMIC3 and DMIC5
++ * (Sony's tree), one per clock and data pair. Sony records them through the
++ * TX macro with a 2.4 MHz microphone clock (qcom,tx-dmic-sample-rate); in
++ * mainline the TX macro does not start that clock, the VA macro does, so the
++ * pins and the clock rate are given to the VA macro.
+  */
+-&lpass_txmacro {
++&lpass_vamacro {
+ 	pinctrl-0 = <&dmic01_default>, <&dmic23_default>, <&dmic45_default>;
+ 	pinctrl-names = "default";
++
++	qcom,dmic-sample-rate = <2400000>;
+ };
+ 
+ &mdss {

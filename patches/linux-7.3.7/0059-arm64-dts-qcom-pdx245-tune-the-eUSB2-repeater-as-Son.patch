@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 03:51:26 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: tune the eUSB2 repeater as Sony's
+ build does
+
+The repeater carried the Xperia 1 V's tuning, from mainline's Xperia 1 V
+tree. Sony's Xperia 1 VI build sets no repeater tuning of its own: it
+includes Qualcomm's SM8650 QRD file (sonyxperiadev/kernel-copyleft-dts,
+1251ce7, qcom/pineapple-qrd.dtsi), whose override list sets amplitude
+0xd (0x51), squelch 0x2 (0x54), pre-emphasis 0x7 (0x57), disconnect
+threshold 0x6 (0x53) and eUSB slew 0x00 (0x59).
+
+Use those: amplitude 0xd in place of 0xf; squelch -4000 basis points,
+which the driver writes as 0x2, in place of its default 0x3; eUSB slew
+0x0 through the new qcom,tune-eusb-slew property; pre-emphasis and
+disconnect threshold are already Sony's.
+
+A test for the USB link drops (known issue S54); the earlier values can
+be brought back at run time with the repeater driver's test switch.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts     | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 9a9e1d80f..8ec2a7866 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -1035,12 +1035,16 @@ sdc2_card_det_n: sd-card-det-n-state {
+ };
+ 
+ /*
+- * The eUSB2 repeater between the SoC's USB 2 PHY and the port. Tuning: the
+- * Xperia 1 V's values (kalama-yodo-common.dtsi), as mainline's Xperia 1 V
+- * tree uses; the squelch threshold stays at the driver's default.
++ * The eUSB2 repeater between the SoC's USB 2 PHY and the port, tuned as
++ * Sony's Xperia 1 VI build tunes it: that build sets no tuning of its own
++ * and takes Qualcomm's SM8650 QRD values (pineapple-qrd.dtsi,
++ * qcom,param-override-seq): amplitude 0xd, squelch 0x2, pre-emphasis 0x7,
++ * disconnect threshold 0x6, eUSB slew 0x0.
+  */
+ &pm8550b_eusb2_repeater {
+-	qcom,tune-usb2-amplitude = /bits/ 8 <0xf>;
++	qcom,squelch-detector-bp = <(-4000)>;
++	qcom,tune-eusb-slew = /bits/ 8 <0x0>;
++	qcom,tune-usb2-amplitude = /bits/ 8 <0xd>;
+ 	qcom,tune-usb2-disc-thres = /bits/ 8 <0x6>;
+ 	qcom,tune-usb2-preem = /bits/ 8 <0x7>;
+ 

@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 10:33:35 +0000
+Subject: [PATCH] pdx245_defconfig: K14
+
+- RTC_HCTOSYS off (agreed 18 November 2026).
+- NETCONSOLE as a module, with NETCONSOLE_DYNAMIC (configfs), for the
+  Manual's netconsole recipe.
+- INPUT_CS40L2X_SONY as a module: Sony's haptics driver.
+
+Edited in place with scripts/config, without olddefconfig, so the
+laptop's make pdx245_defconfig resolves the new options with its own
+compiler (clang 23; a clang 18 run here drops KSTACK_ERASE).
+DRM_SIMPLEDRM and PSTORE_RAM are already built in. CFI stays permissive
+(decided 21 November 2026).
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ arch/arm64/configs/pdx245_defconfig | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/configs/pdx245_defconfig b/arch/arm64/configs/pdx245_defconfig
+index e3d46ab3e..5bbbc8bee 100644
+--- a/arch/arm64/configs/pdx245_defconfig
++++ b/arch/arm64/configs/pdx245_defconfig
+@@ -2281,7 +2281,7 @@ CONFIG_VXLAN=m
+ # CONFIG_PFCP is not set
+ # CONFIG_AMT is not set
+ # CONFIG_MACSEC is not set
+-# CONFIG_NETCONSOLE is not set
++CONFIG_NETCONSOLE=m
+ CONFIG_TUN=y
+ CONFIG_TAP=m
+ # CONFIG_TUN_VNET_CROSS_LE is not set
+@@ -6325,7 +6325,7 @@ CONFIG_EDAC=y
+ # CONFIG_EDAC_CORTEX_A72 is not set
+ CONFIG_RTC_LIB=y
+ CONFIG_RTC_CLASS=y
+-CONFIG_RTC_HCTOSYS=y
++# CONFIG_RTC_HCTOSYS is not set
+ CONFIG_RTC_HCTOSYS_DEVICE="rtc0"
+ CONFIG_RTC_SYSTOHC=y
+ CONFIG_RTC_SYSTOHC_DEVICE="rtc0"
+@@ -9246,3 +9246,5 @@ CONFIG_CFI_PERMISSIVE=y
+ CONFIG_HARDENED_USERCOPY_DEFAULT_ON=y
+ CONFIG_KFENCE_SAMPLE_INTERVAL=100
+ CONFIG_KSTACK_ERASE=y
++CONFIG_NETCONSOLE_DYNAMIC=y
++CONFIG_INPUT_CS40L2X_SONY=m

@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 02:40:00 +0000
+Subject: [PATCH] net: ipa: use IPA v5.5's WAN consumer endpoints for modem
+ data
+
+On the Xperia 1 VI (SM8650, IPA v5.5) a mobile data session comes up but
+no packet ever arrives: rmnet_ipa0 counts thousands of packets sent and
+none received, and a few minutes later the modem stops with a fatal
+data-services heap assertion (2 December 2026).
+
+The v5.5 data uses IPA v5.0's numbers for the AP's modem RX endpoint and
+the modem's AP RX endpoint (23 and 21). The downstream IPA driver's IPA
+5.5 table (Qualcomm's dataipa as published by Sony, kernel-techpack-dataipa,
+branch aosp/LA.VENDOR.13.2.0.r1, drivers/platform/msm/ipa/ipa_v3/ipa_utils.c)
+maps APPS_WAN_CONS, the AP's consumer of modem data, to endpoint 24 on GSI
+channel 1 (endpoint 23 is APPS_WAN_COAL_CONS, on channel 4), and
+Q6_WAN_CONS to endpoint 22 on channel 7. APPS_WAN_PROD, endpoint 2 on
+channel 11, already matches, which is why sending works.
+
+Use endpoints 24 and 22. The Nubia Z60 Ultra (SM8650) mainline project
+made the same change for the same symptom and reports working data with
+it (https://github.com/ycrrongos/SM8650-mainline_linux-cerro,
+patches/cellular-ipa-wan-ep-c1).
+
+Tested on this phone on 2 December 2026, as a lone ipa.ko on the 7.3.5
+kernel it was built for: the modem endpoints read 24 and 2, and mobile
+data works (ping and HTTPS over the mobile link, packets received).
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ drivers/net/ipa/data/ipa_data-v5.5.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/net/ipa/data/ipa_data-v5.5.c b/drivers/net/ipa/data/ipa_data-v5.5.c
+index 741ae21d9..8cefca215 100644
+--- a/drivers/net/ipa/data/ipa_data-v5.5.c
++++ b/drivers/net/ipa/data/ipa_data-v5.5.c
+@@ -135,7 +135,7 @@ static const struct ipa_gsi_endpoint_data ipa_gsi_endpoint_data[] = {
+ 	[IPA_ENDPOINT_AP_MODEM_RX] = {
+ 		.ee_id		= GSI_EE_AP,
+ 		.channel_id	= 1,
+-		.endpoint_id	= 23,
++		.endpoint_id	= 24,
+ 		.toward_ipa	= false,
+ 		.channel = {
+ 			.tre_count	= 256,
+@@ -168,7 +168,7 @@ static const struct ipa_gsi_endpoint_data ipa_gsi_endpoint_data[] = {
+ 	[IPA_ENDPOINT_MODEM_AP_RX] = {
+ 		.ee_id		= GSI_EE_MODEM,
+ 		.channel_id	= 7,
+-		.endpoint_id	= 21,
++		.endpoint_id	= 22,
+ 		.toward_ipa	= false,
+ 	},
+ 	[IPA_ENDPOINT_MODEM_DL_NLO_TX] = {

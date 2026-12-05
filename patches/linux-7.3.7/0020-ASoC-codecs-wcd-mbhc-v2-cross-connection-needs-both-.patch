@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sun, 15 Nov 2026 14:14:27 +0000
+Subject: [PATCH] ASoC: codecs: wcd-mbhc-v2: cross connection needs both
+ channels high
+
+Assisted-by: Claude (model not recorded)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ sound/soc/codecs/wcd-mbhc-v2.c | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/sound/soc/codecs/wcd-mbhc-v2.c b/sound/soc/codecs/wcd-mbhc-v2.c
+index 850be84d6..128f02abd 100644
+--- a/sound/soc/codecs/wcd-mbhc-v2.c
++++ b/sound/soc/codecs/wcd-mbhc-v2.c
+@@ -986,7 +986,13 @@ static int wcd_check_cross_conn(struct wcd_mbhc *mbhc)
+ 	if (hphr_adc_res < 0)
+ 		return hphr_adc_res;
+ 
+-	if (hphl_adc_res > HPHL_CROSS_CONN_THRESHOLD ||
++	/*
++	 * A swapped ground and microphone raises both channels. Requiring
++	 * only one of them reports ordinary headsets as cross connected
++	 * (seen on the Sony Xperia 1 VI with a WCD9395). The vendor driver
++	 * requires both.
++	 */
++	if (hphl_adc_res > HPHL_CROSS_CONN_THRESHOLD &&
+ 	    hphr_adc_res > HPHL_CROSS_CONN_THRESHOLD)
+ 		is_cross_conn = true;
+ 
