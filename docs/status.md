@@ -1632,3 +1632,14 @@
 - Record done (agreed by Störm): Hardware doc, 3D graphics row, a dated note with the KWin reading.
 - Störm's rule repeated: an output is asked for in the step that produces it, not only in a list at the end. Claude's last two step lists broke it.
 - Nothing has been installed on the phone or flashed.
+
+## 2026-12-05 15:44 - K15 installed on the phone and its boot image packed (not flashed)
+
+- Störm (laptop): both rescue images are in /home/storm/xperia/build with the recorded checksums (boot-k14d.img 2bb77dd7…7c716a, boot-k14d-arch.img 0f15c8da…dfdf). The full settings list was sent: the fourteen expected lines are as predicted.
+- Störm (phone, under K14d): before the install, device package 0.2-1, boot-deploy 0.25.0-1, mkinitcpio 42.2-1, kmod 34.4-1; K14d's kernel file and device tree belonged to no package; 151 GB free. Both packages copied to /home/alarm/.cache/k15 and their checksums confirmed. K14d's boot image, start-up file, kernel file and device tree are kept in /boot/pdx245/k14d.
+- linux-pdx245 7.3.7.k15-1 installed: module lists written; /usr/lib/modules now holds 7.3.4-sm8650, 7.3.4-sm8650.k12, 7.3.5-sm8650 and 7.3.7-sm8650-k15; the ipa module reads "7.3.7-sm8650-k15 SMP preempt mod_unload aarch64".
+- device-sm8650-sony-pdx245 0.3-1 installed: mkinitcpio built the start-up file for 7.3.7-sm8650-k15 (one kms warning, the same as on 30 November); the post hook packed and checked /boot/pdx245/boot.img: 31,506,432 bytes, SHA-256 c3ca3a3527f046c681523caee1db1d4d618526e4b34efc03671a75dae4b09093, header version 0, page size 4096, boot line and kernel part as expected. Not flashed.
+- Faults in Claude's steps: two readings (the image's checksum on the phone and its copy to the laptop) failed because the image is readable by root only and the commands lacked root rights; and the filter on the hook's output masked the root identifier in one word of the boot line but not in a second, so it appeared in Störm's message. It is the card's root identifier already carried by the package file; it stays out of the records, and the filters now mask every identifier of that shape.
+- Störm asked whether Rust should be made available for the build: no. Nothing this phone uses in 7.3.7 needs it, and with CFI on, switching it on changes how CFI is computed across the whole kernel (init/Kconfig, config RUST).
+- Records done (agreed): Calls doc 34j (built, installed, packed; next: compare, rundown, flash; earlier texts moved to the note); Image doc, "Build result" paragraph under "K15 build without Nura".
+- Next: the image's checksum and comparison with K14d's, the checks before a flash, and Störm's yes to the flash rundown.
