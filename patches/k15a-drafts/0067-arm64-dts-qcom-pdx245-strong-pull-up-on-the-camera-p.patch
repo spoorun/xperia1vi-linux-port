@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 22:55:00 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: strong pull-up on the camera power
+ chip's bus
+
+The camera power chip (SLG51000, 0x75) sits on hub I2C 4, GPIO 72 and
+73, at 400 kHz. Loaded by hand on 5 December 2026 its driver got no
+acknowledgement at the chip's address, twice ("Failed to read the MIN
+register", -ENXIO), with the chip-select line requested high and the
+10 ms wait done as in Sony's module.
+
+Sony's device tree sets the SoC's strong I2C pull-up on exactly these
+two pins (kernel-copyleft-dts 69.2.A.2.xxx, pineapple-asahi-common.dtsi,
+sm_gpio_72 and sm_gpio_73: "qcom,i2c_pull", which sets bit 13 of the
+pin's configuration register in Sony's kernel), and Qualcomm's base
+file notes "Has strong PU" on the bus's sleep state. Mainline sets the
+same bit for bias-pull-up = <2200>, but sm8650.dtsi describes the bus
+with the plain, weak pull-up.
+
+Ask for the strong pull-up on this bus, as Sony's tree does. Whether
+this is why the chip does not answer is not yet known: the haptics and
+amplifier buses work with the weak pull-up although Qualcomm's base
+file sets the strong one there as well.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index dd67e8ef95..9a33b5cf46 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -1002,6 +1002,16 @@ &gpu_zap_shader {
+ 	firmware-name = "qcom/sm8650/sony/asahi/gen70900_zap.mbn";
+ };
+ 
++/*
++ * The camera power chip's bus (GPIO 72 and 73): Sony's tree sets the SoC's
++ * strong I2C pull-up on these two pins (pineapple-asahi-common.dtsi,
++ * sm_gpio_72 and sm_gpio_73, "qcom,i2c_pull"); mainline's default for the
++ * bus is the weak pull-up.
++ */
++&hub_i2c4_data_clk {
++	bias-pull-up = <2200>;
++};
++
+ &i2c0 {
+ 	clock-frequency = <1000000>;
+ 	status = "okay";
+-- 
+2.43.0
+

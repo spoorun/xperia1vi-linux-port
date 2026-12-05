@@ -1,7 +1,10 @@
 # K15a: rundown (5 December 2026)
 
-Status: draft. Nothing is built. The change is in
-`patches/k15a-drafts/0066-arm64-dts-qcom-pdx245-keep-three-shared-rails-in-hig.patch`.
+Status: draft. Nothing is built. The changes are in
+`patches/k15a-drafts/0066-arm64-dts-qcom-pdx245-keep-three-shared-rails-in-hig.patch`
+and, added at 23:00 on 5 December 2026,
+`patches/k15a-drafts/0067-arm64-dts-qcom-pdx245-strong-pull-up-on-the-camera-p.patch`
+(section "Second change" below).
 
 ## What it is
 
@@ -60,6 +63,34 @@ Checked off the phone: the compiled device tree differs from K15's in
 exactly those six properties (three nodes, two each); 145,951 bytes,
 SHA-256 f720108c88a1d02b5de0ef023f4ed661ce26fbd0812da97005782ac30b3f1e2d
 (K15's: 146,047 bytes, d4c3d0cc...8f4c, reproduced in the same build).
+With draft 0067 as well the figures are those of the section below.
+
+## Second change: strong pull-up on the camera power chip's bus (draft 0067)
+
+Why: loaded by hand on K15, the camera power chip's driver got no
+acknowledgement at the chip's address, twice (status log, 5 December
+2026, 20:54 and 22:36). Sony's tree sets the SoC's strong I2C pull-up on
+the bus's two pins, GPIO 72 and 73 (`pineapple-asahi-common.dtsi`,
+`sm_gpio_72` and `sm_gpio_73`, "qcom,i2c_pull"); mainline's `sm8650.dtsi`
+gives the bus the plain pull-up, and our board file did not override it.
+
+The change: `&hub_i2c4_data_clk { bias-pull-up = <2200>; };` in the board
+file, which mainline's pin driver turns into the same register bit
+(bit 13) as Sony's setting.
+
+Checked off the phone: with both drafts the compiled device tree differs
+from the first draft's in that one property; 145,955 bytes, SHA-256
+fb84028c492b82b81396f6e809838497d250a94d76a2171c38624a409e694259.
+
+Not known: whether this is why the chip does not answer. The haptics and
+amplifier buses work with the plain pull-up although Qualcomm's base file
+sets the strong one on them as well, so the setting is not needed
+everywhere. Cost: none while the bus is idle; under 1 mA through each line
+while it is held low during a transfer, if the pins run at 1.8 V (not
+read).
+
+Check after the flash: `modprobe slg51000-regulator` and the chip's lines
+in the kernel log.
 
 ## What is not known
 
