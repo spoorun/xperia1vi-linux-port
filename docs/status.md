@@ -1643,3 +1643,13 @@
 - Störm asked whether Rust should be made available for the build: no. Nothing this phone uses in 7.3.7 needs it, and with CFI on, switching it on changes how CFI is computed across the whole kernel (init/Kconfig, config RUST).
 - Records done (agreed): Calls doc 34j (built, installed, packed; next: compare, rundown, flash; earlier texts moved to the note); Image doc, "Build result" paragraph under "K15 build without Nura".
 - Next: the image's checksum and comparison with K14d's, the checks before a flash, and Störm's yes to the flash rundown.
+
+## 2026-12-05 16:07 - Checks before the K15 flash passed; flash rundown agreed
+
+- Störm's readings: the K15 boot image has the same checksum on the phone, in the hook's line and on the laptop (c3ca3a35…9093); K14d's kept copy and boot-k14d-arch.img both read 0f15c8da…dfdf.
+- Image comparison (scripts/bootimg-v0-compare.py, K14d's Arch image against K15's): page size, header version, OS version, the four addresses, name, second part and boot line the same; file size, kernel part and start-up files different, as expected. The kernel part's 16,232,421 bytes are the kernel file's 16,086,374 plus the device tree's 146,047.
+- For 7.3.7-sm8650-k15, sdhci_msm, mmc_block and ext4 are built in. The start-up file holds K14d's eight modules plus "virtual", the test regulator driver, picked up because K14d's device tree already has the L2G test node; at start it takes a handle, reads the mode and prints a testing notice, and sends nothing to the supply until written (drivers/regulator/virtual.c, read in 7.3.7).
+- The present start's slot mark is in place; no failed units.
+- Störm agreed the flash rundown and its stop rule (one try; started if SSH answers within 3 minutes or the lock screen shows; otherwise boot-k14d-arch.img back by fastboot).
+- Record done (agreed): Image doc, new section "Rundown: flashing K15 to boot_a (5 December 2026)", with the checks above.
+- Not flashed yet.
