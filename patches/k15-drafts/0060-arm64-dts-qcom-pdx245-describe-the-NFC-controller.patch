@@ -1,0 +1,102 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 03:51:26 +0000
+Subject: [PATCH 60/61] arm64: dts: qcom: pdx245: describe the NFC controller
+
+Sony's tree (sonyxperiadev/kernel-copyleft-dts, 96a3b46,
+qcom/pineapple-nfc-common.dtsi and pineapple-nfc-pinctrl.dtsi) puts the
+NFC controller at 0x28 on the QUP I2C bus at a80000 (i2c0), at 1 MHz,
+with its interrupt on GPIO 75, enable on GPIO 34 and clock request on
+GPIO 35. The vendor image carries libsn220u_fw.so, so the chip is very
+likely NXP's SN220.
+
+Enable the bus, describe the chip for nxp-nci (the clock-request line
+has no counterpart in the mainline driver), set the pins as Sony's
+active states do, and stop reserving GPIOs 32 to 35, which are the
+chip's bus, enable and clock-request lines and which Sony's own kernel
+drives. 36 to 39 and 74 stay reserved, as on the SM8650 reference
+boards.
+
+Whether nxp-nci can run an SN220 is not known: the mainline driver
+lists only older chips (PN547 to PN557, NQ310, PN7150).
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 48 +++++++++++++++++--
+ 1 file changed, 44 insertions(+), 4 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index e45a277ce..ad01f8909 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -749,6 +749,28 @@ &gpu_zap_shader {
+ 	firmware-name = "qcom/sm8650/sony/asahi/gen70900_zap.mbn";
+ };
+ 
++&i2c0 {
++	clock-frequency = <1000000>;
++	status = "okay";
++
++	/*
++	 * NFC controller, very likely NXP SN220 (the vendor image carries
++	 * libsn220u_fw.so). Sony's tree (pineapple-nfc-common.dtsi,
++	 * "qcom,sn-nci"): address 0x28 on this bus at 1 MHz, interrupt on
++	 * GPIO 75, enable on GPIO 34, clock request on GPIO 35, which the
++	 * mainline driver does not use.
++	 */
++	nfc@28 {
++		compatible = "nxp,nxp-nci-i2c";
++		reg = <0x28>;
++		interrupts-extended = <&tlmm 75 IRQ_TYPE_LEVEL_HIGH>;
++		enable-gpios = <&tlmm 34 GPIO_ACTIVE_HIGH>;
++
++		pinctrl-0 = <&nfc_int_default>, <&nfc_en_default>;
++		pinctrl-names = "default";
++	};
++};
++
+ /* Touch controller: LX Semicon SW82907. */
+ &i2c4 {
+ 	clock-frequency = <400000>;
+@@ -1196,11 +1218,13 @@ wcd_tx: codec@0,3 {
+ 
+ &tlmm {
+ 	/*
+-	 * Pins kept from Linux: 32 to 39 and 74, as on mainline's SM8650
+-	 * reference boards (marked there as NFC's), and 60 to 63, the NFC
+-	 * chip's secure-element SPI (Sony: NFC_ESE_SPI_*).
++	 * Pins kept from Linux: 36 to 39 and 74, which mainline's SM8650
++	 * reference boards keep with 32 to 35 as NFC's, and 60 to 63, the NFC
++	 * chip's secure-element SPI (Sony: NFC_ESE_SPI_*). 32 to 35 are the
++	 * NFC chip's bus, enable and clock-request lines, which Sony's own
++	 * kernel drives.
+ 	 */
+-	gpio-reserved-ranges = <32 8>, <60 4>, <74 1>;
++	gpio-reserved-ranges = <36 4>, <60 4>, <74 1>;
+ 
+ 	/*
+ 	 * The headphone jack's wake interrupt belongs to the audio DSP. Sony
+@@ -1273,6 +1297,22 @@ mdp_vsync: mdp-vsync-state {
+ 		bias-pull-down;
+ 	};
+ 
++	/* As Sony's nfc_enable_active: enable and clock request. */
++	nfc_en_default: nfc-en-default-state {
++		pins = "gpio34", "gpio35";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	/* As Sony's nfc_int_active. */
++	nfc_int_default: nfc-int-default-state {
++		pins = "gpio75";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-pull-down;
++	};
++
+ 	spk_amp_int_n: spk-amp-int-n-state {
+ 		pins = "gpio182";
+ 		function = "gpio";

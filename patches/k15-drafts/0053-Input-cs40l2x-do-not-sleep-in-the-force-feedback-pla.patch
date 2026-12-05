@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 03:51:12 +0000
+Subject: [PATCH 53/61] Input: cs40l2x: do not sleep in the force-feedback
+ playback
+
+The input core calls a force-feedback device's playback function with
+its event lock (a spinlock) held and interrupts off. The playback
+function took the driver's mutex to store the effect for the start
+worker, so whenever the worker held that mutex, the caller slept in
+atomic context: on this phone, 36 "scheduling while atomic" reports
+from feedbackd in one day, and an RCU warning that followed from them.
+
+Hand the effect to the worker with xchg() instead: playback stores it
+without a lock, and the worker takes it and clears it in one step, so
+an effect stored while the worker runs is not lost. This follows the
+model of mainline's cs40l50-vibra, whose playback takes no lock and only
+queues work. Nothing else in the playback path sleeps: the delayed work
+is only cancelled (not synced) and queued.
+
+Sony's build of this driver uses its LED-class interface, not the input
+force-feedback part, so Sony's phones never reach this path.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/input/misc/cs40l2x/cs40l2x-haptics.c | 16 ++++++++++------
+ 1 file changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/input/misc/cs40l2x/cs40l2x-haptics.c b/drivers/input/misc/cs40l2x/cs40l2x-haptics.c
+index d8c6c2a90..c46784237 100644
+--- a/drivers/input/misc/cs40l2x/cs40l2x-haptics.c
++++ b/drivers/input/misc/cs40l2x/cs40l2x-haptics.c
+@@ -7100,6 +7100,7 @@ static void cs40l2x_vibe_start_worker(struct work_struct *work)
+ 		container_of(work, struct cs40l2x_private, vibe_start_work);
+ 	struct regmap *regmap = cs40l2x->regmap;
+ 	struct device *dev = cs40l2x->dev;
++	struct ff_effect *effect __maybe_unused;
+ 	int ret, i;
+ 	unsigned int reg;
+ 
+@@ -7107,10 +7108,10 @@ static void cs40l2x_vibe_start_worker(struct work_struct *work)
+ 	mutex_lock(&cs40l2x->lock);
+ 
+ #ifdef CONFIG_HAPTICS_CS40L2X_INPUT
+-	if (cs40l2x->effect) {
+-		i = cs40l2x->trigger_indices[cs40l2x->effect->id];
++	effect = xchg(&cs40l2x->effect, NULL);
++	if (effect) {
++		i = cs40l2x->trigger_indices[effect->id];
+ 		cs40l2x_cp_trigger_index_impl(cs40l2x, i);
+-		cs40l2x->effect = NULL;
+ 	}
+ #endif
+ 
+@@ -7555,9 +7556,12 @@ static int cs40l2x_playback_effect(struct input_dev *dev, int effect_id, int val
+ 	struct cs40l2x_private *cs40l2x = input_get_drvdata(dev);
+ 	struct ff_effect *effect = &dev->ff->effects[effect_id];
+ 
+-	mutex_lock(&cs40l2x->lock);
+-	cs40l2x->effect = effect;
+-	mutex_unlock(&cs40l2x->lock);
++	/*
++	 * The input core calls this with its event lock held and interrupts
++	 * off, so nothing here may sleep: hand the effect to the start
++	 * worker without taking the driver's mutex.
++	 */
++	xchg(&cs40l2x->effect, effect);
+ 
+ 	if (cs40l2x_ff_is_sine(effect)) {
+ 		cancel_delayed_work(&cs40l2x->ff_start_dwork);

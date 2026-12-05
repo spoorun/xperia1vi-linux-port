@@ -1,0 +1,176 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 03:51:26 +0000
+Subject: [PATCH 61/61] arm64: dts: qcom: pdx245: describe the camera power
+ chip
+
+Sony's tree (sonyxperiadev/kernel-copyleft-dts, 96a3b46,
+qcom/pineapple-camera-sensor-asahi-common.dtsi) has a Dialog SLG51000 at
+0x75 on the I2C hub bus 4 (here i2c_hub_4, at 400 kHz), with seven LDOs
+for the cameras; its chip select comes from PM8550VS_D GPIO 4
+(CAM_PWR_A_CS) and its input 7 from an external buck-boost enabled by
+PM8550VE GPIO 8 (EXT_BOB_EN), both as fixed regulators there.
+
+Describe it for the mainline slg51000 driver: the chip select as the
+binding's dlg,cs-gpios, input 7 as a fixed regulator with Sony's 5 ms
+delays, the LDO ranges as Sony's, and both PMIC pins as Sony's states
+set them. With no camera sensor drivers yet, nothing switches an LDO on;
+the chip should be found and its regulators registered.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 112 ++++++++++++++++++
+ 1 file changed, 112 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index ad01f8909..0674e0246 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -16,6 +16,7 @@
+ /dts-v1/;
+ 
+ #include <dt-bindings/leds/common.h>
++#include <dt-bindings/pinctrl/qcom,pmic-gpio.h>
+ #include <dt-bindings/regulator/qcom,rpmh-regulator.h>
+ #include <dt-bindings/sound/cs35l45.h>
+ #include "sm8650.dtsi"
+@@ -75,6 +76,25 @@ wcd939x: audio-codec {
+ 		#sound-dai-cells = <1>;
+ 	};
+ 
++	/*
++	 * Input 7 of the camera power chip (SLG51000), fed by an external
++	 * buck-boost whose enable is PM8550VE GPIO 8 (Sony: EXT_BOB_EN;
++	 * cam_pmic0_vin7_supply in pineapple-camera-sensor-asahi-common.dtsi,
++	 * with the same delays).
++	 */
++	cam_pmic_vin7: cam-pmic-vin7-regulator {
++		compatible = "regulator-fixed";
++		regulator-name = "cam_pmic_vin7";
++
++		gpio = <&pm8550ve_gpios 8 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++		startup-delay-us = <5000>;
++		off-on-delay-us = <5000>;
++
++		pinctrl-0 = <&cam_pmic_vin7_en>;
++		pinctrl-names = "default";
++	};
++
+ 	/*
+ 	 * The two camera keys on PM8550B and volume down on PM8550 (volume
+ 	 * up is the PMIC's reset input, pon_resin, below).
+@@ -871,6 +891,74 @@ cirrus,gpio-ctrl2 {
+ 	};
+ };
+ 
++&i2c_hub_4 {
++	clock-frequency = <400000>;
++	status = "okay";
++
++	/*
++	 * Camera power chip: Dialog SLG51000, seven LDOs for the cameras.
++	 * Sony's tree (pineapple-camera-sensor-asahi-common.dtsi) puts it at
++	 * 0x75 on this bus at 400 kHz, with the LDO ranges below; its chip
++	 * select is PM8550VS_D GPIO 4 (Sony: CAM_PWR_A_CS, there as a fixed
++	 * regulator, cam_pmic0_cs), here the binding's dlg,cs-gpios. The
++	 * camera sensors themselves have no mainline drivers yet.
++	 */
++	camera_pmic: pmic@75 {
++		compatible = "dlg,slg51000";
++		reg = <0x75>;
++
++		dlg,cs-gpios = <&pm8550vs_d_gpios 4 GPIO_ACTIVE_HIGH>;
++		pinctrl-0 = <&cam_pmic_cs>;
++		pinctrl-names = "default";
++
++		vin7-supply = <&cam_pmic_vin7>;
++
++		regulators {
++			slg51000_ldo1: ldo1 {
++				regulator-name = "slg51000_ldo1";
++				regulator-min-microvolt = <2400000>;
++				regulator-max-microvolt = <3300000>;
++			};
++
++			slg51000_ldo2: ldo2 {
++				regulator-name = "slg51000_ldo2";
++				regulator-min-microvolt = <2400000>;
++				regulator-max-microvolt = <3300000>;
++			};
++
++			slg51000_ldo3: ldo3 {
++				regulator-name = "slg51000_ldo3";
++				regulator-min-microvolt = <1200000>;
++				regulator-max-microvolt = <3750000>;
++			};
++
++			slg51000_ldo4: ldo4 {
++				regulator-name = "slg51000_ldo4";
++				regulator-min-microvolt = <1200000>;
++				regulator-max-microvolt = <3750000>;
++			};
++
++			slg51000_ldo5: ldo5 {
++				regulator-name = "slg51000_ldo5";
++				regulator-min-microvolt = <500000>;
++				regulator-max-microvolt = <1200000>;
++			};
++
++			slg51000_ldo6: ldo6 {
++				regulator-name = "slg51000_ldo6";
++				regulator-min-microvolt = <500000>;
++				regulator-max-microvolt = <1200000>;
++			};
++
++			slg51000_ldo7: ldo7 {
++				regulator-name = "slg51000_ldo7";
++				regulator-min-microvolt = <1200000>;
++				regulator-max-microvolt = <3750000>;
++			};
++		};
++	};
++};
++
+ &i2c_master_hub_0 {
+ 	status = "okay";
+ };
+@@ -1099,6 +1187,18 @@ &pm8550vs_d {
+ 	status = "okay";
+ };
+ 
++&pm8550vs_d_gpios {
++	/* As Sony's pm8550vs_d_gpio_4 (CAM_PWR_A_CS). */
++	cam_pmic_cs: cam-pmic-cs-state {
++		pins = "gpio4";
++		function = "normal";
++		power-source = <1>;
++		output-low;
++		drive-push-pull;
++		qcom,drive-strength = <PMIC_GPIO_STRENGTH_LOW>;
++	};
++};
++
+ &pm8550vs_e {
+ 	status = "okay";
+ };
+@@ -1115,6 +1215,18 @@ &pm8550vs_g {
+  * boards for the same output. Which chips the line feeds here is not known;
+  * the CS40L25A expects such a reference clock.
+  */
++&pm8550ve_gpios {
++	/* As Sony's pm8550ve_gpio_8 (EXT_BOB_EN). */
++	cam_pmic_vin7_en: cam-pmic-vin7-en-state {
++		pins = "gpio8";
++		function = "normal";
++		power-source = <1>;
++		output-low;
++		drive-push-pull;
++		qcom,drive-strength = <PMIC_GPIO_STRENGTH_LOW>;
++	};
++};
++
+ &pmk8550_gpios {
+ 	pinctrl-0 = <&pmk8550_sleep_clk>;
+ 	pinctrl-names = "default";

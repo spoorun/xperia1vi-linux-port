@@ -1,0 +1,1345 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 03:51:25 +0000
+Subject: [PATCH 57/61] arm64: dts: qcom: pdx245: write the device tree in our
+ own form
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Write the Sony Xperia 1 VI's device tree again, in this port's own form
+(Störm's decision of 3 December 2026: the published tree should be as
+much original work as possible), with Igor Belwon's first tree for this
+phone kept for comparison and checking.
+
+- Nodes in the order of the kernel's DTS coding style: root children by
+  name, then the label references in alphabetical order; properties in
+  the usual order, status last.
+- New comments throughout, giving Sony's name or file for each value
+  where it comes from Sony's tree.
+- Four regulator names made to match their labels and voltages:
+  pm8550_l1 -> vreg_l1b_1p8, pm8550_l2 -> vreg_l2b_3p0 (both labels
+  renamed with them), pm8550_l9 -> vreg_l9b_3p0, vreg_l3i_0p91 ->
+  vreg_l3i_1p2.
+
+Nothing else changes: compiled, the tree has the same nodes and
+properties as K14d's, apart from those four names (both blobs decoded
+and compared, phandles followed to their nodes).
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 869 ++++++++++--------
+ 1 file changed, 466 insertions(+), 403 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 77a1dff2f..2e537416a 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -1,10 +1,15 @@
+ // SPDX-License-Identifier: GPL-2.0 OR BSD-3-Clause
+ /*
+- * Störm Xperia 1 VI Device Tree for Arch Linux
++ * Sony Xperia 1 VI (pdx245, XQ-EC54; Sony's platform name Asahi),
++ * Qualcomm SM8650.
+  *
+- * Sony Xperia 1 VI (pdx245/XQ-EC54) device tree source
++ * This port's device tree, written in its own form. Its values are checked
++ * against Sony's published device tree for this phone
++ * (github.com/sonyxperiadev/kernel-copyleft-dts: qcom/pineapple-asahi-*,
++ * somc-asahi-*, and the Qualcomm SM8650 QRD files they include) and against
++ * Igor Belwon's first device tree for this phone
++ * (github.com/BotchedRPR/linux), which kernels K13 to K14d used.
+  *
+- * Copyright (c) 2026, Igor Belwon <igor.belwon@mentallysanemainliners.org>
+  * Copyright (c) 2026, Störm <627140+spoorun@users.noreply.github.com>
+  */
+ 
+@@ -17,6 +22,7 @@
+ #include "pm8010.dtsi"
+ #include "pm8550.dtsi"
+ #include "pm8550b.dtsi"
++/* On this phone PM8550VE sits at SPMI address 8 (RPMh resource "i"). */
+ #define PMK8550VE_SID 8
+ #include "pm8550ve.dtsi"
+ #include "pm8550vs.dtsi"
+@@ -32,6 +38,45 @@ aliases {
+ 		serial1 = &uart14;
+ 	};
+ 
++	/*
++	 * Headphone codec (WCD9395) for the 3.5 mm jack, on its two
++	 * SoundWire buses. Sony's tree: somc-asahi-audio-common.dtsi and the
++	 * QRD audio files. This phone has no USB-C analogue audio, so the
++	 * codec's USB-C switch is not connected here. Sony sets both jack
++	 * switches as normally open (hphl-swh and gnd-swh 1), which is the
++	 * driver's default, so no jack-type property is given.
++	 */
++	wcd939x: audio-codec {
++		compatible = "qcom,wcd9395-codec", "qcom,wcd9390-codec";
++
++		pinctrl-0 = <&wcd_default>;
++		pinctrl-names = "default";
++
++		qcom,micbias1-microvolt = <1800000>;
++		qcom,micbias2-microvolt = <1800000>;
++		qcom,micbias3-microvolt = <1800000>;
++		qcom,micbias4-microvolt = <1800000>;
++		qcom,mbhc-buttons-vthreshold-microvolt = <75000 150000 237000 500000
++							  500000 500000 500000 500000>;
++		qcom,mbhc-headset-vthreshold-microvolt = <1700000>;
++		qcom,mbhc-headphone-vthreshold-microvolt = <50000>;
++		qcom,rx-device = <&wcd_rx>;
++		qcom,tx-device = <&wcd_tx>;
++
++		reset-gpios = <&tlmm 107 GPIO_ACTIVE_LOW>;
++
++		vdd-buck-supply = <&vreg_l15b_1p8>;
++		vdd-io-supply = <&vreg_l15b_1p8>;
++		vdd-mic-bias-supply = <&vreg_bob1>;
++		vdd-rxtx-supply = <&vreg_l15b_1p8>;
++
++		#sound-dai-cells = <1>;
++	};
++
++	/*
++	 * The two camera keys on PM8550B and volume down on PM8550 (volume
++	 * up is the PMIC's reset input, pon_resin, below).
++	 */
+ 	gpio-keys {
+ 		compatible = "gpio-keys";
+ 		label = "gpio-keys";
+@@ -41,8 +86,8 @@ gpio-keys {
+ 
+ 		key-camera-focus {
+ 			label = "Camera Focus";
+-			linux,code = <KEY_CAMERA_FOCUS>;
+ 			gpios = <&pm8550b_gpios 8 GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_CAMERA_FOCUS>;
+ 			debounce-interval = <15>;
+ 			linux,can-disable;
+ 			wakeup-source;
+@@ -59,14 +104,79 @@ key-camera-snapshot {
+ 
+ 		key-volume-down {
+ 			label = "Volume Down";
+-			linux,code = <KEY_VOLUMEDOWN>;
+ 			gpios = <&pm8550_gpios 6 GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_VOLUMEDOWN>;
+ 			debounce-interval = <15>;
+ 			linux,can-disable;
+ 			wakeup-source;
+ 		};
+ 	};
+ 
++	/*
++	 * Test scaffolding, not for upstream: a by-hand user of PMIC g LDO2
++	 * through the kernel's test driver regulator-virtual-consumer, for
++	 * the L2G test (see vreg_l2g_1p7). The driver sends nothing until
++	 * its files are written.
++	 */
++	l2g-test {
++		compatible = "regulator-virtual-consumer";
++		default-supply = <&vreg_l2g_1p7>;
++	};
++
++	/* Battery, charger and USB-C port, run by the ADSP's firmware. */
++	pmic-glink {
++		compatible = "qcom,sm8650-pmic-glink",
++			     "qcom,sm8550-pmic-glink",
++			     "qcom,pmic-glink";
++		#address-cells = <1>;
++		#size-cells = <0>;
++		orientation-gpios = <&tlmm 29 GPIO_ACTIVE_HIGH>;
++
++		connector@0 {
++			compatible = "usb-c-connector";
++			reg = <0>;
++			power-role = "dual";
++			data-role = "dual";
++
++			ports {
++				#address-cells = <1>;
++				#size-cells = <0>;
++
++				port@0 {
++					reg = <0>;
++
++					pmic_glink_hs_in: endpoint {
++						remote-endpoint = <&usb_1_dwc3_hs>;
++					};
++				};
++
++				port@1 {
++					reg = <1>;
++
++					pmic_glink_ss_in: endpoint {
++						remote-endpoint = <&usb_dp_qmpphy_out>;
++					};
++				};
++			};
++		};
++	};
++
++	reserved-memory {
++		/*
++		 * The bootloader's splash-screen memory, kept reserved as in
++		 * the K14d tree, whose note says the bootloader needs it.
++		 */
++		splashmem: splash_region {
++			reg = <0x0 0xd5100000 0x0 0x2b00000>;
++			no-map;
++		};
++	};
++
++	/*
++	 * Sound card: the two CS35L45 speaker amplifiers on the sixth I2S
++	 * port, the headphone codec's playback and capture, and the three
++	 * built-in microphones through the VA macro.
++	 */
+ 	sound {
+ 		compatible = "qcom,sm8650-sndcard", "qcom,sm8450-sndcard";
+ 		model = "SM8650-PDX245";
+@@ -114,9 +224,9 @@ platform {
+ 		};
+ 
+ 		/*
+-		 * Headset microphone. The sound card driver attaches jack
+-		 * detection to the codec through this capture link, so
+-		 * the headphones are not detected without it.
++		 * The headset microphone. The machine driver hangs jack
++		 * detection on the codec from this capture link, so without it
++		 * no plug is detected at all.
+ 		 */
+ 		wcd-capture-dai-link {
+ 			link-name = "WCD Capture";
+@@ -135,9 +245,10 @@ platform {
+ 		};
+ 
+ 		/*
+-		 * The three built-in microphones. In mainline only the VA
+-		 * macro starts the digital microphones' clock, so they are
+-		 * recorded through it and its own back end.
++		 * The three built-in microphones. Sony records them through the
++		 * TX macro; in mainline only the VA macro drives the digital
++		 * microphones' clock, so they go through the VA macro and its
++		 * own back end.
+ 		 */
+ 		va-dai-link {
+ 			link-name = "VA Capture";
+@@ -156,78 +267,8 @@ platform {
+ 		};
+ 	};
+ 
+-	/*
+-	 * Headphone codec for the 3.5 mm jack. No USB-C analogue audio on
+-	 * this phone, so there is no connection to a USB-C switch.
+-	 * Both jack switches are normally open (Sony: hphl-swh and gnd-swh
+-	 * are 1), which is the default here, so no jack-type property.
+-	 */
+-	wcd939x: audio-codec {
+-		compatible = "qcom,wcd9395-codec", "qcom,wcd9390-codec";
+-
+-		pinctrl-0 = <&wcd_default>;
+-		pinctrl-names = "default";
+-
+-		qcom,micbias1-microvolt = <1800000>;
+-		qcom,micbias2-microvolt = <1800000>;
+-		qcom,micbias3-microvolt = <1800000>;
+-		qcom,micbias4-microvolt = <1800000>;
+-		qcom,mbhc-buttons-vthreshold-microvolt = <75000 150000 237000 500000 500000 500000 500000 500000>;
+-		qcom,mbhc-headset-vthreshold-microvolt = <1700000>;
+-		qcom,mbhc-headphone-vthreshold-microvolt = <50000>;
+-		qcom,rx-device = <&wcd_rx>;
+-		qcom,tx-device = <&wcd_tx>;
+-
+-		reset-gpios = <&tlmm 107 GPIO_ACTIVE_LOW>;
+-
+-		vdd-buck-supply = <&vreg_l15b_1p8>;
+-		vdd-rxtx-supply = <&vreg_l15b_1p8>;
+-		vdd-io-supply = <&vreg_l15b_1p8>;
+-		vdd-mic-bias-supply = <&vreg_bob1>;
+-
+-		#sound-dai-cells = <1>;
+-	};
+-
+-	pmic-glink {
+-		compatible = "qcom,sm8650-pmic-glink",
+-			     "qcom,sm8550-pmic-glink",
+-			     "qcom,pmic-glink";
+-		orientation-gpios = <&tlmm 29 GPIO_ACTIVE_HIGH>;
+-		#address-cells = <1>;
+-		#size-cells = <0>;
+-
+-		connector@0 {
+-			compatible = "usb-c-connector";
+-			reg = <0>;
+-			power-role = "dual";
+-			data-role = "dual";
+-
+-			ports {
+-				#address-cells = <1>;
+-				#size-cells = <0>;
+-
+-				port@0 {
+-					reg = <0>;
+-
+-					pmic_glink_hs_in: endpoint {
+-						remote-endpoint = <&usb_1_dwc3_hs>;
+-					};
+-				};
+-
+-				port@1 {
+-					reg = <1>;
+-
+-					pmic_glink_ss_in: endpoint {
+-						remote-endpoint = <&usb_dp_qmpphy_out>;
+-					};
+-				};
+-			};
+-		};
+-	};
+-
+ 	vph_pwr: vph-pwr-regulator {
+ 		compatible = "regulator-fixed";
+-
+ 		regulator-name = "vph_pwr";
+ 		regulator-min-microvolt = <3700000>;
+ 		regulator-max-microvolt = <3700000>;
+@@ -236,25 +277,26 @@ vph_pwr: vph-pwr-regulator {
+ 		regulator-boot-on;
+ 	};
+ 
++	/* Power unit of the WCN7850 Wi-Fi and Bluetooth chip. */
+ 	wcn7850-pmu {
+ 		compatible = "qcom,wcn7850-pmu";
+ 
+-		pinctrl-names = "default";
+ 		pinctrl-0 = <&wlan_en>, <&bt_default>;
++		pinctrl-names = "default";
+ 
+-		wlan-enable-gpios = <&tlmm 16 GPIO_ACTIVE_HIGH>;
+ 		bt-enable-gpios = <&tlmm 17 GPIO_ACTIVE_HIGH>;
++		wlan-enable-gpios = <&tlmm 16 GPIO_ACTIVE_HIGH>;
++
++		clocks = <&rpmhcc RPMH_RF_CLK1>;
+ 
+ 		vdd-supply = <&vreg_s4i_0p85>;
+-		vddio-supply = <&vreg_l15b_1p8>;
+-		vddio1p2-supply = <&vreg_l3c_1p2>;
+ 		vddaon-supply = <&vreg_s2c_0p8>;
+ 		vdddig-supply = <&vreg_s3c_0p9>;
++		vddio-supply = <&vreg_l15b_1p8>;
++		vddio1p2-supply = <&vreg_l3c_1p2>;
+ 		vddrfa1p2-supply = <&vreg_s1c_1p2>;
+ 		vddrfa1p8-supply = <&vreg_s6c_1p8>;
+ 
+-		clocks = <&rpmhcc RPMH_RF_CLK1>;
+-
+ 		regulators {
+ 			vreg_pmu_rfa_cmn: ldo0 {
+ 				regulator-name = "vreg_pmu_rfa_cmn";
+@@ -297,32 +339,19 @@ vreg_pmu_pcie_1p8: ldo9 {
+ 			};
+ 		};
+ 	};
+-
+-	/*
+-	 * Test handle only: a hand-operated user of L2G, for switching the
+-	 * LDO from a running system (the kernel's test driver
+-	 * regulator-virtual-consumer, CONFIG_REGULATOR_VIRTUAL_CONSUMER).
+-	 * That driver is not part of our kernel or its packaged modules,
+-	 * so this device stays unbound, and does nothing, unless the
+-	 * driver is loaded by hand.
+-	 */
+-	l2g-test {
+-		compatible = "regulator-virtual-consumer";
+-		default-supply = <&vreg_l2g_1p7>;
+-	};
+-
+-	reserved-memory {
+-		/* We need to keep this in for our previous bootloader. */
+-		splashmem: splash_region {
+-			reg = <0x00 0xd5100000 0x00 0x2b00000>;
+-			no-map;
+-		};
+-	};
+ };
+ 
++/*
++ * RPMh regulators. Voltages follow Sony's pineapple-regulators.dtsi, with
++ * these exceptions, unchanged from the K14d tree: L2B and L14B ask 3.008 V
++ * where Sony's Asahi files ask 3.3 V, and several buck minimums are the
++ * mainline reference boards' rather than Sony's lower ones. Nothing in this
++ * tree uses L2B or L14B.
++ */
+ &apps_rsc {
+ 	regulators-0 {
+ 		compatible = "qcom,pm8550-rpmh-regulators";
++		qcom,pmic-id = "b";
+ 
+ 		vdd-bob1-supply = <&vph_pwr>;
+ 		vdd-bob2-supply = <&vph_pwr>;
+@@ -336,8 +365,6 @@ regulators-0 {
+ 		vdd-l15-supply = <&vreg_s6c_1p8>;
+ 		vdd-l17-supply = <&vreg_bob2>;
+ 
+-		qcom,pmic-id = "b";
+-
+ 		vreg_bob1: bob1 {
+ 			regulator-name = "vreg_bob1";
+ 			regulator-min-microvolt = <3400000>;
+@@ -352,20 +379,21 @@ vreg_bob2: bob2 {
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+-		pm8550_l1: ldo1 {
+-			regulator-name = "pm8550_l1";
++		vreg_l1b_1p8: ldo1 {
++			regulator-name = "vreg_l1b_1p8";
+ 			regulator-min-microvolt = <1800000>;
+ 			regulator-max-microvolt = <1800000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+-		pm8550_l2: ldo2 {
+-			regulator-name = "pm8550_l2";
++		vreg_l2b_3p0: ldo2 {
++			regulator-name = "vreg_l2b_3p0";
+ 			regulator-min-microvolt = <3008000>;
+ 			regulator-max-microvolt = <3008000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/* The eUSB2 repeater's 3.1 V supply. */
+ 		vreg_l5b_3p1: ldo5 {
+ 			regulator-name = "vreg_l5b_3p1";
+ 			regulator-min-microvolt = <3104000>;
+@@ -393,6 +421,7 @@ vreg_l7b_1p8: ldo7 {
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/* microSD card signalling. */
+ 		vreg_l8b_1p8: ldo8 {
+ 			regulator-name = "vreg_l8b_1p8";
+ 			regulator-min-microvolt = <1800000>;
+@@ -403,13 +432,15 @@ vreg_l8b_1p8: ldo8 {
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/* microSD card power. */
+ 		vreg_l9b_3p0: ldo9 {
+-			regulator-name = "pm8550_l9";
++			regulator-name = "vreg_l9b_3p0";
+ 			regulator-min-microvolt = <2960000>;
+ 			regulator-max-microvolt = <3008000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/* Panel input/output supply. */
+ 		vreg_l12b_1p8: ldo12 {
+ 			regulator-name = "vreg_l12b_1p8";
+ 			regulator-min-microvolt = <1800000>;
+@@ -420,6 +451,7 @@ vreg_l12b_1p8: ldo12 {
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/* Panel analogue supply (vci). */
+ 		vreg_l13b_3p0: ldo13 {
+ 			regulator-name = "vreg_l13b_3p0";
+ 			regulator-min-microvolt = <3000000>;
+@@ -440,6 +472,10 @@ vreg_l14b_3p3: ldo14 {
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/*
++		 * 1.8 V shared by the headphone codec, the Wi-Fi chip's
++		 * input/output and the eUSB2 repeater.
++		 */
+ 		vreg_l15b_1p8: ldo15 {
+ 			regulator-name = "vreg_l15b_1p8";
+ 			regulator-min-microvolt = <1800000>;
+@@ -460,6 +496,7 @@ vreg_l16b_2p8: ldo16 {
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/* UFS storage power (vcc). */
+ 		vreg_l17b_2p5: ldo17 {
+ 			regulator-name = "vreg_l17b_2p5";
+ 			regulator-min-microvolt = <2504000>;
+@@ -473,6 +510,7 @@ vreg_l17b_2p5: ldo17 {
+ 
+ 	regulators-1 {
+ 		compatible = "qcom,pm8550vs-rpmh-regulators";
++		qcom,pmic-id = "c";
+ 
+ 		vdd-l1-supply = <&vreg_s1c_1p2>;
+ 		vdd-l2-supply = <&vreg_s1c_1p2>;
+@@ -484,8 +522,6 @@ regulators-1 {
+ 		vdd-s5-supply = <&vph_pwr>;
+ 		vdd-s6-supply = <&vph_pwr>;
+ 
+-		qcom,pmic-id = "c";
+-
+ 		vreg_s1c_1p2: smps1 {
+ 			regulator-name = "vreg_s1c_1p2";
+ 			regulator-min-microvolt = <1256000>;
+@@ -528,6 +564,7 @@ vreg_s6c_1p8: smps6 {
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/* UFS storage input/output (vccq). */
+ 		vreg_l1c_1p2: ldo1 {
+ 			regulator-name = "vreg_l1c_1p2";
+ 			regulator-min-microvolt = <1200000>;
+@@ -551,11 +588,11 @@ vreg_l3c_1p2: ldo3 {
+ 
+ 	regulators-2 {
+ 		compatible = "qcom,pm8550vs-rpmh-regulators";
++		qcom,pmic-id = "d";
+ 
+ 		vdd-l1-supply = <&vreg_s3c_0p9>;
+ 
+-		qcom,pmic-id = "d";
+-
++		/* UFS PHY. */
+ 		vreg_l1d_0p88: ldo1 {
+ 			regulator-name = "vreg_l1d_0p88";
+ 			regulator-min-microvolt = <880000>;
+@@ -569,11 +606,10 @@ vreg_l1d_0p88: ldo1 {
+ 
+ 	regulators-3 {
+ 		compatible = "qcom,pm8550vs-rpmh-regulators";
++		qcom,pmic-id = "e";
+ 
+ 		vdd-l3-supply = <&vreg_s3c_0p9>;
+ 
+-		qcom,pmic-id = "e";
+-
+ 		vreg_l3e_0p9: ldo3 {
+ 			regulator-name = "vreg_l3e_0p9";
+ 			regulator-min-microvolt = <880000>;
+@@ -587,12 +623,11 @@ vreg_l3e_0p9: ldo3 {
+ 
+ 	regulators-4 {
+ 		compatible = "qcom,pm8550vs-rpmh-regulators";
++		qcom,pmic-id = "g";
+ 
+ 		vdd-l1-supply = <&vreg_s3c_0p9>;
+ 		vdd-l3-supply = <&vreg_s3c_0p9>;
+ 
+-		qcom,pmic-id = "g";
+-
+ 		vreg_l1g_0p91: ldo1 {
+ 			regulator-name = "vreg_l1g_0p91";
+ 			regulator-min-microvolt = <912000>;
+@@ -604,14 +639,12 @@ vreg_l1g_0p91: ldo1 {
+ 		};
+ 
+ 		/*
+-		 * Test handle only. PMIC g LDO2 is the panel's vddr in Sony's
+-		 * tree (1.7 V asked; this LDO steps in 8 mV from 0.32 V, so
+-		 * 1.704 V is the nearest step). Giving it to the panel stopped
+-		 * the phone from starting (K14, K14b), so it is described here
+-		 * with nothing using it. The regulator driver sends this LDO's
+-		 * first request only when something switches it on or off, and
+-		 * there is no initial mode, so registering it sends nothing;
+-		 * the bootloader's state stays as it is, as on K14c.
++		 * The panel's vddr in Sony's tree, asked at 1.7 V
++		 * (somc-asahi-display.dtsi); 1.704 V is this LDO's nearest step
++		 * (8 mV steps from 0.32 V). Handing it to the panel kept the
++		 * phone from starting (K14, K14b), so nothing in this tree uses
++		 * it. With no consumer and no initial mode, registering it
++		 * sends no request, and the bootloader's setting stands.
+ 		 */
+ 		vreg_l2g_1p7: ldo2 {
+ 			regulator-name = "vreg_l2g_1p7";
+@@ -619,6 +652,7 @@ vreg_l2g_1p7: ldo2 {
+ 			regulator-max-microvolt = <1704000>;
+ 		};
+ 
++		/* USB and DisplayPort PHY. */
+ 		vreg_l3g_0p91: ldo3 {
+ 			regulator-name = "vreg_l3g_0p91";
+ 			regulator-min-microvolt = <880000>;
+@@ -632,14 +666,13 @@ vreg_l3g_0p91: ldo3 {
+ 
+ 	regulators-5 {
+ 		compatible = "qcom,pm8550ve-rpmh-regulators";
++		qcom,pmic-id = "i";
+ 
+ 		vdd-l1-supply = <&vreg_s3c_0p9>;
+ 		vdd-l2-supply = <&vreg_s3c_0p9>;
+ 		vdd-l3-supply = <&vreg_s1c_1p2>;
+ 		vdd-s4-supply = <&vph_pwr>;
+ 
+-		qcom,pmic-id = "i";
+-
+ 		vreg_s4i_0p85: smps4 {
+ 			regulator-name = "vreg_s4i_0p85";
+ 			regulator-min-microvolt = <852000>;
+@@ -668,7 +701,7 @@ vreg_l2i_0p88: ldo2 {
+ 		};
+ 
+ 		vreg_l3i_1p2: ldo3 {
+-			regulator-name = "vreg_l3i_0p91";
++			regulator-name = "vreg_l3i_1p2";
+ 			regulator-min-microvolt = <1200000>;
+ 			regulator-max-microvolt = <1200000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+@@ -678,12 +711,46 @@ vreg_l3i_1p2: ldo3 {
+ 		};
+ 	};
+ 
+-	/* m, n fail to register */
++	/* PM8010 (RPMh resources m and n): its regulators fail to register. */
++};
++
++/* Sony sets all six digital-microphone pins to 2 mA (mainline: 8 mA). */
++&dmic01_default {
++	clk-pins {
++		drive-strength = <2>;
++	};
++
++	data-pins {
++		drive-strength = <2>;
++	};
++};
++
++&dmic23_default {
++	clk-pins {
++		drive-strength = <2>;
++	};
++
++	data-pins {
++		drive-strength = <2>;
++	};
++};
++
++&gpi_dma1 {
++	status = "okay";
+ };
+ 
+-&i2c4  {
++&gpu {
+ 	status = "okay";
++};
++
++&gpu_zap_shader {
++	firmware-name = "qcom/sm8650/sony/asahi/gen70900_zap.mbn";
++};
++
++/* Touch controller: LX Semicon SW82907. */
++&i2c4 {
+ 	clock-frequency = <400000>;
++	status = "okay";
+ 
+ 	touchscreen@28 {
+ 		compatible = "lxs,sw82907";
+@@ -698,37 +765,179 @@ touchscreen@28 {
+ 	};
+ };
+ 
+-/*
+- * Three digital microphones on the SoC's own inputs: DMIC1, DMIC3 and DMIC5
+- * (Sony's tree), one per clock and data pair. Sony records them through the
+- * TX macro with a 2.4 MHz microphone clock (qcom,tx-dmic-sample-rate); in
+- * mainline the TX macro does not start that clock, the VA macro does, so the
+- * pins and the clock rate are given to the VA macro.
+- */
+-&lpass_vamacro {
+-	pinctrl-0 = <&dmic01_default>, <&dmic23_default>, <&dmic45_default>;
+-	pinctrl-names = "default";
+-
+-	qcom,dmic-sample-rate = <2400000>;
+-};
+-
+-&mdss {
++&i2c_hub_1 {
++	clock-frequency = <1000000>;
+ 	status = "okay";
+-};
+-
+-&mdss_dsi0 {
+-	vdda-supply = <&vreg_l3i_1p2>;
+ 
+-	status = "okay";
++	/*
++	 * Vibration motor driver: Cirrus Logic CS40L25A, for Sony's cs40l2x
++	 * driver. Every value is Sony's (somc-asahi-audio-common.dtsi); the
++	 * boost settings protect the chip and must not change. Sony's driver
++	 * takes the chip out of reset by driving the line high, so the reset
++	 * line is described active high, as in Sony's tree. Firmware ID
++	 * 0x1400d0 makes the driver load cs40l25a_a2h.wmfw.
++	 */
++	haptics@40 {
++		compatible = "cirrus,cs40l25a";
++		reg = <0x40>;
++		interrupts-extended = <&tlmm 68 IRQ_TYPE_LEVEL_LOW>;
++		reset-gpios = <&tlmm 78 GPIO_ACTIVE_HIGH>;
+ 
++		pinctrl-0 = <&haptics_int_n>, <&haptics_reset_n>;
++		pinctrl-names = "default";
++
++		cirrus,auto-recovery;
++		cirrus,boost-cap-microfarad = <15>;
++		cirrus,boost-ind-nanohenry = <1000>;
++		cirrus,boost-ipk-milliamp = <3500>;
++		cirrus,f0-default = <2768896>;
++		cirrus,f0-max = <2932736>;
++		cirrus,f0-min = <2605056>;
++		cirrus,fw-id-remap = <0x1400d0>;
++		cirrus,hiber-enable;
++		cirrus,redc-default = <355821>;
++		cirrus,redc-max = <409530>;
++		cirrus,redc-min = <302112>;
++	};
++};
++
++&i2c_hub_3 {
++	clock-frequency = <1000000>;
++	status = "okay";
++
++	/*
++	 * The two speaker amplifiers, CS35L45, sharing one reset line and
++	 * one interrupt line. The left one is also the earpiece (receiver
++	 * mode). They answer only single-byte reads unless i2c-qcom-geni
++	 * uses Qualcomm's hub timings.
++	 */
++	cs35l45_l: speaker-amp@30 {
++		compatible = "cirrus,cs35l45";
++		reg = <0x30>;
++		interrupts-extended = <&tlmm 182 IRQ_TYPE_LEVEL_LOW>;
++		reset-gpios = <&tlmm 183 GPIO_ACTIVE_HIGH>;
++
++		pinctrl-0 = <&spk_amp_int_n>, <&spk_amp_reset_n>;
++		pinctrl-names = "default";
++
++		cirrus,asp-sdout-hiz-ctrl = <(CS35L45_ASP_TX_HIZ_UNUSED |
++					      CS35L45_ASP_TX_HIZ_DISABLED)>;
++		sound-name-prefix = "Left";
++		#sound-dai-cells = <1>;
++
++		cirrus,gpio-ctrl2 {
++			gpio-ctrl = <0x2>;
++		};
++	};
++
++	cs35l45_r: speaker-amp@31 {
++		compatible = "cirrus,cs35l45";
++		reg = <0x31>;
++		interrupts-extended = <&tlmm 182 IRQ_TYPE_LEVEL_LOW>;
++		reset-gpios = <&tlmm 183 GPIO_ACTIVE_HIGH>;
++
++		cirrus,asp-sdout-hiz-ctrl = <(CS35L45_ASP_TX_HIZ_UNUSED |
++					      CS35L45_ASP_TX_HIZ_DISABLED)>;
++		sound-name-prefix = "Right";
++		#sound-dai-cells = <1>;
++
++		cirrus,gpio-ctrl2 {
++			gpio-ctrl = <0x2>;
++		};
++	};
++};
++
++&i2c_master_hub_0 {
++	status = "okay";
++};
++
++&ipa {
++	firmware-name = "qcom/sm8650/sony/asahi/ipa_fws.mbn";
++	memory-region = <&ipa_fw_mem>;
++	qcom,gsi-loader = "self";
++
++	status = "okay";
++};
++
++&lpass_tlmm {
++	/* The third digital microphone's pair (Sony: DMIC5, on dmic3 pins). */
++	dmic45_default: dmic45-default-state {
++		clk-pins {
++			pins = "gpio12";
++			function = "dmic3_clk";
++			drive-strength = <2>;
++			output-high;
++		};
++
++		data-pins {
++			pins = "gpio13";
++			function = "dmic3_data";
++			drive-strength = <2>;
++			input-enable;
++		};
++	};
++
++	/* The speaker amplifiers' I2S port. */
++	spk_amp_i2s_active: spk-amp-i2s-active-state {
++		clk-pins {
++			pins = "gpio10";
++			function = "i2s2_clk";
++			drive-strength = <2>;
++			bias-disable;
++		};
++
++		ws-pins {
++			pins = "gpio11";
++			function = "i2s2_ws";
++			drive-strength = <2>;
++			bias-disable;
++		};
++
++		data-pins {
++			pins = "gpio15", "gpio16";
++			function = "i2s2_data";
++			drive-strength = <2>;
++			bias-disable;
++		};
++	};
++};
++
++/*
++ * Three digital microphones on the SoC's own inputs, DMIC1, DMIC3 and DMIC5
++ * in Sony's tree, one per clock and data pair, at Sony's 2.4 MHz microphone
++ * clock (qcom,tx-dmic-sample-rate). Sony records them through the TX macro;
++ * in mainline the VA macro starts that clock, so the pins and the rate are
++ * given to it.
++ */
++&lpass_vamacro {
++	pinctrl-0 = <&dmic01_default>, <&dmic23_default>, <&dmic45_default>;
++	pinctrl-names = "default";
++
++	qcom,dmic-sample-rate = <2400000>;
++};
++
++&mdss {
++	status = "okay";
++};
++
++&mdss_dp0 {
++	status = "okay";
++};
++
++&mdss_dsi0 {
++	vdda-supply = <&vreg_l3i_1p2>;
++
++	status = "okay";
++
++	/* Samsung S6E3FAE, AMB646FJ01, on four DSI lanes. */
+ 	panel@0 {
+ 		compatible = "samsung,s6e3fae-amb646fj01", "samsung,s6e3fae";
+ 		reg = <0>;
+ 
+ 		reset-gpios = <&tlmm 133 GPIO_ACTIVE_LOW>;
+ 
+-		vddio-supply = <&vreg_l12b_1p8>;
+ 		vci-supply = <&vreg_l13b_3p0>;
++		vddio-supply = <&vreg_l12b_1p8>;
+ 
+ 		pinctrl-0 = <&disp0_reset_n_active>, <&mdp_vsync>;
+ 		pinctrl-1 = <&disp0_reset_n_suspend>, <&mdp_vsync>;
+@@ -753,25 +962,9 @@ &mdss_dsi0_phy {
+ 	status = "okay";
+ };
+ 
+-&mdss_dp0 {
+-	status = "okay";
+-};
+-
+-&gpu {
+-	status = "okay";
+-};
+-
+-&gpu_zap_shader {
+-	firmware-name = "qcom/sm8650/sony/asahi/gen70900_zap.mbn";
+-};
+-
+-&gpi_dma1 {
+-	status = "okay";
+-};
+-
+ &pcie0 {
+-	wake-gpios = <&tlmm 96 GPIO_ACTIVE_HIGH>;
+ 	perst-gpios = <&tlmm 94 GPIO_ACTIVE_LOW>;
++	wake-gpios = <&tlmm 96 GPIO_ACTIVE_HIGH>;
+ 
+ 	pinctrl-0 = <&pcie0_default_state>;
+ 	pinctrl-names = "default";
+@@ -779,40 +972,32 @@ &pcie0 {
+ 	status = "okay";
+ };
+ 
++&pcie0_phy {
++	vdda-phy-supply = <&vreg_l1i_0p88>;
++	vdda-pll-supply = <&vreg_l3i_1p2>;
++
++	status = "okay";
++};
++
++/* The WCN7850's Wi-Fi function, on PCIe 0. */
+ &pcieport0 {
+ 	wifi@0 {
+ 		compatible = "pci17cb,1107";
+ 		reg = <0x10000 0x0 0x0 0x0 0x0>;
+ 
+-		vddrfacmn-supply = <&vreg_pmu_rfa_cmn>;
+ 		vddaon-supply = <&vreg_pmu_aon_0p59>;
+-		vddwlcx-supply = <&vreg_pmu_wlcx_0p8>;
+-		vddwlmx-supply = <&vreg_pmu_wlmx_0p85>;
++		vddpcie0p9-supply = <&vreg_pmu_pcie_0p9>;
++		vddpcie1p8-supply = <&vreg_pmu_pcie_1p8>;
+ 		vddrfa0p8-supply = <&vreg_pmu_rfa_0p8>;
+ 		vddrfa1p2-supply = <&vreg_pmu_rfa_1p2>;
+ 		vddrfa1p8-supply = <&vreg_pmu_rfa_1p8>;
+-		vddpcie0p9-supply = <&vreg_pmu_pcie_0p9>;
+-		vddpcie1p8-supply = <&vreg_pmu_pcie_1p8>;
++		vddrfacmn-supply = <&vreg_pmu_rfa_cmn>;
++		vddwlcx-supply = <&vreg_pmu_wlcx_0p8>;
++		vddwlmx-supply = <&vreg_pmu_wlmx_0p85>;
+ 	};
+ };
+ 
+-&pcie0_phy {
+-	vdda-phy-supply = <&vreg_l1i_0p88>;
+-	vdda-pll-supply = <&vreg_l3i_1p2>;
+-
+-	status = "okay";
+-};
+-
+-&pon_pwrkey {
+-	status = "okay";
+-};
+-
+-&pon_resin {
+-	linux,code = <KEY_VOLUMEUP>;
+-
+-	status = "okay";
+-};
+-
++/* The rear flash and torch: one white LED on two of PM8550's channels. */
+ &pm8550_flash {
+ 	status = "okay";
+ 
+@@ -835,20 +1020,27 @@ vol_down_n: volume-down-n-state {
+ 		input-enable;
+ 	};
+ 
++	/* Sony's name for this line: TRAY_DET (the SIM and microSD tray). */
+ 	sdc2_card_det_n: sd-card-det-n-state {
+ 		pins = "gpio12";
+ 		function = "normal";
+ 		power-source = <1>;
+ 		bias-pull-down;
+-		output-disable;
+ 		input-enable;
++		output-disable;
+ 	};
+ };
+ 
++/*
++ * The eUSB2 repeater between the SoC's USB 2 PHY and the port. Tuning: the
++ * Xperia 1 V's values (kalama-yodo-common.dtsi), as mainline's Xperia 1 V
++ * tree uses; the squelch threshold stays at the driver's default.
++ */
+ &pm8550b_eusb2_repeater {
+-	qcom,tune-usb2-disc-thres = /bits/ 8 <0x6>;
+ 	qcom,tune-usb2-amplitude = /bits/ 8 <0xf>;
++	qcom,tune-usb2-disc-thres = /bits/ 8 <0x6>;
+ 	qcom,tune-usb2-preem = /bits/ 8 <0x7>;
++
+ 	vdd18-supply = <&vreg_l15b_1p8>;
+ 	vdd3-supply = <&vreg_l5b_3p1>;
+ };
+@@ -888,13 +1080,12 @@ &pm8550vs_g {
+ };
+ 
+ /*
+- * The 32.768 kHz sleep clock out of PMK8550 GPIO 3 (Sony's name for the
+- * line: PMK_SLEEP_CLK_1P8). Sony's tree switches it on from the start, as
+- * the default state of the GPIO block itself (pineapple-pmic-overlay.dtsi,
+- * alt_sleep_clk_default), so it is done the same way here. The settings
+- * are the ones mainline's SM8550 boards use for this pin. Which chips the
+- * line feeds on this phone is not known; the vibration chip (CS40L25A)
+- * expects a 32.768 kHz reference clock.
++ * The 32.768 kHz sleep clock output on PMK8550 GPIO 3 (Sony:
++ * PMK_SLEEP_CLK_1P8), switched on from the start as the GPIO block's own
++ * default state, as Sony does (pineapple-pmic-overlay.dtsi,
++ * alt_sleep_clk_default). The pin settings are those of mainline's SM8550
++ * boards for the same output. Which chips the line feeds here is not known;
++ * the CS40L25A expects such a reference clock.
+  */
+ &pmk8550_gpios {
+ 	pinctrl-0 = <&pmk8550_sleep_clk>;
+@@ -910,166 +1101,29 @@ pmk8550_sleep_clk: sleep-clk-state {
+ 	};
+ };
+ 
+-&qup_i2c3_data_clk {
+-	bias-pull-up = <2200>;
+-};
+-
+-&qupv3_id_0 {
++&pon_pwrkey {
+ 	status = "okay";
+ };
+ 
+-&qupv3_id_1 {
+-	status = "okay";
+-};
++&pon_resin {
++	linux,code = <KEY_VOLUMEUP>;
+ 
+-&i2c_master_hub_0 {
+ 	status = "okay";
+ };
+ 
+-&i2c_hub_1 {
+-	clock-frequency = <1000000>;
+-	status = "okay";
+-
+-	/*
+-	 * Vibration: Cirrus Logic CS40L25A, for Sony's cs40l2x driver. All
+-	 * values from Sony's tree (somc-asahi-audio-common.dtsi); the boost
+-	 * settings protect the chip and must stay as Sony's. Sony's driver
+-	 * brings the chip out of reset by driving the line high, hence
+-	 * GPIO_ACTIVE_HIGH, as in Sony's tree. Firmware ID 0x1400D0 makes the
+-	 * driver load cs40l25a_a2h.wmfw.
+-	 */
+-	haptics@40 {
+-		compatible = "cirrus,cs40l25a";
+-		reg = <0x40>;
+-		interrupts-extended = <&tlmm 68 IRQ_TYPE_LEVEL_LOW>;
+-		reset-gpios = <&tlmm 78 GPIO_ACTIVE_HIGH>;
+-		pinctrl-0 = <&haptics_int_n>, <&haptics_reset_n>;
+-		pinctrl-names = "default";
+-
+-		cirrus,boost-ind-nanohenry = <1000>;
+-		cirrus,boost-cap-microfarad = <15>;
+-		cirrus,boost-ipk-milliamp = <3500>;
+-		cirrus,hiber-enable;
+-		cirrus,fw-id-remap = <0x1400d0>;
+-		cirrus,f0-default = <2768896>;
+-		cirrus,f0-min = <2605056>;
+-		cirrus,f0-max = <2932736>;
+-		cirrus,redc-default = <355821>;
+-		cirrus,redc-min = <302112>;
+-		cirrus,redc-max = <409530>;
+-		cirrus,auto-recovery;
+-	};
++/* The I2C 3 bus's pull-ups at 2.2 kOhm. */
++&qup_i2c3_data_clk {
++	bias-pull-up = <2200>;
+ };
+ 
+-&i2c_hub_3 {
+-	clock-frequency = <1000000>;
++&qupv3_id_0 {
+ 	status = "okay";
+-
+-	/*
+-	 * Without the hub timings in i2c-qcom-geni these amplifiers answer
+-	 * only single-byte reads ("Timeout waiting for OTP boot").
+-	 * Both share one reset line and one interrupt line.
+-	 */
+-	cs35l45_l: speaker-amp@30 {
+-		compatible = "cirrus,cs35l45";
+-		reg = <0x30>;
+-		interrupts-extended = <&tlmm 182 IRQ_TYPE_LEVEL_LOW>;
+-		reset-gpios = <&tlmm 183 GPIO_ACTIVE_HIGH>;
+-		pinctrl-0 = <&spk_amp_int_n>, <&spk_amp_reset_n>;
+-		pinctrl-names = "default";
+-		cirrus,asp-sdout-hiz-ctrl = <(CS35L45_ASP_TX_HIZ_UNUSED | CS35L45_ASP_TX_HIZ_DISABLED)>;
+-		#sound-dai-cells = <1>;
+-		sound-name-prefix = "Left";
+-
+-		cirrus,gpio-ctrl2 {
+-			gpio-ctrl = <0x2>;
+-		};
+-	};
+-
+-	cs35l45_r: speaker-amp@31 {
+-		compatible = "cirrus,cs35l45";
+-		reg = <0x31>;
+-		interrupts-extended = <&tlmm 182 IRQ_TYPE_LEVEL_LOW>;
+-		reset-gpios = <&tlmm 183 GPIO_ACTIVE_HIGH>;
+-		cirrus,asp-sdout-hiz-ctrl = <(CS35L45_ASP_TX_HIZ_UNUSED | CS35L45_ASP_TX_HIZ_DISABLED)>;
+-		#sound-dai-cells = <1>;
+-		sound-name-prefix = "Right";
+-
+-		cirrus,gpio-ctrl2 {
+-			gpio-ctrl = <0x2>;
+-		};
+-	};
+ };
+ 
+-&ipa {
+-	qcom,gsi-loader = "self";
+-	memory-region = <&ipa_fw_mem>;
+-	firmware-name = "qcom/sm8650/sony/asahi/ipa_fws.mbn";
++&qupv3_id_1 {
+ 	status = "okay";
+ };
+ 
+-/* Sony sets all six digital-microphone pins to 2 mA (mainline: 8 mA). */
+-&dmic01_default {
+-	clk-pins {
+-		drive-strength = <2>;
+-	};
+-
+-	data-pins {
+-		drive-strength = <2>;
+-	};
+-};
+-
+-&dmic23_default {
+-	clk-pins {
+-		drive-strength = <2>;
+-	};
+-
+-	data-pins {
+-		drive-strength = <2>;
+-	};
+-};
+-
+-&lpass_tlmm {
+-	dmic45_default: dmic45-default-state {
+-		clk-pins {
+-			pins = "gpio12";
+-			function = "dmic3_clk";
+-			drive-strength = <2>;
+-			output-high;
+-		};
+-
+-		data-pins {
+-			pins = "gpio13";
+-			function = "dmic3_data";
+-			drive-strength = <2>;
+-			input-enable;
+-		};
+-	};
+-
+-	spk_amp_i2s_active: spk-amp-i2s-active-state {
+-		clk-pins {
+-			pins = "gpio10";
+-			function = "i2s2_clk";
+-			drive-strength = <2>;
+-			bias-disable;
+-		};
+-
+-		ws-pins {
+-			pins = "gpio11";
+-			function = "i2s2_ws";
+-			drive-strength = <2>;
+-			bias-disable;
+-		};
+-
+-		data-pins {
+-			pins = "gpio15", "gpio16";
+-			function = "i2s2_data";
+-			drive-strength = <2>;
+-			bias-disable;
+-		};
+-	};
+-};
+-
+ &remoteproc_adsp {
+ 	firmware-name = "qcom/sm8650/sony/asahi/adsp.mbn",
+ 			"qcom/sm8650/sony/asahi/adsp_dtb.mbn";
+@@ -1088,20 +1142,23 @@ &remoteproc_mpss {
+ 	firmware-name = "qcom/sm8650/sony/asahi/modem.mbn",
+ 			"qcom/sm8650/sony/asahi/modem_dtb.mbn";
+ 
+-	// spam: Handover signaled, but it already happened
+-	// fatal error received: mmoc_c.c:3235:=MMOC= MMOC sanity expired, trans_state 6 err_code 3151
+ 	status = "okay";
+ };
+ 
++/* microSD card slot (no SDIO, no eMMC). */
+ &sdhc_2 {
+ 	cd-gpios = <&pm8550_gpios 12 GPIO_ACTIVE_HIGH>;
++
++	vmmc-supply = <&vreg_l9b_3p0>;
++	vqmmc-supply = <&vreg_l8b_1p8>;
++
+ 	pinctrl-0 = <&sdc2_default &sdc2_card_det_n>;
+ 	pinctrl-1 = <&sdc2_sleep &sdc2_card_det_n>;
+ 	pinctrl-names = "default", "sleep";
+-	vmmc-supply = <&vreg_l9b_3p0>;
+-	vqmmc-supply = <&vreg_l8b_1p8>;
++
+ 	no-sdio;
+ 	no-mmc;
++
+ 	status = "okay";
+ };
+ 
+@@ -1112,7 +1169,7 @@ &sleep_clk {
+ &swr1 {
+ 	status = "okay";
+ 
+-	/* WCD939x RX */
++	/* The headphone codec's playback side. */
+ 	wcd_rx: codec@0,4 {
+ 		compatible = "sdw20217010e00";
+ 		reg = <0 4>;
+@@ -1123,7 +1180,7 @@ wcd_rx: codec@0,4 {
+ &swr2 {
+ 	status = "okay";
+ 
+-	/* WCD939x TX */
++	/* The headphone codec's capture side. */
+ 	wcd_tx: codec@0,3 {
+ 		compatible = "sdw20217010e00";
+ 		reg = <0 3>;
+@@ -1132,16 +1189,35 @@ wcd_tx: codec@0,3 {
+ };
+ 
+ &tlmm {
+-	/* Reserved I/Os for NFC */
+-	gpio-reserved-ranges = <32 8>, <60 4>, <74 1>; // maybe 32 -> 36 and 8 ->4?
++	/*
++	 * Pins kept from Linux: 32 to 39 and 74, as on mainline's SM8650
++	 * reference boards (marked there as NFC's), and 60 to 63, the NFC
++	 * chip's secure-element SPI (Sony: NFC_ESE_SPI_*).
++	 */
++	gpio-reserved-ranges = <32 8>, <60 4>, <74 1>;
+ 
+ 	/*
+-	 * The headphone jack's wake interrupt belongs to the audio DSP; Sony
+-	 * marks it wake-capable (va_swr_gpios, qcom,chip-wakeup-reg). Without
+-	 * this a plug is not noticed while the sound buses sleep.
++	 * The headphone jack's wake interrupt belongs to the audio DSP. Sony
++	 * marks it wake-capable (va_swr_gpios, qcom,chip-wakeup-reg); without
++	 * it a plug is missed while the sound buses sleep.
+ 	 */
+ 	qcom,wakeup-enable-pins = <166>;
+ 
++	bt_default: bt-default-state {
++		bt-en-pins {
++			pins = "gpio17";
++			function = "gpio";
++			drive-strength = <16>;
++			bias-disable;
++		};
++
++		sw-ctrl-pins {
++			pins = "gpio18";
++			function = "gpio";
++			bias-pull-down;
++		};
++	};
++
+ 	disp0_reset_n_active: disp0-reset-n-active-state {
+ 		mux {
+ 			pins = "gpio133";
+@@ -1184,6 +1260,13 @@ haptics_reset_n: haptics-reset-n-state {
+ 		output-low;
+ 	};
+ 
++	mdp_vsync: mdp-vsync-state {
++		pins = "gpio86";
++		function = "mdp_vsync";
++		drive-strength = <2>;
++		bias-pull-down;
++	};
++
+ 	spk_amp_int_n: spk-amp-int-n-state {
+ 		pins = "gpio182";
+ 		function = "gpio";
+@@ -1198,41 +1281,12 @@ spk_amp_reset_n: spk-amp-reset-n-state {
+ 		bias-disable;
+ 	};
+ 
+-	wcd_default: wcd-reset-n-active-state {
+-		pins = "gpio107";
++	ts_irq: ts-int-default-state {
++		pins = "gpio162";
+ 		function = "gpio";
+-		drive-strength = <16>;
+-		bias-disable;
+-		output-low;
+-	};
+-
+-	mdp_vsync: mdp-vsync-state {
+-		pins = "gpio86";
+-		function = "mdp_vsync";
+ 		drive-strength = <2>;
+-		bias-pull-down;
+-	};
+-
+-	bt_default: bt-default-state {
+-		bt-en-pins {
+-			pins = "gpio17";
+-			function = "gpio";
+-			drive-strength = <16>;
+-			bias-disable;
+-		};
+-
+-		sw-ctrl-pins {
+-			pins = "gpio18";
+-			function = "gpio";
+-			bias-pull-down;
+-		};
+-	};
+-
+-	wlan_en: wlan-en-state {
+-		pins = "gpio16";
+-		function = "gpio";
+-		drive-strength = <8>;
+-		bias-pull-down;
++		bias-disable;
++		input-enable;
+ 	};
+ 
+ 	ts_reset: ts-reset-default-state {
+@@ -1243,33 +1297,42 @@ ts_reset: ts-reset-default-state {
+ 		output-low;
+ 	};
+ 
+-	ts_irq: ts-int-default-state {
+-		pins = "gpio162";
++	wcd_default: wcd-reset-n-active-state {
++		pins = "gpio107";
+ 		function = "gpio";
+-		drive-strength = <2>;
++		drive-strength = <16>;
+ 		bias-disable;
+-		input-enable;
++		output-low;
++	};
++
++	wlan_en: wlan-en-state {
++		pins = "gpio16";
++		function = "gpio";
++		drive-strength = <8>;
++		bias-pull-down;
+ 	};
+ };
+ 
++/* Bluetooth: the WCN7850's Bluetooth function, on UART 14. */
+ &uart14 {
+ 	status = "okay";
+ 
+ 	bluetooth {
+ 		compatible = "qcom,wcn7850-bt";
+ 
+-		vddrfacmn-supply = <&vreg_pmu_rfa_cmn>;
++		max-speed = <3200000>;
++
+ 		vddaon-supply = <&vreg_pmu_aon_0p59>;
+-		vddwlcx-supply = <&vreg_pmu_wlcx_0p8>;
+-		vddwlmx-supply = <&vreg_pmu_wlmx_0p85>;
+ 		vddrfa0p8-supply = <&vreg_pmu_rfa_0p8>;
+ 		vddrfa1p2-supply = <&vreg_pmu_rfa_1p2>;
+ 		vddrfa1p8-supply = <&vreg_pmu_rfa_1p8>;
+-
+-		max-speed = <3200000>;
++		vddrfacmn-supply = <&vreg_pmu_rfa_cmn>;
++		vddwlcx-supply = <&vreg_pmu_wlcx_0p8>;
++		vddwlmx-supply = <&vreg_pmu_wlmx_0p85>;
+ 	};
+ };
+ 
++/* Internal storage. This port never writes to it from Linux. */
+ &ufs_mem_hc {
+ 	reset-gpios = <&tlmm 210 GPIO_ACTIVE_LOW>;
+ 
