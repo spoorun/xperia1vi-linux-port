@@ -1615,3 +1615,10 @@
 - Laptop reading before the upgrade: llvm-libs and compiler-rt 23.1.1, llvm 23.1.5.
 - Records done (1216): Calls doc 34j (packages written, not built; next: build on the laptop; earlier texts moved to the note); Image doc, new section "K15 build without Nura (5 December 2026)"; Tasks: new line for the K16 panel rundown, and the KWin line moved to Done with its result.
 - Nothing was built, flashed or run on the phone.
+
+## 2026-12-05 13:57 - First K15 build run stopped at the source check: the laptop's sha256sum could not start
+
+- Störm's run of 13:51 (laptop): the dependency check passed and the source archive came from the kernel.org address in the package (155.1 MB), so that address is right. prepare() then stopped: sha256sum could not load libcrypto.so.4, so no checksum was computed, and the package reported, wrongly worded, that the source archive is not git tag v7.3.7.
+- Likely cause, not confirmed: the run fell inside the laptop's full upgrade (Störm wrote at 13:52 that the upgrade was starting), between the new coreutils and the new OpenSSL it needs. Nothing shows a fault in the source.
+- Package changed: it first tests that sha256sum works and says so plainly if it does not; the build command is now "makepkg -C", which empties the build folder before each run.
+- Nothing was built, flashed or run on the phone.

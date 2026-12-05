@@ -5,7 +5,10 @@
 # kernel K15 (Linux 7.3.7 with the port's series, patches/linux-7.3.7/), its
 # device tree and its modules. Built on a computer, not on the phone:
 #
-#     CARCH=aarch64 makepkg
+#     CARCH=aarch64 makepkg -C
+#
+# (-C empties the build folder first: after a run that stopped part-way the
+# patches would otherwise meet files they have already added.)
 #
 # with clang, lld and llvm installed (the kernel's LLVM=1 build). Nothing of
 # Nura (postmarketOS) is used: plain source from kernel.org, the patches from
@@ -70,6 +73,11 @@ _make() {
 
 prepare() {
     local have n=0 p
+    # A checksum tool that cannot start must not read as "the source differs".
+    if [ "$(printf 'k15' | sha256sum 2>/dev/null | cut -d' ' -f1)" != "5bd4ca497530b4b3490e350f3590bba9fe216128b35a578f459fc9ab8745ae88" ]; then
+        echo "K15-CHECK: FAILED: sha256sum does not work on this computer (is a system upgrade under way?)"
+        return 1
+    fi
     if [ -z "${K14D_CONFIG:-}" ] || [ ! -s "${K14D_CONFIG}" ]; then
         echo "K15-CHECK: FAILED: give K14d's running settings as K14D_CONFIG=<file>"
         return 1
