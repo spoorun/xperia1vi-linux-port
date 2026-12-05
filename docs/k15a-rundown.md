@@ -1,0 +1,91 @@
+# K15a: rundown (5 December 2026)
+
+Status: draft. Nothing is built. The change is in
+`patches/k15a-drafts/0066-arm64-dts-qcom-pdx245-keep-three-shared-rails-in-hig.patch`.
+
+## What it is
+
+K15's kernel (Linux 7.3.7 with the 76 patches of `patches/linux-7.3.7`)
+with one more patch, a device tree change. No driver and no setting
+changes; the release name stays `7.3.7-sm8650-k15`.
+
+## Why
+
+The phone's USB link drops in bursts (System Config S54). On
+5 December 2026 two supply rails were read on the phone in low-power mode
+under consumers that state no load:
+
+- `vreg_l1i_0p88` (0.88 V): feeds the display's DSI PHY, the USB 2 PHY
+  and the Wi-Fi link's PCIe PHY. Only the DSI PHY states a load (98 mA).
+  Read "normal" with the screen on, "idle" with 0 requested once the
+  screen is off.
+- `vreg_l3g_0p91` (0.91 V): feeds the USB 3 PHY alone, which states
+  21.8 mA, under the 30 mA at which the regulator driver picks high-power
+  mode. Read "idle" throughout. Sony's kernel states 47 mA for this PHY,
+  with the same threshold.
+- `vreg_l3i_1p2` (1.2 V): feeds the DSI host and the USB 2, USB 3, UFS
+  and PCIe PHYs. The USB 2 and PCIe PHY drivers state no load. It read
+  "normal" in both readings, because the USB 3 PHY's 36 mA was counted;
+  it drops by the same rule once the consumers that state loads are off.
+
+The other rails in the reading of 5 December are in order: every other
+rail with a stated load has one consumer only (the card's two supplies,
+and the internal storage's own supply, which its driver holds at a
+sleeping load), and the rest have never had their mode recomputed.
+
+Sources read: kernel 7.3.7 (`drivers/regulator/core.c`,
+`drivers/regulator/qcom-rpmh-regulator.c`,
+`drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c`,
+`drivers/gpu/drm/msm/dsi/dsi_cfg.c`, `drivers/phy/phy-snps-eusb2.c`,
+`drivers/phy/qualcomm/phy-qcom-eusb2-repeater.c`,
+`drivers/phy/qualcomm/phy-qcom-qmp-pcie.c`, `phy-qcom-qmp-combo.c`,
+`phy-qcom-qmp-ufs.c`); Sony's kernel-copyleft f82b117
+(`drivers/usb/phy/phy-msm-snps-eusb2.c`, `phy-msm-ssusb-qmp.c`,
+`drivers/usb/repeater/repeater-qti-pmic-eusb2.c`) and kernel-copyleft-dts
+(`pineapple-usb.dtsi`, `pineapple-pcie.dtsi`, `pineapple-qrd.dtsi`,
+`pineapple-regulators.dtsi`, `pineapple-sde.dtsi`); the kernel list thread
+"phy: qcom-qusb2: Add regulator_set_load to Qualcomm usb phy" (29 November
+and 2 December 2024, read whole from Störm's copies), where the Qualcomm
+maintainer gives leaving `regulator-allow-set-load` out of the device tree
+as the practice for rails whose consumers do not all state a load.
+
+## The change
+
+`regulator-allow-set-load` and `regulator-allowed-modes` are taken off
+the three rails. They keep `regulator-initial-mode` (high-power), which
+the regulator core applies at registration whether or not other modes are
+allowed. Consumers' load statements on these rails are then ignored.
+
+Checked off the phone: the compiled device tree differs from K15's in
+exactly those six properties (three nodes, two each); 145,951 bytes,
+SHA-256 f720108c88a1d02b5de0ef023f4ed661ce26fbd0812da97005782ac30b3f1e2d
+(K15's: 146,047 bytes, d4c3d0cc...8f4c, reproduced in the same build).
+
+## What is not known
+
+Whether these rails cause the drops. Against a simple link to the screen:
+two short link losses came on 5 December at 20:19 and 20:20 with the
+screen kept on, and five minutes with `vreg_l1i_0p88` in low-power mode
+passed without one. For it: display error lines and link losses share a
+second five times that day. `vreg_l3g_0p91` cannot be tested without this
+image, since nothing on the running phone can change its mode.
+
+## Cost
+
+The three regulators stay in high-power mode with the screen off: their
+own overhead, for which no figure is at hand. To measure: battery current
+with the screen off, before and after.
+
+## Build, install, flash (to write when Störm decides to build)
+
+As K15: the patch joins `patches/linux-7.3.7` (series, SHA256SUMS), the
+kernel package becomes 7.3.7.k15-2 with the new device tree checksum, the
+device package rebuilds the boot image, and the image is flashed to
+boot_a by fastboot after the checks of the K15 flash rundown. Undo:
+flash `boot-k15.img` (SHA-256 c3ca3a35...9093) again.
+
+## Checks after the flash
+
+- The three rails read "normal" with the screen off.
+- The link-loss timeline over some hours of use, against 5 December's.
+- Everything K15's first readings covered, unchanged.

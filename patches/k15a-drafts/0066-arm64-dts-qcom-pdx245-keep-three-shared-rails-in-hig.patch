@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 20:43:56 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: keep three shared rails in
+ high-power mode
+
+L1I (0.88 V) feeds the display's DSI PHY, the USB 2 PHY and the Wi-Fi
+link's PCIe PHY. It is described with regulator-allow-set-load, and the
+DSI PHY is its only consumer that states a load (98 mA). When the
+display is switched off the stated total is zero and the regulator core
+puts the rail in low-power mode while the other two still draw from it.
+Read on the phone on 5 December 2026: "normal" with 98000 uA requested
+while the screen is on, "idle" with 0 once it is off.
+
+L3G (0.91 V) feeds the USB 3 PHY alone. The PHY driver states 21.8 mA,
+under the 30 mA at which the RPMh regulator driver picks high-power
+mode, so the rail runs in low-power mode throughout ("idle", 21800 uA
+requested). Sony's kernel states 47 mA for the same PHY, with the same
+threshold (kernel-copyleft-dts, pineapple-usb.dtsi and
+pineapple-regulators.dtsi).
+
+L3I (1.2 V) feeds the DSI host and the USB 2, USB 3, UFS and PCIe PHYs.
+The USB 2 and PCIe PHY drivers state no load, so this rail too can drop
+to low-power mode under them once the consumers that state loads are
+off.
+
+Drop regulator-allow-set-load and the low-power mode from the three, so
+that they stay in the high-power mode they start in. That is the
+practice the Qualcomm maintainers describe for rails whose consumers do
+not all state a load. The phone's USB link drops in bursts; whether
+these rails are the cause is still under test.
+
+Link: https://lkml.iu.edu/hypermail/linux/kernel/2411.3/06764.html
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 25 +++++++++++--------
+ 1 file changed, 15 insertions(+), 10 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 35ffa7a628..dd67e8ef95 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -680,15 +680,16 @@ vreg_l2g_1p7: ldo2 {
+ 			regulator-max-microvolt = <1704000>;
+ 		};
+ 
+-		/* USB and DisplayPort PHY. */
++		/*
++		 * USB and DisplayPort PHY. Kept in high-power mode: the USB 3 PHY
++		 * states 21.8 mA on this rail, under the 30 mA at which the driver
++		 * picks high-power mode, while Sony's kernel states 47 mA for it.
++		 */
+ 		vreg_l3g_0p91: ldo3 {
+ 			regulator-name = "vreg_l3g_0p91";
+ 			regulator-min-microvolt = <880000>;
+ 			regulator-max-microvolt = <912000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+-			regulator-allow-set-load;
+-			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
+-						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 	};
+ 
+@@ -708,14 +709,17 @@ vreg_s4i_0p85: smps4 {
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/*
++		 * Kept in high-power mode: the display's DSI PHY is the only
++		 * consumer that states a load on this rail. With the display off the
++		 * stated total is zero and the rail would drop to low-power mode
++		 * under the USB 2 PHY and the Wi-Fi link's PHY, which state none.
++		 */
+ 		vreg_l1i_0p88: ldo1 {
+ 			regulator-name = "vreg_l1i_0p88";
+ 			regulator-min-microvolt = <880000>;
+ 			regulator-max-microvolt = <912000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+-			regulator-allow-set-load;
+-			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
+-						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+ 		vreg_l2i_0p88: ldo2 {
+@@ -728,14 +732,15 @@ vreg_l2i_0p88: ldo2 {
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		/*
++		 * Kept in high-power mode: the USB 2 PHY and the Wi-Fi link's PHY
++		 * draw from this rail without stating a load.
++		 */
+ 		vreg_l3i_1p2: ldo3 {
+ 			regulator-name = "vreg_l3i_1p2";
+ 			regulator-min-microvolt = <1200000>;
+ 			regulator-max-microvolt = <1200000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+-			regulator-allow-set-load;
+-			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
+-						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 	};
+ 
