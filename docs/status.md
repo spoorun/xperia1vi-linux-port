@@ -1653,3 +1653,13 @@
 - Störm agreed the flash rundown and its stop rule (one try; started if SSH answers within 3 minutes or the lock screen shows; otherwise boot-k14d-arch.img back by fastboot).
 - Record done (agreed): Image doc, new section "Rundown: flashing K15 to boot_a (5 December 2026)", with the checks above.
 - Not flashed yet.
+
+## 2026-12-05 16:26 - K15 flashed and started: Linux 7.3.7, the first kernel of this port built without Nura
+
+- Störm, about 16:20: fastboot read slot-successful:a yes, slot-retry-count:a 6, slot-unbootable:a no. The image's checksum was confirmed, then "Sending 'boot_a' (30768 KB) OKAY", "Writing 'boot_a' OKAY". Of the three reads after the flash only slot-unbootable:a no is in the pasted output. After fastboot reboot the phone started at once: text lines, then Plasma's login screen (no dark start).
+- Arch first, slot mark first: uname -r 7.3.7-sm8650-k15; pdx245-qbootctl "SLOT _a: Marked boot successful" at 16:20:37, with no "already marked" line, so the flash had cleared the mark and Arch's service wrote it.
+- The start: build line "#1 SMP PREEMPT Sat Dec 5 15:05:20 GMT 2026"; 762 ms kernel + 1.490 s start-up stage + 14.983 s userspace = 17.235 s (K14d on 30 November: 757 ms + 1.566 s + 13.828 s); root rw,relatime; root check clean; no failed units. The start-up stage still logs under Nov 10 14:39:46, as before.
+- Kernel log at error level in this start: two UFS lines on a queue mode not described in the device tree; "Bluetooth: Failed to init regulators:-517"; three lines the touch driver prints at this level; "qcom-apm gprsvc:service:2:1: CMD timeout for [1001021] opcode"; "failed to announce new service"; "failed while handling packet from 0:-2". Which of these K14d also printed is not yet read.
+- Fault in Claude's step: the root-check reading was given without the identifier filter, so the card's root identifier appeared once more in Störm's message. It stays out of the records.
+- Way back, not needed: boot-k14d-arch.img by fastboot; K14d's files are also kept on the phone in /boot/pdx245/k14d.
+- Next: the same error list for the last K14d start, first readings of K15's new parts, then K15's tests.
