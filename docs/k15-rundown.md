@@ -349,7 +349,9 @@ K15: the node on, with that file's name.
   slg51000 binding, Documentation/process/coding-assistants.rst and
   generated-content.rst.
 - sonyxperiadev/kernel, aosp/K.P.4.0.r1, e0751db: drivers/remoteproc.
-- sonyxperiadev/kernel-copyleft-dts, 96a3b46: qcom/pineapple*.dtsi,
+- sonyxperiadev/kernel-copyleft-dts, branch 69.2.A.2.xxx, 1251ce7
+  ("add 69.2.A.2.59 device tree"; corrected 5 December 2026, earlier
+  texts named 96a3b46, the head of another branch): qcom/pineapple*.dtsi,
   pineapple-asahi-*, pineapple-camera-sensor-asahi-common.dtsi,
   pineapple-nfc-*.dtsi, pineapple-qrd.dtsi, pineapple-audio-qrd.dtsi,
   pineapple-regulators.dtsi.

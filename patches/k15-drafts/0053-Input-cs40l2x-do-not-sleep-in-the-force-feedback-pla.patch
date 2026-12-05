@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 03:51:12 +0000
-Subject: [PATCH 53/61] Input: cs40l2x: do not sleep in the force-feedback
+Subject: [PATCH 53/65] Input: cs40l2x: do not sleep in the force-feedback
  playback
 
 The input core calls a force-feedback device's playback function with

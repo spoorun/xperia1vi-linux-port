@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 12:57:09 +0000
+Subject: [PATCH 65/65] pdx245_defconfig: AT24 EEPROM driver as a module
+
+The camera modules carry calibration EEPROMs on the camera control
+buses. Build the driver as a module so they can be read once a camera's
+supplies are on.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ arch/arm64/configs/pdx245_defconfig | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm64/configs/pdx245_defconfig b/arch/arm64/configs/pdx245_defconfig
+index 5ccd85b4c..2029bd504 100644
+--- a/arch/arm64/configs/pdx245_defconfig
++++ b/arch/arm64/configs/pdx245_defconfig
+@@ -8004,7 +8004,7 @@ CONFIG_NVMEM_LAYOUT_SL28_VPD=m
+ # CONFIG_NVMEM_LAYOUT_U_BOOT_ENV is not set
+ # end of Layout Types
+ 
+-# CONFIG_EEPROM_AT24 is not set
++CONFIG_EEPROM_AT24=m
+ # CONFIG_EEPROM_AT25 is not set
+ # CONFIG_EEPROM_93XX46 is not set
+ # CONFIG_EEPROM_EE1004 is not set

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 03:51:26 +0000
-Subject: [PATCH 58/61] arm64: dts: qcom: pdx245: headphone codec PX supply and
+Subject: [PATCH 58/65] arm64: dts: qcom: pdx245: headphone codec PX supply and
  75 mV threshold
 
 - vdd-px-supply: L15B, as Sony's tree gives it (the reference phone's
@@ -18,10 +18,10 @@ Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
-index 2e537416a..97edab405 100644
+index 3037a0e00..9a9e1d80f 100644
 --- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
 +++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
-@@ -59,7 +59,7 @@ wcd939x: audio-codec {
+@@ -60,7 +60,7 @@ wcd939x: audio-codec {
  		qcom,mbhc-buttons-vthreshold-microvolt = <75000 150000 237000 500000
  							  500000 500000 500000 500000>;
  		qcom,mbhc-headset-vthreshold-microvolt = <1700000>;
@@ -30,7 +30,7 @@ index 2e537416a..97edab405 100644
  		qcom,rx-device = <&wcd_rx>;
  		qcom,tx-device = <&wcd_tx>;
  
-@@ -68,6 +68,8 @@ wcd939x: audio-codec {
+@@ -69,6 +69,8 @@ wcd939x: audio-codec {
  		vdd-buck-supply = <&vreg_l15b_1p8>;
  		vdd-io-supply = <&vreg_l15b_1p8>;
  		vdd-mic-bias-supply = <&vreg_bob1>;

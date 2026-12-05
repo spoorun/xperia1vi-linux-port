@@ -1,0 +1,269 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 12:56:56 +0000
+Subject: [PATCH 63/65] arm64: dts: qcom: pdx245: camera control buses and
+ PM8010 camera supplies
+
+Sony's camera file (sonyxperiadev/kernel-copyleft-dts, 1251ce7,
+qcom/pineapple-camera-sensor-asahi-common.dtsi) puts the four cameras on
+both masters of both control buses: camera 0 on bus 0 master 1, camera 1
+on bus 0 master 0, camera 2 on bus 1 master 0 and camera 3 on bus 1
+master 1. Switch both buses on. Their pins are the ones the chip's common
+file already names (GPIO 113 to 118, 12 and 13). Sony sets no pull on
+them in the active or the suspended state, so take the common file's
+pull-up and pull-down off.
+
+The same file names eleven PM8010 outputs as camera supplies: L1M, L2M,
+L3M, L5M, L6M and L1N to L6N. Describe those, with the voltages of
+Qualcomm's regulator file in Sony's tree (pineapple-regulators.dtsi),
+which are also the ones of mainline's SM8650 reference boards. Sony's
+tree does not give the chips' input rails; they are taken from the three
+reference boards, which agree.
+
+The first tree for this phone carried a note that the PM8010 regulators
+fail to register, with no reason. Nothing uses them yet, so a failure
+costs only two kernel log lines and shows the reason.
+
+No sensor is described: mainline has no driver for any of the four.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 224 +++++++++++++++++-
+ 1 file changed, 223 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 0ebb88681..fdf167f5c 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -739,7 +739,229 @@ vreg_l3i_1p2: ldo3 {
+ 		};
+ 	};
+ 
+-	/* PM8010 (RPMh resources m and n): its regulators fail to register. */
++	/*
++	 * The two PM8010 chips: only the outputs Sony's camera file names as
++	 * camera supplies. Sony's tree does not give their input rails; these
++	 * are the ones of Qualcomm's three SM8650 reference boards. The first
++	 * tree for this phone noted that these regulators fail to register and
++	 * gave no reason.
++	 */
++	regulators-6 {
++		compatible = "qcom,pm8010-rpmh-regulators";
++		qcom,pmic-id = "m";
++
++		vdd-l1-l2-supply = <&vreg_s1c_1p2>;
++		vdd-l3-l4-supply = <&vreg_bob2>;
++		vdd-l5-supply = <&vreg_s6c_1p8>;
++		vdd-l6-supply = <&vreg_bob1>;
++
++		vreg_l1m_1p1: ldo1 {
++			regulator-name = "vreg_l1m_1p1";
++			regulator-min-microvolt = <1104000>;
++			regulator-max-microvolt = <1104000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l2m_1p056: ldo2 {
++			regulator-name = "vreg_l2m_1p056";
++			regulator-min-microvolt = <1056000>;
++			regulator-max-microvolt = <1056000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l3m_2p8: ldo3 {
++			regulator-name = "vreg_l3m_2p8";
++			regulator-min-microvolt = <2800000>;
++			regulator-max-microvolt = <2800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l5m_1p8: ldo5 {
++			regulator-name = "vreg_l5m_1p8";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l6m_2p8: ldo6 {
++			regulator-name = "vreg_l6m_2p8";
++			regulator-min-microvolt = <2800000>;
++			regulator-max-microvolt = <2800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++	};
++
++	regulators-7 {
++		compatible = "qcom,pm8010-rpmh-regulators";
++		qcom,pmic-id = "n";
++
++		vdd-l1-l2-supply = <&vreg_s1c_1p2>;
++		vdd-l3-l4-supply = <&vreg_s6c_1p8>;
++		vdd-l5-supply = <&vreg_bob2>;
++		vdd-l6-supply = <&vreg_bob2>;
++
++		vreg_l1n_1p1: ldo1 {
++			regulator-name = "vreg_l1n_1p1";
++			regulator-min-microvolt = <1104000>;
++			regulator-max-microvolt = <1104000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l2n_1p056: ldo2 {
++			regulator-name = "vreg_l2n_1p056";
++			regulator-min-microvolt = <1056000>;
++			regulator-max-microvolt = <1056000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l3n_1p8: ldo3 {
++			regulator-name = "vreg_l3n_1p8";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l4n_1p8: ldo4 {
++			regulator-name = "vreg_l4n_1p8";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l5n_2p8: ldo5 {
++			regulator-name = "vreg_l5n_2p8";
++			regulator-min-microvolt = <2800000>;
++			regulator-max-microvolt = <2800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l6n_2p8: ldo6 {
++			regulator-name = "vreg_l6n_2p8";
++			regulator-min-microvolt = <2800000>;
++			regulator-max-microvolt = <2800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++	};
++};
++
++/*
++ * The cameras' two control buses. Sony's tree sets no pull on their lines
++ * in either state; the pulls of the chip's common file are taken off.
++ */
++&cci0 {
++	status = "okay";
++};
++
++&cci0_0_default {
++	sda-pins {
++		/delete-property/ bias-pull-up;
++		bias-disable;
++	};
++
++	scl-pins {
++		/delete-property/ bias-pull-up;
++		bias-disable;
++	};
++};
++
++&cci0_0_sleep {
++	sda-pins {
++		/delete-property/ bias-pull-down;
++		bias-disable;
++	};
++
++	scl-pins {
++		/delete-property/ bias-pull-down;
++		bias-disable;
++	};
++};
++
++&cci0_1_default {
++	sda-pins {
++		/delete-property/ bias-pull-up;
++		bias-disable;
++	};
++
++	scl-pins {
++		/delete-property/ bias-pull-up;
++		bias-disable;
++	};
++};
++
++&cci0_1_sleep {
++	sda-pins {
++		/delete-property/ bias-pull-down;
++		bias-disable;
++	};
++
++	scl-pins {
++		/delete-property/ bias-pull-down;
++		bias-disable;
++	};
++};
++
++&cci1 {
++	status = "okay";
++};
++
++&cci1_0_default {
++	sda-pins {
++		/delete-property/ bias-pull-up;
++		bias-disable;
++	};
++
++	scl-pins {
++		/delete-property/ bias-pull-up;
++		bias-disable;
++	};
++};
++
++&cci1_0_sleep {
++	sda-pins {
++		/delete-property/ bias-pull-down;
++		bias-disable;
++	};
++
++	scl-pins {
++		/delete-property/ bias-pull-down;
++		bias-disable;
++	};
++};
++
++&cci1_1_default {
++	sda-pins {
++		/delete-property/ bias-pull-up;
++		bias-disable;
++	};
++
++	scl-pins {
++		/delete-property/ bias-pull-up;
++		bias-disable;
++	};
++};
++
++&cci1_1_sleep {
++	sda-pins {
++		/delete-property/ bias-pull-down;
++		bias-disable;
++	};
++
++	scl-pins {
++		/delete-property/ bias-pull-down;
++		bias-disable;
++	};
+ };
+ 
+ /* Sony sets all six digital-microphone pins to 2 mA (mainline: 8 mA). */

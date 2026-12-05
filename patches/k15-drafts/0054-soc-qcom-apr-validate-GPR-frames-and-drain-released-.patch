@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Halhadus <eneshakans45@proton.me>
 Date: Wed, 14 Oct 2026 12:23:22 +0300
-Subject: [PATCH 54/61] soc: qcom: apr: validate GPR frames and drain released
+Subject: [PATCH 54/65] soc: qcom: apr: validate GPR frames and drain released
  ports
 
 Check the minimum GPR header and declared header span before accessing
@@ -15,7 +15,7 @@ Signed-off-by: Halhadus <eneshakans45@proton.me>
  2 files changed, 21 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/soc/qcom/apr.c b/drivers/soc/qcom/apr.c
-index ea7f83916..cee82b390 100644
+index d72628ac0..cf499e762 100644
 --- a/drivers/soc/qcom/apr.c
 +++ b/drivers/soc/qcom/apr.c
 @@ -87,6 +87,21 @@ void gpr_free_port(gpr_port_t *port)

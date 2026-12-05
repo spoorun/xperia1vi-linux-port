@@ -1,10 +1,10 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 03:51:26 +0000
-Subject: [PATCH 61/61] arm64: dts: qcom: pdx245: describe the camera power
+Subject: [PATCH 61/65] arm64: dts: qcom: pdx245: describe the camera power
  chip
 
-Sony's tree (sonyxperiadev/kernel-copyleft-dts, 96a3b46,
+Sony's tree (sonyxperiadev/kernel-copyleft-dts, 1251ce7,
 qcom/pineapple-camera-sensor-asahi-common.dtsi) has a Dialog SLG51000 at
 0x75 on the I2C hub bus 4 (here i2c_hub_4, at 400 kHz), with seven LDOs
 for the cameras; its chip select comes from PM8550VS_D GPIO 4
@@ -24,10 +24,10 @@ Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
  1 file changed, 112 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
-index ad01f8909..0674e0246 100644
+index 3454d6d2f..2492fe711 100644
 --- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
 +++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
-@@ -16,6 +16,7 @@
+@@ -17,6 +17,7 @@
  /dts-v1/;
  
  #include <dt-bindings/leds/common.h>
@@ -35,7 +35,7 @@ index ad01f8909..0674e0246 100644
  #include <dt-bindings/regulator/qcom,rpmh-regulator.h>
  #include <dt-bindings/sound/cs35l45.h>
  #include "sm8650.dtsi"
-@@ -75,6 +76,25 @@ wcd939x: audio-codec {
+@@ -76,6 +77,25 @@ wcd939x: audio-codec {
  		#sound-dai-cells = <1>;
  	};
  
@@ -61,7 +61,7 @@ index ad01f8909..0674e0246 100644
  	/*
  	 * The two camera keys on PM8550B and volume down on PM8550 (volume
  	 * up is the PMIC's reset input, pon_resin, below).
-@@ -871,6 +891,74 @@ cirrus,gpio-ctrl2 {
+@@ -872,6 +892,74 @@ cirrus,gpio-ctrl2 {
  	};
  };
  
@@ -136,7 +136,7 @@ index ad01f8909..0674e0246 100644
  &i2c_master_hub_0 {
  	status = "okay";
  };
-@@ -1099,6 +1187,18 @@ &pm8550vs_d {
+@@ -1100,6 +1188,18 @@ &pm8550vs_d {
  	status = "okay";
  };
  
@@ -155,7 +155,7 @@ index ad01f8909..0674e0246 100644
  &pm8550vs_e {
  	status = "okay";
  };
-@@ -1115,6 +1215,18 @@ &pm8550vs_g {
+@@ -1116,6 +1216,18 @@ &pm8550vs_g {
   * boards for the same output. Which chips the line feeds here is not known;
   * the CS40L25A expects such a reference clock.
   */

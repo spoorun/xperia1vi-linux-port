@@ -1,12 +1,12 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 03:51:12 +0000
-Subject: [PATCH 51/61] phy: qualcomm: eusb2-repeater: add the eUSB slew rate
+Subject: [PATCH 51/65] phy: qualcomm: eusb2-repeater: add the eUSB slew rate
  tuning
 
 Qualcomm's downstream device trees tune the PM8550B eUSB2 repeater with
 a list of register writes. For the SM8650 QRD, which the Sony Xperia 1
-VI's build includes (sonyxperiadev/kernel-copyleft-dts, 96a3b46,
+VI's build includes (sonyxperiadev/kernel-copyleft-dts, 1251ce7,
 qcom/pineapple-qrd.dtsi, qcom,param-override-seq), the list sets the HS
 transmit amplitude (0x51), the squelch threshold (0x54), the TX
 pre-emphasis (0x57), the HS disconnect threshold (0x53) and the eUSB

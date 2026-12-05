@@ -1,14 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 03:51:11 +0000
-Subject: [PATCH 50/61] dt-bindings: phy: qcom,snps-eusb2-repeater: add
+Subject: [PATCH 50/65] dt-bindings: phy: qcom,snps-eusb2-repeater: add
  qcom,tune-eusb-slew
 
 Qualcomm's downstream device trees tune the eUSB2 repeater's eUSB-side
 slew rate (register 0x59) along with the amplitude, squelch,
 pre-emphasis and disconnect threshold, which the binding already
 describes; the SM8650 QRD's list, which the Sony Xperia 1 VI's build
-uses (sonyxperiadev/kernel-copyleft-dts, 96a3b46,
+uses (sonyxperiadev/kernel-copyleft-dts, 1251ce7,
 qcom/pineapple-qrd.dtsi), sets it to 0x00.
 
 Add qcom,tune-eusb-slew. The width of the field is not given in any

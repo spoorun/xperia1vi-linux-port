@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 03:51:13 +0000
-Subject: [PATCH 56/61] pdx245_defconfig: K15
+Subject: [PATCH 56/65] pdx245_defconfig: K15
 
 - LOCALVERSION "-sm8650-k15": a release name of its own, so K15's
   modules go to /usr/lib/modules/7.3.5-sm8650-k15 and never mix with

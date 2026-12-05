@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 03:51:25 +0000
-Subject: [PATCH 57/61] arm64: dts: qcom: pdx245: write the device tree in our
+Subject: [PATCH 57/65] arm64: dts: qcom: pdx245: write the device tree in our
  own form
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -29,14 +29,14 @@ and compared, phandles followed to their nodes).
 Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
 ---
- .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 869 ++++++++++--------
- 1 file changed, 466 insertions(+), 403 deletions(-)
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 870 ++++++++++--------
+ 1 file changed, 467 insertions(+), 403 deletions(-)
 
 diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
-index 77a1dff2f..2e537416a 100644
+index 77a1dff2f..3037a0e00 100644
 --- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
 +++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
-@@ -1,10 +1,15 @@
+@@ -1,10 +1,16 @@
  // SPDX-License-Identifier: GPL-2.0 OR BSD-3-Clause
  /*
 - * Störm Xperia 1 VI Device Tree for Arch Linux
@@ -49,13 +49,14 @@ index 77a1dff2f..2e537416a 100644
 + * (github.com/sonyxperiadev/kernel-copyleft-dts: qcom/pineapple-asahi-*,
 + * somc-asahi-*, and the Qualcomm SM8650 QRD files they include) and against
 + * Igor Belwon's first device tree for this phone
-+ * (github.com/BotchedRPR/linux), which kernels K13 to K14d used.
++ * (github.com/BotchedRPR/linux), which this port's kernels up to K14d
++ * used.
   *
 - * Copyright (c) 2026, Igor Belwon <igor.belwon@mentallysanemainliners.org>
   * Copyright (c) 2026, Störm <627140+spoorun@users.noreply.github.com>
   */
  
-@@ -17,6 +22,7 @@
+@@ -17,6 +23,7 @@
  #include "pm8010.dtsi"
  #include "pm8550.dtsi"
  #include "pm8550b.dtsi"
@@ -63,7 +64,7 @@ index 77a1dff2f..2e537416a 100644
  #define PMK8550VE_SID 8
  #include "pm8550ve.dtsi"
  #include "pm8550vs.dtsi"
-@@ -32,6 +38,45 @@ aliases {
+@@ -32,6 +39,45 @@ aliases {
  		serial1 = &uart14;
  	};
  
@@ -109,7 +110,7 @@ index 77a1dff2f..2e537416a 100644
  	gpio-keys {
  		compatible = "gpio-keys";
  		label = "gpio-keys";
-@@ -41,8 +86,8 @@ gpio-keys {
+@@ -41,8 +87,8 @@ gpio-keys {
  
  		key-camera-focus {
  			label = "Camera Focus";
@@ -119,7 +120,7 @@ index 77a1dff2f..2e537416a 100644
  			debounce-interval = <15>;
  			linux,can-disable;
  			wakeup-source;
-@@ -59,14 +104,79 @@ key-camera-snapshot {
+@@ -59,14 +105,79 @@ key-camera-snapshot {
  
  		key-volume-down {
  			label = "Volume Down";
@@ -200,7 +201,7 @@ index 77a1dff2f..2e537416a 100644
  	sound {
  		compatible = "qcom,sm8650-sndcard", "qcom,sm8450-sndcard";
  		model = "SM8650-PDX245";
-@@ -114,9 +224,9 @@ platform {
+@@ -114,9 +225,9 @@ platform {
  		};
  
  		/*
@@ -213,7 +214,7 @@ index 77a1dff2f..2e537416a 100644
  		 */
  		wcd-capture-dai-link {
  			link-name = "WCD Capture";
-@@ -135,9 +245,10 @@ platform {
+@@ -135,9 +246,10 @@ platform {
  		};
  
  		/*
@@ -227,7 +228,7 @@ index 77a1dff2f..2e537416a 100644
  		 */
  		va-dai-link {
  			link-name = "VA Capture";
-@@ -156,78 +267,8 @@ platform {
+@@ -156,78 +268,8 @@ platform {
  		};
  	};
  
@@ -306,7 +307,7 @@ index 77a1dff2f..2e537416a 100644
  		regulator-name = "vph_pwr";
  		regulator-min-microvolt = <3700000>;
  		regulator-max-microvolt = <3700000>;
-@@ -236,25 +277,26 @@ vph_pwr: vph-pwr-regulator {
+@@ -236,25 +278,26 @@ vph_pwr: vph-pwr-regulator {
  		regulator-boot-on;
  	};
  
@@ -339,7 +340,7 @@ index 77a1dff2f..2e537416a 100644
  		regulators {
  			vreg_pmu_rfa_cmn: ldo0 {
  				regulator-name = "vreg_pmu_rfa_cmn";
-@@ -297,32 +339,19 @@ vreg_pmu_pcie_1p8: ldo9 {
+@@ -297,32 +340,19 @@ vreg_pmu_pcie_1p8: ldo9 {
  			};
  		};
  	};
@@ -380,7 +381,7 @@ index 77a1dff2f..2e537416a 100644
  
  		vdd-bob1-supply = <&vph_pwr>;
  		vdd-bob2-supply = <&vph_pwr>;
-@@ -336,8 +365,6 @@ regulators-0 {
+@@ -336,8 +366,6 @@ regulators-0 {
  		vdd-l15-supply = <&vreg_s6c_1p8>;
  		vdd-l17-supply = <&vreg_bob2>;
  
@@ -389,7 +390,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_bob1: bob1 {
  			regulator-name = "vreg_bob1";
  			regulator-min-microvolt = <3400000>;
-@@ -352,20 +379,21 @@ vreg_bob2: bob2 {
+@@ -352,20 +380,21 @@ vreg_bob2: bob2 {
  			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
  		};
  
@@ -415,7 +416,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_l5b_3p1: ldo5 {
  			regulator-name = "vreg_l5b_3p1";
  			regulator-min-microvolt = <3104000>;
-@@ -393,6 +421,7 @@ vreg_l7b_1p8: ldo7 {
+@@ -393,6 +422,7 @@ vreg_l7b_1p8: ldo7 {
  			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
  		};
  
@@ -423,7 +424,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_l8b_1p8: ldo8 {
  			regulator-name = "vreg_l8b_1p8";
  			regulator-min-microvolt = <1800000>;
-@@ -403,13 +432,15 @@ vreg_l8b_1p8: ldo8 {
+@@ -403,13 +433,15 @@ vreg_l8b_1p8: ldo8 {
  						   RPMH_REGULATOR_MODE_HPM>;
  		};
  
@@ -440,7 +441,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_l12b_1p8: ldo12 {
  			regulator-name = "vreg_l12b_1p8";
  			regulator-min-microvolt = <1800000>;
-@@ -420,6 +451,7 @@ vreg_l12b_1p8: ldo12 {
+@@ -420,6 +452,7 @@ vreg_l12b_1p8: ldo12 {
  						   RPMH_REGULATOR_MODE_HPM>;
  		};
  
@@ -448,7 +449,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_l13b_3p0: ldo13 {
  			regulator-name = "vreg_l13b_3p0";
  			regulator-min-microvolt = <3000000>;
-@@ -440,6 +472,10 @@ vreg_l14b_3p3: ldo14 {
+@@ -440,6 +473,10 @@ vreg_l14b_3p3: ldo14 {
  						   RPMH_REGULATOR_MODE_HPM>;
  		};
  
@@ -459,7 +460,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_l15b_1p8: ldo15 {
  			regulator-name = "vreg_l15b_1p8";
  			regulator-min-microvolt = <1800000>;
-@@ -460,6 +496,7 @@ vreg_l16b_2p8: ldo16 {
+@@ -460,6 +497,7 @@ vreg_l16b_2p8: ldo16 {
  						   RPMH_REGULATOR_MODE_HPM>;
  		};
  
@@ -467,7 +468,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_l17b_2p5: ldo17 {
  			regulator-name = "vreg_l17b_2p5";
  			regulator-min-microvolt = <2504000>;
-@@ -473,6 +510,7 @@ vreg_l17b_2p5: ldo17 {
+@@ -473,6 +511,7 @@ vreg_l17b_2p5: ldo17 {
  
  	regulators-1 {
  		compatible = "qcom,pm8550vs-rpmh-regulators";
@@ -475,7 +476,7 @@ index 77a1dff2f..2e537416a 100644
  
  		vdd-l1-supply = <&vreg_s1c_1p2>;
  		vdd-l2-supply = <&vreg_s1c_1p2>;
-@@ -484,8 +522,6 @@ regulators-1 {
+@@ -484,8 +523,6 @@ regulators-1 {
  		vdd-s5-supply = <&vph_pwr>;
  		vdd-s6-supply = <&vph_pwr>;
  
@@ -484,7 +485,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_s1c_1p2: smps1 {
  			regulator-name = "vreg_s1c_1p2";
  			regulator-min-microvolt = <1256000>;
-@@ -528,6 +564,7 @@ vreg_s6c_1p8: smps6 {
+@@ -528,6 +565,7 @@ vreg_s6c_1p8: smps6 {
  			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
  		};
  
@@ -492,7 +493,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_l1c_1p2: ldo1 {
  			regulator-name = "vreg_l1c_1p2";
  			regulator-min-microvolt = <1200000>;
-@@ -551,11 +588,11 @@ vreg_l3c_1p2: ldo3 {
+@@ -551,11 +589,11 @@ vreg_l3c_1p2: ldo3 {
  
  	regulators-2 {
  		compatible = "qcom,pm8550vs-rpmh-regulators";
@@ -506,7 +507,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_l1d_0p88: ldo1 {
  			regulator-name = "vreg_l1d_0p88";
  			regulator-min-microvolt = <880000>;
-@@ -569,11 +606,10 @@ vreg_l1d_0p88: ldo1 {
+@@ -569,11 +607,10 @@ vreg_l1d_0p88: ldo1 {
  
  	regulators-3 {
  		compatible = "qcom,pm8550vs-rpmh-regulators";
@@ -519,7 +520,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_l3e_0p9: ldo3 {
  			regulator-name = "vreg_l3e_0p9";
  			regulator-min-microvolt = <880000>;
-@@ -587,12 +623,11 @@ vreg_l3e_0p9: ldo3 {
+@@ -587,12 +624,11 @@ vreg_l3e_0p9: ldo3 {
  
  	regulators-4 {
  		compatible = "qcom,pm8550vs-rpmh-regulators";
@@ -533,7 +534,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_l1g_0p91: ldo1 {
  			regulator-name = "vreg_l1g_0p91";
  			regulator-min-microvolt = <912000>;
-@@ -604,14 +639,12 @@ vreg_l1g_0p91: ldo1 {
+@@ -604,14 +640,12 @@ vreg_l1g_0p91: ldo1 {
  		};
  
  		/*
@@ -554,7 +555,7 @@ index 77a1dff2f..2e537416a 100644
  		 */
  		vreg_l2g_1p7: ldo2 {
  			regulator-name = "vreg_l2g_1p7";
-@@ -619,6 +652,7 @@ vreg_l2g_1p7: ldo2 {
+@@ -619,6 +653,7 @@ vreg_l2g_1p7: ldo2 {
  			regulator-max-microvolt = <1704000>;
  		};
  
@@ -562,7 +563,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_l3g_0p91: ldo3 {
  			regulator-name = "vreg_l3g_0p91";
  			regulator-min-microvolt = <880000>;
-@@ -632,14 +666,13 @@ vreg_l3g_0p91: ldo3 {
+@@ -632,14 +667,13 @@ vreg_l3g_0p91: ldo3 {
  
  	regulators-5 {
  		compatible = "qcom,pm8550ve-rpmh-regulators";
@@ -578,7 +579,7 @@ index 77a1dff2f..2e537416a 100644
  		vreg_s4i_0p85: smps4 {
  			regulator-name = "vreg_s4i_0p85";
  			regulator-min-microvolt = <852000>;
-@@ -668,7 +701,7 @@ vreg_l2i_0p88: ldo2 {
+@@ -668,7 +702,7 @@ vreg_l2i_0p88: ldo2 {
  		};
  
  		vreg_l3i_1p2: ldo3 {
@@ -587,7 +588,7 @@ index 77a1dff2f..2e537416a 100644
  			regulator-min-microvolt = <1200000>;
  			regulator-max-microvolt = <1200000>;
  			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
-@@ -678,12 +711,46 @@ vreg_l3i_1p2: ldo3 {
+@@ -678,12 +712,46 @@ vreg_l3i_1p2: ldo3 {
  		};
  	};
  
@@ -636,7 +637,7 @@ index 77a1dff2f..2e537416a 100644
  
  	touchscreen@28 {
  		compatible = "lxs,sw82907";
-@@ -698,37 +765,179 @@ touchscreen@28 {
+@@ -698,37 +766,179 @@ touchscreen@28 {
  	};
  };
  
@@ -837,7 +838,7 @@ index 77a1dff2f..2e537416a 100644
  
  		pinctrl-0 = <&disp0_reset_n_active>, <&mdp_vsync>;
  		pinctrl-1 = <&disp0_reset_n_suspend>, <&mdp_vsync>;
-@@ -753,25 +962,9 @@ &mdss_dsi0_phy {
+@@ -753,25 +963,9 @@ &mdss_dsi0_phy {
  	status = "okay";
  };
  
@@ -864,7 +865,7 @@ index 77a1dff2f..2e537416a 100644
  
  	pinctrl-0 = <&pcie0_default_state>;
  	pinctrl-names = "default";
-@@ -779,40 +972,32 @@ &pcie0 {
+@@ -779,40 +973,32 @@ &pcie0 {
  	status = "okay";
  };
  
@@ -919,7 +920,7 @@ index 77a1dff2f..2e537416a 100644
  &pm8550_flash {
  	status = "okay";
  
-@@ -835,20 +1020,27 @@ vol_down_n: volume-down-n-state {
+@@ -835,20 +1021,27 @@ vol_down_n: volume-down-n-state {
  		input-enable;
  	};
  
@@ -949,7 +950,7 @@ index 77a1dff2f..2e537416a 100644
  	vdd18-supply = <&vreg_l15b_1p8>;
  	vdd3-supply = <&vreg_l5b_3p1>;
  };
-@@ -888,13 +1080,12 @@ &pm8550vs_g {
+@@ -888,13 +1081,12 @@ &pm8550vs_g {
  };
  
  /*
@@ -969,7 +970,7 @@ index 77a1dff2f..2e537416a 100644
   */
  &pmk8550_gpios {
  	pinctrl-0 = <&pmk8550_sleep_clk>;
-@@ -910,166 +1101,29 @@ pmk8550_sleep_clk: sleep-clk-state {
+@@ -910,166 +1102,29 @@ pmk8550_sleep_clk: sleep-clk-state {
  	};
  };
  
@@ -1144,7 +1145,7 @@ index 77a1dff2f..2e537416a 100644
  &remoteproc_adsp {
  	firmware-name = "qcom/sm8650/sony/asahi/adsp.mbn",
  			"qcom/sm8650/sony/asahi/adsp_dtb.mbn";
-@@ -1088,20 +1142,23 @@ &remoteproc_mpss {
+@@ -1088,20 +1143,23 @@ &remoteproc_mpss {
  	firmware-name = "qcom/sm8650/sony/asahi/modem.mbn",
  			"qcom/sm8650/sony/asahi/modem_dtb.mbn";
  
@@ -1172,7 +1173,7 @@ index 77a1dff2f..2e537416a 100644
  	status = "okay";
  };
  
-@@ -1112,7 +1169,7 @@ &sleep_clk {
+@@ -1112,7 +1170,7 @@ &sleep_clk {
  &swr1 {
  	status = "okay";
  
@@ -1181,7 +1182,7 @@ index 77a1dff2f..2e537416a 100644
  	wcd_rx: codec@0,4 {
  		compatible = "sdw20217010e00";
  		reg = <0 4>;
-@@ -1123,7 +1180,7 @@ wcd_rx: codec@0,4 {
+@@ -1123,7 +1181,7 @@ wcd_rx: codec@0,4 {
  &swr2 {
  	status = "okay";
  
@@ -1190,7 +1191,7 @@ index 77a1dff2f..2e537416a 100644
  	wcd_tx: codec@0,3 {
  		compatible = "sdw20217010e00";
  		reg = <0 3>;
-@@ -1132,16 +1189,35 @@ wcd_tx: codec@0,3 {
+@@ -1132,16 +1190,35 @@ wcd_tx: codec@0,3 {
  };
  
  &tlmm {
@@ -1231,7 +1232,7 @@ index 77a1dff2f..2e537416a 100644
  	disp0_reset_n_active: disp0-reset-n-active-state {
  		mux {
  			pins = "gpio133";
-@@ -1184,6 +1260,13 @@ haptics_reset_n: haptics-reset-n-state {
+@@ -1184,6 +1261,13 @@ haptics_reset_n: haptics-reset-n-state {
  		output-low;
  	};
  
@@ -1245,7 +1246,7 @@ index 77a1dff2f..2e537416a 100644
  	spk_amp_int_n: spk-amp-int-n-state {
  		pins = "gpio182";
  		function = "gpio";
-@@ -1198,41 +1281,12 @@ spk_amp_reset_n: spk-amp-reset-n-state {
+@@ -1198,41 +1282,12 @@ spk_amp_reset_n: spk-amp-reset-n-state {
  		bias-disable;
  	};
  
@@ -1291,7 +1292,7 @@ index 77a1dff2f..2e537416a 100644
  	};
  
  	ts_reset: ts-reset-default-state {
-@@ -1243,33 +1297,42 @@ ts_reset: ts-reset-default-state {
+@@ -1243,33 +1298,42 @@ ts_reset: ts-reset-default-state {
  		output-low;
  	};
  

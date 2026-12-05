@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 12:57:08 +0000
+Subject: [PATCH 64/65] arm64: dts: qcom: pdx245: switch on the video codec
+
+The chip's common file leaves the video codec (Iris) off because its
+firmware is signed for each maker. Sony's vendor image for this phone
+carries vpu33_4v.mbn; name it in the place this tree uses for Sony's
+other firmware files and switch the node on. The driver and the video
+clock controller are already built as modules.
+
+Untested: whether the mainline driver accepts Sony's firmware is not
+known.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index fdf167f5c..35ffa7a62 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -1199,6 +1199,16 @@ &ipa {
+ 	status = "okay";
+ };
+ 
++/*
++ * The video codec. Its firmware is signed for each maker; this is the
++ * place of Sony's file from the phone's vendor image.
++ */
++&iris {
++	firmware-name = "qcom/sm8650/sony/asahi/vpu33_4v.mbn";
++
++	status = "okay";
++};
++
+ &lpass_tlmm {
+ 	/* The third digital microphone's pair (Sony: DMIC5, on dmic3 pins). */
+ 	dmic45_default: dmic45-default-state {

@@ -1,9 +1,9 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 03:51:26 +0000
-Subject: [PATCH 60/61] arm64: dts: qcom: pdx245: describe the NFC controller
+Subject: [PATCH 60/65] arm64: dts: qcom: pdx245: describe the NFC controller
 
-Sony's tree (sonyxperiadev/kernel-copyleft-dts, 96a3b46,
+Sony's tree (sonyxperiadev/kernel-copyleft-dts, 1251ce7,
 qcom/pineapple-nfc-common.dtsi and pineapple-nfc-pinctrl.dtsi) puts the
 NFC controller at 0x28 on the QUP I2C bus at a80000 (i2c0), at 1 MHz,
 with its interrupt on GPIO 75, enable on GPIO 34 and clock request on
@@ -27,10 +27,10 @@ Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
  1 file changed, 44 insertions(+), 4 deletions(-)
 
 diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
-index e45a277ce..ad01f8909 100644
+index 8ec2a7866..3454d6d2f 100644
 --- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
 +++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
-@@ -749,6 +749,28 @@ &gpu_zap_shader {
+@@ -750,6 +750,28 @@ &gpu_zap_shader {
  	firmware-name = "qcom/sm8650/sony/asahi/gen70900_zap.mbn";
  };
  
@@ -59,7 +59,7 @@ index e45a277ce..ad01f8909 100644
  /* Touch controller: LX Semicon SW82907. */
  &i2c4 {
  	clock-frequency = <400000>;
-@@ -1196,11 +1218,13 @@ wcd_tx: codec@0,3 {
+@@ -1197,11 +1219,13 @@ wcd_tx: codec@0,3 {
  
  &tlmm {
  	/*
@@ -77,7 +77,7 @@ index e45a277ce..ad01f8909 100644
  
  	/*
  	 * The headphone jack's wake interrupt belongs to the audio DSP. Sony
-@@ -1273,6 +1297,22 @@ mdp_vsync: mdp-vsync-state {
+@@ -1274,6 +1298,22 @@ mdp_vsync: mdp-vsync-state {
  		bias-pull-down;
  	};
  

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 03:51:11 +0000
-Subject: [PATCH 49/61] remoteproc: qcom: pas: hold the crypto bandwidth vote
+Subject: [PATCH 49/65] remoteproc: qcom: pas: hold the crypto bandwidth vote
  through shutdown
 
 On the Sony Xperia 1 VI (SM8650), stopping the modem resets the phone.
@@ -38,7 +38,7 @@ Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
  3 files changed, 78 insertions(+), 3 deletions(-)
 
 diff --git a/drivers/firmware/qcom/qcom_scm.c b/drivers/firmware/qcom/qcom_scm.c
-index 3eaa4c9cc..c8455c3f8 100644
+index db23e8815..4287f6fef 100644
 --- a/drivers/firmware/qcom/qcom_scm.c
 +++ b/drivers/firmware/qcom/qcom_scm.c
 @@ -57,6 +57,7 @@ struct qcom_scm {

@@ -8,7 +8,8 @@
  * (github.com/sonyxperiadev/kernel-copyleft-dts: qcom/pineapple-asahi-*,
  * somc-asahi-*, and the Qualcomm SM8650 QRD files they include) and against
  * Igor Belwon's first device tree for this phone
- * (github.com/BotchedRPR/linux), which kernels K13 to K14d used.
+ * (github.com/BotchedRPR/linux), which this port's kernels up to K14d
+ * used.
  *
  * Copyright (c) 2026, Störm <627140+spoorun@users.noreply.github.com>
  */
@@ -738,7 +739,229 @@
 		};
 	};
 
-	/* PM8010 (RPMh resources m and n): its regulators fail to register. */
+	/*
+	 * The two PM8010 chips: only the outputs Sony's camera file names as
+	 * camera supplies. Sony's tree does not give their input rails; these
+	 * are the ones of Qualcomm's three SM8650 reference boards. The first
+	 * tree for this phone noted that these regulators fail to register and
+	 * gave no reason.
+	 */
+	regulators-6 {
+		compatible = "qcom,pm8010-rpmh-regulators";
+		qcom,pmic-id = "m";
+
+		vdd-l1-l2-supply = <&vreg_s1c_1p2>;
+		vdd-l3-l4-supply = <&vreg_bob2>;
+		vdd-l5-supply = <&vreg_s6c_1p8>;
+		vdd-l6-supply = <&vreg_bob1>;
+
+		vreg_l1m_1p1: ldo1 {
+			regulator-name = "vreg_l1m_1p1";
+			regulator-min-microvolt = <1104000>;
+			regulator-max-microvolt = <1104000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+			regulator-allow-set-load;
+			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
+						   RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l2m_1p056: ldo2 {
+			regulator-name = "vreg_l2m_1p056";
+			regulator-min-microvolt = <1056000>;
+			regulator-max-microvolt = <1056000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+			regulator-allow-set-load;
+			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
+						   RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l3m_2p8: ldo3 {
+			regulator-name = "vreg_l3m_2p8";
+			regulator-min-microvolt = <2800000>;
+			regulator-max-microvolt = <2800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l5m_1p8: ldo5 {
+			regulator-name = "vreg_l5m_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l6m_2p8: ldo6 {
+			regulator-name = "vreg_l6m_2p8";
+			regulator-min-microvolt = <2800000>;
+			regulator-max-microvolt = <2800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+
+	regulators-7 {
+		compatible = "qcom,pm8010-rpmh-regulators";
+		qcom,pmic-id = "n";
+
+		vdd-l1-l2-supply = <&vreg_s1c_1p2>;
+		vdd-l3-l4-supply = <&vreg_s6c_1p8>;
+		vdd-l5-supply = <&vreg_bob2>;
+		vdd-l6-supply = <&vreg_bob2>;
+
+		vreg_l1n_1p1: ldo1 {
+			regulator-name = "vreg_l1n_1p1";
+			regulator-min-microvolt = <1104000>;
+			regulator-max-microvolt = <1104000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+			regulator-allow-set-load;
+			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
+						   RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l2n_1p056: ldo2 {
+			regulator-name = "vreg_l2n_1p056";
+			regulator-min-microvolt = <1056000>;
+			regulator-max-microvolt = <1056000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+			regulator-allow-set-load;
+			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
+						   RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l3n_1p8: ldo3 {
+			regulator-name = "vreg_l3n_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l4n_1p8: ldo4 {
+			regulator-name = "vreg_l4n_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l5n_2p8: ldo5 {
+			regulator-name = "vreg_l5n_2p8";
+			regulator-min-microvolt = <2800000>;
+			regulator-max-microvolt = <2800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l6n_2p8: ldo6 {
+			regulator-name = "vreg_l6n_2p8";
+			regulator-min-microvolt = <2800000>;
+			regulator-max-microvolt = <2800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+};
+
+/*
+ * The cameras' two control buses. Sony's tree sets no pull on their lines
+ * in either state; the pulls of the chip's common file are taken off.
+ */
+&cci0 {
+	status = "okay";
+};
+
+&cci0_0_default {
+	sda-pins {
+		/delete-property/ bias-pull-up;
+		bias-disable;
+	};
+
+	scl-pins {
+		/delete-property/ bias-pull-up;
+		bias-disable;
+	};
+};
+
+&cci0_0_sleep {
+	sda-pins {
+		/delete-property/ bias-pull-down;
+		bias-disable;
+	};
+
+	scl-pins {
+		/delete-property/ bias-pull-down;
+		bias-disable;
+	};
+};
+
+&cci0_1_default {
+	sda-pins {
+		/delete-property/ bias-pull-up;
+		bias-disable;
+	};
+
+	scl-pins {
+		/delete-property/ bias-pull-up;
+		bias-disable;
+	};
+};
+
+&cci0_1_sleep {
+	sda-pins {
+		/delete-property/ bias-pull-down;
+		bias-disable;
+	};
+
+	scl-pins {
+		/delete-property/ bias-pull-down;
+		bias-disable;
+	};
+};
+
+&cci1 {
+	status = "okay";
+};
+
+&cci1_0_default {
+	sda-pins {
+		/delete-property/ bias-pull-up;
+		bias-disable;
+	};
+
+	scl-pins {
+		/delete-property/ bias-pull-up;
+		bias-disable;
+	};
+};
+
+&cci1_0_sleep {
+	sda-pins {
+		/delete-property/ bias-pull-down;
+		bias-disable;
+	};
+
+	scl-pins {
+		/delete-property/ bias-pull-down;
+		bias-disable;
+	};
+};
+
+&cci1_1_default {
+	sda-pins {
+		/delete-property/ bias-pull-up;
+		bias-disable;
+	};
+
+	scl-pins {
+		/delete-property/ bias-pull-up;
+		bias-disable;
+	};
+};
+
+&cci1_1_sleep {
+	sda-pins {
+		/delete-property/ bias-pull-down;
+		bias-disable;
+	};
+
+	scl-pins {
+		/delete-property/ bias-pull-down;
+		bias-disable;
+	};
 };
 
 /* Sony sets all six digital-microphone pins to 2 mA (mainline: 8 mA). */
@@ -972,6 +1195,16 @@
 	firmware-name = "qcom/sm8650/sony/asahi/ipa_fws.mbn";
 	memory-region = <&ipa_fw_mem>;
 	qcom,gsi-loader = "self";
+
+	status = "okay";
+};
+
+/*
+ * The video codec. Its firmware is signed for each maker; this is the
+ * place of Sony's file from the phone's vendor image.
+ */
+&iris {
+	firmware-name = "qcom/sm8650/sony/asahi/vpu33_4v.mbn";
 
 	status = "okay";
 };
