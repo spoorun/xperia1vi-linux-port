@@ -1511,3 +1511,12 @@
 - The $srcdir check (936) is still to be run.
 - Störm, in the Calls doc: items 32, 32a and 32b struck through as done; a new row 33c "Test 2G calls with talking".
 - Records done (agreed by Störm): 937, Calls doc row 32a marked done and two Test log rows (dependencies, build and install); 938, Upstream doc row "Our plasma-dialer package" now "Creation, done", and a System Config row for the package (built with makepkg -s at ed19a3c, plasma-wayland-protocols 1.23.0-1 installed as a build dependency, the two autostart services; undo: sudo pacman -Rs plasma-dialer, sudo pacman -R plasma-wayland-protocols).
+
+## 2026-12-05 00:07 - Calls go over 2G; the buzz; earpiece design matched to Sony; record 953 done
+
+- Störm (947 to 950, 00:05): every call moved the modem to 2G: ModemManager showed access tech gsm, gprs from ringing to the end of each call (Call/6 at 23:58:57, Call/7 at 23:59:38), and lte, 5gnr again afterwards; once it showed gsm, gprs for about 2 s before a call rang. With no IMS service, calls go by CS fallback.
+- The buzz: heard from the Xperia's earpiece speaker during calls only, coming and going, changing as the phone was moved (not necessarily because of moving). Störm's OnePlus, with Wi-Fi calling and 4G calling off, stays almost silent on a 2G call, so 2G alone does not explain it; why the Xperia picks it up is open. Next: the speaker amplifiers' switches read every second during a call, to compare with when the buzz is heard.
+- $srcdir references (947): source-file paths kept as text in the five files (one with a line number), from the build folder; nothing is loaded from them.
+- Amplifier controls on the phone (948): card 0 SM8650-PDX245; Left and Right AMP Enable Switch, Amplifier Mode, Analog PCM Volume, DACPCM Source and Digital PCM Volume, as in mainline cs35l45.
+- Earpiece design (Störm, answer to 946: the same set-up as Sony, no loss of stereo): Sony's handset path in mainline terms: both amplifiers in RCV mode (the driver sets the 13 dB gain itself), sources ASP_RX1 and ASP_RX2, both switched on, the right one muted by Digital PCM Volume 0 (the driver's volume scale marks its lowest step as mute) in place of Sony's R AMP Mute, no DSP firmware. Sony's handset path is mono too (the earpiece is the top speaker alone); stereo stays on the Speaker device. To be agreed before sound profile version 10 is written.
+- Record done (agreed by Störm): 953, Calls doc row 32b marked done and a Test log row for the silent calls.
