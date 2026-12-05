@@ -1622,3 +1622,13 @@
 - Likely cause, not confirmed: the run fell inside the laptop's full upgrade (Störm wrote at 13:52 that the upgrade was starting), between the new coreutils and the new OpenSSL it needs. Nothing shows a fault in the source.
 - Package changed: it first tests that sha256sum works and says so plainly if it does not; the build command is now "makepkg -C", which empties the build folder before each run.
 - Nothing was built, flashed or run on the phone.
+
+## 2026-12-05 15:19 - K15 packages built on the laptop; all build checks passed
+
+- Störm (laptop, after a full upgrade and restart; clang, lld, llvm and llvm-libs 23.1.5, pahole 1.32): the kernel package built. Its check lines: the source archive matches git tag v7.3.7; 76 patches applied; release name 7.3.7-sm8650-k15; the device tree matches the one checked in the work tree; 1178 modules; kernel file 16,086,374 bytes. So the checksum computed from the git history equals kernel.org's archive, and the laptop built exactly the checked device tree.
+- Settings against K14d's running ones: 17 differing lines, 14 of them the expected ones by name, 3 not on the list: CC_CAN_LINK=y is new, and RUST_IS_AVAILABLE=y and "RUST is not set" are gone. All three describe the build computer, not the kernel: the first says the laptop's compiler can link test programs for the phone's processor and gates only the kernel's sample programs (off here; read in 7.3.7's Kconfig files); the other two say Alpine's build place had a Rust toolchain and the laptop has none, and Rust support was off in K14d too.
+- Device package 0.3 built.
+- Packages (laptop, /home/storm/xperia/k15): linux-pdx245-7.3.7.k15-1-aarch64.pkg.tar.zst, 38,399,335 bytes, SHA-256 fc32ad347226870d4e18f590331dba74e87ba78705c5e4ddd34fb6c96731de06; device-sm8650-sony-pdx245-0.3-1-any.pkg.tar.zst, 27,684 bytes, SHA-256 91541b2e7e690b81756a6818f1ad386702851405ecc86cffb3a607eeba7d81e0.
+- Record done (agreed by Störm): Hardware doc, 3D graphics row, a dated note with the KWin reading.
+- Störm's rule repeated: an output is asked for in the step that produces it, not only in a list at the end. Claude's last two step lists broke it.
+- Nothing has been installed on the phone or flashed.
