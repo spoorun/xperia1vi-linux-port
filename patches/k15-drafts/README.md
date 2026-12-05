@@ -1,10 +1,12 @@
 # Drafts for kernel K15 (Roadmap 34), not yet agreed
 
-Authors of this note: Störm (spoorun) assisted by Claude, 5 December 2026.
+Authors of this note: Störm (spoorun), including assistance from Claude,
+5 December 2026.
 
-Thirteen draft patches for the next kernel, K15, written overnight on
-5 December 2026 for the rundown in `docs/k15-rundown.md`. None has been
-agreed, built into a kernel or run on the phone. They apply on plain Linux
+Fourteen draft patches for the next kernel, K15: thirteen written
+overnight on 5 December 2026 for the rundown in `docs/k15-rundown.md`, and
+0062 the same morning after Störm's answer. None has been built into a
+kernel or run on the phone. They apply on plain Linux
 7.3.5 after the series in `patches/linux-7.3.5/` (0001-01 to 0048):
 
     git am patches/linux-7.3.5/*.patch patches/k15-drafts/*.patch
@@ -28,11 +30,17 @@ unchanged.
 | 0057 | Device tree written in our own form; same tree as K14d apart from four regulator names | Batch V 7 |
 | 0058 | Device tree: headphone codec PX supply line, headphone threshold 75 mV | 34c |
 | 0059 | Device tree: repeater tuned as Sony's build tunes it | 34b |
-| 0060 | Device tree: NFC controller | 34f |
-| 0061 | Device tree: camera power chip (SLG51000) | 34f |
+| 0060 | Device tree: NFC controller | 34i |
+| 0061 | Device tree: camera power chip (SLG51000) | 34f, 34n |
+| 0062 | Device tree: L2B and L14B at Sony's 3.3 V (3.296 V, the nearest step) | 34r |
 
 `sm8650-sony-xperia-asahi-pdx245.dts` here is the device tree these
 patches produce, for reading.
+
+Checked on Linux 7.3.7 as well (5 December 2026): the series and these
+drafts rebase onto v7.3.7 without conflict; 0001-10 falls away there,
+because 7.3.7 carries mainline's own form of it; the compiled device tree
+is the same as on 7.3.5; the touched driver files compile.
 
 0054 is Halhadus's patch from https://github.com/Halhadus/marble-call-audio
 (commit 8016413, GPL-2.0), carried with its author, message and sign-off

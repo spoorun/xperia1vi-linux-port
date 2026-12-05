@@ -408,10 +408,14 @@
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 		};
 
-		vreg_l2b_3p0: ldo2 {
-			regulator-name = "vreg_l2b_3p0";
-			regulator-min-microvolt = <3008000>;
-			regulator-max-microvolt = <3008000>;
+		/*
+		 * Sony's tree asks 3.3 V of L2B and L14B. Their steps are
+		 * 8 mV; 3.296 V is the nearest one.
+		 */
+		vreg_l2b_3p3: ldo2 {
+			regulator-name = "vreg_l2b_3p3";
+			regulator-min-microvolt = <3296000>;
+			regulator-max-microvolt = <3296000>;
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 		};
 
@@ -484,10 +488,11 @@
 						   RPMH_REGULATOR_MODE_HPM>;
 		};
 
+		/* The touch controller's high-voltage supply in Sony's tree. */
 		vreg_l14b_3p3: ldo14 {
 			regulator-name = "vreg_l14b_3p3";
-			regulator-min-microvolt = <3008000>;
-			regulator-max-microvolt = <3008000>;
+			regulator-min-microvolt = <3296000>;
+			regulator-max-microvolt = <3296000>;
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 			regulator-allow-set-load;
 			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
