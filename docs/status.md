@@ -1663,3 +1663,17 @@
 - Fault in Claude's step: the root-check reading was given without the identifier filter, so the card's root identifier appeared once more in Störm's message. It stays out of the records.
 - Way back, not needed: boot-k14d-arch.img by fastboot; K14d's files are also kept on the phone in /boot/pdx245/k14d.
 - Next: the same error list for the last K14d start, first readings of K15's new parts, then K15's tests.
+
+## 2026-12-05 16:52 - K15: first readings
+
+- Kernel log at error level, K15's first start against K14d's last: the same lines (two UFS queue-mode lines, three touch driver prints, the sound processor's command timeout, two name-service lines) and one new one, "Bluetooth: Failed to init regulators:-517", a postponed start (hci_qca.c prints it for any error; the controller hci0 is present). K14d's list also holds display error lines ("dsi_err_worker: status=5") from the afternoon; K15 has shown none in its first minutes.
+- PM8010: all eleven camera supplies of draft 0063 registered (vreg_l1m_1p1 to vreg_l6n_2p8); 46 regulators in all. The note in the first device tree that they fail to register does not hold on K15.
+- USB repeater: the log line of draft 0052 shows Sony's values in use (amplitude 0xd, squelch 0x2, pre-emphasis 0x7, disconnect 0x6, eUSB slew 0x0).
+- Headphone codec: no "supply vdd-px not found" line (draft 0058). NFC: the NFC core loaded and the device nfc0 exists, so nxp-nci bound to the node; whether the chip answers is not tested. Camera buses: their driver is loaded. Secure-world device /dev/tee0 present. Video unit: not loaded, as blocked. Test regulator driver: its notice printed. No CFI line.
+- Camera power chip (SLG51000): its driver did not load. Its source has an I2C name table only and no device-tree match table (drivers/regulator/slg51000-regulator.c), which would explain it; to be confirmed by a reading. K15 has therefore not touched the chip.
+- Clock: the clock driver now registers in the start-up stage, but the chip's own clock reads 7 April 1972: it has never been set, and mainline's node has neither "allow-set-time" nor an offset store. The right time still comes from the saved clock and the network.
+- Still working under K15: the sound card, the Bluetooth controller, Wi-Fi (connected), mobile data (connected). KWin as under K14d: OpenGL ES 3.2, freedreno, FD750, 120 Hz.
+- Chip feature code 2 (AB in the kernel's list), pcode 1. Qualcomm's graphics tables in Sony's tree give the faster tables to AC, Y0 and Y1 only; for any other code the top is 834 MHz in the file for chip revision 1 and 903 MHz in the file for revision 2. The revision is not read yet.
+- Störm: SSH dropped when logging in to Plasma on K15, and a restart was needed. Cause not read.
+- Fault in Claude's step: the network reading's filter looked for the word "bluetooth", but the list calls the type "bt", so a paired device's address appeared in Störm's message. It stays out of the records. Every reading now goes through one mask for identifier-shaped and address-shaped text.
+- Records done (agreed): System Config, Arch table, a row for the flash; Image doc, "Results" paragraph under the flash rundown; Calls doc 34j (flashed and started; earlier texts moved to the note); Tasks, the K15 line moved to Done.
