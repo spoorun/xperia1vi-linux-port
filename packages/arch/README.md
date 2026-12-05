@@ -88,3 +88,13 @@ iio-sensor-proxy is GPL-3.0-only. Asking that author to confirm GPL-3 for
   commit's full hash in place of a signature check; no callaudiod, because
   this version switches speaker, earpiece and mute itself through
   pulseaudio-qt; the test program plasma-dialer-fakeserver left out.
+  pkgrel 2 (5 December 2026) replaces the build folder with
+  /usr/src/debug/plasma-dialer in the source-file names kept in the programs.
+
+## Rebuilding
+
+Rebuild any recipe here with `makepkg -sCf`. The -C empties the build folder
+first. Without it, makepkg keeps src/ from the last build, and a CMake build
+folder keeps the compiler flags of its first configure run: a changed recipe
+can then build without effect, as plasma-dialer's pkgrel 2 first did on
+5 December 2026.
