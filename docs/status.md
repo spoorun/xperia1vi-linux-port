@@ -1606,3 +1606,12 @@
 - Not tested: neither package has been built (this work place has no makepkg and an older clang); the address of the source archive on kernel.org follows the usual pattern and has not been fetched from here.
 - Records done (1190): Calls doc 34f, 34u and 34v; Upstream doc, Plasma Dialer row now says Roadmap 35d; Hardware doc, Camera stills row; Tasks, four lines (K16 on 7.4; 0001-09 with the panel work; the video firmware file before the first load; the KWin reading).
 - Nothing was built, flashed or run on the phone.
+
+## 2026-12-05 13:54 - Settings check made a required part of the K15 build; KWin reading; records 1216
+
+- Störm's answers (13:52): panel work (refresh rates, brightness, HDR) goes into K16; the settings comparison with K14d is to be part of the run; the laptop is being upgraded in full before the build; records 1216 agreed; the last git entry approved and pulled.
+- Kernel package: the build now stops at the start unless it is given K14d's running settings, and it lists the differing lines that are not expected. Expected ones: the compiler's and tools' lines, the release name, EEPROM_AT24, REGULATOR_SLG51000, REGULATOR_VIRTUAL_CONSUMER, RTC_DRV_PM8XXX (module to built in) and the two erratum lines of 7.3.7. The list was found by resolving K14's and K15's settings files under one compiler.
+- KWin reading, with Plasma logged in (it was not, the two earlier times): compositing is active, OpenGL ES 3.2 through Mesa 26.3.1 (freedreno, FD750), refresh rate 120 Hz, adaptive sync "incapable". So drawing is done by the phone's graphics chip. Smoothness itself was not measured.
+- Laptop reading before the upgrade: llvm-libs and compiler-rt 23.1.1, llvm 23.1.5.
+- Records done (1216): Calls doc 34j (packages written, not built; next: build on the laptop; earlier texts moved to the note); Image doc, new section "K15 build without Nura (5 December 2026)"; Tasks: new line for the K16 panel rundown, and the KWin line moved to Done with its result.
+- Nothing was built, flashed or run on the phone.

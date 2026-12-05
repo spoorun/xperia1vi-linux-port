@@ -23,9 +23,12 @@
 # Checks made during the build, each printed on a line starting "K15-CHECK:":
 # the source archive against the git tag, the patch files against their
 # list, the release name, the device tree against the one compiled and
-# compared in the port's work tree. With K14D_CONFIG=<file> (K14d's running
-# settings, from /proc/config.gz) the settings are compared and the
-# differences written to <file>.diff-k15.
+# compared in the port's work tree, and the settings against K14d's running
+# ones. For that last check the build must be given K14D_CONFIG=<file>, the
+# output of "zcat /proc/config.gz" on the phone under K14d; it stops at the
+# start without it. All differing lines go to <file>.diff-k15, and those
+# outside the list of expected ones (_cfg_expected) to
+# <file>.diff-k15.not-expected.
 #
 # Written 5 December 2026 by Störm (spoorun), including assistance from
 # Claude (Claude Fable 5.2, claude.ai).
@@ -55,6 +58,11 @@ _tar_sha256=4a12ea1fa8309e0e8f9d2e6366ba437fcaef062a414e2a57ebc09ae13178f0c5
 _dtb=arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dtb
 _dtb_sha256=d4c3d0ccb3478b92c5dbbf3c33deeec18353c4218a9f5a06dd970e045ba08f4c
 _patches="$startdir/../../../patches/linux-${_kver}"
+# Settings expected to differ from K14d's running ones: the compiler's and
+# tools' own lines, what the K15 settings file changes against K14's (found
+# by resolving both files under one compiler, 5 December 2026) and the two
+# lines Linux 7.3.7 adds.
+_cfg_expected='CC_VERSION_TEXT|CLANG_VERSION|AS_VERSION|LD_VERSION|LLD_VERSION|PAHOLE_VERSION|RUSTC_VERSION|RUSTC_LLVM_VERSION|LOCALVERSION|EEPROM_AT24|REGULATOR_SLG51000|REGULATOR_VIRTUAL_CONSUMER|RTC_DRV_PM8XXX|ARM64_ERRATUM_2738461|ARM64_WORKAROUND_BROKEN_AMU_CORECNT'
 
 _make() {
     make ARCH=arm64 LLVM=1 LOCALVERSION= "$@"
@@ -62,6 +70,14 @@ _make() {
 
 prepare() {
     local have n=0 p
+    if [ -z "${K14D_CONFIG:-}" ] || [ ! -s "${K14D_CONFIG}" ]; then
+        echo "K15-CHECK: FAILED: give K14d's running settings as K14D_CONFIG=<file>"
+        return 1
+    fi
+    if ! grep -q '^CONFIG_LOCALVERSION="-sm8650"$' "$K14D_CONFIG"; then
+        echo "K15-CHECK: FAILED: $K14D_CONFIG does not hold K14d's settings"
+        return 1
+    fi
     have=$(xz -dc "$srcdir/linux-${_kver}.tar.xz" | sha256sum | cut -d' ' -f1)
     if [ "$have" != "$_tar_sha256" ]; then
         echo "K15-CHECK: FAILED: the source archive is not git tag v${_kver} ($have)"
@@ -82,7 +98,7 @@ prepare() {
 }
 
 build() {
-    local rel have
+    local rel have d="${K14D_CONFIG}.diff-k15"
     cd "$srcdir/linux-${_kver}"
     # Keep the builder's user and computer names out of the kernel.
     export KBUILD_BUILD_USER=spoorun KBUILD_BUILD_HOST=pdx245-port
@@ -96,13 +112,11 @@ build() {
     echo "K15-CHECK: release name $rel"
     echo "K15-CHECK: compiler $(clang --version | head -n1); linker $(ld.lld --version | head -n1)"
 
-    if [ -n "${K14D_CONFIG:-}" ] && [ -f "${K14D_CONFIG}" ]; then
-        diff <(grep -E '^(CONFIG_|# CONFIG_)' "$K14D_CONFIG" | sort) \
-             <(grep -E '^(CONFIG_|# CONFIG_)' .config | sort) > "${K14D_CONFIG}.diff-k15" || true
-        echo "K15-CHECK: settings compared with K14d's: $(grep -c '^[<>]' "${K14D_CONFIG}.diff-k15") differing lines, in ${K14D_CONFIG}.diff-k15"
-    else
-        echo "K15-CHECK: settings not compared (no K14D_CONFIG file given)"
-    fi
+    diff <(grep -E '^(CONFIG_|# CONFIG_)' "$K14D_CONFIG" | sort) \
+         <(grep -E '^(CONFIG_|# CONFIG_)' .config | sort) > "$d" || true
+    grep '^[<>]' "$d" |
+        grep -vE "^[<>] (# )?CONFIG_(${_cfg_expected})([= ]|\$)" > "$d.not-expected" || true
+    echo "K15-CHECK: settings against K14d's: $(grep -c '^[<>]' "$d") differing lines, $(wc -l < "$d.not-expected") of them not expected (listed in $d.not-expected)"
 
     _make -j"$(nproc)" Image.gz modules qcom/sm8650-sony-xperia-asahi-pdx245.dtb
 
