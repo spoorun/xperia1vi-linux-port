@@ -137,8 +137,13 @@ answers, the supply is found from the regulator summary.
   dropped; not done in the drafts.
 - "Batch IV kernel settings": no list under that name was found.
 - Regulator check against Sony: L2B and L14B ask 3.008 V where Sony's Asahi
-  files ask 3.3 V; nothing in our tree uses either. Several buck minimums
-  are lower in Sony's tree. Left as they are; for Störm to decide.
+  files ask 3.3 V (pineapple-asahi-common.dtsi). L14B is the touch
+  controller's high-voltage supply in Sony's tree (somc-asahi-display.dtsi,
+  ts_vddh-supply; its input/output supply is L4B, which our tree does not
+  describe); with min and max equal, Linux asks 3.008 V for it at start.
+  No user of L2B was found in Sony's Asahi files. Several buck minimums are
+  lower in Sony's tree. Left as they are in the drafts; for Störm to
+  decide.
 - Schema check (`make CHECK_DTBS=y`, dtschema 2026.9): 17 messages, all on
   parts that were already there (the board's compatible not in the binding
   list, the vibration chip without a binding, four pin states in an older
