@@ -1878,3 +1878,13 @@
 - Where the pin information is today: the full table in docs/dt-compare-sony.md (written by the script); summary and tables of differences in the Device Tree doc, section "Sony's tree against ours: pin pulls and supply voltages (6 December 2026)"; the departures in docs/k15a-rundown.md; the table of what Sony uses that Linux does not only in the 02:46 round's reply; dated lines here.
 - Found stale: the Project's doc "Xperia 1 VI (pdx245) port: where things are" (8 November 2026) and the Overview's Sources list (doc revisions of 19 November; no Tasks, Upstream, Device Tree or Calls docs).
 - Proposed to Störm, nothing done: the Device Tree doc as the one home for Sony against ours, by function; Hardware rows point to it; the full table stays one generated file, linked; the Project's "where things are" doc rewritten as the one index, old content moved to a History part; records laid as suggestions inside the docs.
+
+## 2026-12-06 14:18 - One list of everything open from the night's four replies (1688 to 1809)
+
+- Störm (14:14): one full list of the questions, readings, tests, git approvals, records and Roadmap changes still needed from replies 1688 to 1809, later changes taken into account, the replies read in full; and a list of the data tables in those replies with the doc each is in.
+- Read in full from the conversation itself: reply 1688 to 1722, Störm's answers of 01:41, reply 1723 to 1762, Störm's questions of 02:25, replies 1763 to 1788 and 1789 to 1809. Read again today: the Roadmap's item 34 (revision 8686, unchanged since the night) and the Device Tree doc's comparison section (revision 69).
+- Closed from 1688 to 1722: questions 1693, 1696, 1699, 1702; steps 1704 to 1718; records 1720 a) to j); commit 99abfad; Roadmap suggestions 1722 a) to e), g) (made by Störm) and h) (overtaken by 2.5). Still open from it: the test list of 1694 and suggestion 1722 f).
+- The list sent as 1810 to 1858: 15 questions; 7 readings; two tests with steps (camera power chip; ModemManager 2.5 with the eSIM), the other tests named with steps to follow; records; six commits to approve; 15 Roadmap suggestions.
+- One step changed again: the timeline reading gets an end time (02:30), since it would otherwise run to this afternoon.
+- Tables: of five tables in the replies, two are in a doc (camera supplies; the 158 undescribed pins) and three are not (the departures, the by-function table, the where-things-are table). Of the ten tables in docs/dt-compare-sony.md, three are in the Device Tree doc in grouped form; seven are in the repository file only.
+- No doc changed. No test run.
