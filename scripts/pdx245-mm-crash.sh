@@ -20,7 +20,7 @@ dir=${2:-/home/alarm/Dev}
 until=${3:-}
 name=$(basename "$exe")
 
-for t in readelf addr2line awk; do
+for t in readelf addr2line awk python3; do
     command -v "$t" >/dev/null 2>&1 || { echo "missing tool: $t"; exit 1; }
 done
 
@@ -44,7 +44,44 @@ if ! printf '%s\n' "$info" | grep -q 'Stack trace of thread'; then
 fi
 
 buildid() { readelf -n "$1" 2>/dev/null | awk '/Build ID:/ { print $3; exit }'; }
-want=$(buildid "$exe")
+
+# The build that crashed: from the crash record's module list when the
+# journal holds one; otherwise the installed program's, which is wrong if
+# the program was replaced after the crash.
+if [ -n "${MMCRASH_JSON:-}" ]; then
+    pj=$(cat "$MMCRASH_JSON")
+elif [ -n "$until" ]; then
+    pj=$(journalctl MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1 COREDUMP_EXE="$exe" --until "$until" -r -n 1 -o json --output-fields=COREDUMP_PACKAGE_JSON --no-pager 2>/dev/null)
+else
+    pj=$(journalctl MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1 COREDUMP_EXE="$exe" -r -n 1 -o json --output-fields=COREDUMP_PACKAGE_JSON --no-pager 2>/dev/null)
+fi
+want=$(printf '%s' "$pj" | python3 -c '
+import json, os, sys
+name = sys.argv[1]
+try:
+    rec = json.loads(sys.stdin.readline() or "{}")
+    mods = json.loads(rec.get("COREDUMP_PACKAGE_JSON") or "{}").get("modules", {})
+    for k, v in mods.items():
+        if os.path.basename(k) == name and v.get("buildId"):
+            print(v["buildId"]); break
+except Exception:
+    pass
+' "$name" 2>/dev/null)
+have=$(buildid "$exe")
+if [ -n "$want" ]; then
+    if [ "$want" = "$have" ]; then
+        echo "crashed build: the installed one"
+    else
+        echo "crashed build: not the installed one (the program was replaced since)"
+    fi
+else
+    want=$have
+    echo "crashed build: not stated in the record; taken to be the installed one"
+    ts=$(printf '%s\n' "$info" | sed -n 's/^ *Timestamp: *[A-Za-z]* *\([0-9-]* [0-9:]*\).*/\1/p' | head -n 1)
+    if [ -n "$ts" ] && [ "$(date -d "$ts" +%s 2>/dev/null || echo 0)" -lt "$(stat -c %Y "$exe" 2>/dev/null || echo 0)" ]; then
+        echo "WARNING: the installed program is newer than this crash, so names below may be wrong"
+    fi
+fi
 sym=
 if [ -n "$want" ] && [ -d "$dir" ]; then
     for c in $(find "$dir" -type f -name "$name" 2>/dev/null); do

@@ -5,7 +5,7 @@
 # Arch Linux's modemmanager recipe (tag 1.24.2-2, commit 92daa21 of
 # https://gitlab.archlinux.org/archlinux/packaging/packages/modemmanager,
 # 0BSD, Arch Linux Contributors; maintainer Jan Alexander Steffens (heftig),
-# contributor Ionut Biru) with five changes for the Xperia 1 VI (pdx245):
+# contributor Ionut Biru) with six changes for the Xperia 1 VI (pdx245):
 # aarch64 added; pkgrel 2.x, so Arch's next release sorts above it (held
 # back with IgnorePkg in /etc/pacman.conf until rebuilt with the patches);
 # our bearer-qmi patch, which binds ModemManager's connection WDS
@@ -20,7 +20,17 @@
 # read from a freed netlink request record. On this phone that fault was a
 # segmentation fault each time mobile data was switched back on (crashes of
 # 5 December 2026 at 22:38:29 and 22:41:18, in netlink_messages_cb, program
-# counter 0x30).
+# counter 0x30);
+# and (pkgrel 2.4, 6 December 2026) the primary-slot patch of the Nubia Z60
+# Ultra (SM8650) mainline project (github.com/ycrrongos/
+# SM8650-mainline_linux-cerro, commit 27e6ed7, file patches/
+# cellular-qmi-primary-slot-c1/0001-qmi-select-primary-logical-slot-on-dsds
+# .patch, carried unchanged). With two slots active, ModemManager 1.24.2
+# takes the last active one as the main SIM, while it reads the SIM's files
+# through the main session, which is the first; the two numbers differ, it
+# sees a SIM change and starts the modem again, without end (128 times in
+# half an hour here on 5 December 2026, with the eSIM switched on beside
+# the SIM). The patch takes the active slot with the lowest logical number.
 
 pkgbase=modemmanager
 pkgname=(
@@ -29,7 +39,7 @@ pkgname=(
   modemmanager-docs
 )
 pkgver=1.24.2
-pkgrel=2.3
+pkgrel=2.4
 pkgdesc="Mobile broadband modem management service"
 url="https://www.freedesktop.org/wiki/Software/ModemManager/"
 arch=(x86_64 aarch64)
@@ -70,10 +80,12 @@ source=(
   "git+https://gitlab.freedesktop.org/mobile-broadband/ModemManager.git?signed#tag=${pkgver/[a-z]/-&}"
   0001-bearer-qmi-bind-connection-clients-to-the-primary-subscription.patch
   0002-broadband-modem-qmi-fill-the-3GPP-location-when-it-is-enabled.patch
+  0003-qmi-select-primary-logical-slot-on-dsds.patch
 )
 b2sums=('fbf202dc30af2201ba2a675183bdf8b12d0f8665e4a73454c7d7bca8cc7acf4ee93c42c291f9ddfa84c696b7c05a1b68e4211f7e75707aea0000f77bff6cc72b'
         '8377912ce82e6e3a8bf89c7b47e76fd92b6e021c6c5d4eceebf516c85576c892ce7456dbebcacbf122097a4aee8dcca109fe95b2349512ebd6d86e1c9e85dee7'
-        '957c913b39619350bcdb7e23a9832b240d7e7206a1523a4bd38650a922b66c4ac1eef66c38f5ac24abb75a0fc385f5075b7d861bbd05d6c32d7d3b33fc4a12aa')
+        '957c913b39619350bcdb7e23a9832b240d7e7206a1523a4bd38650a922b66c4ac1eef66c38f5ac24abb75a0fc385f5075b7d861bbd05d6c32d7d3b33fc4a12aa'
+        '7627731277f2bf70c2f10f766afd7184051ac2ecd8a5ab9e797edbbd96b5cde309ecf80ab904dcca203cdaec385dd45d8a24a0064bc636bfd5408cf10a2a73c6')
 validpgpkeys=(
   A814D09B9C5BC01945A64308AECE0239C6606AD5 # Aleksander Morgado <aleksandermj@chromium.org>
   3A948E16E8860C68CD68441D734614319E26A433 # Dan Williams <dan@ioncontrol.co>
@@ -98,6 +110,10 @@ prepare() {
 
   # Fill the 3GPP location as soon as the source is enabled (pdx245)
   git apply -v "$srcdir/0002-broadband-modem-qmi-fill-the-3GPP-location-when-it-is-enabled.patch"
+
+  # With two slots active, take the lowest logical slot as the main SIM,
+  # not the last active one (pdx245; from the cerro project)
+  git apply -v "$srcdir/0003-qmi-select-primary-logical-slot-on-dsds.patch"
 }
 
 build() {

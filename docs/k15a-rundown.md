@@ -131,6 +131,24 @@ own setting argues against. Undo as for the whole image.
 Check after the flash: touch, vibration and both speakers work; no I2C
 error lines in the kernel log.
 
+## Candidates from the full comparison (6 December 2026, not drafted)
+
+`docs/dt-compare-sony.md` compares every pin pull and rail limit of
+Sony's tree with K15's. Beyond drafts 0067 and 0068 it shows:
+
+- Six PM8010 camera supplies carry Qualcomm's base values in K15 (patch
+  0063) where Sony's phone file overrides them: L1M 0.87 V (ours 1.104),
+  L2M 1.05 (1.056), L1N 0.81 (1.104), L2N 0.9 (1.056), L3N 2.8 (1.8),
+  L4N 2.8 (1.8). Nothing uses them yet. Mainline needs a valid step
+  (528 mV + 8 mV steps for L1 and L2): 0.872 or 0.864 for 0.87, 0.816 or
+  0.808 for 0.81, 0.904 or 0.896 for 0.9. Which one Sony's phone lands on
+  is decided in the power firmware and cannot be read. Open: step above or
+  step below.
+- 73 pins that Sony sets once at start and we do not describe (51 of them
+  unconnected). Whether the bootloader already leaves them as Sony sets
+  them needs a live reading of the pin listing; only then is a start-up
+  list in our tree worth drafting.
+
 ## What is not known
 
 Whether these rails cause the drops. Against a simple link to the screen:
