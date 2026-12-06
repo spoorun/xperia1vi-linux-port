@@ -150,6 +150,28 @@ for u in "$SYS"/class/udc/*; do
     echo "${u##*/}: state $(rd "$u/state"), speed now $(rd "$u/current_speed"), highest $(rd "$u/maximum_speed")"
 done
 
+for r in "$SYS"/class/usb_role/*; do
+    [ -d "$r" ] || continue
+    echo "role switch ${r##*/}: $(rd "$r/role")"
+done
+
+echo
+echo "== USB-C port as the phone sees it"
+tc=0
+for p in "$SYS"/class/typec/port*; do
+    [ -d "$p" ] || continue
+    n=${p##*/}
+    case $n in *-*) continue ;; esac
+    tc=1
+    if [ -d "$SYS/class/typec/$n-partner" ]; then pa="yes"; else pa="no"; fi
+    echo "$n: something plugged in (partner): $pa"
+    for k in data_role power_role power_operation_mode port_type preferred_role vconn_source orientation; do
+        v=$(rd "$p/$k")
+        [ -n "$v" ] && echo "  $k: $v"
+    done
+done
+[ "$tc" = 1 ] || echo "no USB-C port listed"
+
 echo
 echo "== screen"
 for b in "$SYS"/class/backlight/*; do

@@ -3,7 +3,9 @@
 # USB link lost and gained, display and USB controller errors, the test
 # rail's mode, NetworkManager's and ModemManager's modem states, Wi-Fi's
 # state in NetworkManager,
-# ModemManager leaving, returning and crashing, the system being asked to
+# ModemManager leaving, returning and crashing, each change of the battery's
+# state or of the charger Android sees (its battery line: BATT), the system
+# being asked to
 # sleep and to wake (NetworkManager's lines) and the kernel going into and
 # coming out of sleep, and the test commands run
 # with sudo (qmicli, pdx245-nfc.py, modprobe, the bind file, systemctl).
@@ -31,6 +33,25 @@ fi
 
 src | awk '
     function state(s) { sub(/ \(reason.*/, "", s); sub(/\).*/, "", s); gsub(/ /, "", s); return s }
+    /healthd: battery / {
+        st = ""; chg = "none"; lv = "?"
+        for (i = 1; i <= NF; i++) {
+            if ($i ~ /^st=[0-9]+$/) st = substr($i, 4) + 0
+            if ($i ~ /^l=[0-9]+$/)  lv = substr($i, 3)
+            if ($i ~ /^chg=/) {
+                c = substr($i, 5); chg = ""
+                if (c ~ /a/) chg = chg "mains "
+                if (c ~ /u/) chg = chg "usb "
+                if (c ~ /w/) chg = chg "wireless "
+                if (chg == "") chg = "none"
+                sub(/ $/, "", chg)
+            }
+        }
+        sn = (st == 2 ? "charging" : st == 3 ? "discharging" : st == 4 ? "not-charging" : st == 5 ? "full" : "unknown")
+        key = sn "/" chg
+        if (key != lastbatt) { print $3, "BATT", sn ", charger " chg ", " lv " %"; lastbatt = key }
+        next
+    }
     /usb0: Lost carrier/   { print $3, "USB-LOST"; next }
     /usb0: Gained carrier/ { print $3, "USB-GAINED"; next }
     /dsi_err_worker: status/ { print $3, "DISPLAY-ERR"; next }

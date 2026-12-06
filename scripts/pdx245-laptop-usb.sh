@@ -27,6 +27,8 @@
 # connected): whether the laptop may put the link to sleep when idle, for
 # how long it has done so, and which power-saving services run. Only the
 # named settings are read; the device's serial number file is never opened.
+# After that, the laptop's USB-C ports: whether something is plugged in, the
+# data and power roles, and what each port supplies (volts, amps).
 #
 # Test hooks: PDX245_SYS (another /sys), PDX245_NOCMD=1 (no systemctl).
 #
@@ -231,6 +233,29 @@ for d in "$sysroot"/bus/usb/devices/*; do
 	done
 done
 [ "$found" = 1 ] || echo "  the phone is not connected now (nothing to read)"
+echo
+echo "The laptop's USB-C ports (as they are now)"
+tc=0
+for p in "$sysroot"/class/typec/port*; do
+	[ -d "$p" ] || continue
+	n=${p##*/}
+	case $n in *-*) continue ;; esac
+	tc=1
+	if [ -d "$sysroot/class/typec/$n-partner" ]; then pa="yes"; else pa="no"; fi
+	echo "  $n: something plugged in (partner): $pa"
+	for k in data_role power_role power_operation_mode port_type; do
+		[ -r "$p/$k" ] && echo "    $k: $(head -n 1 "$p/$k")"
+	done
+done
+[ "$tc" = 1 ] || echo "  no USB-C port listed"
+for d in "$sysroot"/class/power_supply/ucsi-source-psy-*; do
+	[ -d "$d" ] || continue
+	line="  supply ${d##*-}:"
+	for k in online usb_type voltage_now current_now current_max; do
+		[ -r "$d/$k" ] && line="$line $k $(head -n 1 "$d/$k");"
+	done
+	echo "$line"
+done
 if [ -z "$PDX245_NOCMD" ]; then
 	for s in tlp power-profiles-daemon tuned laptop-mode powertop; do
 		st=$(systemctl is-active "$s" 2>/dev/null)
