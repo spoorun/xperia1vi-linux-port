@@ -5,7 +5,7 @@
 # Arch Linux's modemmanager recipe (tag 1.24.2-2, commit 92daa21 of
 # https://gitlab.archlinux.org/archlinux/packaging/packages/modemmanager,
 # 0BSD, Arch Linux Contributors; maintainer Jan Alexander Steffens (heftig),
-# contributor Ionut Biru) with six changes for the Xperia 1 VI (pdx245):
+# contributor Ionut Biru) with seven changes for the Xperia 1 VI (pdx245):
 # aarch64 added; pkgrel 2.x, so Arch's next release sorts above it (held
 # back with IgnorePkg in /etc/pacman.conf until rebuilt with the patches);
 # our bearer-qmi patch, which binds ModemManager's connection WDS
@@ -30,7 +30,13 @@
 # through the main session, which is the first; the two numbers differ, it
 # sees a SIM change and starts the modem again, without end (128 times in
 # half an hour here on 5 December 2026, with the eSIM switched on beside
-# the SIM). The patch takes the active slot with the lowest logical number.
+# the SIM). The patch takes the active slot with the lowest logical number;
+# and (pkgrel 2.5, 6 December 2026; 2.4 was never built) ModemManager's own
+# later commit 0edcb916 (Daniele Palmas, 3 October 2025, "base-manager: fix
+# cleanup of multiplexed bearers"). Without it ModemManager aborts on an
+# assertion in mm_iface_modem_count_bearers whenever it is stopped while
+# mobile data is connected (crash of 6 December 2026 at 00:24:06, at the
+# restart that followed the install of 2.3).
 
 pkgbase=modemmanager
 pkgname=(
@@ -39,7 +45,7 @@ pkgname=(
   modemmanager-docs
 )
 pkgver=1.24.2
-pkgrel=2.4
+pkgrel=2.5
 pkgdesc="Mobile broadband modem management service"
 url="https://www.freedesktop.org/wiki/Software/ModemManager/"
 arch=(x86_64 aarch64)
@@ -104,6 +110,11 @@ prepare() {
   # Fix a crash when a netlink request completes: the request's record
   # was freed before its completion function was read from it (pdx245)
   git cherry-pick -n 9317cbc4702c7d6283e42a498cd9812e19eeccf3
+
+  # Fix an abort when ModemManager is stopped with mobile data connected:
+  # the count of active bearers left the multiplexed ones out of the
+  # limit it is checked against (pdx245)
+  git cherry-pick -n 0edcb916ad2b7267caf73bbd9a31e46da0727a00
 
   # Bind connection WDS clients to the primary subscription (pdx245)
   git apply -v "$srcdir/0001-bearer-qmi-bind-connection-clients-to-the-primary-subscription.patch"

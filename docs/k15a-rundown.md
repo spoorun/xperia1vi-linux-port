@@ -131,23 +131,59 @@ own setting argues against. Undo as for the whole image.
 Check after the flash: touch, vibration and both speakers work; no I2C
 error lines in the kernel log.
 
-## Candidates from the full comparison (6 December 2026, not drafted)
+## Fourth change: camera supplies at Sony's voltages (draft 0069)
 
-`docs/dt-compare-sony.md` compares every pin pull and rail limit of
-Sony's tree with K15's. Beyond drafts 0067 and 0068 it shows:
+Why: `docs/dt-compare-sony.md` compares every pin pull and rail limit of
+Sony's tree with K15's. Beyond drafts 0067 and 0068 it shows that six
+PM8010 camera supplies carry Qualcomm's base values in K15 (patch 0063)
+where Sony's phone file (`pineapple-asahi-common.dtsi`) overrides them:
 
-- Six PM8010 camera supplies carry Qualcomm's base values in K15 (patch
-  0063) where Sony's phone file overrides them: L1M 0.87 V (ours 1.104),
-  L2M 1.05 (1.056), L1N 0.81 (1.104), L2N 0.9 (1.056), L3N 2.8 (1.8),
-  L4N 2.8 (1.8). Nothing uses them yet. Mainline needs a valid step
-  (528 mV + 8 mV steps for L1 and L2): 0.872 or 0.864 for 0.87, 0.816 or
-  0.808 for 0.81, 0.904 or 0.896 for 0.9. Which one Sony's phone lands on
-  is decided in the power firmware and cannot be read. Open: step above or
-  step below.
-- 73 pins that Sony sets once at start and we do not describe (51 of them
-  unconnected). Whether the bootloader already leaves them as Sony sets
-  them needs a live reading of the pin listing; only then is a start-up
-  list in our tree worth drafting.
+| Supply | Sony (V) | K15 (V) | Draft 0069 (V) |
+|---|---|---|---|
+| L1M | 0.87 | 1.104 | 0.872 |
+| L2M | 1.05 | 1.056 | 1.056 (unchanged) |
+| L1N | 0.81 | 1.104 | 0.816 |
+| L2N | 0.9 | 1.056 | 0.904 |
+| L3N | 2.8 | 1.8 | 2.8 |
+| L4N | 2.8 | 1.8 | 2.8 |
+
+Mainline needs a valid chip step (L1 and L2: 528 mV plus steps of 8 mV).
+Sony's kernel passes millivolts to the power firmware, which picks the
+step where it cannot be read. Störm's decision of 6 December 2026: the
+first step at or above Sony's figure (under 1% over).
+
+The change also renames the five outputs after their voltages and drops
+the n chip's `vdd-l3-l4-supply`. That input was copied from Qualcomm's
+reference boards (the 1.8 V rail, for 1.8 V outputs); with Sony's 2.8 V
+outputs it cannot be this board's, Sony's tree does not name the real
+one, and the power firmware looks after it.
+
+Checked off the phone: with all four drafts the compiled device tree
+differs from the three-draft tree in those five outputs' name and limits
+and the dropped property; 145,939 bytes, SHA-256
+82aaf29ef1807498820a6bd42c5c4f0e03b7abd89ad22c145da3eaa76f7b1605.
+Kernel branch k15a-rails, 6990744b98.
+
+Nothing uses these outputs yet, so this cures nothing today; it removes
+a trap for the camera work (1.104 V on a 0.81 V supply would be 36% over).
+
+Check after the flash: the five outputs listed in
+`/sys/kernel/debug/regulator/regulator_summary` under their new names
+and voltages; no regulator error lines in the kernel log.
+
+## From the full comparison: no start-up pin list (6 December 2026)
+
+Sony's kernel sets 73 pins once at start that our tree does not
+describe. The live reading on K15 (pin listing and gpio listing, just
+after a start) shows the bootloader leaves most of them as Sony sets
+them: of the 158 pins we do not describe, 58 have Sony's pull, 5 are
+held low by a pull-down where Sony drives them low (among them NFC cold
+reset, GPIO 155, and fingerprint reset, GPIO 89), 45 are held by the
+sensor island, 26 have no Sony setting in use, and 24 differ or need a
+look. Those 24 are pins of parts we do not drive yet (camera clocks,
+fingerprint SPI, haptics I2S, wireless charging interrupt, hardware ID
+straps) or pins the firmware drives. Their settings belong with their
+drivers, so no start-up list is drafted.
 
 ## What is not known
 

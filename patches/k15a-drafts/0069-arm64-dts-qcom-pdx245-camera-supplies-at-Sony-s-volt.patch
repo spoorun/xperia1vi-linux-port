@@ -1,0 +1,135 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 01:48:29 +0000
+Subject: [PATCH 69/69] arm64: dts: qcom: pdx245: camera supplies at Sony's
+ voltages
+
+The PM8010 outputs added for the cameras took their voltages from
+Qualcomm's base file (pineapple-regulators.dtsi). Sony's file for this
+phone (kernel-copyleft-dts 69.2.A.2.xxx, pineapple-asahi-common.dtsi)
+overrides six of them:
+
+  L1M 0.87 V (base 1.104)    L1N 0.81 V (base 1.104)
+  L2M 1.05 V (base 1.056)    L2N 0.9 V  (base 1.056)
+  L3N 2.8 V  (base 1.8)      L4N 2.8 V  (base 1.8)
+
+Sony's kernel hands these figures to the power firmware in millivolts,
+which picks the chip's step itself. Mainline needs a valid step (L1 and
+L2: 528 mV plus steps of 8 mV), so take the first step at or above
+Sony's figure: 0.872, 0.816 and 0.904 V; L2M stays at 1.056 V, which is
+that step already. Rename the five outputs after their voltages.
+
+With L3N and L4N at 2.8 V, the input rail copied from Qualcomm's
+reference boards for them (the 1.8 V rail) cannot be this board's.
+Sony's tree does not name the real one, and the power firmware looks
+after it, so drop the property instead of guessing.
+
+Nothing uses these outputs yet, so nothing was ever switched on at the
+old values.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 54 ++++++++++---------
+ 1 file changed, 29 insertions(+), 25 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index f90836f752..7568b16b91 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -746,10 +746,15 @@ vreg_l3i_1p2: ldo3 {
+ 
+ 	/*
+ 	 * The two PM8010 chips: only the outputs Sony's camera file names as
+-	 * camera supplies. Sony's tree does not give their input rails; these
+-	 * are the ones of Qualcomm's three SM8650 reference boards. The first
+-	 * tree for this phone noted that these regulators fail to register and
+-	 * gave no reason.
++	 * camera supplies, at the voltages of Sony's file for this phone
++	 * (pineapple-asahi-common.dtsi), each at the chip's step at or above
++	 * Sony's figure. Sony's tree does not give their input rails; these
++	 * are the ones of Qualcomm's three SM8650 reference boards, except
++	 * the input of the n chip's L3 and L4: the reference boards feed it
++	 * from the 1.8 V rail for 1.8 V outputs, and Sony's outputs are 2.8 V,
++	 * so this board must feed it from a higher rail that Sony's tree does
++	 * not name. It is left unstated. The first tree for this phone noted
++	 * that these regulators fail to register and gave no reason.
+ 	 */
+ 	regulators-6 {
+ 		compatible = "qcom,pm8010-rpmh-regulators";
+@@ -760,10 +765,10 @@ regulators-6 {
+ 		vdd-l5-supply = <&vreg_s6c_1p8>;
+ 		vdd-l6-supply = <&vreg_bob1>;
+ 
+-		vreg_l1m_1p1: ldo1 {
+-			regulator-name = "vreg_l1m_1p1";
+-			regulator-min-microvolt = <1104000>;
+-			regulator-max-microvolt = <1104000>;
++		vreg_l1m_0p87: ldo1 {
++			regulator-name = "vreg_l1m_0p87";
++			regulator-min-microvolt = <872000>;
++			regulator-max-microvolt = <872000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 			regulator-allow-set-load;
+ 			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
+@@ -807,41 +812,40 @@ regulators-7 {
+ 		qcom,pmic-id = "n";
+ 
+ 		vdd-l1-l2-supply = <&vreg_s1c_1p2>;
+-		vdd-l3-l4-supply = <&vreg_s6c_1p8>;
+ 		vdd-l5-supply = <&vreg_bob2>;
+ 		vdd-l6-supply = <&vreg_bob2>;
+ 
+-		vreg_l1n_1p1: ldo1 {
+-			regulator-name = "vreg_l1n_1p1";
+-			regulator-min-microvolt = <1104000>;
+-			regulator-max-microvolt = <1104000>;
++		vreg_l1n_0p81: ldo1 {
++			regulator-name = "vreg_l1n_0p81";
++			regulator-min-microvolt = <816000>;
++			regulator-max-microvolt = <816000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 			regulator-allow-set-load;
+ 			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+-		vreg_l2n_1p056: ldo2 {
+-			regulator-name = "vreg_l2n_1p056";
+-			regulator-min-microvolt = <1056000>;
+-			regulator-max-microvolt = <1056000>;
++		vreg_l2n_0p9: ldo2 {
++			regulator-name = "vreg_l2n_0p9";
++			regulator-min-microvolt = <904000>;
++			regulator-max-microvolt = <904000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 			regulator-allow-set-load;
+ 			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+-		vreg_l3n_1p8: ldo3 {
+-			regulator-name = "vreg_l3n_1p8";
+-			regulator-min-microvolt = <1800000>;
+-			regulator-max-microvolt = <1800000>;
++		vreg_l3n_2p8: ldo3 {
++			regulator-name = "vreg_l3n_2p8";
++			regulator-min-microvolt = <2800000>;
++			regulator-max-microvolt = <2800000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+-		vreg_l4n_1p8: ldo4 {
+-			regulator-name = "vreg_l4n_1p8";
+-			regulator-min-microvolt = <1800000>;
+-			regulator-max-microvolt = <1800000>;
++		vreg_l4n_2p8: ldo4 {
++			regulator-name = "vreg_l4n_2p8";
++			regulator-min-microvolt = <2800000>;
++			regulator-max-microvolt = <2800000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+-- 
+2.43.0
+
