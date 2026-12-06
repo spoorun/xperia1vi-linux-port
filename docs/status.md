@@ -1866,3 +1866,15 @@
   - cerro's tree: no start-up pin list, no maximum-speed line, no card-speed limit. No Sony board in mainline carries the card-speed limit.
   - Past chats searched (three searches: the antenna supply, the crash store, the pin list and card speed): nothing on these outside this session's records.
   - Slip (Claude): the commit was pushed before the identifier scan's four matches were read; they are the node name serial@898000 (the Bluetooth serial port), no identifier.
+
+## 2026-12-06 09:38 - Morning: the open steps checked against the night's gap; where the pin information is kept
+
+- Störm (09:34): do the steps of the 01:57 round need changing, is the course set again, and where is the pin information kept so that neither of us has to search for it again.
+- Steps 1734 to 1758 read again in full. Two need a swap, because the phone and the laptop cannot be left on overnight:
+  - 1736 (uptime -s) gives the latest start only; in its place: journalctl --list-boots with the boot IDs hidden, which shows each start's first and last log line.
+  - 1738 (laptop, journalctl -k) reads the current start only (journalctl's help: "Show kernel message log from the current boot"); in its place: the match _TRANSPORT=kernel with --since 00:30 and --until 02:30, which reads across starts; tail raised from 60 to 150 lines.
+  - Note for 1750: its list will also show a dump for each stop of ModemManager since 01:00 (the abort at stop is still in 2.3); only a dump at the time of step 1749 counts.
+- Course: unchanged (K15's remaining tests, K15a in one flash, the voice session, IMS). Of the 02:46 round's questions only two block anything, both for the K15a build: what goes into it, and the two cases where Sony's value is slower than ours.
+- Where the pin information is today: the full table in docs/dt-compare-sony.md (written by the script); summary and tables of differences in the Device Tree doc, section "Sony's tree against ours: pin pulls and supply voltages (6 December 2026)"; the departures in docs/k15a-rundown.md; the table of what Sony uses that Linux does not only in the 02:46 round's reply; dated lines here.
+- Found stale: the Project's doc "Xperia 1 VI (pdx245) port: where things are" (8 November 2026) and the Overview's Sources list (doc revisions of 19 November; no Tasks, Upstream, Device Tree or Calls docs).
+- Proposed to Störm, nothing done: the Device Tree doc as the one home for Sony against ours, by function; Hardware rows point to it; the full table stays one generated file, linked; the Project's "where things are" doc rewritten as the one index, old content moved to a History part; records laid as suggestions inside the docs.
