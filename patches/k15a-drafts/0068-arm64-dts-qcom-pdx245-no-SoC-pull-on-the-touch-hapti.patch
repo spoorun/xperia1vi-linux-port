@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 00:08:21 +0000
+Subject: [PATCH 68/68] arm64: dts: qcom: pdx245: no SoC pull on the touch,
+ haptics and amplifier buses
+
+sm8650.dtsi gives every I2C bus's pins the SoC's plain pull-up. Sony's
+device tree for this board asks for no pull on three of the buses in
+use here (kernel-copyleft-dts 69.2.A.2.xxx): the touch screen's bus,
+GPIO 48 and 49 (pineapple-asahi-common.dtsi, sm_gpio_48 and
+sm_gpio_49), the haptics bus, GPIO 66 and 67, and the amplifiers' bus,
+GPIO 70 and 71 (somc-asahi-audio-common.dtsi, sm_gpio_66, 67, 70 and
+71), all "bias-disable". The board carries its own resistors there:
+the three buses work, two of them at 1 MHz.
+
+Describe the three as Sony's tree does. No fault is known from the
+plain pull-up; this only brings the pin settings in line. The NFC bus
+keeps the plain pull-up, as in Sony's tree, and the camera power
+chip's bus gets the strong one in the patch before this.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 25 +++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 9a33b5cf46..f90836f752 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -1002,6 +1002,22 @@ &gpu_zap_shader {
+ 	firmware-name = "qcom/sm8650/sony/asahi/gen70900_zap.mbn";
+ };
+ 
++/*
++ * The haptics bus (GPIO 66 and 67) and the amplifiers' bus (GPIO 70 and 71):
++ * no pull from the SoC, as Sony's tree (somc-asahi-audio-common.dtsi,
++ * sm_gpio_66, 67, 70 and 71: "bias-disable"); the board has its own
++ * resistors there.
++ */
++&hub_i2c1_data_clk {
++	/delete-property/ bias-pull-up;
++	bias-disable;
++};
++
++&hub_i2c3_data_clk {
++	/delete-property/ bias-pull-up;
++	bias-disable;
++};
++
+ /*
+  * The camera power chip's bus (GPIO 72 and 73): Sony's tree sets the SoC's
+  * strong I2C pull-up on these two pins (pineapple-asahi-common.dtsi,
+@@ -1509,6 +1525,15 @@ &qup_i2c3_data_clk {
+ 	bias-pull-up = <2200>;
+ };
+ 
++/*
++ * The touch screen's bus (GPIO 48 and 49): no pull from the SoC, as Sony's
++ * tree (pineapple-asahi-common.dtsi, sm_gpio_48 and sm_gpio_49).
++ */
++&qup_i2c4_data_clk {
++	/delete-property/ bias-pull-up;
++	bias-disable;
++};
++
+ &qupv3_id_0 {
+ 	status = "okay";
+ };
+-- 
+2.43.0
+

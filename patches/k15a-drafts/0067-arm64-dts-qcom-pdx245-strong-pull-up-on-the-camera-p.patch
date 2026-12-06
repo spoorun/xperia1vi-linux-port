@@ -1,27 +1,28 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 22:55:00 +0000
-Subject: [PATCH] arm64: dts: qcom: pdx245: strong pull-up on the camera power
- chip's bus
+Subject: [PATCH 67/68] arm64: dts: qcom: pdx245: strong pull-up on the camera
+ power chip's bus
 
 The camera power chip (SLG51000, 0x75) sits on hub I2C 4, GPIO 72 and
 73, at 400 kHz. Loaded by hand on 5 December 2026 its driver got no
 acknowledgement at the chip's address, twice ("Failed to read the MIN
-register", -ENXIO), with the chip-select line requested high and the
-10 ms wait done as in Sony's module.
+register", -ENXIO), with the chip-select line driven high (read from
+the pin driver) and the 10 ms wait done as in Sony's module.
 
-Sony's device tree sets the SoC's strong I2C pull-up on exactly these
-two pins (kernel-copyleft-dts 69.2.A.2.xxx, pineapple-asahi-common.dtsi,
-sm_gpio_72 and sm_gpio_73: "qcom,i2c_pull", which sets bit 13 of the
-pin's configuration register in Sony's kernel), and Qualcomm's base
-file notes "Has strong PU" on the bus's sleep state. Mainline sets the
-same bit for bias-pull-up = <2200>, but sm8650.dtsi describes the bus
-with the plain, weak pull-up.
+Sony's device tree sets the SoC's strong I2C pull-up on these two pins
+(kernel-copyleft-dts 69.2.A.2.xxx, pineapple-asahi-common.dtsi,
+sm_gpio_72 and sm_gpio_73: "bias-pull-up" with "qcom,i2c_pull", which
+sets bit 13 of the pin's configuration register in Sony's kernel), and
+Qualcomm's base file notes "Has strong PU" on the bus's sleep state.
+It is the only I2C bus this board uses on which Sony's files ask for
+the strong pull-up: the touch, haptics and amplifier buses are set to
+no pull at all there, and the NFC bus to the plain pull-up. Mainline
+sets the same bit for bias-pull-up = <2200>, but sm8650.dtsi describes
+the bus with the plain, weak pull-up.
 
 Ask for the strong pull-up on this bus, as Sony's tree does. Whether
-this is why the chip does not answer is not yet known: the haptics and
-amplifier buses work with the weak pull-up although Qualcomm's base
-file sets the strong one there as well.
+this is why the chip does not answer is not yet known.
 
 Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h

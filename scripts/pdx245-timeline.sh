@@ -1,7 +1,8 @@
 #!/bin/sh
 # pdx245-timeline.sh - one line per event from the journal, time first:
 # USB link lost and gained, display and USB controller errors, the test
-# rail's mode, NetworkManager's and ModemManager's modem states,
+# rail's mode, NetworkManager's and ModemManager's modem states, Wi-Fi's
+# state in NetworkManager,
 # ModemManager leaving, returning and crashing, and the test commands run
 # with sudo (qmicli, pdx245-nfc.py, modprobe, the bind file, systemctl).
 #
@@ -41,6 +42,9 @@ src | awk '
     }
     /NetworkManager\[/ && /device \(qrtr0\): state change: / {
         s = $0; sub(/.*state change: /, "", s); print $3, "NM", state(s); next
+    }
+    /NetworkManager\[/ && /device \(wlan0\): state change: / {
+        s = $0; sub(/.*state change: /, "", s); print $3, "WIFI", state(s); next
     }
     /ModemManager no longer available/ { print $3, "MM-GONE"; next }
     /ModemManager now available/       { print $3, "MM-BACK"; next }

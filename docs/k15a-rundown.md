@@ -4,7 +4,10 @@ Status: draft. Nothing is built. The changes are in
 `patches/k15a-drafts/0066-arm64-dts-qcom-pdx245-keep-three-shared-rails-in-hig.patch`
 and, added at 23:00 on 5 December 2026,
 `patches/k15a-drafts/0067-arm64-dts-qcom-pdx245-strong-pull-up-on-the-camera-p.patch`
-(section "Second change" below).
+(section "Second change" below) and, added on 6 December 2026 and waiting
+for Störm's word,
+`patches/k15a-drafts/0068-arm64-dts-qcom-pdx245-no-SoC-pull-on-the-touch-hapti.patch`
+(section "Third change").
 
 ## What it is
 
@@ -82,15 +85,51 @@ Checked off the phone: with both drafts the compiled device tree differs
 from the first draft's in that one property; 145,955 bytes, SHA-256
 fb84028c492b82b81396f6e809838497d250a94d76a2171c38624a409e694259.
 
-Not known: whether this is why the chip does not answer. The haptics and
-amplifier buses work with the plain pull-up although Qualcomm's base file
-sets the strong one on them as well, so the setting is not needed
-everywhere. Cost: none while the bus is idle; under 1 mA through each line
+Not known: whether this is why the chip does not answer.
+
+Corrected 6 December 2026: this section said the haptics and amplifier
+buses work with the plain pull-up "although Qualcomm's base file sets the
+strong one on them as well". That missed Sony's own override: its audio
+file (`somc-asahi-audio-common.dtsi`) sets those buses' pins to no pull at
+all, as its phone file does for the touch bus. The camera power chip's
+bus is the only one in use here on which Sony's files ask for the strong
+pull-up, which makes this change the likelier cure, though still unproven.
+ Cost: none while the bus is idle; under 1 mA through each line
 while it is held low during a transfer, if the pins run at 1.8 V (not
 read).
 
 Check after the flash: `modprobe slg51000-regulator` and the chip's lines
 in the kernel log.
+
+## Third change: no SoC pull on the touch, haptics and amplifier buses (draft 0068)
+
+Why: Störm's decision of 6 December 2026 to match Sony's pin settings on
+the I2C buses. Read from Sony's tree (branch 69.2.A.2.xxx, 1251ce7):
+
+| Bus | Pins | Sony | Mainline default (K15) |
+|---|---|---|---|
+| NFC (`i2c0`) | GPIO 32, 33 | plain pull-up (base file) | plain pull-up |
+| Touch (`i2c4`) | GPIO 48, 49 | no pull (`sm_gpio_48`, `_49`) | plain pull-up |
+| Haptics (`i2c_hub_1`) | GPIO 66, 67 | no pull (`sm_gpio_66`, `_67`) | plain pull-up |
+| Amplifiers (`i2c_hub_3`) | GPIO 70, 71 | no pull (`sm_gpio_70`, `_71`) | plain pull-up |
+| Camera power chip (`i2c_hub_4`) | GPIO 72, 73 | strong pull-up (`sm_gpio_72`, `_73`) | plain pull-up |
+
+The change: `/delete-property/ bias-pull-up; bias-disable;` on
+`qup_i2c4_data_clk`, `hub_i2c1_data_clk` and `hub_i2c3_data_clk`, the form
+the board file already uses for the camera control lines.
+
+Checked off the phone: with all three drafts the compiled device tree
+differs from the two-draft tree in those six properties (three nodes, two
+each); 145,955 bytes, SHA-256
+5265219a7b72e377f1b1fe520125e5881a24aa81f9489d41af230f1ee3be7a83.
+
+No fault is known from the plain pull-up on these three, so this change
+cures nothing by itself. Risk: it touches the touch screen's bus; if the
+board had no resistors there the touch screen would stop, which Sony's
+own setting argues against. Undo as for the whole image.
+
+Check after the flash: touch, vibration and both speakers work; no I2C
+error lines in the kernel log.
 
 ## What is not known
 
