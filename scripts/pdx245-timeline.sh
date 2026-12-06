@@ -3,7 +3,9 @@
 # USB link lost and gained, display and USB controller errors, the test
 # rail's mode, NetworkManager's and ModemManager's modem states, Wi-Fi's
 # state in NetworkManager,
-# ModemManager leaving, returning and crashing, and the test commands run
+# ModemManager leaving, returning and crashing, the system being asked to
+# sleep and to wake (NetworkManager's lines) and the kernel going into and
+# coming out of sleep, and the test commands run
 # with sudo (qmicli, pdx245-nfc.py, modprobe, the bind file, systemctl).
 #
 # It prints times, fixed labels and those command lines only; no address,
@@ -33,6 +35,11 @@ src | awk '
     /usb0: Gained carrier/ { print $3, "USB-GAINED"; next }
     /dsi_err_worker: status/ { print $3, "DISPLAY-ERR"; next }
     /dwc3/ && /-110|STALL/ { print $3, "DWC3-ERR"; next }
+    /kernel: PM: suspend entry/ { print $3, "SLEEP-IN"; next }
+    /kernel: PM: suspend exit/  { print $3, "SLEEP-OUT"; next }
+    /kernel: PM: Some devices failed to suspend/ { print $3, "SLEEP-FAILED"; next }
+    /NetworkManager\[/ && /sleep: sleep requested/ { print $3, "SLEEP-ASKED"; next }
+    /NetworkManager\[/ && /sleep: wake requested/  { print $3, "WAKE-ASKED"; next }
     /RAIL (idle|normal)/   { print $3, "RAIL-" $NF; next }
     / sudo\[[0-9]+\]:/ && /COMMAND=/ {
         if ($0 !~ /qmicli|pdx245-nfc|slg51000|modprobe|systemctl/) next

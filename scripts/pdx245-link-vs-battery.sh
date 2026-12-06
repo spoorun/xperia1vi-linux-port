@@ -11,6 +11,13 @@
 #
 # It only reads. It needs no root (a user who can read the journal).
 #
+# Limit, found 6 December 2026 by setting it beside the laptop's log: the
+# phone writes "Lost carrier" only when the laptop starts the next
+# connection, 1 to 47 s after the laptop dropped the link, and writes
+# nothing when no connection follows. So the link-up time here is too
+# long, and a link that died for good is not counted as a loss. The
+# laptop's side is read by scripts/pdx245-laptop-usb.sh.
+#
 # usage: sh pdx245-link-vs-battery.sh SINCE [UNTIL] [list]
 #   e.g. sh pdx245-link-vs-battery.sh "2026-11-21"
 #        sh pdx245-link-vs-battery.sh "2026-12-06 15:00:00" "2026-12-06 16:20:00" list
