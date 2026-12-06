@@ -67,7 +67,9 @@ for d in "$SYS"/class/power_supply/*; do
             temp) echo "$k: $v" | awk '{ printf "%s %s (%.1f C)\n", $1, $2, $2 / 10 }' ;;
             voltage_*) echo "$k: $v" | awk '{ printf "%s %s (%.3f V)\n", $1, $2, $2 / 1000000 }' ;;
             current_*|input_current_limit) echo "$k: $v" | awk '{ printf "%s %s (%.0f mA)\n", $1, $2, $2 / 1000 }' ;;
-            power_now) echo "$k: $v" | awk '{ printf "%s %s (%.2f W)\n", $1, $2, $2 / 1000000 }' ;;
+            # the firmware's own power figure; on 6 December 2026 it read 47 W with
+            # no current flowing, so the line below it (volts times amps) is the one to use
+            power_now) echo "$k: $v" | awk '{ printf "%s %s (%.2f W by the firmware, not trusted)\n", $1, $2, $2 / 1000000 }' ;;
             *) echo "$k: $v" ;;
         esac
     done
@@ -216,6 +218,7 @@ echo "summary:"
 awk '
     /^-- /                    { sup = $2 }
     /^temp: /                 { sub(/.*\(/, ""); sub(/\)/, ""); print "  " sup " temperature: " $0 }
+    /^capacity: /             { print "  " sup " level: " $2 " %" }
     /^status: /               { sub(/^status: /, ""); print "  " sup " status: " $0 }
     /^volts times amps: /     { sub(/^volts times amps: /, ""); print "  " sup " volts times amps: " $0 }
     /^== temperature zones/   { z = 1; next }
