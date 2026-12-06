@@ -1858,3 +1858,11 @@
 - docs/k15a-rundown.md: new section "Sony's values by default: today's departures" (proposal; nothing drafted, nothing decided).
 - Device Tree doc (Claude Docs), on Störm's question C: the table of rails not identical to Sony's was replaced by one with a Function column naming the part (main camera: sensor core, and so on); rev 69.
 - Waiting for Störm: answers on the default rule and on which departures go into K15a or K16; everything listed as open in the 01:57 entry.
+- Added after the first commit of this entry (same round):
+  - Crash store, similar ports: mainline's Xperia 1 V tree (sm8550-sony-xperia-yodo-pdx234.dts, 7.3.7) has ramoops at the same address and sizes as Sony's pdx245 tree (0xffd00000, 0xc0000; console 0x40000, record 0x1000, pmsg 0x40000) plus ecc-size 16; thirteen Sony board or platform files in mainline carry a ramoops node. cerro's tree has none. Our K15 tree has none.
+  - Notification light: Sony's pm8550.dtsi has a three-colour light (qcom,tri-led: red, green, blue) on the PM8550's light channels; mainline's sm8650-qrd.dts switches the same node on (pm8550_pwm with a three-colour entry); in our tree the node is switched off.
+  - Display error pin (GPIO 53): the phone's tree only sets it as an input with pull-down in the start-up list; the line that gives it to the display driver (somc,disp-err-flag-gpio) is in the development board's file (somc-asahi-display-cdb.dtsi) only.
+  - Sony's own phone files add few devices of their own: fingerprint (fp-egistec), last-log store (rd_last_logs), the charger extension and its log (somc,battery-charger-extension, somc,battman-log), Sony's display node, the four cameras and the start-up pin lists.
+  - cerro's tree: no start-up pin list, no maximum-speed line, no card-speed limit. No Sony board in mainline carries the card-speed limit.
+  - Past chats searched (three searches: the antenna supply, the crash store, the pin list and card speed): nothing on these outside this session's records.
+  - Slip (Claude): the commit was pushed before the identifier scan's four matches were read; they are the node name serial@898000 (the Bluetooth serial port), no identifier.
