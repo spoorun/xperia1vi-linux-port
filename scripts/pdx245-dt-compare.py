@@ -264,12 +264,139 @@ def sony_rails(files, phone_files, base="pineapple-regulators.dtsi"):
         for l in main.labels:
             bylabel[l] = r
     for fn in phone_files:
-        for top in parse(files[fn]).children:
+        tree = parse(files[fn])
+        for nd in tree.walk():  # rails the phone's own files add (L4B here)
+            if not nd.name.startswith("rpmh-regulator-") or "qcom,resource-name" not in nd.props:
+                continue
+            res = strings(nd.props["qcom,resource-name"])[0]
+            subs = [c for c in nd.children if "regulator-name" in c.props]
+            if subs and res not in rails:
+                main = subs[0]
+                r = {"res": res, "name": strings(main.props["regulator-name"])[0], "labels": list(main.labels),
+                     "props": dict(main.props), "over": [fn], "level": False}
+                rails[res] = r
+                for l in main.labels:
+                    bylabel[l] = r
+        for top in tree.children:
             if top.name.startswith("&") and top.name[1:] in bylabel:
                 r = bylabel[top.name[1:]]
                 r["props"].update(top.props)
                 r["over"].append(fn)
     return rails
+
+
+# ---------------------------------------------------------------- functions
+
+# What each pin is for, from Sony's own name for it (first match wins).
+PIN_FUNCS = [
+    (r"^APPS_I2C_0", "Cameras: power chip's bus"),
+    (r"^(CAM\d?_|CCI_|OIS_|VREG_(WIDE|TELE))", "Cameras"),
+    (r"^FP_", "Fingerprint reader"),
+    (r"^WLC_", "Wireless charging"),
+    (r"^NFC_ESE", "NFC secure element (payments)"),
+    (r"^NFC_", "NFC, and the eSIM behind it"),
+    (r"^TS_", "Touch screen"),
+    (r"^(DISP_|RF_LCD)", "Display"),
+    (r"^HAP_", "Vibration"),
+    (r"^SPK_AMP", "Speakers"),
+    (r"^WCD_USBSW", "Headphone socket's switch"),
+    (r"^(WCD_|SM_DMIC)", "Sound codec and microphones"),
+    (r"(^HMT_BT|^HMT_BLE|^BLE_|SLIMBUS)", "Bluetooth"),
+    (r"^(HMT_|PCIE0|WLAN_COEX)", "Wi-Fi"),
+    (r"^UIM", "SIM cards"),
+    (r"^TRAY_DET", "SIM and card tray"),
+    (r"^(SM_RFFE|SDR_|RF_|LAA_|PA_|GNSS)", "Mobile radio (the modem drives it)"),
+    (r"^(ALS_PROX|IMU|MAG_|SENSOR_)", "Sensors (the sensor processor runs them)"),
+    (r"^(USB_|FORCE_USB)", "USB"),
+    (r"^(DEBUG_|SW_SERVICE|HW_ID)", "Service, debug, hardware version"),
+    (r"^APPS_1P2_I2C", "A 1.2 V bus, use not established"),
+    (r"^NC$", "Not connected"),
+]
+
+
+def pin_func(name):
+    for rx, lab in PIN_FUNCS:
+        if re.search(rx, name or ""):
+            return lab
+    return "No name in Sony's file" if not name else "Other"
+
+
+CAMS = {"0": "main camera", "1": "rear camera 1", "2": "front camera", "3": "rear camera 3"}
+CAM_ROLE = {"cam_vdig": "sensor core", "cam_vdig2": "second sensor core", "cam_vana": "sensor analogue",
+            "cam_vana2": "second sensor analogue", "cam_vaf": "focus motor", "cam_vaf2": "second focus motor",
+            "cam_ois": "stabiliser", "cam_ois2": "second stabiliser", "cam_vio": "sensor input and output",
+            "cam_gyro": "camera gyro"}
+
+
+def sony_user_label(node, supply):
+    """A plain label for a device of Sony's tree that draws from a rail."""
+    n = node.lstrip("&")
+    if n.startswith("sony,camera_modules@"):
+        return "%s (%s)" % (CAMS.get(n[-1], "camera"), CAM_ROLE.get(supply, supply))
+    if n == "sde_dsi":
+        return "touch screen" if supply.startswith("ts_") else "display"
+    for rx, lab in ((r"cnss", "Wi-Fi"), (r"^bt_", "Bluetooth"), (r"wcd939x", "sound codec"),
+                    (r"egistec", "fingerprint reader"), (r"sdhc", "microSD"), (r"ufs", "internal storage"),
+                    (r"(hsphy|ssphy|eusb)", "USB"), (r"slg51000", "camera power chip")):
+        if re.search(rx, n):
+            return lab
+    return None  # Qualcomm reference-board devices and bookkeeping nodes
+
+
+def sony_rail_users(files, names):
+    """{label: [function]} from every <name>-supply reference in the given files."""
+    out = {}
+    for fn in names:
+        if fn not in files:
+            continue
+        for nd in parse(files[fn]).walk():
+            for k, v in nd.props.items():
+                if not k.endswith("-supply") or not isinstance(v, str):
+                    continue
+                lab = sony_user_label(nd.name, k[:-7].replace("qcom,", ""))
+                if not lab:
+                    continue
+                for ref in re.findall(r"&(\w+)", v):
+                    if lab not in out.setdefault(ref, []):
+                        out[ref].append(lab)
+    return out
+
+
+OUR_USERS = [(r"wcn7850", "Wi-Fi and Bluetooth"), (r"ufs|phy@1d80000", "internal storage"),
+             (r"phy@(88e3000|88e8000|fd00)", "USB"), (r"phy@1c06000|pcie", "Wi-Fi's link"),
+             (r"phy@ae95000|dsi|panel", "display"), (r"audio-codec|codec", "sound codec"),
+             (r"mmc@", "microSD"), (r"l2g-test", "display supply test"), (r"regulators-", "feeds other rails")]
+
+
+def our_user_label(node):
+    for rx, lab in OUR_USERS:
+        if re.search(rx, node):
+            return lab
+    return node
+
+
+def drive_of(extra_text):
+    m = re.search(r"(\d+) mA", extra_text or "")
+    return int(m.group(1)) if m else None
+
+
+def asks(files, fn):
+    """Voltages a Qualcomm driver file asks of rails: {label: (uV, purpose)} from
+    <name>-supply and qcom,<name>-config = <min max ...> pairs."""
+    out = {}
+    if fn not in files:
+        return out
+    for nd in parse(files[fn]).walk():
+        for k, v in nd.props.items():
+            if not k.endswith("-supply") or not isinstance(v, str):
+                continue
+            base = k[:-7]
+            cfg = nd.props.get(base + "-config") or nd.props.get("qcom," + base.replace("qcom,", "") + "-config")
+            c = cells(cfg) if cfg else []
+            for ref in re.findall(r"&(\w+)", v):
+                if c:
+                    out.setdefault(ref, []).append((c[0], base.replace("qcom,", "")))
+    return out
 
 
 # ---------------------------------------------------------------- ours
@@ -505,6 +632,7 @@ def main():
     # ---- pins
     rows, ndiff, nsame, nund, diffs, ldiffs = [], 0, 0, 0, [], []
     nisland = nheld = nlsame = nlnone = 0
+    drvdiffs, byfunc = [], {}
     allpins = sorted(set(spins) | set(snames) | set(opins) | reserved)
     for pin in allpins:
         s_dev = s_start = s_unused = None
@@ -568,7 +696,7 @@ def main():
                 ndiff += 1
                 if npins is not None and judge(n_pulls)[0].startswith("same"):
                     verdict += "; same with K15a"
-                diffs.append((pin, snames.get(pin, ""), s_txt, "; ".join(o_pulls), verdict))
+                diffs.append((pin, snames.get(pin, ""), pin_func(snames.get(pin, "")), s_txt, "; ".join(o_pulls), verdict))
         elif island:
             verdict = "—"
             nund += 1
@@ -581,7 +709,7 @@ def main():
                 verdict = "live: held low by a pull-down where Sony drives low"
                 nheld += 1
             elif ref is not None and not verdict.startswith("live: same"):
-                ldiffs.append((pin, snames.get(pin, ""), s_txt, l_txt, verdict))
+                ldiffs.append((pin, snames.get(pin, ""), pin_func(snames.get(pin, "")), s_txt, l_txt, verdict))
             elif ref is not None:
                 nlsame += 1
             else:
@@ -590,7 +718,20 @@ def main():
         else:
             verdict = "—"
             nund += 1
-        rows.append((pin, snames.get(pin, ""), s_txt, o_txt, n_txt, l_txt, verdict))
+        fn_ = pin_func(snames.get(pin, ""))
+        rows.append((pin, snames.get(pin, ""), fn_, s_txt, o_txt, n_txt, l_txt, verdict))
+        t = byfunc.setdefault(fn_, {"ours": [], "not": [], "island": [], "reserved": []})
+        t["ours" if od else "reserved" if pin in reserved else "island" if island else "not"].append((pin, snames.get(pin, "")))
+        if od:  # drive strength, where both sides state one
+            mine = sorted(set(d for d in (drive_of(e[3]) for e in od) if d))
+            theirs = []
+            if pin in spins and (s_dev is not None or s_start is not None):
+                theirs = [drive_of(act[1])]
+            elif base:
+                theirs = [drive_of(e[2]) for e in base]
+            theirs = sorted(set(d for d in theirs if d))
+            if mine and theirs and not set(mine) & set(theirs):
+                drvdiffs.append((pin, snames.get(pin, ""), fn_, ", ".join("%d mA" % d for d in theirs), ", ".join("%d mA" % d for d in mine)))
 
     # ---- rails
     liver = {}
@@ -599,7 +740,9 @@ def main():
             m = re.match(r"\s*(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)mV\s+(\d+)mA\s+(\d+)mV\s+(\d+)mV\s*$", line)
             if m:
                 liver[m.group(1)] = (int(m.group(6)) * 1000, int(m.group(2)), m.group(5))
-    rrows, rdiffs = [], []
+    rrows, rdiffs, startdiffs = [], [], []
+    susers = sony_rail_users(files, phone + ["pineapple.dtsi", "pineapple-usb.dtsi", "pineapple-kiwi-cnss.dtsi",
+                                             "pineapple-kiwi-bt.dtsi", "pineapple-audio-overlay.dtsi"])
     for res in sorted(set(srails) | set(orails), key=res_key):
         s, o = srails.get(res), orails.get(res)
         if s and s["level"]:
@@ -626,22 +769,42 @@ def main():
             modes = lambda p: ("high-power only" if "regulator-allow-set-load" not in p else "may drop to low-power")
             if o and (n_r != o_r or modes(nrails[res]["props"]) != modes(o["props"])):
                 n_txt = n_t + ", " + modes(nrails[res]["props"])
-        if s is None or o is None or s_r is None or o_r is None:
+        funcs = []
+        if s:
+            for l in s["labels"]:
+                for f_ in susers.get(l, []):
+                    if f_ not in funcs:
+                        funcs.append(f_)
+        if o:
+            for u in o["users"]:
+                f_ = our_user_label(u)
+                if f_ not in funcs and not any(f_.lower() in g.lower() or g.lower() in f_.lower() for g in funcs):
+                    funcs.append(f_)
+        f_txt = "; ".join(funcs) if funcs else ("no user named in either tree" if s and not s["level"] else "")
+        if s and s["level"]:
+            f_txt = ""
+        start = None
+        if s and not s["level"] and s_r:
+            iv = volts(s["props"].get("qcom,init-voltage"))
+            start = iv if iv is not None else s_r[0]
+        if s and s["level"]:
+            verdict = "a power domain under mainline, not a rail; not compared"
+        elif s is None or o is None or s_r is None or o_r is None:
             verdict = "—"
         elif s_r == o_r:
             verdict = "same"
         elif o_r[0] <= s_r[0] and s_r[1] <= o_r[1]:
             verdict = "ours wider"
-            rdiffs.append((res, s["name"], s_txt, o["name"], o_txt, users, verdict))
+            rdiffs.append((res, s["name"], f_txt, s_txt, o["name"], o_txt, verdict))
         elif s_r[0] <= o_r[0] and o_r[1] <= s_r[1]:
             verdict = "ours narrower, inside Sony's limits"
-            rdiffs.append((res, s["name"], s_txt, o["name"], o_txt, users, verdict))
+            rdiffs.append((res, s["name"], f_txt, s_txt, o["name"], o_txt, verdict))
         elif abs(o_r[0] - s_r[0]) <= 8000 and abs(o_r[1] - s_r[1]) <= 8000:
             verdict = "within one 8 mV step of Sony's"
-            rdiffs.append((res, s["name"], s_txt, o["name"], o_txt, users, verdict))
+            rdiffs.append((res, s["name"], f_txt, s_txt, o["name"], o_txt, verdict))
         else:
             verdict = "OUTSIDE Sony's limits"
-            rdiffs.append((res, s["name"], s_txt, o["name"], o_txt, users, verdict))
+            rdiffs.append((res, s["name"], f_txt, s_txt, o["name"], o_txt, verdict))
         if verdict != "same" and verdict != "—" and n_txt and s_r and nrails is not None and res in nrails:
             n_r = rng(nrails[res]["props"])[0]
             if n_r == s_r:
@@ -652,7 +815,12 @@ def main():
         if o and o["name"] in liver:
             uv, use, mode = liver[o["name"]]
             l_txt = "%s, %s" % (fmt_v(uv), ("in use (%d)" % use) if use else "not in use")
-        rrows.append((res, s["name"] if s else "—", s_txt, o["name"] if o else "—", o_txt, users, n_txt, l_txt, verdict))
+        if o and start is not None:
+            ask = liver[o["name"]][0] if o["name"] in liver else o_r[0]
+            if abs(ask - start) > 8000:
+                on = (" (in use)" if liver[o["name"]][1] else " (not in use)") if o["name"] in liver else ""
+                startdiffs.append((res, f_txt, fmt_v(start), fmt_v(ask) + on))
+        rrows.append((res, s["name"] if s else "—", f_txt, s_txt, o["name"] if o else "—", o_txt, n_txt, l_txt, verdict))
 
     w("# Sony's device tree against ours: pin pulls and supply voltages\n\n")
     w("Made by scripts/pdx245-dt-compare.py from Sony's sources (the files given with --sony) and our compiled tree. Do not edit by hand; run the script again.\n\n")
@@ -663,27 +831,61 @@ def main():
     w("- Rails: the lowest and highest voltage each tree allows. This is not what each device asks for at run time, which the comparison does not cover.\n")
     if a.live_pins or a.live_rails or a.live_gpio:
         w("- Live columns: the phone's own listings (pinconf-groups, gpio, regulator_summary)%s. For a pin: its pull, direction and level. For a rail: the voltage Linux asks for and whether Linux has it switched on; this is Linux's request, not a measurement on the board. Pins 'held by the sensor island' belong to the sensor processor until a driver of ours claims them.\n" % ((", " + a.live_note) if a.live_note else ""))
-    w("- Not covered: drive strength, pin function, sleep states of pins we do not describe, and what Sony's drivers set outside the device tree.\n\n")
+    w("- Function: what the pin or rail is for, in plain words, from Sony's own pin names and from the devices that draw from the rail in Sony's tree and in ours. 'rear camera 1' and 'rear camera 3' are Sony's camera entries 1 and 3; which is the telephoto and which the ultrawide is not established here.\n")
+    w("- Not covered: sleep states of pins we do not describe, drive strength of pins we do not describe, and what Sony's drivers set outside the device tree.\n\n")
     w("## Summary\n\n")
     w("- SoC pins: %d listed. Our tree describes %d through a device in use: %d have the same pull as Sony's, %d differ and %d have no Sony setting in use; %d are not described by us at all (they keep whatever the bootloader set).\n" % (len(rows), len(rows) - nund, nsame, ndiff, len(rows) - nund - nsame - ndiff, nund))
     w("- Supply rails: %d listed; %d have voltage limits that are not identical to Sony's, of which %d lie outside Sony's limits.\n\n" % (len(rrows), len(rdiffs), sum(1 for d in rdiffs if d[6].startswith("OUTSIDE"))))
-    w("### Pins we describe whose pull differs\n\n| GPIO | Sony's name | Sony | Ours (K15) | Verdict |\n|---|---|---|---|---|\n")
+    w("### Pins we describe whose pull differs\n\n| GPIO | Sony's name | Function | Sony | Ours (K15) | Verdict |\n|---|---|---|---|---|---|\n")
     for d in diffs:
-        w("| %d | %s | %s | %s | %s |\n" % d)
-    w("\n### Rails whose voltage limits differ\n\n| Rail | Sony's name | Sony (V) | Our name | Ours (V) | Used in our tree by | Verdict |\n|---|---|---|---|---|---|---|\n")
+        w("| %d | %s | %s | %s | %s | %s |\n" % d)
+    w("\n### Rails whose voltage limits differ\n\n| Rail | Sony's name | Function | Sony (V) | Our name | Ours (V) | Verdict |\n|---|---|---|---|---|---|---|\n")
     for d in rdiffs:
         w("| %s | %s | %s | %s | %s | %s | %s |\n" % d)
+    if startdiffs:
+        w("\n### Rails where Linux asks a voltage other than the one Sony's tree starts the rail at\n\n")
+        w("With a range in the tree, Linux asks the lowest value of our range (drivers/regulator/core.c, machine_constraints_voltage); Sony's kernel asks qcom,init-voltage. Differences of one step are left out.\n\n")
+        w("| Rail | Function | Sony starts at (V) | Linux asks (V) |\n|---|---|---|---|\n")
+        for d in startdiffs:
+            w("| %s | %s | %s | %s |\n" % d)
+    wl, bt = asks(files, "pineapple-kiwi-cnss.dtsi"), asks(files, "pineapple-kiwi-bt.dtsi")
+    if wl or bt:
+        lab2res = {l: r for r, v in srails.items() for l in v["labels"]}
+        w("\n### What Qualcomm's Wi-Fi and Bluetooth files ask of each rail\n\n")
+        w("Sony's kernel sets these voltages while Wi-Fi or Bluetooth is on (qcom,<supply>-config in pineapple-kiwi-cnss.dtsi and pineapple-kiwi-bt.dtsi). Mainline's driver for this chip sets no voltage, so the rail stays at what Linux asks.\n\n")
+        w("| Rail | Wi-Fi file asks (V) | Bluetooth file asks (V) | Linux asks (V) |\n|---|---|---|---|\n")
+        for lab in sorted(set(wl) | set(bt), key=lambda l: res_key(lab2res.get(l, "zzz9"))):
+            res = lab2res.get(lab)
+            o = orails.get(res)
+            if o:
+                ask = fmt_v(liver[o["name"]][0]) if o["name"] in liver else rng(o["props"])[1]
+            else:
+                ask = "rail not in our tree"
+            one = lambda d: ", ".join(sorted(set("%s (%s)" % (fmt_v(v), n_) for v, n_ in d.get(lab, [])))) or "—"
+            w("| %s | %s | %s | %s |\n" % (res or lab, one(wl), one(bt), ask))
+    if drvdiffs:
+        w("\n### Pins we describe whose drive strength differs\n\n| GPIO | Sony's name | Function | Sony or Qualcomm | Ours (K15) |\n|---|---|---|---|---|\n")
+        for d in drvdiffs:
+            w("| %d | %s | %s | %s | %s |\n" % d)
+    w("\n### By function: Sony's pins and what our tree does with them\n\n")
+    w("| Function | Pins | Our tree describes | Not described | Held by the sensor island | Reserved for the secure side |\n|---|---|---|---|---|---|\n")
+    names = lambda L: ", ".join("%d %s" % (p_, n_) if n_ and n_ != "NC" else "%d" % p_ for p_, n_ in L) or "—"
+    for fn_ in sorted(byfunc, key=lambda f: (f in ("Not connected", "No name in Sony's file", "Other"), f)):
+        t = byfunc[fn_]
+        tot = sum(len(v) for v in t.values())
+        short = lambda L: names(L) if fn_ not in ("Not connected", "No name in Sony's file") else (str(len(L)) if L else "—")
+        w("| %s | %d | %s | %s | %s | %s |\n" % (fn_, tot, short(t["ours"]), short(t["not"]), short(t["island"]), short(t["reserved"])))
 
     if live:
         w("\nLive reading of the pins we do not describe: %d have the pull Sony's files give; %d are held low by a pull-down where Sony drives them low; %d are held by the sensor island; %d have no Sony setting in use to compare with; %d differ or need a look (table below).\n" % (nlsame, nheld, nisland, nlnone, len(ldiffs)))
     if ldiffs:
-        w("\n### Pins we do not describe whose live pull differs from Sony's\n\n| GPIO | Sony's name | Sony | Live on the phone | Verdict |\n|---|---|---|---|---|\n")
+        w("\n### Pins we do not describe whose live pull differs from Sony's\n\n| GPIO | Sony's name | Function | Sony | Live on the phone | Verdict |\n|---|---|---|---|---|---|\n")
         for d in ldiffs:
-            w("| %d | %s | %s | %s | %s |\n" % d)
+            w("| %d | %s | %s | %s | %s | %s |\n" % d)
     w("\n## (a) Pull on every SoC pin\n\n")
-    w("| GPIO | Sony's name | Sony | Ours (K15) | K15a drafts | Live on the phone | Verdict |\n|---|---|---|---|---|---|---|\n")
+    w("| GPIO | Sony's name | Function | Sony | Ours (K15) | K15a drafts | Live on the phone | Verdict |\n|---|---|---|---|---|---|---|---|\n")
     for r in rows:
-        w("| %d | %s | %s | %s | %s | %s | %s |\n" % r)
+        w("| %d | %s | %s | %s | %s | %s | %s | %s |\n" % r)
 
     w("\n## (a2) Pins of the power chips that Sony's phone files set\n\n")
     octrl = ours_pmic_ctrls(root)
@@ -697,7 +899,7 @@ def main():
         w("| %s | %d | %s | %s |\n" % (chip, pin, act[0], o_txt))
 
     w("\n## (b) Voltage limits of every supply rail\n\n")
-    w("| Rail | Sony's name | Sony (V) | Our name | Ours (V) | Used in our tree by | K15a drafts | Live on the phone (V) | Verdict |\n|---|---|---|---|---|---|---|---|---|\n")
+    w("| Rail | Sony's name | Function | Sony (V) | Our name | Ours (V) | K15a drafts | Live on the phone (V) | Verdict |\n|---|---|---|---|---|---|---|---|---|\n")
     for r in rrows:
         w("| %s | %s | %s | %s | %s | %s | %s | %s | %s |\n" % r)
 

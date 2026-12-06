@@ -185,6 +185,89 @@ fingerprint SPI, haptics I2S, wireless charging interrupt, hardware ID
 straps) or pins the firmware drives. Their settings belong with their
 drivers, so no start-up list is drafted.
 
+## Sony's values by default: today's departures (6 December 2026; proposal, nothing decided)
+
+Störm's question of 02:25: should our tree use Sony's pin, voltage,
+pull and strength for anything we use or might use, unless there is a
+reason case by case. This section lists where K15 departs from Sony in
+things we use. None of it is drafted.
+
+What "the same as Sony" means, by kind:
+
+- A pin: Sony's pull, drive strength and driven level in the state Sony
+  applies while the part is in use.
+- A fixed rail: Sony's voltage, at the chip's step at or above it.
+- A ranged rail: mainline asks the lowest value of the range in the tree
+  (drivers/regulator/core.c, machine_constraints_voltage, when the
+  voltage cannot be read back, which is the RPMh case). Sony's kernel
+  asks qcom,init-voltage and then whatever its drivers ask. So our
+  minimum has to be Sony's starting voltage or the voltage Sony's driver
+  asks, whichever is higher. Copying Sony's limits would do the wrong
+  thing: Sony's lower limit of S4I is 0.3 V.
+- What Sony leaves alone stays alone: pins of the secure side (36 to 39,
+  60 to 63, 74), of the sensor island, of the modem's radio and of the
+  SIMs.
+
+Standing reasons for a departure: the chip's steps (L2B and L14B 3.296 V
+for 3.3); mainline's BOB table starts at 3.0 V, so Sony's 2.72 V start
+of BOB2 cannot be written; pins where Sony has two states and mainline's
+driver one; settings Sony makes in a driver and not in the tree; a
+setting we make on purpose for a test (draft 0066).
+
+Departures in things we use:
+
+1. Wi-Fi and Bluetooth supplies. Qualcomm's files for this chip, which
+   apply to the phone's board numbers (pineapple-kiwi-cnss.dts: boards
+   11 0 and 0x1000B 0; the Bluetooth file: every board), ask S4I 0.94 V
+   (we ask 0.852), S2C 0.976 (0.852), S1C 1.316 (1.256), S6C 1.864
+   (1.856), and L6K 1.8 V for antenna sharing (the rail is not in our
+   tree). S3C is asked 0.916; ours is 0.976, Sony's own start, because
+   the rail also feeds other regulators: keep. All four values are exact
+   steps of the regulators (ftsmps525: 4 mV steps to 1.368 V, 8 mV
+   above). Mainline's driver for the chip (pwrseq-qcom-wcn.c) switches
+   the supplies on and sets no voltage, so the tree's minimum is the
+   only place to say it. cerro's tree (same SoC and chip,
+   linux/sm8650-nubia-cerro.dts) has S1C 1.316, S2C 0.976, S4I 0.94 and
+   L6K 1.8 V always on, S6C left at 1.856. Against: mainline's own
+   boards with this chip (sm8650-qrd, sm8650-hdk, the Ayaneo Pocket S2,
+   sm8750-mtp) all carry the lower values, and nothing here was measured
+   on our board.
+2. Start values of rails nothing uses yet: S4C 1.224 V (ours 1.2), S5C
+   0.752 (0.3), L1D 0.912 (0.88; internal storage). cerro has all three
+   at Sony's figures.
+3. microSD speed. Sony's tree forbids the two fastest modes
+   (sdhci-caps-mask, "forbid DDR50/SDR104"); ours runs SDR104. In our
+   records since 13 November as undecided (Hardware doc, microSD row;
+   Tasks; Roadmap note "Research why Sony forbids...").
+4. Touch supplies: Sony's L4B (1.8 V) is not in our tree; L14B is there
+   and not wired to the touch screen (Roadmap 34r).
+5. Bluetooth and Wi-Fi pins: pulls on GPIO 24 and 27 and on 16 and 18,
+   drive strength of the two enable pins (16: ours 8 mA, Qualcomm's 2, 6
+   or 16; 17: ours 16 mA, Qualcomm's 2 or 6). Qualcomm's files give
+   several states; which one Sony's driver applies when has to be read
+   in the driver first.
+6. USB controller: Sony sets maximum-speed "super-speed"; ours leaves it
+   to the controller (super-speed-plus). Sony's two other extra lines
+   (snps,disable-clk-gating, snps,ssp-u3-u0-quirk) are read by nothing in
+   Sony's own driver folder (kernel-copyleft 69.2.A.2.xxx,
+   drivers/usb/dwc3) nor in Android's common kernel 6.1, and Sony's
+   core.c treats clock gating as mainline does: no departure. The two
+   low-power lines Sony adds (snps,usb2-lpm-disable,
+   snps,usb2-gadget-lpm-disable) are in our tree already.
+7. A start-up pin list. Under the default it follows after all: 73 pins
+   Sony sets once at start. On K15 it would change 15 of them (10 that
+   differ: 69, 87, 88, 91, 126, 127, 129, 144, 188, 189; 5 that a
+   pull-down holds low where Sony drives low) and pin down the rest
+   against a bootloader that one day leaves them otherwise. Cost: each
+   driver we add later must take its pins out of the list.
+8. Crash store: Sony reserves 0xffd00000, size 0xc0000, for ramoops
+   (record 0x1000, console 0x40000, pmsg 0x40000). This answers the open
+   Tasks item's "find pdx245's region in Sony's open sources".
+
+The comparison file covers pins and rails only. Other settings of
+devices we use (items 3 and 6) were found by reading two nodes by hand;
+a third part of the comparison for them is not written.
+
 ## What is not known
 
 Whether these rails cause the drops. Against a simple link to the screen:
