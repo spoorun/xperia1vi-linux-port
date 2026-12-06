@@ -57,12 +57,16 @@ echo "== supplies (battery, USB, wireless)"
 for d in "$SYS"/class/power_supply/*; do
     [ -d "$d" ] || continue
     echo "-- ${d##*/}"
+    pv=""; pc=""
     for k in type status health present online charge_type usb_type capacity \
              temp voltage_now voltage_ocv voltage_max current_now current_max \
              input_current_limit power_now time_to_full_avg \
              charge_control_start_threshold charge_control_end_threshold; do
         v=$(rd "$d/$k") || continue
         [ -n "$v" ] || continue
+        # keep the two values as printed, so that the sum below matches them
+        [ "$k" = voltage_now ] && pv=$v
+        [ "$k" = current_now ] && pc=$v
         case $k in
             temp) echo "$k: $v" | awk '{ printf "%s %s (%.1f C)\n", $1, $2, $2 / 10 }' ;;
             voltage_*) echo "$k: $v" | awk '{ printf "%s %s (%.3f V)\n", $1, $2, $2 / 1000000 }' ;;
@@ -73,7 +77,6 @@ for d in "$SYS"/class/power_supply/*; do
             *) echo "$k: $v" ;;
         esac
     done
-    pv=$(rd "$d/voltage_now"); pc=$(rd "$d/current_now")
     case "$pv$pc" in
         ''|*[!0-9-]*) ;;
         *) [ -n "$pv" ] && [ -n "$pc" ] &&

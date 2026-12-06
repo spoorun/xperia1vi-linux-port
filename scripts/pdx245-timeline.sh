@@ -3,6 +3,8 @@
 # USB link lost and gained, display and USB controller errors, the test
 # rail's mode, NetworkManager's and ModemManager's modem states, Wi-Fi's
 # state in NetworkManager,
+# the phone's own USB port turning host and back (HOST-ON, HOST-OFF: the
+# kernel registers a USB bus only while the phone is the host),
 # ModemManager leaving, returning and crashing, each change of the battery's
 # state or of the charger Android sees (its battery line: BATT), the system
 # being asked to
@@ -52,6 +54,8 @@ src | awk '
         if (key != lastbatt) { print $3, "BATT", sn ", charger " chg ", " lv " %"; lastbatt = key }
         next
     }
+    /kernel: xhci-hcd .*new USB bus registered/      { print $3, "HOST-ON"; next }
+    /kernel: xhci-hcd .*USB bus [0-9]+ deregistered/ { print $3, "HOST-OFF"; next }
     /usb0: Lost carrier/   { print $3, "USB-LOST"; next }
     /usb0: Gained carrier/ { print $3, "USB-GAINED"; next }
     /dsi_err_worker: status/ { print $3, "DISPLAY-ERR"; next }
