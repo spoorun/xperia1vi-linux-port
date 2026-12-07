@@ -36,9 +36,22 @@ echo "== last upgrades in pacman's log"
 grep -E 'starting full system upgrade|synchronizing package lists' /var/log/pacman.log | tail -n 4 | cut -c1-80
 
 # The private copy: the installed database is linked, the lists are fresh.
+# --disable-sandbox-filesystem as in pacman-contrib's checkupdates 1.13.1:
+# under fakeroot pacman believes it is root and would set up its download
+# sandbox for the DownloadUser (lib/libalpm/sandbox.c, pacman 7.1), which an
+# ordinary user cannot do. Added 7 December 2026, after the first run on the
+# phone stopped here.
+echo "== $(pacman --version 2>/dev/null | grep -o 'Pacman v[0-9.]*' | head -n 1)"
 ln -sfn /var/lib/pacman/local "$DB/local"
-if ! fakeroot -- pacman -Sy --dbpath "$DB" --logfile /dev/null >/dev/null 2>&1; then
-	echo "STOP: the private refresh failed (network?). Nothing was changed."
+rm -f "$DB/db.lck"
+if ! fakeroot -- pacman -Sy --disable-sandbox-filesystem --dbpath "$DB" --logfile /dev/null >"$DB/refresh.log" 2>&1; then
+	if grep -q 'unrecognized option' "$DB/refresh.log"; then
+		fakeroot -- pacman -Sy --dbpath "$DB" --logfile /dev/null >"$DB/refresh.log" 2>&1
+	fi
+fi
+if grep -qiE '^error' "$DB/refresh.log" || [ ! -d "$DB/sync" ]; then
+	echo "STOP: the private refresh failed. Nothing was changed. pacman said:"
+	grep -iE 'error|warning|fail' "$DB/refresh.log" | tail -n 8 | cut -c1-160 | sed 's/^/   /'
 	return 1
 fi
 echo "== repositories in /etc/pacman.conf"
