@@ -4,7 +4,8 @@
 #
 # pdx245-campmic-test.py - does the camera power chip answer? (Sony Xperia 1
 # VI, pdx245). Written 7 December 2026 by Störm, assisted by Claude Opus 5.5
-# (claude.ai).
+# (claude.ai). Corrected the same day: the pin settings are also read from
+# the GPIO debug file, and the driver's padded "gpio4 :" is accepted.
 #
 # The chip: one Dialog (now Renesas) SLG51000 at I2C address 0x75 on the bus
 # at 990000 (pins GPIO 72 and 73). It feeds all four cameras (Sony's
@@ -232,18 +233,49 @@ def set_value(line_fd, value):
 
 # ------------------------------------------------------------ debugfs ----
 
+PIN_NOTES = {}
+
+
 def pin_setting(chip_suffix, pin_name):
+    """The pin's line from the PMIC pin driver, normalised to one space between
+    words and "gpioN:" without the driver's padding. Tried in order: the
+    pinctrl folder's pinconf-pins, then the GPIO debug file, whose section for
+    the chip uses the same driver function (pmic_gpio_config_dbg_show).
+    Why it failed is kept in PIN_NOTES for the report."""
+    notes = []
     dirs = glob.glob(os.path.join(DEBUGFS, "*" + chip_suffix + "*"))
-    if len(dirs) != 1:
-        return None
-    for d in dirs:
-        text = read_text(os.path.join(d, "pinconf-pins"))
-        if text is None:
-            continue
+    notes.append("pinctrl folders matching: %d" % len(dirs))
+    if len(dirs) == 1:
+        try:
+            with open(os.path.join(dirs[0], "pinconf-pins")) as f:
+                text = f.read()
+            for ln in text.splitlines():
+                if "(%s)" % pin_name in ln:
+                    return norm(ln.split(":", 1)[1], pin_name)
+            notes.append("pin not listed in pinconf-pins")
+        except OSError as e:
+            notes.append("pinconf-pins read error %d" % e.errno)
+    try:
+        with open("/sys/kernel/debug/gpio") as f:
+            text = f.read()
+        inside = False
         for ln in text.splitlines():
-            if "(%s)" % pin_name in ln:
-                return " ".join(ln.split(":", 1)[1].split())
+            if ln.startswith("gpiochip"):
+                inside = chip_suffix in ln
+                continue
+            if inside and ln.strip().startswith(pin_name) and \
+                    ln.strip()[len(pin_name):].lstrip().startswith(":"):
+                return norm(ln, pin_name)
+        notes.append("not found in the GPIO debug file")
+    except OSError as e:
+        notes.append("GPIO debug file read error %d" % e.errno)
+    PIN_NOTES[chip_suffix] = "; ".join(notes)
     return None
+
+
+def norm(text, pin_name):
+    words = " ".join(text.split())
+    return words.replace("%s :" % pin_name, "%s:" % pin_name)
 
 
 def pin_ok(setting, pin_name):
@@ -303,7 +335,7 @@ def report():
     for key, (suffix, offset, pin, label) in (("select", SELECT), ("converter", CONVERTER)):
         setting = pin_setting(suffix, pin)
         st[key + "_ok"] = pin_ok(setting, pin)
-        print("== %s: %s" % (label, setting or "setting not readable"))
+        print("== %s: %s" % (label, setting or "setting not readable (%s)" % PIN_NOTES.get(suffix, "")))
         fd, path = find_chip(suffix)
         if fd is None:
             print("   GPIO chip: not found")
