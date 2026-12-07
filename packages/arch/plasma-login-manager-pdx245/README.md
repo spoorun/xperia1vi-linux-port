@@ -27,3 +27,10 @@ The way back is Arch's own package from pacman's cache (System Config).
 
 Written 30 November 2026 by Störm, assisted by Claude Opus 5.5 (claude.ai).
 Records: Workspace S89, System Config, Tasks.
+
+6.8.4, pkgrel 1 (7 December 2026, Roadmap 34BB2): the same three patches,
+which apply to tag v6.8.4 (commit 48ce293aac112df24f4ecb3b4bafc087463ddb29)
+in order with no offset or fuzz; 6.8.4 changes no build file except the
+version. The recipe now checks KDE's signature on the release tarball; the
+tarball's SHA-256 is to be pinned after the first build.
+Written 7 December 2026 by Störm (spoorun), including assistance from Claude.

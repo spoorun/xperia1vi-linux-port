@@ -1,7 +1,7 @@
 # Maintainer: Störm (Xperia 1 VI Linux port, pdx245)
 # Written 30 November 2026 by Störm, assisted by Claude Opus 5.5 (claude.ai).
 #
-# KDE's Plasma Login Manager 6.8.3 with three patches meant for upstream:
+# KDE's Plasma Login Manager 6.8.4 (6.8.3 until 7 December 2026) with three patches meant for upstream:
 #   0001 greeter: add number pad and pattern pad password entry
 #   0002 greeter: add option to keep the login form shown
 #   0003 kcm: show the password entry and idle-hiding settings
@@ -14,12 +14,19 @@
 # pkgrel 3: built from the release tarball as Arch does (pkgrel 1 and 2 used
 # a git checkout); patch 0001 version 2 (layout fit for a phone screen).
 # Port records: Workspace S89; System Config.
+# 6.8.4, pkgrel 1 (7 December 2026, Roadmap 34BB2): between tags v6.8.3 and
+# v6.8.4 the only build-file change is the version in CMakeLists.txt (read in
+# KDE's git, GitHub mirror); the three patches apply to v6.8.4 in order with
+# no offset or fuzz. KDE's signature is now checked (.sig and validpgpkeys,
+# the four Plasma release keys of our plasma-nm recipe); the tarball's
+# SHA-256 is SKIP until it is pinned from the downloaded file after the
+# first build.
 
 pkgname=plasma-login-manager-pdx245
 _pkgname=plasma-login-manager
-pkgver=6.8.3
+pkgver=6.8.4
 _dirver=$(echo $pkgver | cut -d. -f1-3)
-pkgrel=3
+pkgrel=1
 pkgdesc='Plasma Login Manager with number pad and pattern login (pdx245 patches, meant for upstream)'
 arch=(aarch64)
 url='https://kde.org/plasma-desktop/'
@@ -51,14 +58,20 @@ makedepends=(extra-cmake-modules
              qt6-tools)
 provides=("plasma-login-manager=$pkgver")
 conflicts=(plasma-login-manager)
-source=(https://download.kde.org/stable/plasma/$_dirver/$_pkgname-$pkgver.tar.xz
+source=(https://download.kde.org/stable/plasma/$_dirver/$_pkgname-$pkgver.tar.xz{,.sig}
         0001-greeter-add-number-pad-and-pattern-pad-password-entry.patch
         0002-greeter-add-option-to-keep-the-login-form-shown.patch
         0003-kcm-show-the-password-entry-and-idle-hiding-settings.patch)
-sha256sums=('5969f5a6bbf23a911db5dc1a44cc0ba6f341ce3af8edfe3374d75610b39a8d9d'
+sha256sums=('SKIP'
+            'SKIP'
             '783f45d8c778b7208a8cec5489e5e722618605157e2aede8b622ec71aa8ef3f7'
             '678f8ab12f0e739be70816384467620b1b12e6fe4db4ff3473100c5ca9c35519'
             'e2468155c1d81efe598694819f4aa416f808fcc6da92d1449400b375d2288bff')
+
+validpgpkeys=('E0A3EB202F8E57528E13E72FD7574483BB57B18D'  # Jonathan Esk-Riddell <jr@jriddell.org>
+              '58743C0A93487794BC44ECE873C3D7758E7A544A'  # Bhushan Shah <bshah@kde.org>
+              'D07BD8662C56CB291B316EB2F5675605C74E02CF'  # David Edmundson <davidedmundson@kde.org>
+              '1FA881591C26B276D7A5518EEAAF29B42A678C20') # Marco Martin <notmart@gmail.com>
 
 prepare() {
   cd $_pkgname-$pkgver
