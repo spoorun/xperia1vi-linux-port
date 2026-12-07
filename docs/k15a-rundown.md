@@ -1,5 +1,12 @@
 # K15a: rundown (5 December 2026)
 
+Status, 7 December 2026: the seven patches are compiled off the phone and
+sit in the build set, `patches/linux-7.3.7/` (0066 to 0072, moved there
+from `patches/k15a-drafts/`); the kernel package is 7.3.7.k15-2 with
+K15a's device tree checksum. Nothing is built on the laptop, installed or
+flashed yet. See "Compiled off the phone" and "Build, install, flash"
+below. The paragraph that follows is the earlier status, kept as written.
+
 Status: draft. Nothing is built. The changes are in
 `patches/k15a-drafts/0066-arm64-dts-qcom-pdx245-keep-three-shared-rails-in-hig.patch`
 and, added at 23:00 on 5 December 2026,
@@ -325,6 +332,44 @@ off at 3 % stays).
 Not compiled here: the sandbox has no device-tree compiler. The build on
 the phone is the first compile.
 
+Superseded 7 December 2026, about 01:00 (and "on the phone" was wrong: the
+kernel is built on the laptop). Compiled off the phone, as follows.
+
+### Compiled off the phone (7 December 2026)
+
+A fresh copy of Linux 7.3.7 (github.com/gregkh/linux, tag v7.3.7,
+c75c928bb) with the 76 patches of `patches/linux-7.3.7/` applied as the
+kernel package applies them, settings from `pdx245_defconfig`, built with
+the kernel's own build (`make ARCH=arm64 LLVM=1`, clang 18.1.3, the
+kernel's own device tree compiler):
+
+- K15's device tree came out at 146,047 bytes, SHA-256 d4c3d0cc...8f4c,
+  the figure of the kernel package and of the laptop's build of
+  5 December. So this place builds the same tree as the laptop.
+- With drafts 0066 to 0069: 145,939 bytes, 82aaf29e...1605, the figure
+  recorded on 6 December.
+- With all seven: 146,396 bytes, SHA-256
+  1d17a7832117105d86ee91f04c7cd7cfe43fd5ab2279b1607b4f2c6fcdc8b34a. No
+  compiler warning.
+- Both trees decoded and compared: K15a differs from K15 in the intended
+  places only. Crash store: four new nodes under reserved-memory
+  (debug-region, last-log-region, ramoops, rdtag-store-region) and the
+  llcc-lpi region's size 0x600000 to 0x400000. microSD:
+  `sdhci-caps-mask = <0x6 0x0>`. USB: `maximum-speed = "super-speed"`.
+  Pins: `bias-disable` in place of `bias-pull-up` on the touch, haptics
+  and amplifier buses; `bias-pull-up = <2200>` on the camera power chip's
+  bus. Rails: `regulator-allow-set-load` and `regulator-allowed-modes`
+  gone from three regulators. Camera supplies: five outputs' names and
+  voltages, and the n chip's `vdd-l3-l4-supply` gone.
+- Schema check (`make CHECK_DTBS=y`, dtschema 2026.9): 17 messages, the
+  same 17 as K15's (the board's compatible, the vibration chip without a
+  binding, four pin states in an older form, the L2G test node); none on
+  the new nodes.
+
+Not shown by a compile: that the crash store keeps its content over a
+restart, how the card behaves at the lower speed, and anything else that
+needs the phone.
+
 ## What is not known
 
 Whether these rails cause the drops. Against a simple link to the screen:
@@ -348,6 +393,51 @@ device tree checksum, device package 0.4 is installed first (its boot
 line goes into the image), the boot image is rebuilt, and the image is
 flashed to boot_a by fastboot after the checks of the K15 flash rundown. Undo:
 flash `boot-k15.img` (SHA-256 c3ca3a35...9093) again.
+
+Written out on 7 December 2026 (Störm's go of 00:48), with one correction
+to the paragraph above: the kernel package is installed first and device
+package 0.4 second, as on 5 December. Installing the device package is
+what starts mkinitcpio and the packing hook, so with that order the image
+is packed once, from the new kernel file, the new device tree and the new
+boot line. The other order would pack an image with K15's device tree and
+need a second packing by hand.
+
+1. Laptop: pull the repository; build both packages with the commands of
+   5 December (`makepkg -C`, with `K14D_CONFIG`, `BUILDDIR`, `SRCDEST` and
+   `PKGDEST` under /home/storm/xperia/k15; the source archive is already
+   there). Expected check lines: source archive matches v7.3.7; 83 patches
+   applied; release name 7.3.7-sm8650-k15; settings against K14d's as on
+   5 December (17 differing lines, 3 not on the list) if the laptop's
+   compiler is unchanged; device tree matches the checked one.
+2. Phone: K15's boot image, start-up file, kernel file and device tree
+   copied to /boot/pdx245/k15 (K14d's are in /boot/pdx245/k14d). Check
+   that no /etc/xdg/powerdevilrc exists, since device package 0.4 brings
+   one.
+3. Phone: install linux-pdx245 7.3.7.k15-2, then
+   device-sm8650-sony-pdx245 0.4-1. Neither touches the internal storage:
+   the first places files and writes module lists, the second runs
+   mkinitcpio and the hook, which packs /boot/pdx245/boot.img on the card
+   and refuses to run if flashing from Linux were switched on.
+4. The hook's lines (size, checksum, boot line without the four
+   crash-store words), the image copied to the laptop as
+   /home/storm/xperia/build/boot-k15a.img, and
+   `scripts/bootimg-v0-compare.py` against boot-k15.img: expected
+   differences are the file size, the kernel part, the start-up file and
+   the boot line.
+5. Stop: the outputs are read before any flash.
+6. Flash, as K15's flash rundown (Image doc, "Rundown: flashing K15 to
+   boot_a"): Arch shut down from the phone's menu, cable out once shutdown
+   starts; fastboot mode; three single reads; checksum check and
+   `fastboot flash boot_a`; three reads; `fastboot reboot`. One try. Way
+   back: boot-k15.img (c3ca3a35...9093) by fastboot; on the phone,
+   `pacman -U` of the two K15 packages kept in /home/alarm/.cache/k15.
+
+A point to know: the release name is unchanged, so the rebuilt modules
+replace K15's in the same folder. Between the install and the restart the
+running K15 kernel may load a rebuilt module; and after a way back,
+boot-k15.img would run with the rebuilt modules until the K15 package is
+put back. They come from the same source and settings; with the same
+compiler on the laptop as on 5 December they fit.
 
 ## Checks after the flash
 

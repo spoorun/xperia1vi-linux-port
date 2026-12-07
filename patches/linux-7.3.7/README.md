@@ -19,3 +19,14 @@ own form of it), moved onto 7.3.7, followed by the seventeen patches of
 
 0001-09 is still in the set: 0029 is written on top of it (agreed
 5 December 2026; it goes with the panel work).
+
+## K15a (7 December 2026)
+
+Seven more patches, 0066 to 0072, moved here from `patches/k15a-drafts/`:
+83 in all. All seven change the device tree only. Applied after the 76 to
+plain v7.3.7 they give a device tree of 146,396 bytes, SHA-256
+1d17a7832117105d86ee91f04c7cd7cfe43fd5ab2279b1607b4f2c6fcdc8b34a (K15's:
+146,047 bytes, d4c3d0cc...8f4c, reproduced in the same build). What each
+does and why: `docs/k15a-rundown.md`. The kernel package checks the
+device tree against that figure. Not yet built on the laptop or run on
+the phone.

@@ -74,3 +74,10 @@ b997de3bb88a7beddae724c525b3aeadda220e47e2eed7f6ca2d3d1d941db2a9  0059-arm64-dts
 16ec918b7c7eb85e1b8510f7f8bc87480cba26e7eefbcb31b6b852d9aeb9b00b  0063-arm64-dts-qcom-pdx245-camera-control-buses-and-PM801.patch
 c977a1386472a6a3763ec5ae080e3ea42367ed7b2a816f5237cd73899c416b3b  0064-arm64-dts-qcom-pdx245-switch-on-the-video-codec.patch
 54af95cfd11153be101cd5493426e3d3ffa952971a0810aeb3c989704ca28e7d  0065-pdx245_defconfig-AT24-EEPROM-driver-as-a-module.patch
+bf72cf364ffca588cceea5e51d05822a85879ec632ef615b49933b440cdeed1a  0066-arm64-dts-qcom-pdx245-keep-three-shared-rails-in-hig.patch
+f7c8bc63870db3f10de02349e99f9cb34b6c5703fefc1a0c739438685d92cbc5  0067-arm64-dts-qcom-pdx245-strong-pull-up-on-the-camera-p.patch
+2ba41e9072d4891fec4c7c9a9f8d4cdeb6ac49fbb299ec5a5682477bb07e476b  0068-arm64-dts-qcom-pdx245-no-SoC-pull-on-the-touch-hapti.patch
+466ae26818788d941033c49125970023f559601e632cbd9f690dafbe3cf7fa57  0069-arm64-dts-qcom-pdx245-camera-supplies-at-Sony-s-volt.patch
+a8808f0b7a116533d89136c957178019bb9370ff9006feefc22accb184a199ba  0070-arm64-dts-qcom-pdx245-crash-store-at-Sony-s-address.patch
+b63dd36aad4cf9016f09fe0858b534f47c48cedbf6a84003b0d1515eeff4d01c  0071-arm64-dts-qcom-pdx245-microSD-at-Sony-s-speed-limit.patch
+0e54a21ff8392ce27f5f629ae19e914a43ab33b5bf48515dd796ad9250adfc56  0072-arm64-dts-qcom-pdx245-USB-top-speed-as-in-Sony-s-tre.patch

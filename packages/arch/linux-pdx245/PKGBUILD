@@ -35,13 +35,24 @@
 #
 # Written 5 December 2026 by Störm (spoorun), including assistance from
 # Claude (Claude Fable 5.2, claude.ai).
+#
+# pkgrel 2 (7 December 2026): kernel K15a. The same kernel source, settings
+# and release name as K15, with seven more patches (0066 to 0072), all of
+# them device tree changes: three shared rails kept in high-power mode, the
+# camera power chip's bus on the strong pull-up, no SoC pull on the touch,
+# haptics and amplifier buses, the camera supplies at Sony's voltages, the
+# crash store at Sony's address, the microSD card at Sony's speed limit and
+# USB at Sony's top speed. The device tree checksum below is K15a's (K15's
+# was d4c3d0cc...8f4c); both were built from this patch set on 7 December
+# 2026 with the kernel's own build before the figure was written here. The
+# check lines keep the prefix "K15-CHECK:".
 
 pkgname=linux-pdx245
 _kver=7.3.7
 _krel=${_kver}-sm8650-k15
 pkgver=7.3.7.k15
-pkgrel=1
-pkgdesc='Linux for the Sony Xperia 1 VI (pdx245): kernel K15, device tree and modules'
+pkgrel=2
+pkgdesc='Linux for the Sony Xperia 1 VI (pdx245): kernel K15a, device tree and modules'
 arch=(aarch64)
 url='https://github.com/spoorun/xperia1vi-linux-port'
 license=(GPL-2.0-only)
@@ -59,7 +70,7 @@ sha256sums=('SKIP')
 _tar_sha256=4a12ea1fa8309e0e8f9d2e6366ba437fcaef062a414e2a57ebc09ae13178f0c5
 # SHA-256 of the device tree as the kernel's build gives it for this series.
 _dtb=arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dtb
-_dtb_sha256=d4c3d0ccb3478b92c5dbbf3c33deeec18353c4218a9f5a06dd970e045ba08f4c
+_dtb_sha256=1d17a7832117105d86ee91f04c7cd7cfe43fd5ab2279b1607b4f2c6fcdc8b34a
 _patches="$startdir/../../../patches/linux-${_kver}"
 # Settings expected to differ from K14d's running ones: the compiler's and
 # tools' own lines, what the K15 settings file changes against K14's (found

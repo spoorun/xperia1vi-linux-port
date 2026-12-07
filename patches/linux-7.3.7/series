@@ -74,3 +74,10 @@
 0063-arm64-dts-qcom-pdx245-camera-control-buses-and-PM801.patch
 0064-arm64-dts-qcom-pdx245-switch-on-the-video-codec.patch
 0065-pdx245_defconfig-AT24-EEPROM-driver-as-a-module.patch
+0066-arm64-dts-qcom-pdx245-keep-three-shared-rails-in-hig.patch
+0067-arm64-dts-qcom-pdx245-strong-pull-up-on-the-camera-p.patch
+0068-arm64-dts-qcom-pdx245-no-SoC-pull-on-the-touch-hapti.patch
+0069-arm64-dts-qcom-pdx245-camera-supplies-at-Sony-s-volt.patch
+0070-arm64-dts-qcom-pdx245-crash-store-at-Sony-s-address.patch
+0071-arm64-dts-qcom-pdx245-microSD-at-Sony-s-speed-limit.patch
+0072-arm64-dts-qcom-pdx245-USB-top-speed-as-in-Sony-s-tre.patch
