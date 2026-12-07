@@ -1,0 +1,96 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 00:12:52 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: crash store at Sony's address
+
+The crash store (ramoops) was set up through the kernel command line
+since K14 (reserve_mem with ramoops.mem_name), at an address the kernel
+picks. It registers at every start, at the same address, with console
+logging on, and holds nothing after a restart (read 6 December 2026):
+that memory does not survive one.
+
+Sony's tree for this board (kernel-copyleft-dts 69.2.A.2.xxx,
+pineapple.dtsi) keeps a fixed block of 2 MB below 0xffe00000:
+
+  debug_region       0xffc00000  0xc0000  no-map
+  last_log_region    0xffcc0000  0x40000  no-map
+  ramoops_mem        0xffd00000  0xc0000  record 0x1000, console 0x40000,
+                                          pmsg 0x40000
+  rdtag_store_region 0xffdc0000  0x40000  no-map
+
+below a 4 MB llcc-lpi region at 0xff800000. sm8650.dtsi describes the
+whole 6 MB as one llcc-lpi region, which nothing refers to. Cut it back
+to Sony's 4 MB and describe the four regions above it as Sony does, the
+crash store in the form the Xperia 1 V's tree uses upstream
+(sm8550-sony-xperia-yodo.dtsi, same address and sizes). No ECC, as in
+Sony's tree. The same 6 MB stay reserved.
+
+The command-line store has to go in the same step (device package):
+the driver accepts one store only.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 39 +++++++++++++++++++
+ 1 file changed, 39 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 7568b16..a4a5906 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -193,6 +193,36 @@
+ 			reg = <0x0 0xd5100000 0x0 0x2b00000>;
+ 			no-map;
+ 		};
++
++		/*
++		 * The top 2 MB below 0xffe00000, laid out as in Sony's tree
++		 * (pineapple.dtsi: debug_region, last_log_region, ramoops_mem
++		 * and rdtag_store_region). sm8650.dtsi covers them with one
++		 * 6 MB llcc-lpi region, cut back to Sony's 4 MB further down.
++		 */
++		debug-region@ffc00000 {
++			reg = <0x0 0xffc00000 0x0 0xc0000>;
++			no-map;
++		};
++
++		last-log-region@ffcc0000 {
++			reg = <0x0 0xffcc0000 0x0 0x40000>;
++			no-map;
++		};
++
++		/* The kernel's crash store, at Sony's address and sizes. */
++		ramoops@ffd00000 {
++			compatible = "ramoops";
++			reg = <0x0 0xffd00000 0x0 0xc0000>;
++			record-size = <0x1000>;
++			console-size = <0x40000>;
++			pmsg-size = <0x40000>;
++		};
++
++		rdtag-store-region@ffdc0000 {
++			reg = <0x0 0xffdc0000 0x0 0x40000>;
++			no-map;
++		};
+ 	};
+ 
+ 	/*
+@@ -1244,6 +1274,15 @@
+ 	status = "okay";
+ };
+ 
++/*
++ * Sony's tree gives the llcc-lpi region 4 MB (pineapple.dtsi,
++ * llcc_lpi_region@ff800000); the 2 MB above it are the four regions
++ * described under reserved-memory.
++ */
++&llcc_lpi_mem {
++	reg = <0x0 0xff800000 0x0 0x400000>;
++};
++
+ &lpass_tlmm {
+ 	/* The third digital microphone's pair (Sony: DMIC5, on dmic3 pins). */
+ 	dmic45_default: dmic45-default-state {
+-- 
+2.43.0
+

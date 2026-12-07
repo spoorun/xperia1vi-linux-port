@@ -3,6 +3,10 @@
 # USB link lost and gained, display and USB controller errors, the test
 # rail's mode, NetworkManager's and ModemManager's modem states, Wi-Fi's
 # state in NetworkManager,
+# Limit (7 December 2026): the lines of the first seconds of each start carry
+# the date the clock had before it was set (10 November 2026 on this phone),
+# so a window given by date does not hold them; a host-mode switch during
+# start-up, for one, is not seen here.
 # the phone's own USB port turning host and back (HOST-ON, HOST-OFF: the
 # kernel registers a USB bus only while the phone is the host),
 # ModemManager leaving, returning and crashing, each change of the battery's

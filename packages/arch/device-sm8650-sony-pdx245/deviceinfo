@@ -45,4 +45,9 @@ deviceinfo_append_dtb="true"
 deviceinfo_bootimg_custom_args="--os_version 16.0.0 --os_patch_level 2026-04"
 
 # Boot line (Arch)
-deviceinfo_kernel_cmdline="console=tty0 clk_ignore_unused pd_ignore_unused fw_devlink=permissive reserve_mem=2M:4096:oops ramoops.mem_name=oops ramoops.console_size=262144 ramoops.record_size=131072 root=UUID=cfac73b8-8d2a-4acd-ab0a-3a22b5f9b4c0"
+# 7 December 2026, for kernel K15a: the four crash-store words of K14 and K15
+# (reserve_mem=2M:4096:oops ramoops.mem_name=oops ramoops.console_size=262144
+# ramoops.record_size=131072) are taken out. That store kept nothing over a
+# restart; K15a's device tree describes the store at Sony's fixed address
+# instead, and the driver accepts one store only.
+deviceinfo_kernel_cmdline="console=tty0 clk_ignore_unused pd_ignore_unused fw_devlink=permissive root=UUID=cfac73b8-8d2a-4acd-ab0a-3a22b5f9b4c0"

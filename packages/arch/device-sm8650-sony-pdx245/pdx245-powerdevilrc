@@ -1,0 +1,11 @@
+# Sony Xperia 1 VI (pdx245): system default for Plasma's power manager.
+# Installed as /etc/xdg/powerdevilrc by device-sm8650-sony-pdx245.
+#
+# At the critical battery level (5 %) Plasma's default on a machine that can
+# sleep is to sleep after a minute. On this phone sleep ends again within
+# seconds (6 December 2026), so the power manager asked for it every minute,
+# dropping Wi-Fi and mobile each time. 0 = do nothing. UPower still powers the
+# phone off at 3 %. To come out again when sleep works (Tasks doc).
+# A user's own choice in ~/.config/powerdevilrc comes first.
+[BatteryManagement]
+BatteryCriticalAction=0

@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 00:12:53 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: USB top speed as in Sony's tree
+
+Qualcomm's base file allows 10 Gbit/s (pineapple-usb.dtsi,
+maximum-speed = "super-speed-plus"); Sony's file for this phone lowers
+it (kernel-copyleft-dts 69.2.A.2.xxx, pineapple-asahi-common.dtsi):
+
+  &usb0 {
+          dwc3@a600000 {
+                  /* Primary USB maximum-speed */
+                  maximum-speed = "super-speed";
+
+With this value the driver forces the USB 3 port to its first
+generation, 5 Gbit/s, as host and as device (drivers/usb/dwc3/core.c).
+Without it the phone reached 10 Gbit/s (14 November 2026). Sony's two
+other lines there, snps,usb2-lpm-disable and
+snps,usb2-gadget-lpm-disable, are already in sm8650.dtsi. Why Sony
+lowers the speed is not known; carry the limit until it is.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index ac4f806..403c080 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -1840,6 +1840,9 @@
+ 	dr_mode = "otg";
+ 	usb-role-switch;
+ 
++	/* Sony's tree: "Primary USB maximum-speed" (pineapple-asahi-common.dtsi). */
++	maximum-speed = "super-speed";
++
+ 	status = "okay";
+ };
+ 
+-- 
+2.43.0
+

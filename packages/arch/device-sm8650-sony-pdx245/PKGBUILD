@@ -27,8 +27,13 @@
 # (claude.ai). Place in the port repository:
 # packages/arch/device-sm8650-sony-pdx245/ (this file as PKGBUILD).
 
+# 0.4 (7 December 2026): for kernel K15a. The boot line loses its four
+#   crash-store words (K15a's device tree describes the store at Sony's
+#   address). New: /etc/xdg/powerdevilrc, a system default that makes Plasma
+#   do nothing at 5 % battery, until sleep works on this phone (Störm,
+#   6 December 2026).
 pkgname=device-sm8650-sony-pdx245
-pkgver=0.3
+pkgver=0.4
 pkgrel=1
 pkgdesc='Sony Xperia 1 VI (pdx245): device files for Arch Linux ARM'
 arch=(any)
@@ -44,15 +49,17 @@ source=(pdx245-usb-gadget
         pdx245-mkinitcpio.conf
         pdx245.preset
         pdx245-boot-deploy
-        pdx245-first-load.conf)
+        pdx245-first-load.conf
+        pdx245-powerdevilrc)
 sha256sums=('a9210c061201b6dd32c0e071102615ad12bb61ff94fe08f210540a6776e731ae'
             '115fa5d24cfc1e7412539ea9a606c20a23914221421c8e7e11c9ce28d9b80b6a'
-            '4f93fa89a324bb39ffa112a0ba266069723d3d0044149a3be759575cf6a58bc4'
+            'eaf7f61d3d33318fd650f23b962347d53bd665d3207272c110904c4b5d4f8faa'
             'd72cb03e774359570ef5d4782c2b4305d7949a81b595cd4ef7a9eb57c6839a7f'
             'dafce9e72c180f3f9b85805825c5824f624e6d0b1137b032f4af44a03828f355'
             '86e235de856167b2a4e8845860736ff9370a0ba7d9bb16c0db743cccc7c6f218'
             '1bad48d4a89256e7ed6946431ebcab7f76fdb2009a9bf44a4702dbba850875c0'
-            '7710aac81130c7ff8ccf8c421a0c670a8e90db6c0108849bd0524a6dd2a14cdd')
+            '7710aac81130c7ff8ccf8c421a0c670a8e90db6c0108849bd0524a6dd2a14cdd'
+            '8aaa7f5833ffccdd9e6d5b6dd280c7d4885f8cdad94125be2787c649bf38c783')
 
 package() {
     install -Dm755 "$srcdir/pdx245-usb-gadget" "$pkgdir/usr/bin/pdx245-usb-gadget"
@@ -67,5 +74,6 @@ package() {
         "$pkgdir/usr/lib/initcpio/post/pdx245-boot-deploy"
     install -Dm644 "$srcdir/pdx245-first-load.conf" \
         "$pkgdir/usr/lib/modprobe.d/pdx245-first-load.conf"
+    install -Dm644 "$srcdir/pdx245-powerdevilrc" "$pkgdir/etc/xdg/powerdevilrc"
     ln -s /usr/lib/systemd/systemd "$pkgdir/init"
 }

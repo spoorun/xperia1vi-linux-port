@@ -268,6 +268,63 @@ The comparison file covers pins and rails only. Other settings of
 devices we use (items 3 and 6) were found by reading two nodes by hand;
 a third part of the comparison for them is not written.
 
+Correction to item 8 (6 and 7 December 2026): K14 and K15 do have a
+crash store, set up through the boot line. It registers at every start,
+at the same address (0xaf2850000), with console logging on, and holds
+nothing after a restart. So in practice there is none.
+
+## Fifth, sixth and seventh changes (7 December 2026; drafts 0070 to 0072)
+
+Störm, 6 December 2026: K15a also carries the crash store at Sony's
+address, the microSD card at Sony's speed limit and USB at Sony's top
+speed. Read for them: every file of Sony's tree that names the three
+settings (branch 69.2.A.2.xxx, 1251ce7: pineapple.dtsi, pineapple-usb.dtsi,
+pineapple-qrd.dtsi, pineapple-asahi-common.dtsi; the pdx245 files add
+nothing to them), sm8650.dtsi and sm8550-sony-xperia-yodo.dtsi of 7.3.7,
+and the three drivers (fs/pstore/ram.c, drivers/mmc/host/sdhci.c,
+drivers/usb/dwc3/core.c).
+
+**Crash store (0070).** Sony keeps a block of 2 MB below 0xffe00000:
+debug_region 0xffc00000 (0xc0000, no-map), last_log_region 0xffcc0000
+(0x40000, no-map), ramoops_mem 0xffd00000 (0xc0000; record 0x1000,
+console 0x40000, pmsg 0x40000) and rdtag_store_region 0xffdc0000
+(0x40000, no-map), above a 4 MB llcc-lpi region at 0xff800000. Mainline's
+sm8650.dtsi describes all 6 MB as one llcc-lpi region (no-map), which
+nothing refers to; so Sony's crash store address lies inside a region
+mainline already keeps away from Linux. The draft cuts that region back
+to Sony's 4 MB and describes the four regions above it as Sony does; the
+same 6 MB stay reserved. The store's node has the form mainline uses for
+the Xperia 1 V (same address and sizes), without that tree's ECC, as
+Sony's has none. The driver takes one store only ("already initialized"
+for a second), so the boot line's four words go in the same step: device
+package 0.4. Not known: whether this memory survives a restart on this
+phone. Sony's kernel relies on it, and the first restart after the flash
+shows it (a file console-ramoops-0 in /sys/fs/pstore).
+
+**microSD (0071).** Sony: `sdhci-caps-mask = <0x6 0x0>` ("forbid
+DDR50/SDR104"). The upper word masks the second capability register:
+0x2 is SDR104, 0x4 is DDR50; SDR50 stays. The mainline driver reads the
+same property. Expected: the card comes up as SDR50 where it was SDR104,
+so sequential reads fall from 67.9 MB/s (14 November 2026) to at most
+about 50 MB/s. Why Sony forbids the two modes: not known (Roadmap,
+review later).
+
+**USB (0072).** Sony: `maximum-speed = "super-speed"` in the phone's
+file, over Qualcomm's "super-speed-plus". Mainline's driver then forces
+the USB 3 port to 5 Gbit/s, as host and as device. Sony's two other
+lines in that node (USB 2 link power management off, as host and as
+device) are already in sm8650.dtsi. The SSH link runs at USB 2 speed and
+is not touched by this. Why Sony lowers the speed: not known (Roadmap,
+review later).
+
+**Device package 0.4.** The boot line without its four crash-store
+words; and a system default, /etc/xdg/powerdevilrc, that makes Plasma do
+nothing at 5 % battery (Störm, 6 December 2026: until sleep works; power
+off at 3 % stays).
+
+Not compiled here: the sandbox has no device-tree compiler. The build on
+the phone is the first compile.
+
 ## What is not known
 
 Whether these rails cause the drops. Against a simple link to the screen:
@@ -285,10 +342,11 @@ with the screen off, before and after.
 
 ## Build, install, flash (to write when Störm decides to build)
 
-As K15: the patch joins `patches/linux-7.3.7` (series, SHA256SUMS), the
-kernel package becomes 7.3.7.k15-2 with the new device tree checksum, the
-device package rebuilds the boot image, and the image is flashed to
-boot_a by fastboot after the checks of the K15 flash rundown. Undo:
+As K15: the seven patches (0066 to 0072) join `patches/linux-7.3.7`
+(series, SHA256SUMS), the kernel package becomes 7.3.7.k15-2 with the new
+device tree checksum, device package 0.4 is installed first (its boot
+line goes into the image), the boot image is rebuilt, and the image is
+flashed to boot_a by fastboot after the checks of the K15 flash rundown. Undo:
 flash `boot-k15.img` (SHA-256 c3ca3a35...9093) again.
 
 ## Checks after the flash
@@ -296,3 +354,12 @@ flash `boot-k15.img` (SHA-256 c3ca3a35...9093) again.
 - The three rails read "normal" with the screen off.
 - The link-loss timeline over some hours of use, against 5 December's.
 - Everything K15's first readings covered, unchanged.
+- Crash store: "ramoops" lines in the kernel log name 0xffd00000; after
+  one ordinary restart /sys/fs/pstore holds console-ramoops-0.
+- microSD: the card's speed mode as the kernel reports it, and a read
+  test against 14 November's.
+- USB: the controller's highest speed reads super-speed.
+- Touch, vibration and both speakers (draft 0068).
+- K15's remaining tests, moved here (Störm, 6 December 2026): Wi-Fi
+  times, the video unit, the microphone click, vibration with
+  overlapping requests, the modem's stop.

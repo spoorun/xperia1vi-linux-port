@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 00:12:53 +0000
+Subject: [PATCH] arm64: dts: qcom: pdx245: microSD at Sony's speed limit
+
+Sony's tree for this phone masks two of the controller's speed modes
+(kernel-copyleft-dts 69.2.A.2.xxx, pineapple-asahi-common.dtsi):
+
+  &sdhc_2 {
+          /* forbid DDR50/SDR104 */
+          sdhci-caps-mask = <0x6 0x0>;
+
+The upper word masks the second capability register: 0x2 is SDR104,
+0x4 is DDR50 (drivers/mmc/host/sdhci.h). SDR50 stays. Without the mask
+the card ran in SDR104 (67.9 MB/s read, 14 November 2026). Why Sony
+forbids the two modes is not known; carry the limit until it is.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index a4a5906..ac4f806 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -1620,6 +1620,12 @@
+ 	no-sdio;
+ 	no-mmc;
+ 
++	/*
++	 * Sony's tree forbids the two fastest modes, DDR50 and SDR104
++	 * (pineapple-asahi-common.dtsi, "forbid DDR50/SDR104").
++	 */
++	sdhci-caps-mask = <0x6 0x0>;
++
+ 	status = "okay";
+ };
+ 
+-- 
+2.43.0
+
