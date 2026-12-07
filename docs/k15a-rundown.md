@@ -7,6 +7,12 @@ K15a's device tree checksum. Nothing is built on the laptop, installed or
 flashed yet. See "Compiled off the phone" and "Build, install, flash"
 below. The paragraph that follows is the earlier status, kept as written.
 
+Changed the same night (01:30, Störm's question "Can't we just rename
+it?"): K15a has a release name of its own, `7.3.7-sm8650-k15a` (patch
+0073; 84 patches), and the kernel package is 7.3.7.k15.a-1. See "A release
+name of its own" below; it replaces "7.3.7.k15-2" and "the release name
+stays" wherever this note says so.
+
 Status: draft. Nothing is built. The changes are in
 `patches/k15a-drafts/0066-arm64-dts-qcom-pdx245-keep-three-shared-rails-in-hig.patch`
 and, added at 23:00 on 5 December 2026,
@@ -438,6 +444,55 @@ running K15 kernel may load a rebuilt module; and after a way back,
 boot-k15.img would run with the rebuilt modules until the K15 package is
 put back. They come from the same source and settings; with the same
 compiler on the laptop as on 5 December they fit.
+
+Withdrawn 7 December 2026, 01:30: "they fit" was too strong, and the
+shared name was a mistake. See the next section.
+
+### A release name of its own (7 December 2026, 01:30)
+
+Why the shared name was wrong. K15a is built again in full, so its
+modules are new files. K15's settings have module type information on
+and MODULE_ALLOW_BTF_MISMATCH off; a kernel then refuses a module whose
+type information does not match its own (7.3.7: lib/Kconfig.debug, the
+option's help text; kernel/bpf/btf.c, btf_module_notify). Whether a
+second build gives the same type information as 5 December's is not
+known. With one shared folder, K15's kernel (still in boot_a until the
+flash, and in boot-k15.img as the way back) would have met K15a's
+modules. The port's own rule is that modules of two kernels never mix,
+and patch 0056 gave K15 its own name for exactly that reason. The first
+rundown text ("the release name stays") dates from when K15a was one
+device tree patch; it should not have been carried over to a full
+rebuild. Störm's question of 01:28 put it right.
+
+What changed:
+
+- Patch 0073, `pdx245_defconfig`: LOCALVERSION "-sm8650-k15a". No other
+  setting changes. Checked off the phone from a pristine copy of v7.3.7:
+  84 patches apply, the release name reads 7.3.7-sm8650-k15a, and the
+  device tree is unchanged (1d17a783...b34a; a device tree does not
+  depend on the settings).
+- Kernel package: version 7.3.7.k15.a-1, module folder
+  /usr/lib/modules/7.3.7-sm8650-k15a. The version is written "k15.a"
+  because pacman's version rule reads "k15a" as older than "k15"
+  (vercmp: 1.0a < 1.0 < 1.0.a).
+- The package still replaces the K15 package (one package owns the
+  kernel file and the device tree), so pacman takes K15's module folder
+  away on upgrade. To keep boot-k15.img a full way back, K15's module
+  folder is copied aside before the install and copied back after it, as
+  files no package owns, the way K14d's are.
+- The build also needs pahole on the laptop (it was there on 5 December
+  and had gone by 7 December): makepkg's dependency check asks for it,
+  and without it the kernel's build drops the type-information settings
+  without an error.
+
+Install order and checks, replacing items 1 to 3 above where they differ:
+build (expected: 84 patches, release name 7.3.7-sm8650-k15a); on the
+phone, copy K15's image, start-up file, kernel file, device tree and
+module folder to /boot/pdx245/k15; install the kernel package; copy K15's
+module folder back and check it (module count as before, and one module's
+version line); install device package 0.4, which packs the image from
+K15a's kernel file, device tree and modules. Ways back: boot-k15.img with
+K15's modules in place, or boot-k14d-arch.img with K14d's.
 
 ## Checks after the flash
 

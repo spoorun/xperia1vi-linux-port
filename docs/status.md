@@ -2001,3 +2001,14 @@
 - Sony's charger files (somc-charger-asahi-common.dtsi, somc-charger-asahi-pdx245.dtsi, 28 lines, read whole): a log node only; no current limit by kind of source is in the tree.
 - Records done (agreed by Störm, 2072): System Config S54 (the morning of 6 December, 18:35, the laptop's sockets); Hardware doc, eSIM row (slot 2 on with the radio on); Upstream doc, two-slot row (repeated with the radio on); Image doc, K15a (drafts 0070 to 0072 and device package 0.4); Device Tree doc, departures 3, 6 and 9 (drafts written); Tasks (the two signal icons persist). Not written: the journal cap line, since the cap is not yet in effect.
 - Nothing was built on the laptop, installed on the phone or flashed.
+
+## 2026-12-07 01:32 - K15a gets its own release name (Störm's question); pahole needed for the build
+
+- Störm (01:22): the laptop no longer has pahole (it had 1:1.32-1 on 5 December); the journal cap now reads 2 GB in effect (the renamed file is read last). Störm (01:28): "Can't we just rename it?", about K15a sharing K15's release name.
+- pahole: the build needs it. makepkg's dependency check asks for it; and K15's settings switch on type information for the kernel and its modules, which pahole writes. Without pahole the kernel's build drops those settings without an error (lib/Kconfig.debug in 7.3.7; seen in the build here, which has no pahole). The device tree figures do not depend on the settings.
+- The shared release name was Claude's mistake. K15a is a full rebuild, so its modules are new files, and with module type information on and MODULE_ALLOW_BTF_MISMATCH off a kernel refuses a module whose type information does not match its own (lib/Kconfig.debug; kernel/bpf/btf.c, btf_module_notify; read in 7.3.7). Whether a second build gives the same type information is not known. The port's rule is that modules of two kernels never mix; "the release name stays" was written when K15a was one device tree patch and wrongly carried over. The note of the last reply ("they fit") is withdrawn.
+- Changed: patch 0073 (pdx245_defconfig, LOCALVERSION "-sm8650-k15a"; 84 patches); kernel package 7.3.7.k15.a-1 with module folder 7.3.7-sm8650-k15a (the version is written "k15.a" because pacman reads "k15a" as older than "k15"); the preset's comment in device package 0.4 (not yet built) names both folders.
+- Checked off the phone, from a pristine copy of v7.3.7 (c75c928bb): 84 patches apply; the release name reads 7.3.7-sm8650-k15a; the device tree is unchanged, SHA-256 1d17a783...b34a.
+- The package still replaces the K15 package, so pacman removes K15's module folder on upgrade. The steps copy that folder aside first and back afterwards (files no package owns, as K14d's are), so boot-k15.img stays a full way back.
+- Not tested: neither package has been built with makepkg (none here).
+- Nothing was built on the laptop, installed on the phone or flashed.

@@ -17,7 +17,7 @@
 # What it installs, in the places device package 0.2/0.3 already reads:
 #   /boot/pdx245/vmlinuz                                     the kernel (Image.gz)
 #   /boot/dtbs/qcom/sm8650-sony-xperia-asahi-pdx245.dtb      the device tree
-#   /usr/lib/modules/7.3.7-sm8650-k15/                       modules, settings, System.map
+#   /usr/lib/modules/7.3.7-sm8650-k15a/                      modules, settings, System.map
 # It packs no boot image and writes no partition: mkinitcpio's preset pdx245
 # and its post hook (device package) do the packing; boot_a is written with
 # fastboot from the laptop only. K14d's kernel file and device tree were
@@ -36,22 +36,28 @@
 # Written 5 December 2026 by Störm (spoorun), including assistance from
 # Claude (Claude Fable 5.2, claude.ai).
 #
-# pkgrel 2 (7 December 2026): kernel K15a. The same kernel source, settings
-# and release name as K15, with seven more patches (0066 to 0072), all of
-# them device tree changes: three shared rails kept in high-power mode, the
-# camera power chip's bus on the strong pull-up, no SoC pull on the touch,
-# haptics and amplifier buses, the camera supplies at Sony's voltages, the
-# crash store at Sony's address, the microSD card at Sony's speed limit and
-# USB at Sony's top speed. The device tree checksum below is K15a's (K15's
-# was d4c3d0cc...8f4c); both were built from this patch set on 7 December
-# 2026 with the kernel's own build before the figure was written here. The
-# check lines keep the prefix "K15-CHECK:".
+# 7.3.7.k15.a (7 December 2026): kernel K15a. K15's source and settings with
+# eight more patches: seven device tree changes (0066 to 0072: three shared
+# rails kept in high-power mode, the camera power chip's bus on the strong
+# pull-up, no SoC pull on the touch, haptics and amplifier buses, the camera
+# supplies at Sony's voltages, the crash store at Sony's address, the
+# microSD card at Sony's speed limit, USB at Sony's top speed) and 0073,
+# which gives K15a a release name of its own, 7.3.7-sm8650-k15a. Its
+# modules therefore go to their own folder and never mix with K15's
+# (Störm, 7 December 2026). The package still replaces the K15 package, so
+# pacman takes K15's module folder away on upgrade: copy that folder aside
+# first and put it back afterwards if K15's boot image is to stay a way
+# back. The package version is written 7.3.7.k15.a because pacman reads
+# "k15a" as older than "k15" (vercmp: 1.0a < 1.0 < 1.0.a). The device tree
+# checksum below is K15a's (K15's was d4c3d0cc...8f4c); both were built
+# from this patch set on 7 December 2026 with the kernel's own build before
+# the figure was written here. The check lines keep the prefix "K15-CHECK:".
 
 pkgname=linux-pdx245
 _kver=7.3.7
-_krel=${_kver}-sm8650-k15
-pkgver=7.3.7.k15
-pkgrel=2
+_krel=${_kver}-sm8650-k15a
+pkgver=7.3.7.k15.a
+pkgrel=1
 pkgdesc='Linux for the Sony Xperia 1 VI (pdx245): kernel K15a, device tree and modules'
 arch=(aarch64)
 url='https://github.com/spoorun/xperia1vi-linux-port'

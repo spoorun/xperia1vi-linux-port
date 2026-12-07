@@ -30,3 +30,7 @@ plain v7.3.7 they give a device tree of 146,396 bytes, SHA-256
 does and why: `docs/k15a-rundown.md`. The kernel package checks the
 device tree against that figure. Not yet built on the laptop or run on
 the phone.
+
+0073 (7 December 2026, 01:30) gives K15a a release name of its own,
+7.3.7-sm8650-k15a, so its modules never mix with K15's: 84 in all. The
+device tree figure above is unchanged by it.

@@ -81,3 +81,4 @@ f7c8bc63870db3f10de02349e99f9cb34b6c5703fefc1a0c739438685d92cbc5  0067-arm64-dts
 a8808f0b7a116533d89136c957178019bb9370ff9006feefc22accb184a199ba  0070-arm64-dts-qcom-pdx245-crash-store-at-Sony-s-address.patch
 b63dd36aad4cf9016f09fe0858b534f47c48cedbf6a84003b0d1515eeff4d01c  0071-arm64-dts-qcom-pdx245-microSD-at-Sony-s-speed-limit.patch
 0e54a21ff8392ce27f5f629ae19e914a43ab33b5bf48515dd796ad9250adfc56  0072-arm64-dts-qcom-pdx245-USB-top-speed-as-in-Sony-s-tre.patch
+2209d8126e60f2375b9de95aae87423ceb0e010a172fc5a1067ee78f08e533b2  0073-pdx245_defconfig-K15a-gets-a-release-name-of-its-own.patch

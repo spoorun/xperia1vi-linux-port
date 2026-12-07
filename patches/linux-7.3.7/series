@@ -81,3 +81,4 @@
 0070-arm64-dts-qcom-pdx245-crash-store-at-Sony-s-address.patch
 0071-arm64-dts-qcom-pdx245-microSD-at-Sony-s-speed-limit.patch
 0072-arm64-dts-qcom-pdx245-USB-top-speed-as-in-Sony-s-tre.patch
+0073-pdx245_defconfig-K15a-gets-a-release-name-of-its-own.patch
