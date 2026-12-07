@@ -54,8 +54,14 @@ if grep -qiE '^error' "$DB/refresh.log" || [ ! -d "$DB/sync" ]; then
 	grep -iE 'error|warning|fail' "$DB/refresh.log" | tail -n 8 | cut -c1-160 | sed 's/^/   /'
 	return 1
 fi
-echo "== repositories in /etc/pacman.conf"
-grep -E '^\[' /etc/pacman.conf | grep -v '^\[options\]' | tr '\n' ' '; echo
+echo "== repositories (pacman-conf, includes followed)"
+for r in $(pacman-conf --repo-list); do
+	case $r in
+	core|extra|alarm) echo "   $r" ;;
+	*) echo "   $r: SigLevel $(pacman-conf --repo="$r" SigLevel 2>/dev/null | tr '\n' ' ')"
+	   pacman-conf --repo="$r" Server 2>/dev/null | sed 's/^/      server: /' ;;
+	esac
+done
 grep -E '^\s*IgnorePkg' /etc/pacman.conf
 
 Q=$(pacman -Qu --dbpath "$DB" 2>/dev/null)
@@ -70,7 +76,7 @@ for p in qt6-base qt6-declarative kirigami kcoreaddons plasma-workspace plasma-m
 	pipewire wireplumber networkmanager libqmi libmbim libqrtr-glib modemmanager \
 	libmm-glib geoclue iio-sensor-proxy systemd mkinitcpio linux-firmware mesa \
 	glibc openssl flatpak droidloom-runtime droidloom-image; do
-	have=$(pacman -Q "$p" 2>/dev/null | awk '{print $2}')
+	have=$(pacman -Q "$p" 2>/dev/null | awk -v p="$p" '$1 == p {print $2}')
 	repo=$(pacman -Si --dbpath "$DB" "$p" 2>/dev/null | awk -F': ' '/^Repository/{r=$2} /^Version/{v=$2} END{if(v) print v" ["r"]"}')
 	[ -z "$have" ] && [ -z "$repo" ] && continue
 	note=
@@ -88,30 +94,33 @@ if [ -n "$qt_have" ] && [ -n "$qt_repo" ] && [ "$qt_have" != "$qt_repo" ]; then
 	echo "   NOTE: Qt changes from $qt_have to $qt_repo: every package we built against Qt is to be rebuilt"
 fi
 
-echo "== packages built on this phone (same packager as spacebar) and the repositories"
-pk=$(pacman -Qi spacebar 2>/dev/null | sed -n 's/^Packager *: //p')
-if [ -z "$pk" ]; then
-	echo "   spacebar not installed; skipped"
-else
-	pacman -Qi | awk -v pk="$pk" -F': ' '/^Name/{n=$2} /^Packager/{if ($2 == pk) print n}' | sed 's/ *$//' |
-	while read -r p; do
-		have=$(pacman -Q "$p" | awk '{print $2}')
-		repo=$(pacman -Si --dbpath "$DB" "$p" 2>/dev/null | awk -F': ' '/^Version/{print $2}')
-		if [ -z "$repo" ]; then
-			printf '   %-30s %-24s not in the repositories\n' "$p" "$have"
-		elif [ "$(vercmp "$repo" "$have")" -gt 0 ]; then
-			if grep -Eq "^\s*IgnorePkg\s*=.*(\s|=)$p(\s|$)" /etc/pacman.conf; then
-				printf '   %-30s %-24s repositories have %s (held by IgnorePkg)\n' "$p" "$have" "$repo"
-			else
-				printf '   %-30s %-24s REPLACED by the repositories'"'"' %s\n' "$p" "$have" "$repo"
-			fi
+echo "== packages built on this phone (installed with pacman -U: \"Validated By: None\") and the repositories"
+# Changed 7 December 2026: the first version took every package with the
+# same packager field as spacebar, which also caught Droidloom's repository
+# packages (their packager field is the same default). A package installed
+# from a repository is validated by its signature or checksum; one built
+# here and installed with pacman -U is validated by none.
+pacman -Qi | awk -F': ' '/^Name/{n=$2} /^Validated By/{if ($2 ~ /^None/) print n}' | sed 's/ *$//' |
+while read -r p; do
+	have=$(pacman -Q "$p" | awk '{print $2}')
+	repo=$(pacman -Si --dbpath "$DB" "$p" 2>/dev/null | awk -F': ' '/^Version/{print $2}')
+	if [ -z "$repo" ]; then
+		printf '   %-30s %-24s not in the repositories\n' "$p" "$have"
+	elif [ "$(vercmp "$repo" "$have")" -gt 0 ]; then
+		if grep -Eq "^\s*IgnorePkg\s*=.*(\s|=)$p(\s|$)" /etc/pacman.conf; then
+			printf '   %-30s %-24s repositories have %s (held by IgnorePkg)\n' "$p" "$have" "$repo"
 		else
-			printf '   %-30s %-24s repositories have %s (ours stays)\n' "$p" "$have" "$repo"
+			printf '   %-30s %-24s REPLACED by the repositories'"'"' %s\n' "$p" "$have" "$repo"
 		fi
-	done
-fi
+	else
+		printf '   %-30s %-24s repositories have %s (ours stays)\n' "$p" "$have" "$repo"
+	fi
+done
 
 P=$(pacman -Sup --noconfirm --dbpath "$DB" --print-format '%n %v %s' 2>&1)
+echo "== where the upgrades come from (repository: count; names shown for repositories other than core, extra and alarm)"
+pacman -Sup --noconfirm --dbpath "$DB" --print-format '%r %n' 2>/dev/null | awk 'NF==2' |
+	awk '{c[$1]++; if ($1!="core" && $1!="extra" && $1!="alarm") n[$1]=n[$1]" "$2} END{for (r in c) print "   "r": "c[r]n[r]}'
 echo "== new packages the upgrade would install"
 printf '%s\n' "$P" | awk 'NF==3 && $3 ~ /^[0-9]+$/ {print $1}' | while read -r p; do
 	pacman -Q "$p" >/dev/null 2>&1 || echo "   new: $p"

@@ -8,7 +8,7 @@
 # It starts whenever the sound service starts and stops with it.
 
 [Unit]
-Description=Voice microphone (noise suppression and automatic gain) for the built-in microphones
+Description=Voice microphone (noise suppression, no automatic gain) for the built-in microphones
 After=pipewire.service pipewire-session-manager.service
 BindsTo=pipewire.service
 
