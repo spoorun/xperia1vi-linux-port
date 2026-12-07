@@ -494,6 +494,43 @@ version line); install device package 0.4, which packs the image from
 K15a's kernel file, device tree and modules. Ways back: boot-k15.img with
 K15's modules in place, or boot-k14d-arch.img with K14d's.
 
+### Build and install result (7 December 2026, 01:38 to 02:10; Störm)
+
+- Laptop: pahole 1:1.32-1 installed again; clang and LLD 23.1.5 as on
+  5 December. Check lines: source archive matches v7.3.7; 84 patches
+  applied; release name 7.3.7-sm8650-k15a; settings against K14d's, 17
+  differing lines, 3 not on the list (as on 5 December); device tree
+  matches the checked one; 1178 modules; kernel file 16,085,013 bytes.
+- Packages: linux-pdx245-7.3.7.k15.a-1-aarch64.pkg.tar.zst, 38,402,209
+  bytes, SHA-256
+  44c1721de68ac3ae3b344076548e9fa7e579910f360b335f9c5d85a3ebe237a3;
+  device-sm8650-sony-pdx245-0.4-1-any.pkg.tar.zst, 26,395 bytes, SHA-256
+  92cd6225dcb7903cd1fb8932d2ef34ea6747f6091936152d25b0e789b7f2c0a2.
+- Phone, before: linux-pdx245 7.3.7.k15-1, device package 0.3-1, no
+  /etc/xdg/powerdevilrc, 1178 modules in K15's folder. K15's image
+  (c3ca3a35...9093), start-up file, kernel file, device tree
+  (d4c3d0cc...8f4c) and module folder copied to /boot/pdx245/k15.
+- Kernel package installed (pacman took it as an upgrade); K15's module
+  folder copied back: both folders hold 1178 modules, each with its own
+  version line; the running K15 kernel loaded a module (md4) from its own
+  folder and unloaded it.
+- Device package 0.4-1 installed: mkinitcpio built the start-up file for
+  7.3.7-sm8650-k15a (the same nine modules as K15's); the hook packed and
+  checked /boot/pdx245/boot.img: 31,506,432 bytes, SHA-256
+  ee7a4f28e7fd2be9f15324ff2ad236e8e3e13383ade3456fc805efeab262a783, boot
+  line without the four crash-store words. Installed device tree:
+  1d17a783...b34a. The image reads the same on the phone, in the hook's
+  line and on the laptop (/home/storm/xperia/build/boot-k15a.img).
+- Image comparison with boot-k15.img (scripts/bootimg-v0-compare.py): page
+  size, header version, OS version, the four addresses, name and second
+  part the same; kernel part 16,231,409 bytes (the kernel file's
+  16,085,013 plus the device tree's 146,396), start-up file 15,267,797
+  bytes and the boot line different, as intended. The file size is the
+  same as K15's: each part is padded to whole 4096-byte pages, and both
+  parts still fill the same number of pages (3963 and 3728). Claude had
+  expected the size to differ.
+- This start's slot mark is in place; no failed units. Not flashed.
+
 ## Checks after the flash
 
 - The three rails read "normal" with the screen off.
