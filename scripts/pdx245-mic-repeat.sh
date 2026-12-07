@@ -50,14 +50,30 @@
 # neither channel changes at all (gaps, or the 40 ms mute at a start).
 #
 # What it changes: nothing. Files written, under ~/.cache/k15 unless
-# MIC_REPEAT_DIR says otherwise: mic-repeat-1.wav and so on, and
-# mic-repeat.txt (the tables). The recordings stay on the phone.
+# MIC_REPEAT_DIR says otherwise, each run under a name of its own made from
+# the date and time it started, and MIC_REPEAT_TAG if given:
+#     mic-repeat-MMDD-HHMMSS[-TAG]-1.wav and so on (the recordings)
+#     mic-repeat-MMDD-HHMMSS[-TAG].txt (the tables)
+# No run overwrites another's files. The recordings stay on the phone.
+#
+# It stops before recording if two sources carry the name it would record
+# from (two copies of the voice microphone running), or if it records
+# through the voice microphone while no hardware microphone is listed (the
+# sound card is not listed, so the recording would be silent).
+#
+# Changed 7 December 2026 (evening), Störm, including assistance from
+# Claude: every run kept two fixed file names, so a later run overwrote an
+# earlier one's recordings and tables (2399 by 2401); and a run went ahead
+# with two voice microphones and no hardware microphone (2397, 2398).
 
 set -u
 RATE=48000
 SECS=4
 DIR=${MIC_REPEAT_DIR:-$HOME/.cache/k15}
-OUT=$DIR/mic-repeat.txt
+TAG=${MIC_REPEAT_TAG:-}
+case $TAG in *[!A-Za-z0-9_-]*) echo "MIC_REPEAT_TAG may hold only letters, digits, - and _"; exit 1 ;; esac
+BASE=mic-repeat-$(date +%m%d-%H%M%S)${TAG:+-$TAG}
+OUT=$DIR/$BASE.txt
 COUNT=${MIC_REPEAT_COUNT:-3}
 
 analyse() {
@@ -176,6 +192,17 @@ if [ -z "$src" ]; then
 	LC_ALL=C pactl list sources short
 	exit 1
 fi
+copies=$(LC_ALL=C pactl list sources short | awk -v n="$src" '$2 == n' | wc -l)
+if [ "$copies" -gt 1 ]; then
+	echo "Stopped: $copies sources are called $src (two copies of it are running). Stop the extra one first."
+	exit 1
+fi
+if [ -z "$hw" ] && [ -z "${MIC_REPEAT_SOURCE:-}" ] && [ "${src#alsa_input.}" = "$src" ]; then
+	echo "Stopped: no hardware microphone is listed, so $src would record silence."
+	echo "Sources now:"
+	LC_ALL=C pactl list sources short | awk '{ print "   " $2, $NF }'
+	exit 1
+fi
 
 state() {	# is the microphone open (RUNNING or IDLE) or closed (SUSPENDED)?
 	LC_ALL=C pactl list sources short | awk -v n="$src" '$2 == n { print $NF }'
@@ -205,7 +232,7 @@ sleep 8
 last=
 n=1
 while [ "$n" -le "$COUNT" ]; do
-	f=$DIR/mic-repeat-$n.wav
+	f=$DIR/$BASE-$n.wav
 	if [ $cold = 1 ] && [ "$n" -gt 1 ]; then
 		echo "Keep quiet. Waiting 8 seconds..."
 		sleep 8
@@ -231,4 +258,6 @@ while [ "$n" -le "$COUNT" ]; do
 done
 
 echo
-echo "Tables saved in $OUT; recordings in $DIR (mic-repeat-1.wav and so on)."
+echo "Tables saved in $OUT"
+echo "Recordings: $(ls "$DIR/$BASE"-*.wav 2>/dev/null | tr '\n' ' ')"
+echo "To hear one again: pw-play $DIR/$BASE-1.wav"
