@@ -4,8 +4,10 @@
 #
 # pdx245-campmic-test.py - does the camera power chip answer? (Sony Xperia 1
 # VI, pdx245). Written 7 December 2026 by Störm, assisted by Claude Opus 5.5
-# (claude.ai). Corrected the same day: the pin settings are also read from
-# the GPIO debug file, and the driver's padded "gpio4 :" is accepted.
+# (claude.ai). Corrected the same day, twice: the pin settings are read from
+# the pinctrl folder's pinconf-groups (the PMIC pin driver writes them there,
+# not to pinconf-pins) and else from the GPIO debug file; the driver's padded
+# "gpio4 :" is accepted; a line without the settings counts as not read.
 #
 # The chip: one Dialog (now Renesas) SLG51000 at I2C address 0x75 on the bus
 # at 990000 (pins GPIO 72 and 73). It feeds all four cameras (Sony's
@@ -246,15 +248,25 @@ def pin_setting(chip_suffix, pin_name):
     dirs = glob.glob(os.path.join(DEBUGFS, "*" + chip_suffix + "*"))
     notes.append("pinctrl folders matching: %d" % len(dirs))
     if len(dirs) == 1:
+        # The PMIC pin driver hands its settings line to the group file only
+        # (pinctrl-spmi-gpio.c: pin_config_group_dbg_show); each pin is its
+        # own group, "N (gpioM): ...". pinconf-pins holds only the generic
+        # part, which was the second fault of 7 December.
         try:
-            with open(os.path.join(dirs[0], "pinconf-pins")) as f:
+            with open(os.path.join(dirs[0], "pinconf-groups")) as f:
                 text = f.read()
             for ln in text.splitlines():
-                if "(%s)" % pin_name in ln:
-                    return norm(ln.split(":", 1)[1], pin_name)
-            notes.append("pin not listed in pinconf-pins")
+                head = ln.split(":", 1)[0]
+                if head.endswith("(%s)" % pin_name) and head.split(" ", 1)[0].isdigit():
+                    line = norm(ln.split(":", 1)[1], pin_name)
+                    if "vin-" in line:
+                        return line
+                    notes.append("group line without the driver's settings")
+                    break
+            else:
+                notes.append("pin not listed in pinconf-groups")
         except OSError as e:
-            notes.append("pinconf-pins read error %d" % e.errno)
+            notes.append("pinconf-groups read error %d" % e.errno)
     try:
         with open("/sys/kernel/debug/gpio") as f:
             text = f.read()
@@ -265,7 +277,11 @@ def pin_setting(chip_suffix, pin_name):
                 continue
             if inside and ln.strip().startswith(pin_name) and \
                     ln.strip()[len(pin_name):].lstrip().startswith(":"):
-                return norm(ln, pin_name)
+                line = norm(ln, pin_name)
+                if "vin-" in line:
+                    return line
+                notes.append("GPIO debug line without settings (pin disabled?)")
+                break
         notes.append("not found in the GPIO debug file")
     except OSError as e:
         notes.append("GPIO debug file read error %d" % e.errno)
