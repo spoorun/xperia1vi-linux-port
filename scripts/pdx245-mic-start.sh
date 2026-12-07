@@ -88,7 +88,7 @@ for tool in pactl pw-record od awk tail grep; do
 	command -v "$tool" >/dev/null || { echo "Missing tool: $tool"; exit 1; }
 done
 
-hw=$(LC_ALL=C pactl list sources short | awk '$2 ~ /^alsa_input\.platform-sound\./ { print $2; exit }')
+hw=$(LC_ALL=C pactl list sources short | awk '$2 ~ /^alsa_input\.platform-sound\./ && $2 !~ /Headset/ { print $2; exit }')
 voice=$(LC_ALL=C pactl list sources short | awk '$2 == "pdx245_voice_mic" { print $2; exit }')
 if [ -z "$hw" ]; then
 	echo "No hardware microphone (alsa_input.platform-sound...) found. Sources:"

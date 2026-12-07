@@ -27,9 +27,19 @@
 #   pdx245-mic-repeat.sh hw           from the hardware microphone, whatever
 #                                     the default is
 #   pdx245-mic-repeat.sh hw noplay    both
+#   pdx245-mic-repeat.sh cold ...     wait 8 s before every recording, not
+#                                     only the first, so that each one starts
+#                                     with the microphone switched off
 #   pdx245-mic-repeat.sh FILE.wav ... analyse existing recordings
 #                                     (16-bit, 2 channels, 48 kHz)
 #   MIC_REPEAT_COUNT=5 changes the number of recordings.
+#   MIC_REPEAT_SOURCE=name records from that source (names as listed at the
+#   start of the run).
+#
+# "hw" takes the first built-in microphone source of the sound card, not the
+# wired headset's (corrected 7 December 2026: the first version took the
+# first source of the card, which since sound profile version 8 is the
+# headset's).
 #
 # What it prints for each recording: whether the microphone was still open
 # before it; the loudest sample in every 100 ms, per channel, in dB below
@@ -139,12 +149,14 @@ fi
 
 play=1
 which=default
+cold=0
 for a in "$@"; do
 	case $a in
 	noplay) play=0 ;;
 	hw) which=hw ;;
+	cold) cold=1 ;;
 	*)
-		echo "Not understood: $a (use: noplay, hw, or the names of recordings)"
+		echo "Not understood: $a (use: noplay, hw, cold, or the names of recordings)"
 		exit 1
 		;;
 	esac
@@ -155,9 +167,10 @@ for tool in pactl pw-record pw-play od awk tail grep; do
 done
 mkdir -p "$DIR" || exit 1
 
-hw=$(LC_ALL=C pactl list sources short | awk '$2 ~ /^alsa_input\.platform-sound\./ { print $2; exit }')
+hw=$(LC_ALL=C pactl list sources short | awk '$2 ~ /^alsa_input\.platform-sound\./ && $2 !~ /Headset/ { print $2; exit }')
 def=$(pactl get-default-source 2>/dev/null)
-if [ "$which" = hw ]; then src=$hw; else src=$def; fi
+if [ -n "${MIC_REPEAT_SOURCE:-}" ]; then src=$MIC_REPEAT_SOURCE
+elif [ "$which" = hw ]; then src=$hw; else src=$def; fi
 if [ -z "$src" ]; then
 	echo "No microphone to record from (default: ${def:-none}; hardware: ${hw:-none}). Sources:"
 	LC_ALL=C pactl list sources short
@@ -183,6 +196,8 @@ rec() {	# rec FILE
 	echo "hardware microphone: ${hw:-none}"
 	echo "recording from: $src"
 	echo "played back between recordings: $([ $play = 1 ] && echo yes || echo no)"
+	echo "microphone switched off before each recording: $([ $cold = 1 ] && echo yes || echo "first only")"
+	echo "sources: $(LC_ALL=C pactl list sources short | awk '{ printf "%s ", $2 }')"
 } | tee "$OUT"
 
 echo "Keep quiet. Waiting 8 seconds so that the microphone switches off..."
@@ -191,6 +206,10 @@ last=
 n=1
 while [ "$n" -le "$COUNT" ]; do
 	f=$DIR/mic-repeat-$n.wav
+	if [ $cold = 1 ] && [ "$n" -gt 1 ]; then
+		echo "Keep quiet. Waiting 8 seconds..."
+		sleep 8
+	fi
 	st=$(state)
 	now=$(date +%s)
 	gap=
