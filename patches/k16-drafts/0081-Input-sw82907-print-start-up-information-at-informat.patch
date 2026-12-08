@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 04:13:59 +0000
+Subject: [PATCH 81/84] Input: sw82907: print start-up information at
+ information level
+
+The driver prints its probe line, the chip's ID and its running status
+with dev_err, so three lines of every start land in the kernel's error
+list. Print the chip ID at information level and the other two as debug
+messages. Real failures keep dev_err.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ drivers/input/touchscreen/sw82907.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/input/touchscreen/sw82907.c b/drivers/input/touchscreen/sw82907.c
+index 082768696..e440b8c82 100644
+--- a/drivers/input/touchscreen/sw82907.c
++++ b/drivers/input/touchscreen/sw82907.c
+@@ -321,7 +321,7 @@ static int sw82907_hw_init(struct sw82907_data *sdata)
+ 
+ 	sdata->tx_channel = 1;
+ 
+-	dev_err(&sdata->client->dev,
++	dev_dbg(&sdata->client->dev,
+ 		"LXS Running Status: %x\n", sdata->tx_buf[0] & 0x1f);
+ 
+ 	return 0;
+@@ -343,7 +343,7 @@ static int sw82907_power_on(struct sw82907_data *sdata)
+ 
+ 	sdata->rx_buf[4] = '\0';
+ 
+-	dev_err(&sdata->client->dev, "Chip ID: %s\n", sdata->rx_buf);
++	dev_info(&sdata->client->dev, "Chip ID: %s\n", sdata->rx_buf);
+ 
+ 	ret = sw82907_read_value(sdata, SPR_BOOT_STS);
+ 	if (ret < 0)
+@@ -387,7 +387,7 @@ static int sw82907_probe(struct i2c_client *client)
+ 	if (err)
+ 		return err;
+ 
+-	dev_err(&client->dev, "SW82907 Probe!\n");
++	dev_dbg(&client->dev, "SW82907 Probe!\n");
+ 
+ 	sdata->reset_gpio = devm_gpiod_get_optional(&client->dev, "reset", GPIOD_OUT_LOW);
+ 	if (IS_ERR(sdata->reset_gpio))
+-- 
+2.43.0
+

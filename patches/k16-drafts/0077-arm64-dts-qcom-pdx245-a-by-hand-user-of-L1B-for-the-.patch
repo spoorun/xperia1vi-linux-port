@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 04:12:08 +0000
+Subject: [PATCH 77/84] arm64: dts: qcom: pdx245: a by-hand user of L1B for the
+ camera power chip test
+
+Test scaffolding, not for upstream, as l2g-test: a
+regulator-virtual-consumer on PMIC b LDO1 (1.8 V), so the rail can be
+switched by hand at run time and not at start.
+
+The camera power chip (SLG51000) answers at no address on its bus with its
+select line high. Its data sheet (Renesas, revision 3.11) gives it one
+supply for its logic, VDD (2.8 to 5.0 V), and bus pins that take up to
+1.8 V. In Sony's tree L1B's one user is the main camera (cam_gyro), and
+Sony's camera power-up switches it on straight after the chip's select
+line. Whether the chip's bus or select line depends on this rail is not
+known; this lets it be tried. The driver sends nothing until its files are
+written.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ .../dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts    | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 464f34352..141eae2e9 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -146,6 +146,19 @@ l2g-test {
+ 		default-supply = <&vreg_l2g_1p7>;
+ 	};
+ 
++	/*
++	 * Test scaffolding, not for upstream: a by-hand user of PMIC b LDO1
++	 * (1.8 V), as l2g-test above. In Sony's tree its one user is the
++	 * main camera ("cam_gyro", switched on straight after the camera
++	 * power chip's select line and before anything else). For the test
++	 * of whether the camera power chip (SLG51000) answers once this
++	 * rail is on. The driver sends nothing until its files are written.
++	 */
++	l1b-test {
++		compatible = "regulator-virtual-consumer";
++		default-supply = <&vreg_l1b_1p8>;
++	};
++
+ 	/* Battery, charger and USB-C port, run by the ADSP's firmware. */
+ 	pmic-glink {
+ 		compatible = "qcom,sm8650-pmic-glink",
+-- 
+2.43.0
+

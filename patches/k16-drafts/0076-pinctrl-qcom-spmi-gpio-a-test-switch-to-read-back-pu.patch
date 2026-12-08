@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 04:12:07 +0000
+Subject: [PATCH 76/84] pinctrl: qcom: spmi-gpio: a test switch to read back
+ push-pull outputs
+
+Making a push-pull pad an output switches its input buffer off, so reading
+the line returns the value last written. A pad whose supply input is not
+powered cannot drive high, and nothing shows it.
+
+Add a module setting, read_back_outputs (off by default, changeable at run
+time), that keeps the input buffer on when a line is made an output, so a
+read gives the level on the pad. Test only: wanted on the Sony Xperia 1 VI
+to see whether the camera power chip's select line (PM8550VS unit d GPIO 4)
+and its converter's enable (PM8550VE GPIO 8) really go high. With the
+setting off nothing changes.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ drivers/pinctrl/qcom/pinctrl-spmi-gpio.c | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c b/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c
+index c6f93fb1d..4fe65c9b2 100644
+--- a/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c
++++ b/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c
+@@ -753,6 +753,18 @@ static int pmic_gpio_direction_input(struct gpio_chip *chip, unsigned pin)
+ 				    ARRAY_SIZE(configs));
+ }
+ 
++/*
++ * Test switch, off by default: keep the input buffer on when a push-pull
++ * pad is made an output, so that reading the line gives the level on the
++ * pad and not the value last written. For finding out whether an output
++ * really goes high (a pad whose supply input is not powered cannot).
++ * It takes effect the next time a line is made an output.
++ */
++static bool read_back_outputs;
++module_param(read_back_outputs, bool, 0644);
++MODULE_PARM_DESC(read_back_outputs,
++		 "Keep the input buffer on for push-pull outputs, to read back the pad's level (test only)");
++
+ static int pmic_gpio_direction_output(struct gpio_chip *chip,
+ 				      unsigned pin, int val)
+ {
+@@ -773,7 +785,8 @@ static int pmic_gpio_direction_output(struct gpio_chip *chip,
+ 	 * already up to date here.
+ 	 */
+ 	configs[0] = pinconf_to_config_packed(PIN_CONFIG_INPUT_ENABLE,
+-					     pad->buffer_type != PMIC_GPIO_OUT_BUF_CMOS);
++					     pad->buffer_type != PMIC_GPIO_OUT_BUF_CMOS ||
++					     read_back_outputs);
+ 	configs[1] = pinconf_to_config_packed(PIN_CONFIG_LEVEL, val);
+ 
+ 	return pmic_gpio_config_set(state->ctrl, pin, configs,
+-- 
+2.43.0
+

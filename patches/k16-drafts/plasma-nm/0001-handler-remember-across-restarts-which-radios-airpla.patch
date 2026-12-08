@@ -1,0 +1,116 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 04:09:13 +0000
+Subject: [PATCH] handler: remember across restarts which radios airplane mode
+ switched off
+
+Switching airplane mode on notes in memory whether Wi-Fi and mobile
+broadband were on, and switching it off restores only those. The note is
+lost when the shell restarts: the constructor then reads both radios as
+off, because airplane mode has switched them off, so switching airplane
+mode off after a restart brings nothing back, while the AirplaneModeEnabled
+setting itself is kept on disk.
+
+Keep the two notes on disk beside AirplaneModeEnabled and read them back
+at start when airplane mode is on. With no stored note both radios count
+as having been on.
+
+Seen on a Sony Xperia 1 VI with Plasma Mobile 6.8.3: airplane mode on,
+restart, airplane mode off by the tile: Wi-Fi and mobile stayed off until
+switched on by hand (nmcli radio wwan on).
+
+Bluetooth has the same loss (enableBluetooth notes each adapter's earlier
+power state in memory); not changed here.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ libs/editor/configuration.cpp | 26 ++++++++++++++++++++++++++
+ libs/editor/configuration.h   |  6 ++++++
+ libs/handler.cpp              |  8 ++++++++
+ 3 files changed, 40 insertions(+)
+
+diff --git a/libs/editor/configuration.cpp b/libs/editor/configuration.cpp
+index 79c794d..1f9b03f 100644
+--- a/libs/editor/configuration.cpp
++++ b/libs/editor/configuration.cpp
+@@ -106,6 +106,32 @@ void Configuration::setAirplaneModeEnabled(bool enabled)
+     }
+ }
+ 
++bool Configuration::wirelessEnabledBeforeAirplaneMode() const
++{
++    KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("plasma-nm"));
++    KConfigGroup grp(config, QStringLiteral("General"));
++    return grp.readEntry(QStringLiteral("AirplaneModeWirelessWasEnabled"), true);
++}
++
++bool Configuration::wwanEnabledBeforeAirplaneMode() const
++{
++    KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("plasma-nm"));
++    KConfigGroup grp(config, QStringLiteral("General"));
++    return grp.readEntry(QStringLiteral("AirplaneModeWwanWasEnabled"), true);
++}
++
++void Configuration::setRadiosBeforeAirplaneMode(bool wireless, bool wwan)
++{
++    KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("plasma-nm"));
++    KConfigGroup grp(config, QStringLiteral("General"));
++
++    if (grp.isValid()) {
++        grp.writeEntry(QStringLiteral("AirplaneModeWirelessWasEnabled"), wireless);
++        grp.writeEntry(QStringLiteral("AirplaneModeWwanWasEnabled"), wwan);
++        grp.sync();
++    }
++}
++
+ QString Configuration::hotspotName() const
+ {
+     KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("plasma-nm"));
+diff --git a/libs/editor/configuration.h b/libs/editor/configuration.h
+index f9ea9ce..9ba062f 100644
+--- a/libs/editor/configuration.h
++++ b/libs/editor/configuration.h
+@@ -27,6 +27,12 @@ public:
+     bool airplaneModeEnabled() const;
+     void setAirplaneModeEnabled(bool enabled);
+ 
++    // Which radios were on when airplane mode was switched on; kept on disk
++    // so that switching it off after a restart can bring them back.
++    bool wirelessEnabledBeforeAirplaneMode() const;
++    bool wwanEnabledBeforeAirplaneMode() const;
++    void setRadiosBeforeAirplaneMode(bool wireless, bool wwan);
++
+     QString hotspotName() const;
+     void setHotspotName(const QString &name);
+ 
+diff --git a/libs/handler.cpp b/libs/handler.cpp
+index 05f16ce..a726ac9 100644
+--- a/libs/handler.cpp
++++ b/libs/handler.cpp
+@@ -71,6 +71,13 @@ Handler::Handler(QObject *parent)
+     , m_tmpWirelessEnabled(NetworkManager::isWirelessEnabled())
+     , m_tmpWwanEnabled(NetworkManager::isWwanEnabled())
+ {
++    // After a restart in airplane mode both radios read as off, so what was
++    // on before it was switched on has to come from the configuration.
++    if (Configuration::self().airplaneModeEnabled()) {
++        m_tmpWirelessEnabled = Configuration::self().wirelessEnabledBeforeAirplaneMode();
++        m_tmpWwanEnabled = Configuration::self().wwanEnabledBeforeAirplaneMode();
++    }
++
+     QDBusConnection::sessionBus().connect(QStringLiteral(AGENT_SERVICE),
+                                           QStringLiteral(AGENT_PATH),
+                                           QStringLiteral(AGENT_IFACE),
+@@ -523,6 +530,7 @@ void Handler::enableAirplaneMode(bool enable)
+     if (enable) {
+         m_tmpWirelessEnabled = NetworkManager::isWirelessEnabled();
+         m_tmpWwanEnabled = NetworkManager::isWwanEnabled();
++        Configuration::self().setRadiosBeforeAirplaneMode(m_tmpWirelessEnabled, m_tmpWwanEnabled);
+         enableBluetooth(false);
+         enableWireless(false);
+         enableWwan(false);
+-- 
+2.43.0
+

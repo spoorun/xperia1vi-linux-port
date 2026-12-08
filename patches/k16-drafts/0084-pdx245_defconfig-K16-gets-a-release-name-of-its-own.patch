@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 04:15:01 +0000
+Subject: [PATCH 84/84] pdx245_defconfig: K16 gets a release name of its own
+
+K16 is a full rebuild with driver changes, so its modules must not mix
+with K15a's. Release name 7.3.7-sm8650-k16; module folder
+/usr/lib/modules/7.3.7-sm8650-k16.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ arch/arm64/configs/pdx245_defconfig | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm64/configs/pdx245_defconfig b/arch/arm64/configs/pdx245_defconfig
+index 441d495b1..5d792bd6f 100644
+--- a/arch/arm64/configs/pdx245_defconfig
++++ b/arch/arm64/configs/pdx245_defconfig
+@@ -35,7 +35,7 @@ CONFIG_THREAD_INFO_IN_TASK=y
+ CONFIG_INIT_ENV_ARG_LIMIT=32
+ # CONFIG_COMPILE_TEST is not set
+ # CONFIG_WERROR is not set
+-CONFIG_LOCALVERSION="-sm8650-k15a"
++CONFIG_LOCALVERSION="-sm8650-k16"
+ # CONFIG_LOCALVERSION_AUTO is not set
+ CONFIG_BUILD_SALT=""
+ CONFIG_DEFAULT_INIT=""
+-- 
+2.43.0
+

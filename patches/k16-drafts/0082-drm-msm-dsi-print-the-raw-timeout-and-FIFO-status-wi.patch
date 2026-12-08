@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 04:14:00 +0000
+Subject: [PATCH 82/84] drm/msm/dsi: print the raw timeout and FIFO status with
+ a host error
+
+The error worker prints only which kinds of error were seen (status=5 is
+a timeout and a FIFO error). Keep the raw words read from
+REG_DSI_TIMEOUT_STATUS and REG_DSI_FIFO_STATUS and print them in the same
+line, so the log says which timeout and which FIFO condition.
+
+Diagnostic for the Sony Xperia 1 VI, whose command-mode panel gives
+status=5 and status=4 lines from every start; not for upstream as it
+stands.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ drivers/gpu/drm/msm/dsi/dsi_host.c | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/msm/dsi/dsi_host.c b/drivers/gpu/drm/msm/dsi/dsi_host.c
+index d92659d80..66759e9c5 100644
+--- a/drivers/gpu/drm/msm/dsi/dsi_host.c
++++ b/drivers/gpu/drm/msm/dsi/dsi_host.c
+@@ -147,6 +147,9 @@ struct msm_dsi_host {
+ 	spinlock_t intr_lock; /* Protect interrupt ctrl register */
+ 
+ 	u32 err_work_state;
++	/* Raw status words behind the last error, for the error worker's line. */
++	u32 err_timeout_status;
++	u32 err_fifo_status;
+ 	struct work_struct err_work;
+ 	struct workqueue_struct *workqueue;
+ 
+@@ -1574,7 +1577,10 @@ static void dsi_err_worker(struct work_struct *work)
+ 		container_of(work, struct msm_dsi_host, err_work);
+ 	u32 status = msm_host->err_work_state;
+ 
+-	pr_err_ratelimited("%s: status=%x\n", __func__, status);
++	pr_err_ratelimited("%s: status=%x timeout=%x fifo=%x\n", __func__, status,
++			   msm_host->err_timeout_status, msm_host->err_fifo_status);
++	msm_host->err_timeout_status = 0;
++	msm_host->err_fifo_status = 0;
+ 	if (status & DSI_ERR_STATE_MDP_FIFO_UNDERFLOW)
+ 		dsi_sw_reset(msm_host);
+ 
+@@ -1607,6 +1613,7 @@ static void dsi_timeout_status(struct msm_dsi_host *msm_host)
+ 
+ 	if (status) {
+ 		dsi_write(msm_host, REG_DSI_TIMEOUT_STATUS, status);
++		msm_host->err_timeout_status |= status;
+ 		msm_host->err_work_state |= DSI_ERR_STATE_TIMEOUT;
+ 	}
+ }
+@@ -1636,6 +1643,7 @@ static void dsi_fifo_status(struct msm_dsi_host *msm_host)
+ 	/* fifo underflow, overflow */
+ 	if (status) {
+ 		dsi_write(msm_host, REG_DSI_FIFO_STATUS, status);
++		msm_host->err_fifo_status |= status;
+ 		msm_host->err_work_state |= DSI_ERR_STATE_FIFO;
+ 		if (status & DSI_FIFO_STATUS_CMD_MDP_FIFO_UNDERFLOW)
+ 			msm_host->err_work_state |=
+-- 
+2.43.0
+

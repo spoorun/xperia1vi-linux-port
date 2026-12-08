@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 04:13:41 +0000
+Subject: [PATCH 80/84] ASoC: codecs: lpass-va-macro: make the settled
+ high-pass corner adjustable
+
+Since the start-up handling was added, a capture path keeps the 150 Hz
+high-pass corner for 300 ms and then returns to the corner found before
+the start, 4 Hz from reset, as Qualcomm's driver does. On the Sony Xperia
+1 VI raw recordings since then read some 16 dB louder when quiet (-54 to
+-56 dB against -71.6 dB with 150 Hz throughout), and the level steps up
+at 300 ms, so low-frequency sound now passes.
+
+Add a module setting, va_tx_hpf_corner, to choose the corner a path
+settles on (4, 75 or 150 Hz) at run time, so the three can be compared by
+ear and by spectrum before one is chosen. The default (-1) keeps the
+present behaviour.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ sound/soc/codecs/lpass-va-macro.c | 23 ++++++++++++++++++++---
+ 1 file changed, 20 insertions(+), 3 deletions(-)
+
+diff --git a/sound/soc/codecs/lpass-va-macro.c b/sound/soc/codecs/lpass-va-macro.c
+index 824eefe98..6b8a9ca8b 100644
+--- a/sound/soc/codecs/lpass-va-macro.c
++++ b/sound/soc/codecs/lpass-va-macro.c
+@@ -179,6 +179,19 @@
+ static unsigned int va_tx_unmute_delay = VA_MACRO_DMIC_UNMUTE_DELAY_MS;
+ module_param(va_tx_unmute_delay, uint, 0644);
+ MODULE_PARM_DESC(va_tx_unmute_delay, "Delay in ms before a VA capture path is unmuted");
++
++/*
++ * Which high-pass corner a capture path settles on once its start-up
++ * time is over: -1 (default) the corner found in the register before the
++ * start, as Qualcomm's driver does (4 Hz from reset; a corner set through
++ * this setting stays in the register until another is set); 0 for 4 Hz,
++ * 1 for 75 Hz, 2 for 150 Hz. Adjustable at run time, for the next
++ * recording.
++ */
++static int va_tx_hpf_corner = -1;
++module_param(va_tx_hpf_corner, int, 0644);
++MODULE_PARM_DESC(va_tx_hpf_corner,
++		 "High-pass corner after start-up: -1 as found, 0 4 Hz, 1 75 Hz, 2 150 Hz");
+ #define VA_MACRO_SWR_MIC_MUX_SEL_MASK 0xF
+ #define VA_MACRO_ADC_MUX_CFG_OFFSET 0x8
+ 
+@@ -819,7 +832,7 @@ static int va_macro_enable_dec(struct snd_soc_dapm_widget *w,
+ 	unsigned int decimator;
+ 	u16 tx_vol_ctl_reg, dec_cfg_reg, hpf_gate_reg;
+ 	u16 tx_gain_ctl_reg;
+-	u8 hpf_cut_off_freq;
++	u8 hpf_cut_off_freq, hpf_settle;
+ 
+ 	struct va_macro *va = snd_soc_component_get_drvdata(comp);
+ 
+@@ -856,7 +869,11 @@ static int va_macro_enable_dec(struct snd_soc_dapm_widget *w,
+ 		usleep_range(1000, 1010);
+ 		hpf_cut_off_freq = (snd_soc_component_read(comp, dec_cfg_reg) &
+ 				    TX_HPF_CUT_OFF_FREQ_MASK) >> 5;
+-		va->va_hpf_work[decimator].hpf_cut_off_freq = hpf_cut_off_freq;
++		hpf_settle = hpf_cut_off_freq;
++		if (va_tx_hpf_corner >= CF_MIN_3DB_4HZ &&
++		    va_tx_hpf_corner <= CF_MIN_3DB_150HZ)
++			hpf_settle = va_tx_hpf_corner;
++		va->va_hpf_work[decimator].hpf_cut_off_freq = hpf_settle;
+ 
+ 		if (hpf_cut_off_freq != CF_MIN_3DB_150HZ) {
+ 			snd_soc_component_update_bits(comp, dec_cfg_reg,
+@@ -898,7 +915,7 @@ static int va_macro_enable_dec(struct snd_soc_dapm_widget *w,
+ 		queue_delayed_work(system_freezable_wq,
+ 				   &va->va_mute_dwork[decimator].dwork,
+ 				   msecs_to_jiffies(va_tx_unmute_delay));
+-		if (hpf_cut_off_freq != CF_MIN_3DB_150HZ)
++		if (hpf_settle != CF_MIN_3DB_150HZ)
+ 			queue_delayed_work(system_freezable_wq,
+ 					   &va->va_hpf_work[decimator].dwork,
+ 					   msecs_to_jiffies(VA_MACRO_DMIC_HPF_DELAY_MS));
+-- 
+2.43.0
+

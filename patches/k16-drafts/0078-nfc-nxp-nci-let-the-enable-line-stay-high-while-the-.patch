@@ -1,0 +1,142 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 04:13:08 +0000
+Subject: [PATCH 78/84] nfc: nxp-nci: let the enable line stay high while the
+ NFC device is down
+
+The driver raises the enable line only while the NFC device is up and
+drives it low at probe and whenever the device goes down. On NXP's SN220
+the same line powers the embedded secure element, which can carry an
+eSIM (eUICC) reached by the modem over the SIM interface: with the line
+low the modem finds no card in that slot.
+
+Add a device property, nxp,enable-always-on. With it the line is requested
+high and stays high in every mode. The chip is then powered while nobody
+reads it, and with a level interrupt that would be a storm, so the
+interrupt is requested disabled and only enabled while the device is up.
+
+Seen on the Sony Xperia 1 VI (SN220, enable on GPIO 34): slot 2 answers
+"no ATR received" with the line low, and the eUICC appears once the NFC
+device is up and the slot is power-cycled. Sony's own driver leaves the
+line high from its start.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ .../devicetree/bindings/net/nfc/nxp,nci.yaml  |  7 +++
+ drivers/nfc/nxp-nci/i2c.c                     | 48 +++++++++++++++++--
+ 2 files changed, 52 insertions(+), 3 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/net/nfc/nxp,nci.yaml b/Documentation/devicetree/bindings/net/nfc/nxp,nci.yaml
+index 4f3847f64..021f51114 100644
+--- a/Documentation/devicetree/bindings/net/nfc/nxp,nci.yaml
++++ b/Documentation/devicetree/bindings/net/nfc/nxp,nci.yaml
+@@ -27,6 +27,13 @@ properties:
+   firmware-gpios:
+     description: Output GPIO pin used to enter firmware download mode
+ 
++  nxp,enable-always-on:
++    type: boolean
++    description:
++      The enable pin also powers a function other than NFC (for example the
++      embedded secure element that carries an eSIM) and has to stay high
++      while the NFC device is down.
++
+   interrupts:
+     maxItems: 1
+ 
+diff --git a/drivers/nfc/nxp-nci/i2c.c b/drivers/nfc/nxp-nci/i2c.c
+index 92ce096e9..b42436480 100644
+--- a/drivers/nfc/nxp-nci/i2c.c
++++ b/drivers/nfc/nxp-nci/i2c.c
+@@ -37,6 +37,16 @@ struct nxp_nci_i2c_phy {
+ 	struct gpio_desc *gpiod_en;
+ 	struct gpio_desc *gpiod_fw;
+ 
++	/*
++	 * The enable line also powers something other than NFC (on NXP's
++	 * SN220, the secure element that carries the eSIM), so it stays high
++	 * while the NFC device is down. The chip is then powered with nobody
++	 * reading it, so its interrupt is kept off until the device is up.
++	 */
++	bool en_always_on;
++	bool irq_ready;
++	bool irq_off;
++
+ 	int hard_fault; /*
+ 			 * < 0 if hardware error occurred (e.g. i2c err)
+ 			 * and prevents normal operation.
+@@ -49,9 +59,21 @@ static int nxp_nci_i2c_set_mode(void *phy_id,
+ 	struct nxp_nci_i2c_phy *phy = (struct nxp_nci_i2c_phy *) phy_id;
+ 
+ 	gpiod_set_value_cansleep(phy->gpiod_fw, (mode == NXP_NCI_MODE_FW) ? 1 : 0);
+-	gpiod_set_value_cansleep(phy->gpiod_en, (mode != NXP_NCI_MODE_COLD) ? 1 : 0);
++	gpiod_set_value_cansleep(phy->gpiod_en,
++				 (mode != NXP_NCI_MODE_COLD || phy->en_always_on) ? 1 : 0);
+ 	usleep_range(10000, 15000);
+ 
++	if (phy->en_always_on && phy->irq_ready) {
++		/* Called with the info lock held, which the handler takes. */
++		if (mode == NXP_NCI_MODE_COLD && !phy->irq_off) {
++			disable_irq_nosync(phy->i2c_dev->irq);
++			phy->irq_off = true;
++		} else if (mode != NXP_NCI_MODE_COLD && phy->irq_off) {
++			enable_irq(phy->i2c_dev->irq);
++			phy->irq_off = false;
++		}
++	}
++
+ 	if (mode == NXP_NCI_MODE_COLD)
+ 		phy->hard_fault = 0;
+ 
+@@ -296,7 +318,10 @@ static int nxp_nci_i2c_probe(struct i2c_client *client)
+ 	if (r)
+ 		dev_dbg(dev, "Unable to add GPIO mapping table\n");
+ 
+-	phy->gpiod_en = devm_gpiod_get(dev, "enable", GPIOD_OUT_LOW);
++	phy->en_always_on = device_property_read_bool(dev, "nxp,enable-always-on");
++
++	phy->gpiod_en = devm_gpiod_get(dev, "enable",
++				       phy->en_always_on ? GPIOD_OUT_HIGH : GPIOD_OUT_LOW);
+ 	if (IS_ERR(phy->gpiod_en)) {
+ 		nfc_err(dev, "Failed to get EN gpio\n");
+ 		return PTR_ERR(phy->gpiod_en);
+@@ -330,6 +355,9 @@ static int nxp_nci_i2c_probe(struct i2c_client *client)
+ 			irqflags = IRQF_TRIGGER_RISING;
+ 	}
+ 
++	if (phy->en_always_on)
++		irqflags |= IRQF_NO_AUTOEN;
++
+ 	r = request_threaded_irq(client->irq, NULL,
+ 				 nxp_nci_i2c_irq_thread_fn,
+ 				 irqflags | IRQF_ONESHOT,
+@@ -337,9 +365,23 @@ static int nxp_nci_i2c_probe(struct i2c_client *client)
+ 	if (r < 0) {
+ 		nfc_err(&client->dev, "Unable to register IRQ handler\n");
+ 		nxp_nci_remove(phy->ndev);
++		return r;
+ 	}
+ 
+-	return r;
++	if (phy->en_always_on) {
++		struct nxp_nci_info *info = nci_get_drvdata(phy->ndev);
++
++		/* The device may have been brought up since it was registered. */
++		mutex_lock(&info->info_lock);
++		phy->irq_ready = true;
++		if (info->mode == NXP_NCI_MODE_COLD)
++			phy->irq_off = true;
++		else
++			enable_irq(client->irq);
++		mutex_unlock(&info->info_lock);
++	}
++
++	return 0;
+ }
+ 
+ static void nxp_nci_i2c_remove(struct i2c_client *client)
+-- 
+2.43.0
+
