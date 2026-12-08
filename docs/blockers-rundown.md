@@ -547,6 +547,50 @@ Results, 8 December, 17:43 (K15a):
   own supply missing). K16's read-back comes next; if the line reads
   high there, it is cause 2, and 3.5's step 6 applies.
 
+Tree check around the chip, 8 December, 21:42 (Störm asked whether the
+comparisons covered rails and anything that might affect this chip).
+The whole-tree comparison (36 d) covered the power manager's rails but
+not GPIO-switched rails, the chip's own node or the PMIC's pins, so
+these were set beside Sony's compiled tree by hand:
+
+- Bus: QUP hub I2C at 0x990000, 400 kHz, chip at 0x75; bus pins 72 and
+  73 in the I2C function, strong pull-up, 2 mA. Same. Sony also has a
+  sleep state for the two pins (GPIO, pull-up); ours has none, which
+  matters only in suspend.
+- Select line: PMIC D (bus ID 3) pin 4, active high, power source 1,
+  push-pull, starting low. Same. The drive strength is written 1 in
+  Sony's tree and 3 in ours, but both mean "low": Sony's header
+  numbers the strengths the other way round from mainline's (LOW 1,
+  HIGH 3), and both kernels' pin drivers turn the name into the same
+  hardware value (Sony's `pinctrl-spmi-gpio.c` and 7.3.7's, read).
+  Sony switches the pin through a fixed regulator with no start delay;
+  ours through the driver's select-line GPIO. Same pin, same order.
+- Converter for input 7: PMIC bus ID 8, pin 8, active high, 5 ms on
+  and off delays; pin state as Sony's (same strength note). Same.
+- The chip's node: no main supply (VDD) and no interrupt in either;
+  the seven outputs' limits equal. Sony's extra `off_time` is read only
+  by Sony's module.
+- Timing: Sony's module switches the select line on and waits 10 ms;
+  mainline's driver sets the line high and waits 10 to 11 ms.
+- Rails at start: in 7.3.7 a power-manager rail's on or off state reads
+  as unknown until Linux first switches it, and the regulator core
+  treats unknown as off, so its clean-up 30 s after start does not
+  switch off rails the boot loader left on (`core.c`,
+  `regulator_late_cleanup`; `qcom-rpmh-regulator.c`, read). Linux does
+  not take away a supply that way.
+- Sony's four camera modules take their supplies from the chip's
+  outputs (all four from output 7 for their I/O; cameras 0 and 1 from
+  outputs 1 and 2 for the analogue supply; outputs 3 and 4 for focus)
+  and from the two small camera PMICs (cameras 2 and 3 analogue from
+  L3M and L6M; camera 1's focus and stabiliser from L3N to L6N). Ours
+  describes all of those rails, with no camera nodes yet. This matters
+  after the chip answers, not for the silence.
+
+So nothing in the tree differs that could keep the chip silent. That
+leaves the two causes above: the select line's real level (which rail
+feeds the PMIC pin's power source 1) and the chip's VDD. Neither rail
+is described in either tree.
+
 ### 3.6 After the chip answers
 
 Not part of this blocker, but part of "any chance of cameras": four

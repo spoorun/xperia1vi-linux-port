@@ -2394,3 +2394,12 @@
 - Bandwidth and sleep: our fixed 120 MHz is Sony's lowest of four levels; our bus vote sits between Sony's two lowest; ours lets power go after 500 ms, Sony's after 100 ms.
 - Sony's stop, line by line: quiets all nine modem endpoints, bounds the tag wait (then a deliberate panic) and halts all nine channels; ours quiets three, waits without limit and halts none. Correction to section 2.4: for version 4.0 and later Sony's driver skips the emptiness check. Proposed: a switch-controlled "quiet all nine" step with a wait limit, only if the K16 stop test with 0086 still hangs; status suppression on endpoint 2 (low).
 - Nothing changed on the phone or in any Claude Doc.
+
+## 2026-12-08 21:42 - Camera power chip: its surroundings set beside Sony's tree by hand; no difference found that could keep it silent
+
+- Störm (21:37): did the comparisons look at power rails and anything that might affect the camera power chip?
+- What the comparisons covered: the whole-tree comparison (36 d) compared the power manager's rails (limits, modes, starting values, users of Sony-only rails), SoC pins set by our devices, and the six serial buses. It did not compare GPIO-switched rails, the camera power chip's own node, the PMICs' pins, or the users of rails both trees describe. Tonight's data-path comparison has nothing on rails.
+- Compared by hand now (docs/blockers-rundown.md, after 3.5): the chip's bus and pins, the select line (PMIC D pin 4), the converter for input 7 (PMIC bus ID 8 pin 8), the chip's node, the driver's timing: all the same as Sony's. The select and converter pins' drive strength reads 1 in Sony's tree and 3 in ours, but Sony's header numbers strengths the other way round from mainline's and both pin drivers give the same hardware value (low); checked in both drivers.
+- Checked: 7.3.7's regulator clean-up 30 s after start does not switch off power-manager rails the boot loader left on (their state reads as unknown, treated as off).
+- Left as before: the select line's real level (K16 read-back) and the chip's VDD.
+- Nothing changed on the phone or in any Claude Doc.
