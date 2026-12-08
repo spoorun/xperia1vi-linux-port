@@ -264,6 +264,25 @@ Up) is what brought it back.
   asked for by Linux, so a panic may well keep nothing; then the PMIC's
   log (K16) and a watchdog reset are the next things to look at.
 
+Result of the replacement, 8 December, 18:53 (Störm): restart mode
+"cold" and panic time-out 0 read first; then `kernel.panic=5` and the
+sysrq crash. The phone restarted by itself (this start began 18:53:06;
+no clean end on record for the one before). `/sys/fs/pstore` and
+`/var/lib/systemd/pstore` were empty afterwards. So a panic that
+restarts the ordinary way keeps no log on this phone, as predicted:
+the store survives only the two kinds of reset Linux did not ask for.
+With the kernel's own setting (time-out 0) a real panic hangs until the
+phone is forced off, which keeps nothing either. What is left to try
+is for K16 and after, with the PMIC's log naming each reset's kind
+(Roadmap 37, "Further crash tests").
+
+The laptop's log for the warm restart (Störm, 19:02): the phone left
+USB at 18:14:26 and came back at 18:18:32 as itself; nothing between.
+Störm had pulled the cable at the restart, as the step said, and
+plugged it in again while the phone was dead. So the dead phone put
+no device on USB, not even one that failed to identify: a download or
+memory-dump mode on USB is not what it was in.
+
 ### 35d Dark-start test (rundown; needs a second boot image)
 
 - What it is: since K6 the display chain is taken down and up once, 3 s

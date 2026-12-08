@@ -117,6 +117,41 @@ or it needs a reading taken under Android.
     start-up handshake. It matters for a modem restart and for stopping
     another processor while the modem starts; not for the reset.
 
+- Correction and more, 8 December, 19:10, after Störm asked how this was
+  missed ("Did you actually do it?"):
+  - It was not a new find. The Upstream doc's row for the 2 December
+    patch has carried the line "Störm to copy Alexander Koskovich's RFC
+    thread of 16 April 2026 (same endpoint change)" since then. The
+    thread was known by its title, parked as something to copy, never
+    chased and never read. It held the other two corrections all along.
+  - linux-perpetua's copy of the same table (perpetua/v7.3 at f1a9549)
+    has all four corrections. That file was read on 7 December for its
+    list of channels to halt, and was not compared with ours.
+  - The rundowns against Sony covered the device tree (pins, supplies,
+    buses). This table is kernel code. On 2 December only the two rows
+    the symptom pointed at were compared with Sony's.
+  - Compared whole this evening (mainline 7.3.7 with our patches against
+    Sony's IPA 5.5 rows): of the seven endpoints mainline lists, four
+    matched, two were corrected on 2 December, one is wrong (the LAN
+    receive endpoint). The two bus limits are swapped. The resource
+    limits match on all eight rows. Sony's table lists nine endpoints
+    for the modem itself (channels 0 to 8); mainline lists three of
+    them (channels 0, 2 and 7), and at a stop it quiets only those it
+    lists. This bears on the channel halt switch (Roadmap 36 h): its
+    list has to be channels 0 to 8, as linux-perpetua has for its
+    newer chip.
+  - linux-perpetua against plain 7.3.7, the data-path driver only:
+    13 files differ. Read this evening: the table; the halt of the
+    modem's channels after a stop; power held while a restarting modem
+    boots; a marker word written to the data-path microcontroller's
+    memory from version 5.5 on (a search of Sony's dataipa for that
+    value found nothing; to read); and messages about statistics
+    counters. Of these we carry the two modem-data endpoints and the
+    statistics sizes. A file-by-file reading is proposed as a rundown
+    item before K16 is built.
+  - Draft 0086 is written (`patches/k16-drafts`): the LAN endpoint and
+    the bus limits to Sony's values. A table change; not compiled here.
+
 ### 1.3 Candidate causes, and what each predicts
 
 1. The secure world refuses or mishandles the shutdown and asks for the
@@ -285,6 +320,38 @@ and one small patch in K16 tells more.
   forced power-off of 18:14 to 18:18, L2G read "unknown" and BOB1
   "fast". Whether the reported state follows the way of switching on
   is to measure: one start by the key with the cable out.
+
+- Results, 8 December, 19:02 (K15a):
+  - The command table. L2G's entry is `0x40c00: ldog2 [01 65 00 00]`.
+    It is in the same block (VRM) and of the same form as every other
+    rail read, and its second field runs on from its neighbours' (64,
+    65, 66 for G's three LDOs). So it is not of the kind Val Packett
+    describes, by the one sign that report gives. Its number is out of
+    PMIC order: it sits with PMIC B's L1, L4, L10, L12 and L15 (0x40700
+    to 0x40b00), not with G's other LDOs (0x43100, 0x43200). L12B and
+    L15B are rails Linux drives every day, so that group is not a
+    problem group. The table shows addresses only, not what depends on
+    what.
+  - The reported state against how the phone was switched on:
+
+    | Start | Switched on by | L2G | BOB1 |
+    | --- | --- | --- | --- |
+    | 7 Dec 12:57 | probably the power key | standby | fast |
+    | 8 Dec 17:00 | plugging in the cable | unknown | idle |
+    | 8 Dec 18:18 | after a forced power-off; cable in | unknown | fast |
+    | 8 Dec 18:53 | restart after the crash test; cable in | unknown | idle |
+    | 8 Dec 18:56 | power key, cable out | standby | idle |
+
+    Five of five: "standby" with the key and the cable out, "unknown"
+    with the cable in. (For 18:18 the laptop saw the phone 9 s after
+    the start began, so the cable was in.) Key or cable, or power on
+    the USB port at start, are not separated; a start by the key with
+    the cable in would do that. BOB1's mode does not follow it.
+  - What it means for the tests: the first L2G request that reset the
+    phone was made in the 12:57 start, a "standby" one, so there the
+    power manager already had the rail switched on for Linux's side.
+    The K16 print of the raw values is wanted at both kinds of start,
+    and the two-step hand test has to record which kind it ran in.
 
 ### 2.3 Candidate causes, and what each predicts
 

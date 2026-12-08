@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 19:10:21 +0000
+Subject: [PATCH] net: ipa: IPA v5.5: the plain LAN consumer endpoint and the
+ bus limits
+
+Two more places where the IPA v5.5 data differs from the downstream
+driver's IPA 5.5 table (Qualcomm's dataipa as published by Sony,
+drivers/platform/msm/ipa/ipa_v3/ipa_utils.c):
+
+- The AP's LAN RX endpoint is given as endpoint 16 on GSI channel 13.
+  Downstream that pair is APPS_LAN_COAL_CONS, the coalescing consumer;
+  the plain consumer, APPS_LAN_CONS, is endpoint 17 on channel 14, with
+  the same TLV count of 9. This endpoint is the driver's exception and
+  status endpoint, and the pipeline-clear marker sent at every modem
+  stop is addressed to it.
+
+- The QSB limits have reads and writes the wrong way round. Downstream
+  allows 16 outstanding reads and 12 writes on the DDR master and 16
+  and 8 on the PCIe master; 16 does not fit the read field, so reads
+  are in effect unlimited. Use 12 and 8 writes and no read limit.
+
+Alexander Koskovich posted the same corrections, with the two modem
+data endpoints this tree already carries, on 16 April 2026:
+https://lore.kernel.org/all/20260416-eliza-ipa-v1-2-f4109a8e43c4@pm.me/
+linux-perpetua (denialwm/linux-perpetua, perpetua/v7.3 at f1a9549)
+carries them too.
+
+Not yet tested on the Xperia 1 VI (K16).
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
+---
+ drivers/net/ipa/data/ipa_data-v5.5.c | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/net/ipa/data/ipa_data-v5.5.c b/drivers/net/ipa/data/ipa_data-v5.5.c
+index 8cefca215..47fcbe9ef 100644
+--- a/drivers/net/ipa/data/ipa_data-v5.5.c
++++ b/drivers/net/ipa/data/ipa_data-v5.5.c
+@@ -50,13 +50,13 @@ enum ipa_rsrc_group_id {
+ /* QSB configuration data for an SoC having IPA v5.5 */
+ static const struct ipa_qsb_data ipa_qsb_data[] = {
+ 	[IPA_QSB_MASTER_DDR] = {
+-		.max_writes		= 0,	/* Unlimited */
+-		.max_reads		= 12,
++		.max_writes		= 12,
++		.max_reads		= 0,	/* no limit (hardware max) */
+ 		.max_reads_beats	= 0,
+ 	},
+ 	[IPA_QSB_MASTER_PCIE] = {
+-		.max_writes		= 0,	/* Unlimited */
+-		.max_reads		= 8,
++		.max_writes		= 8,
++		.max_reads		= 0,	/* no limit (hardware max) */
+ 		.max_reads_beats	= 0,
+ 	},
+ };
+@@ -86,8 +86,8 @@ static const struct ipa_gsi_endpoint_data ipa_gsi_endpoint_data[] = {
+ 	},
+ 	[IPA_ENDPOINT_AP_LAN_RX] = {
+ 		.ee_id		= GSI_EE_AP,
+-		.channel_id	= 13,
+-		.endpoint_id	= 16,
++		.channel_id	= 14,
++		.endpoint_id	= 17,
+ 		.toward_ipa	= false,
+ 		.channel = {
+ 			.tre_count	= 256,
