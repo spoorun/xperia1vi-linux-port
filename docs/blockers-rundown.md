@@ -167,7 +167,7 @@ decide.
   high-power mode.
 - So the two first requests differ in one thing: the mode. The panel
   draws its current from this rail at that moment.
-- Added 16:30: of the 43 supply rails of this kind in our device tree,
+- Added 16:23: of the 43 supply rails of this kind in our device tree,
   42 have a starting mode (high power) and L2G is the one that has none
   (counted in `sm8650-sony-xperia-asahi-pdx245.dts`). The 42 include
   every rail Linux has switched on without trouble. This does not prove
@@ -325,12 +325,12 @@ ID once the chip answers; the driver already reads those registers.
 
 1. On K15a, no kernel: a fourth step in the test script, converter off
    and select line low, then the converter, then the select line, then
-   the scan (cause 3). The data sheet allows that order. Written 16:30
+   the scan (cause 3). The data sheet allows that order. Written 16:23
    (`scripts/pdx245-campmic-test.py`, step D).
 2. On K15a, no kernel: each bus line's level with the processor pulling
    it down in place of up, and with no pull, for about 20 ms each, then
    put back (cause 4). A line that stays high has a pull-up on the
-   board from a live rail. Written 16:30 (`scripts/pdx245-i2c-pull.py`,
+   board from a live rail. Written 16:23 (`scripts/pdx245-i2c-pull.py`,
    "lines"; checked against a made-up memory file only). It assumes the
    pin controller's level bit reads the line while the pin serves the
    bus, as the kernel's own pin listing does.
@@ -352,7 +352,7 @@ Not part of this blocker, but part of "any chance of cameras": four
 sensors, none with a driver in mainline, then tuning. cerro's main
 camera shows the chip side works on SM8650.
 
-Corrected 16:30 against our own status log (21 November), which today's
+Corrected 16:23 against our own status log (21 November), which today's
 earlier lines missed: the sensors' register tables are already found.
 Sony's camera library holds 109 tables, about 10,000 register writes,
 and the one for the 52-megapixel sensor is identified; they can be
