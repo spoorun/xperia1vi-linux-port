@@ -2418,3 +2418,9 @@
 - docs/blockers-rundown.md, after 3.5: if VDD is missing, the select line was outside the chip's rating whenever it was high (at least 1 h 40 min on 5 December); Sony's module takes the line low after probe, mainline's driver leaves it high even on failure; raising the pin's voltage is out; a low read-back no longer separates the two causes. Proposed: no driver binding or raising before K16; K16's driver takes the line low on failure; the test raises it only briefly.
 - Records written (agreed): Hardware doc, modem row (Sony's stop line by line, rev 3614); camera row (rev 3613, agreed at 21:50).
 - Nothing changed on the phone.
+
+## 2026-12-08 23:10 - Camera power chip: the data sheet read again whole and set out line by line
+
+- Störm (23:07): hard to trust confident assurances after the select pin's rating was missed; the whole data sheet to be read again and analysed before anything else; asked where and when draft 0088 is dealt with, and about the list of things not compared (done at 20:29); full instructions to follow once agreed, without pointing to earlier messages.
+- docs/blockers-rundown.md, new 3.2a: every line of the data sheet (revision 3.11, 25 pages, figures looked at) that bears on the chip answering or on what a test may do, in a table. New against the earlier reading: the select pin's limit (VDD + 0.3 V) and its low level (at most 0.2 V); the bus pins are low-voltage pins (1.98 V absolute, not even briefly above); input supplies may be up without VDD; the maker's typical VDD is 3.8 V and the sleep current 0.15 to 0.65 µA, which points to an always-on supply (an inference); the functional chapters (register map, states, I/O level set-up) are left out of the public data sheet.
+- Nothing changed on the phone or in any Claude Doc.

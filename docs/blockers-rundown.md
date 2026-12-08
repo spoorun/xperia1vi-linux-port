@@ -466,6 +466,52 @@ the note on identifying a programmed revision (CM-444) and the code
 samples. The first would have been useful for reading Sony's pattern
 ID once the chip answers; the driver already reads those registers.
 
+### 3.2a The data sheet read again whole, 8 December, 23:10
+
+At Störm's instruction after the select pin's rating had been missed.
+Renesas SLG51000 data sheet, revision 3.11 of 10 May 2022, all 25
+pages (text of every page; block diagram, ball map and package pages
+looked at as pictures). Same file as the copy read on 8 December.
+
+Every line that bears on the chip answering or on what a test may do:
+
+| Item | Data sheet | Where | What it means here |
+|---|---|---|---|
+| VDD | 2.8 to 5.0 V to operate; -0.3 to 6.0 V absolute | tables 1, 2 | |
+| VDD also feeds outputs 1 and 2 | LDO1 and LDO2 input is VDD (2.8 to 5 V) | block diagram, table 7 | VDD must sit above 2.8 V plus dropout for Sony's 2.8 V camera supply |
+| Typical VDD | 3.8 V in every test condition; output 5/6 controller supply typical 3.8 V | tables 4, 9 | a battery-level supply is what the maker expects; not proof of Sony's wiring |
+| VDD lockout | falls at 2.215 to 2.658 V (set in the chip's OTP), rises 3 % above; deep-discharge lockout 1.9 to 2.2 V | table 13 | |
+| Current with the select line low | 0.15 to 0.65 µA, bus off, references off | table 4 | so small that a designer has no reason to switch VDD off; an argument for an always-on supply, not proof |
+| Ready state | 14 to 24 µA, bus on | table 4 | the chip answers only here |
+| Select line (CS) | high from 0.9 V to VDD; low at most 0.2 V; leakage at most 1 µA below 2 V; ready within 10 ms | table 5 | |
+| CS rating | -0.3 V to VDD + 0.3 V absolute; 0 to VDD operating | tables 1, 2 | high with VDD missing is outside the rating |
+| Order | CS low before VDD comes up, and low before VDD falls out of range | 2.1.1 | |
+| Input supplies 3, 4, 7, 5/6 | may be up with VDD absent; up before their outputs are switched on | 2.1.1 | the converter for input 7 on its own was within the rules |
+| Bus pins | SDA and SCL are two of the low-voltage general pins: -0.3 to 1.98 V absolute, 0 to 1.8 V operating, not even briefly above; thresholds follow an I/O level of 1.2 V or 1.8 V | tables 1, 2, 6; 2.1.1 | our 1.8 V pull-up is inside; anything above 1.98 V on the bus is not |
+| Bus pins without VDD | pins set as inputs may be held high before VDD | 2.1.1 | the pull-up with VDD absent is allowed |
+| Where the I/O level comes from | a cross-reference to the section that says so is broken ("Error! Reference source not found") | 2.6 | not in this document |
+| Functional chapters | notes point to a "Section 4.4.1"; section 4 here is ordering information | table 7 note 1 | the register map, states and I/O set-up are left out of this public data sheet |
+| Outputs 3, 4, 7 and 5/6 | specified only with VDD above 2.5 V (2.3 V for 5/6) | 2.8, table 9 | |
+| Package | 20-ball WLCSP; light-sensitive, to be shielded | 3.4 | not relevant to the silence |
+
+What changes against the rest of this section:
+
+1. Nothing in it says where VDD comes from on this phone; the maker's
+   typical figure (3.8 V) and the tiny sleep current point to a
+   battery-level supply that is always on (the phone's system rail, or
+   BOB1 at 3.416 V, both on under Linux). If so, VDD was present in
+   every test, the select line stayed inside its rating, and cause 2
+   is less likely than cause 1. That is an inference from typical
+   values, not a reading.
+2. If VDD is a switched rail that Linux leaves off instead, the
+   select-line time outside the rating stands (at least 1 h 40 min on
+   5 December), and a low read-back could come from the chip's input.
+3. The bus checks of 8 December stayed inside the bus pins' rating
+   (1.8 V pull-up against 1.98 V).
+4. Not in the data sheet, so still unknown: the I/O level Sony's
+   programming sets (1.2 or 1.8 V), the register map, and the chip's
+   states beyond "low-IQ reset" and "ready".
+
 ### 3.3 What Sony's code shows
 
 - Sony's module (`slg51000-regulator.c`, probe, read again): it takes a
