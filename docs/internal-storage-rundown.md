@@ -60,6 +60,15 @@ From the Central Guide, section I (read whole today).
 - One 256 GB chip (SK hynix, UFS 4.0). Android's own data partition
   (`userdata`) is about 218 GiB; Android itself (`super`) 14 GiB; the
   rest is small partitions.
+- Why 218 GiB of a "256 GB" chip (Störm's question, 18:23): the maker
+  counts in decimal units, so 256 GB is 238.4 GiB. The phone listed
+  `userdata` as 234 GB on 14 November, which is the same 218 GiB.
+  Android itself (`super`) takes 15 GB (14 GiB), and the rest, about
+  7 GB, is the two slots' firmware and start-up partitions (Sony's OEM
+  partition 1 GiB a slot, the modem 750 MiB a slot, and many small
+  ones) and the chip's two small boot units. A file system on top
+  takes a little more. `super`'s 14 GiB could be given to Linux later
+  without changing the partition table, as a second, separate volume.
 - Two slots, a and b, for the boot chain, the firmware partitions
   (modem, signal processors, Bluetooth) and the start-up images. Slot a
   is the one in use. Slot b is marked unbootable and very probably holds
@@ -226,6 +235,31 @@ Without Android:
    report recorded in the Central Guide). If that is true, route 3
    fails and Android has to be kept or reinstalled for each update.
 
+
+Störm's question (18:23): how far were newflasher's sources checked for
+whether Android must start after a firmware flash?
+
+- newflasher 59f12e4 (`newflasher.c`, 5,796 lines): searched whole for
+  its questions, its erase and skip rules and its end-of-run sequence,
+  and those parts read; not read line by line. It asks whether to keep
+  `userdata` (yes skips the files the package's `update.xml` lists
+  for that), never flashes `persist`, sets the active slot to the one
+  already active, syncs, and restarts into the mode chosen: Android,
+  fastboot, fastbootd, recovery, the same mode, or power off. Nothing
+  in it waits for, checks or needs Android afterwards.
+- So the claim does not come from the tool. It is one person's report
+  on a forum (wxo, XDA, November 2025; Central Guide, section AK) about
+  another system after a firmware update. A flasher's source cannot
+  confirm or refute it: if true, it is a property of the new firmware,
+  not of the flash.
+- A route this opens, untested: the full package with "keep userdata"
+  and the restart into fastboot, then our start-up image flashed before
+  anything starts. Linux in `userdata` would be left alone and Android
+  would never run. Whether the modem is then content is exactly the
+  open claim.
+- What can settle it: someone who has done it (wxo; Igor), or our own
+  trial at the next firmware release, with the system backed up first.
+
 Rules that stay: never an older release than the phone has run; never
 from the inspection copies; wait before the first Android 17 firmware
 until others have moved, since a new boot chain can break our kernel
@@ -310,6 +344,11 @@ damaged, slot b is older and marked unbootable (section 7).
 3. Slot b: leave as it is, or take up section 7 later as its own item?
 4. May step 1 (the benchmark) and step 2 (the encrypted spare card) go
    on the Roadmap ahead of the move?
+
+Störm, 18:23: "So internal storage without Android." Taken as the
+direction (arrangement A), in line with the decision of 13 November
+2026 that Linux only is the goal; with the whole system encrypted
+(17:43). Questions 2 to 4 stay open.
 
 ## Sources
 

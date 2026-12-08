@@ -228,6 +228,42 @@ there until run.
   saw for each of the two parts ("Reset Type: WARM_RESET" or
   "HARD_RESET"), which checks the inference above.
 
+Result of part 1, 8 December, 18:14 (Störm): with the restart mode set
+to "warm", `systemctl reboot` shut the phone down and it did not come
+back. It did not start by the cable from the laptop, by the power key,
+or on a PD wall charger, whose voltage display flashed on and off with
+no charge shown; SSH never answered. A long press of Power and Volume
+Up switched it off, and it then started normally (18:18:23).
+`/sys/fs/pstore` and `/var/lib/systemd/pstore` were empty before and
+after. The stop rule in the steps (3 minutes, then Power and Volume
+Up) is what brought it back.
+
+- What the kernel did (`drivers/firmware/psci/psci.c`, 7.3.7, read
+  again): in "warm" mode it asks the firmware for the PSCI
+  SYSTEM_RESET2 architectural warm reset; in the default mode it asks
+  for the plain SYSTEM_RESET, as every ordinary restart here does.
+- What the phone's firmware did with that request is not known. The
+  laptop's USB log for 18:10 to 18:20 may show what, if anything, the
+  phone presented on the cable (asked of Störm). The mailing-list
+  archive, searched the same evening, has the firmware's own reset
+  types for development boards ("bootloader", "edl") and nothing on a
+  phone's handling of the plain warm reset.
+- The inference above, that a warm reset keeps the memory and so the
+  store, is not tested by this: the store was read only after the
+  forced power-off, which cuts the memory's power.
+- This part was Claude's design, and its "it is an ordinary restart"
+  was wrong: the firmware call is a different one.
+- Rule proposed to Störm: the restart mode is never set to "warm" or
+  "soft" (the same path) on this phone again.
+- Part 2 as written above (the warm mode with the crash) is withdrawn.
+  Proposed in its place: the crash alone, with the restart mode left
+  at its default and `kernel.panic=5`. A panic then restarts through
+  the same firmware call as an ordinary restart, which works here
+  daily. It answers the question that matters, whether a real panic's
+  log survives. The two unplanned resets that kept the log were not
+  asked for by Linux, so a panic may well keep nothing; then the PMIC's
+  log (K16) and a watchdog reset are the next things to look at.
+
 ### 35d Dark-start test (rundown; needs a second boot image)
 
 - What it is: since K6 the display chain is taken down and up once, 3 s

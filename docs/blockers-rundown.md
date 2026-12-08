@@ -79,6 +79,44 @@ or it needs a reading taken under Android.
 - So three projects on four phones meet this wall, and none read has a
   stop that works. That is the strongest fact here.
 
+- New, 8 December, evening, from the kernel's mailing-list archive
+  (lore.kernel.org, read through Störm's browser; each message read
+  whole):
+  - Alexander Koskovich posted "net: ipa: fix IPA v5.5 configuration
+    data" on 16 April 2026 (patch 2 of 4 of a request-for-comments
+    series for another chip with our data-path version). It corrects
+    four things in mainline's table for that version: the main
+    processor's "LAN" receive endpoint (channel 13, endpoint 16, to
+    channel 14, endpoint 17), the two modem-data endpoints (23 to 24
+    and 21 to 22), and the two bus limits, where reads and writes had
+    been swapped. The series drew one reply, on its binding patch; no
+    later version was found; Linux 7.3.7 does not have it.
+  - Checked against Sony's published source (dataipa, `ipa_utils.c`,
+    the IPA 5.5 rows, read): the plain LAN consumer is endpoint 17 on
+    channel 14; endpoint 16 on channel 13 is the coalescing LAN
+    consumer; the bus limits are 16 reads and 12 writes for memory, 16
+    and 8 for PCIe. The posted patch matches Sony's table on all four.
+  - Where we stand: we carry the two modem-data endpoints since
+    2 December (our own patch, found then from the same Sony table;
+    cerro carries the same change). We do not carry the LAN endpoint or
+    the bus limits. Neither does cerro.
+  - Why it bears on a stop (`drivers/net/ipa/ipa_cmd.c`,
+    `ipa_endpoint.c`, 7.3.7, read): at every modem stop the driver's
+    clean-up sends a marker packet to its "exception" endpoint, which
+    is that LAN receive endpoint, and waits for it to come back with no
+    time limit. Ours sits on the coalescing endpoint.
+  - What it does not show: that this is the cause. On 1 December the
+    clean-up evidently finished, since the modem acknowledged the
+    shutdown after it. It is a second place, in code a stop runs, where
+    our table differs from Sony's, and nobody read has tried a stop
+    with it right.
+  - Smaller, posted 7 December 2026 (Murali Krishna, "net: ipa: ignore
+    BYE for nodes other than the modem's"; Alex Elder, the driver's
+    maintainer, agrees it is a bug): the data-path driver takes the
+    going-away of any remote processor for the modem's and clears its
+    start-up handshake. It matters for a modem restart and for stopping
+    another processor while the modem starts; not for the reset.
+
 ### 1.3 Candidate causes, and what each predicts
 
 1. The secure world refuses or mishandles the shutdown and asks for the
@@ -109,6 +147,11 @@ or it needs a reading taken under Android.
 4. Only if the saved log shows the channel stop timing out: cerro's
    change (close aggregation first, more tries) as a draft behind a
    switch. Not written; GPL-2.0, credited to that project if used.
+   Added 8 December, evening: on K16, a new patch to write (0086,
+   Sony's values): the LAN receive endpoint on channel 14, endpoint 17,
+   and Sony's bus limits. Mobile data and texts are checked first, as
+   the endpoint also carries the driver's own control traffic; then the
+   stop. One patch or two is to decide.
 5. Each test can reset the phone once. None writes to storage.
 
 ### 1.5 If it is never fixed
@@ -129,6 +172,11 @@ family of chips under mainline. The function that hangs on it (changing
 provider) has a fair chance by the way round. Not a reason to leave the
 project on present evidence; the SIM test and the modem files rundown
 decide.
+
+Added 8 December, evening: the archive gives one concrete, untested
+difference from Sony in the code a stop runs (the LAN endpoint, 1.2).
+So "poor" above is too firm: the chance of a real stop is not known,
+and one small patch in K16 tells more.
 
 ## 2. Supply-rail reset (L2G)
 
@@ -200,6 +248,44 @@ decide.
   the mode is the cause; it does mean no other rail has ever made
   L2G's kind of first request on this phone.
 
+- New, 8 December, evening, from the kernel's mailing-list archive
+  (each message read whole):
+  - The reads at start are new this year: Kamal Wadhwa's patch
+    "regulator: qcom-rpmh: readback voltage/bypass/mode set during
+    bootup" (version 6, 1 August 2026). They are where "standby" and
+    "unknown" come from.
+  - In the replies, failures of our kind are reported on other
+    Qualcomm chips. On two older ones (SM8150, SC8180X) the power
+    manager stops answering when asked to read a rail's voltage or
+    mode (Konrad Dybcio, 8 September; Dmitry Baryshkov, 20 September),
+    and a follow-up patch turns the reads off for those two (Maulik
+    Shah, 11 September 2026). On an SC8180X machine Val Packett
+    reports (4 and 15 November 2026) that for some LDOs, one of them a
+    camera supply, the switch-on request itself "crashes/stalls" the
+    power manager, even with the reads off and the mode and voltage
+    requests taken out; that those LDOs work when driven over the PMIC
+    bus directly; and that they sit at a different kind of address in
+    the command table than the rails the power manager owns.
+  - What this gives: a named precedent (a first switch-on request for
+    particular LDOs taking the power manager down), and a reading that
+    needs no new kernel: L2G's entry in the command table
+    (`/sys/kernel/debug/cmd-db`) beside its neighbours'. An address out
+    of pattern would put L2G in the class Val Packett describes.
+  - What it does not give: a cure. Under Android Sony drives L2G
+    through the power manager, so on this phone that route works when
+    asked Sony's way.
+  - On this chip the three reads (on or off, mode, voltage) are
+    already made for the rails at every start (7.3.7 has the patch, and
+    the regulator core reads each rail's voltage when it registers),
+    and the journal of 8 December has no failed-read line. So the K16
+    read-only print repeats reads this phone already answers.
+- How the phone was switched on (Störm, 18:23): the start of 8 December
+  17:00 (L2G "unknown") by plugging in the cable; the start of
+  7 December 12:57 ("standby") probably by the power key. After the
+  forced power-off of 18:14 to 18:18, L2G read "unknown" and BOB1
+  "fast". Whether the reported state follows the way of switching on
+  is to measure: one start by the key with the cable out.
+
 ### 2.3 Candidate causes, and what each predicts
 
 1. The missing mode. Linux becomes a voter on L2G with no mode, and the
@@ -219,6 +305,9 @@ decide.
 
 ### 2.4 Tests, in order
 
+0. Added 8 December, evening, on K15a with no kernel change: L2G's
+   entry in the command table beside its neighbours'; and the reported
+   state after a start by the power key with the cable out.
 1. K16: the PMIC's power-on log, read for an ordinary start, then after
    each reset below. It gives the kind of reset and what set it off.
 2. K16, new, read-only: one line per described rail at start with what
@@ -515,6 +604,32 @@ then be called little until one is in hand.
   `cellular-modempr-nometa-c1`, `camera-identify-c1`,
   `camera-imx800-c1`; `docs/GOTCHAS.md`, `docs/STATUS.md`.
 - denialwm/phonewave, 28ad2fd: `FEATURES.md` (call rows).
+- The kernel's mailing-list archive, lore.kernel.org, read through
+  Störm's browser on 8 December 2026, each message whole:
+  Kamal Wadhwa, "[PATCH v6 3/4] regulator: qcom-rpmh: readback
+  voltage/bypass/mode set during bootup", 1 August 2026,
+  https://lore.kernel.org/all/20260801-b4-read-rpmh-v5-v6-3-9fcb54928523@oss.qualcomm.com/
+  with the replies of Konrad Dybcio (1 and 8 September), Dmitry
+  Baryshkov (20 September), Kamal Wadhwa (7 and 20 September) and Val
+  Packett (4 and 15 November 2026,
+  https://lore.kernel.org/all/d8415f6d-3324-4e3a-905b-7ea8c39bd2c4@packett.cool/);
+  Maulik Shah, "[PATCH v2 2/2] soc: qcom: rpmh-rsc: Skip read requests
+  on unsupported platforms", 11 September 2026,
+  https://lore.kernel.org/all/20260911-rsc_read-v2-2-98675c248278@oss.qualcomm.com/;
+  Alexander Koskovich, "[PATCH RFC 0/4] net: ipa: add support for Eliza
+  SoC (IPA 5.5)" and "[PATCH RFC 2/4] net: ipa: fix IPA v5.5
+  configuration data", 16 April 2026,
+  https://lore.kernel.org/all/20260416-eliza-ipa-v1-2-f4109a8e43c4@pm.me/;
+  Murali Krishna, "[PATCH net] net: ipa: ignore BYE for nodes other
+  than the modem's", 7 December 2026, with Alex Elder's replies,
+  https://lore.kernel.org/all/20261207034316.310232-1-muralikrishna2444b@gmail.com/;
+  Xin Liu, "arm64: dts: qcom: hamoa: Add PSCI SYSTEM_RESET2 types",
+  versions 1 to 3, February to September 2026 (the firmware's own reset
+  types "bootloader" and "edl" on development boards; nothing on what a
+  phone's firmware does with a plain warm reset).
+- Sony's dataipa as carried in kernel-copyleft f82b117:
+  `kernel-modules/qcom/opensource/dataipa/drivers/platform/msm/ipa/
+  ipa_v3/ipa_utils.c` (the IPA 5.5 rows and the bus-limit table).
 - This repository: `docs/k16-rundown.md`, `docs/telephony-rundown.md`,
   `docs/status.md` (25 November to 8 December 2026),
   `scripts/pdx245-campmic-test.py`.
