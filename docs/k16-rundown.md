@@ -10,6 +10,19 @@ new scripts are in `scripts/`. Every draft is compiled off the phone
 What is read and what is inferred is said at each point. Where a point
 rests on something not read whole, it is in section 6 (to fetch or to ask).
 
+Revised on 8 December 2026 in the day, after Störm's review (10:42 to
+12:31) and the sources Störm sent. What changed, each marked "Day":
+
+- Section 1: Störm's direction for K16 and K17; one image name at a
+  time.
+- 35i (modem stop): a second difference in Sony's sequence; what depends
+  on a modem restart; what the modem remembers; three leads from an
+  SM8650 project that was already in our records.
+- 35a, 35b (clock), 35g, 35h, 35k: points from Störm's sources.
+- Section 5 (decisions) and section 6 (to fetch) rewritten; section 8
+  (possible blockers by level), section 9 (Störm's sources) and section
+  10 (corrections) are new.
+
 ## 1. What K16 would be
 
 Linux 7.3.7 with the 84 patches of `patches/linux-7.3.7` (K15a), plus
@@ -21,6 +34,27 @@ Three of the Roadmap's items turn out to need no new kernel at all and can
 be tried on K15a first (35c crash test, 35l microphone mute length, and a
 first test of 35f, the eSIM). Two need a second boot image built from the
 same kernel (35d dark start, 35e card speed). Section 3 puts the order.
+
+Day, Störm's direction (8 December, 12:15):
+
+- One image name at a time from now on: K16, then K17. No K16A or the
+  like.
+- K16 is to take on the high-level possible blockers (section 8). The
+  other kernel items go to K17. Then the mop-up from K15 and K15a, then
+  telephony.
+- A split into K16 (evidence) and K16A (behaviour) was proposed earlier
+  in the day and is withdrawn. What it rested on is kept, because it
+  says which drafts could be confused with each other in one image:
+  - modem start: 0078 and 0079 (slot 2 present from the start), 0083's
+    call in the start path, and 0074 (L1D feeds the storage the modem's
+    files are read from). A modem that fails after the flash would have
+    three suspects;
+  - sound start: 0085 (0080's default changes nothing);
+  - independent of both: 0075, 0076, 0077, 0081, 0082, 0084.
+- The proposed contents of K16 and K17 under this direction are in
+  section 5. 35d and 35e each need a second boot image from the same
+  kernel, which the one-name rule does not cover as it stands; that is a
+  question in section 5.
 
 ## 2. The items (Roadmap 35 a to n)
 
@@ -54,6 +88,11 @@ same kernel (35d dark start, 35e card speed). Section 3 puts the order.
 - Test after the flash: the regulator summary line for vreg_l1d_0p88 reads
   912 mV; the four `power_info` files read as before; no new UFS line in
   the kernel's error list.
+- Day: Neil Armstrong's FOSDEM slides on this chip in mainline (31
+  January 2026; Störm's source; page 8) list its storage as UFS 4.0 at
+  gear 5. That is the speed Qualcomm's comment ties to the higher
+  voltage, so the reading is more likely than not to show gear 5. The
+  reading is still the evidence.
 
 ### 35b Outstanding fixes from K15a's tests
 
@@ -90,6 +129,34 @@ What K15a's tests left open, and where each goes:
     `sc8280xp-crd.dts`); on this phone's PMK8550, block 6 holds the
     power-on log up to 0xbf (35i), so the same place is not free here. To
     decide with the 7.4 work (K17).
+    Day, from Störm's sources and what they led to:
+    - The patch Störm linked is Johan Hovold's "rtc: pm8xxx: add support
+      for uefi offset" (19 of 24, 26 January 2023; read whole through
+      Störm's browser, with its four comments). It keeps the offset in a
+      firmware (UEFI) variable, counted from the GPS epoch. The comment
+      Störm pointed at (3045523, Johan Hovold, 27 January 2023) says why:
+      that is the firmware's own format, so Linux cannot choose another
+      base, or the time would differ between the firmware and Linux. The
+      author marked the patch as not for merging yet.
+    - In 7.3.7 the boards that give the clock either a memory cell or
+      the firmware variable are the SC8280XP family, sa8540p-ride,
+      sc7180-ecs-liva and the hamoa PMIC file; none is SM8550 or SM8650.
+      Sony's own tree gives the PMK8550 clock neither a cell nor leave
+      to set the time (`pmk8550.dtsi`, read).
+    - The summary pasted with the link is partly right (the driver can
+      keep an offset in a PMIC memory cell) and wrong for this chip as
+      mainline stands (no SM8650 board has one).
+    - On this phone the firmware variable is out of reach for two
+      reasons. Linux reaches such variables on these chips only through
+      a secure-world driver, and the kernel's list of machines allowed
+      to use it holds laptops and development boards only in 7.3.7, no
+      SM8650 machine (`drivers/firmware/qcom/qcom_scm.c`, read; OpenABL
+      carries a patch that adds the chip). And writing one is a write to
+      internal storage, which our rules forbid.
+    - A route with no kernel change and no PMIC write: phonewave's
+      `rtc-offset` service keeps the offset in a file and adds it back at
+      start (its README, read). Proposed for K17's "clock right at
+      start" as a package of ours in that manner.
 
 ### 35c Crash test (rundown; needs no new kernel)
 
@@ -250,6 +317,13 @@ What K15a's tests left open, and where each goes:
 - After that is understood: describe L4B, and wire both rails as Sony
   does. The sw82907 driver in our series takes no supplies today (read),
   so either it learns to, or the panel driver owns them as in Sony's tree.
+- Day: the FOSDEM slides (page 16 viewed, page 17 read) draw the power
+  manager as one central resource manager taking votes from every
+  processor, and say of Linux's side "Our vote doesn't necessarily
+  reflect what's applied"; they also say system power collapse is hard
+  to reach. That fits a first request being more than a number: it adds
+  Linux to a rail's voters for the first time. It does not explain the
+  L2G reset. The PMIC's log (0075) is still the evidence wanted.
 
 ### 35h Voice session changes (review)
 
@@ -287,6 +361,17 @@ What K15a's tests left open, and where each goes:
 - The port itself (two failing places, our own board patch, the sound
   profile, Plasma Dialer's profile name) is Batch IV 38, in
   `docs/phone-functions-rundown.md`.
+- Day: 0085's risk at start, checked. Both sound drivers' callbacks
+  return at once when their driver data is not yet set (`apm_callback`
+  in `q6apm.c`, `prm_callback` in `q6prm.c`, 7.3.7, read), so a packet
+  that arrives during a probe is dropped as before. The choice of
+  telephony programs does not have to be made before K16; every route
+  uses kernel parts already in (phone functions rundown, section 1).
+- Day: speech in a call is not shown on this chip by any project read;
+  the cerro project tried by another route and did not get the far
+  end's voice (phone functions rundown, Call audio). That is the reason
+  to carry 0085 in K16: it lets the first speech test be made without a
+  further flash.
 
 ### 35i Modem stop (rundown; evidence first, then the fix)
 
@@ -405,6 +490,129 @@ memory hand-back at stop) found the 2022 polling series and the driver's
 history, and no report of this reset. The pages were not read whole and
 nothing here rests on them.
 
+Added in the day (8 December), after Störm asked how deep this went:
+deep in code, thin online, and one project in our own records was left
+out. The three parts follow.
+
+Day 1. A second difference in Sony's sequence: the data path (IPA).
+
+- Sony's IPA driver (`kernel-modules/qcom/opensource/dataipa/drivers/
+  platform/msm/ipa/ipa_v3/ipa.c` and `rmnet_ipa.c`, the shutdown
+  functions read) acts on three of the modem's events. Before the
+  shutdown it cleans every modem-side setting out of the IPA hardware
+  (`ipa3_q6_pre_shutdown_cleanup`: delays the modem's pipes, clears the
+  modem's tables, points exceptions at the main processor). Its comment
+  calls this a mandatory procedure after which, if a step fails, the
+  main processor "needs to restart", and two of the steps stop the
+  kernel on failure. After the shutdown it halts the modem's own data
+  channels in the IPA hardware (`ipa3_q6_post_shutdown_cleanup`, from
+  IPA version 4 on). Before the next start it cleans again
+  (`ipa3_q6_pre_powerup_cleanup`).
+- Mainline's IPA driver (`drivers/net/ipa/ipa_modem.c`, read) does its
+  own clean-up at the same events and does not halt the modem's
+  channels. linux-perpetua adds a halt after the stop, for one chip only
+  (`modem_halt_channels` is set in its Kaanapali data and not in the
+  data our chip uses; read again today), and holds IPA's power while a
+  modem restarts.
+- So Sony's sequence differs from ours in two places, not one: the
+  memory hand-back and the channel halt. Both come after the shutdown
+  calls, so both fit the reset at the second start of 1 December better
+  than a reset during the stop. A port of the halt to our chip's data is
+  a candidate draft; not written.
+
+Day 2. What depends on a modem restart, and what the modem remembers
+(Störm's question: is never stopping the modem a problem?).
+
+- Not for daily use with the present SIMs. Flight mode uses the modem's
+  low-power mode; a SIM swap is a card refresh that ModemManager
+  follows (both read in ModemManager 1.24.2's source); switching off and
+  restarting with the modem running passed on 1 December.
+- It is needed for: activating another operator profile (the active one
+  is UK-VoLTE-Vodafone, of 25 loaded); coming back from a modem crash
+  (recovery is off, as in Sony's kernel, so the modem stays down until
+  the phone restarts); and `mmcli --reset`, a factory reset or power
+  state "off", for which ModemManager sends the modem's reset or
+  offline mode. Those three commands stay unused.
+- A second limit joins it. rmtfs serves the modem's files from the
+  partitions read-only and keeps the modem's writes in memory
+  (`rmtfs -r -P`), so anything the modem is told to remember is gone at
+  the next start of the phone. A change that needs a modem restart to
+  take effect can therefore be applied in neither way: the modem
+  restart resets the phone, and a restart of the phone forgets the
+  change.
+- Two ways out of the second limit, neither shown. A writable copy of
+  the modem's files on the card, never the partitions, so that a
+  restart of the phone applies a change; that is a decision under the
+  storage rules and needs its own rundown. Or Sony's route: the modem
+  reads Sony's settings units at its start (2010, 2209 and 2003 were
+  read on 1 December); if one carries the operator choice, our settings
+  service could serve another value.
+- So the modem stop stops being a high-level matter if either the stop
+  is made to work or the modem's settings are made to last. The second
+  needs no kernel.
+
+Day 3. The cerro project: an SM8650 phone on mainline, in our records
+since 2 December, not used in the night's draft.
+
+The night's draft said no SM8650 phone was among the projects read and
+that no report of such a reset was found. Our own status log already
+held this project's notes on whole-phone resets (2 December). Its notes
+were read whole today (ycrrongos/SM8650-mainline_linux-cerro, 27e6ed7,
+GPL-2.0; Nubia Z60 Ultra; by its own README an AI-assisted project with
+hardware checkpoints, so these are its records, not ours):
+
+- A reset loop traced to a memory-protection fault in the IPA's own
+  context (`patches/stability-ipa-imem-c1/README.md`): the IPA hardware
+  touched its modem tables at an address the device tree had not
+  mapped (the tables were given at 0x8000 in the shared memory block
+  where the stock tree maps 0x3000). Checked against ours today: plain
+  Linux 7.3.7 already gives the tables at 0x3000 (`sm8650.dtsi`,
+  modem-tables@3000), which is the address Sony's tree maps
+  (`pineapple-ipa.dtsi`, 0x14683000, 0x2000), and none of our patches
+  touches it. So that exact cause is excluded here. The kind of cause
+  is not: a fault of this sort prints a line from the memory-protection
+  driver before the reset, and the crash store's console log would hold
+  it. That line is now one of the things to look for in step 1 above.
+- Resets at the moment the sound processor was started while the modem
+  was still starting (`patches/stability-adsp-serialize-c1/README.md`):
+  twelve starts in a row ended there, and making the sound processor's
+  start wait for the modem ended it. Their word for it is a race in the secure world's loader. For us:
+  the stop that resets the phone, and the second start of 1 December,
+  may depend on what else the loader is doing at that moment. What our
+  other processors were doing at each reset is to be read from the
+  journals before the next test.
+- A stop of the IPA's receive channel timing out on sleep or on
+  disconnect, followed by a fatal error in the modem
+  (`patches/cellular-ipa-gsi-stop-c1/README.md`; their patch closes
+  open aggregation before the stop, and a unit of theirs keeps the IPA
+  from suspending). That is a third thing at a modem stop that can go
+  wrong on this chip, and it bears on sleep (section 8).
+- A service the modem asks for at start under Android and mainline
+  lacks (`patches/cellular-memshare/README.md`): the modem asks the main
+  processor for 5 MiB through a memory-sharing service before it brings
+  up IPA. Their port of it is untested at a cold start. Our modem works
+  without it; noted as a known gap between Android and mainline, not as
+  a cause.
+- Their standing advice matches ours: never unload the IPA module, and
+  power off and on rather than restart after changing it.
+
+Störm's pasted summary on why a stop resets an SM8650 phone: it names no
+source, and half of it is about Android's own services, which do not
+run here. Its other reasons (the secure world's rules for the modem's
+lifetime, the restart policy, shared supplies and clocks) are the
+candidates already listed above. It adds no evidence. Its advice to
+read the crash store after the reset is step 1 above.
+
+The FOSDEM slides (page 24, viewed) say the hypervisor starts the
+processors through the secure loader and sets their memory protections.
+That fits the memory hand-back mattering; it is not evidence about the
+stop.
+
+Research still thin, to be done for the fuller rundown: the kernel
+mailing-list archive for this reset (it refuses plain downloads; Störm's
+browser reads it), the linux-msm status page, and a question to the
+phonewave and cerro people.
+
 ### 35j Flight mode off after a restart leaves mobile off (draft for plasma-nm, not the kernel)
 
 - Cause (read in plasma-nm 6.8.3 on 6 December; the same files are
@@ -464,6 +672,31 @@ nothing here rests on them.
   again with L1B on. If select reads high and the chip still does not
   answer, the missing piece is VDD itself, and the board's drawing is
   needed (section 6).
+- Day, how deep this went (Störm asked): medium. The data sheet was read
+  whole, with Sony's tree and the pin driver. Not done: a fresh read of
+  Sony's camera module (the night leaned on the reading of 7 December);
+  a search for anyone with this chip answering on a mainline Sony phone;
+  and what "power source 1" is on that PMIC.
+- Day, from Störm's source on the camera and video clock controllers
+  (Jagadeesh Kona's series of 6 February 2024; the whole thread read
+  from the mailing-list archive Störm uploaded on 6 December, 23
+  messages; the comment Störm pointed at, 3262398, read through Störm's
+  browser as well). The comment says every clock source in the camera
+  controller is parked on the crystal when switched off, by the
+  hardware's design recommendation. The first version gave each
+  controller one power domain (MMCX); 7.3.7 gives each two, MMCX and
+  MXC (`sm8650.dtsi`, read), which is where the later series in the
+  same archive ended. Nothing in it bears on the silent chip. One later
+  message there (Vladimir Zapolskiy, 9 April 2026) notes that camera
+  sensors take their clock from this controller without being under
+  its power domain, which matters once a sensor driver is tried.
+- Day: cameras are possible on this chip in mainline. The cerro project
+  records its main camera working (raw frames, software processing,
+  focus) and says its pins, supplies and sequences carry over to no
+  other board (`docs/STATUS.md`, read). The FOSDEM slides (page 29) say
+  the same of the platform: raw capture only, no hardware image
+  processing. So the camera question on this phone is the board (the
+  silent chip, the supplies, Sony's sensors), not the chip.
 
 ### 35l Microphone start click: longer mute (no kernel change needed to test)
 
@@ -566,6 +799,13 @@ Before any build, on K15a (each its own go from Störm):
 Then K16 is settled (which drafts, section 5), built, installed, packed and
 flashed as K15a was, with the same checks before the flash.
 
+Day: the order above stands for the readings that need no kernel. Two
+are added before the modem stop is repeated (step 5): reading from the
+journals what the other processors were doing at each earlier reset
+(35i, Day 3), and noting that the saved console log is to be searched
+for a memory-protection fault line as well as for the stop's own lines.
+Which drafts K16 then carries follows Störm's decision on section 8.
+
 ## 4. What the drafts are and how they were checked
 
 `patches/k16-drafts/`, on top of `patches/linux-7.3.7` (84 patches):
@@ -615,21 +855,64 @@ phone):
 
 ## 5. Decisions for Störm
 
-1. Which drafts K16 takes. Proposed: all twelve, with 0083's switch left
-   off and 0076's switch left off (both change nothing until switched).
-2. 35d and 35e: one extra image for both, or one each.
-3. 35e: K16's own image keeps Sony's card limit (proposed) or not.
-4. 35f: way 1 first on K15a (proposed), and whether K16 carries 0078 and
-   0079 as well.
-5. 35g: no change in K16 (proposed).
-6. 35h: K16 with 0085 and without the voice session, the sound modules
-   later (proposed; then the build folder is kept), or the port first.
-7. 35j: the plasma-nm draft goes into our package after a build on the
-   laptop, or waits for KDE.
-8. 35n: PowerDevil's DDC probing off, and where that setting is kept.
-9. The pre-build tests of section 3: which, and in what order.
+Rewritten in the day. The night's nine decisions are kept below the new
+ones, with what became of each.
+
+New, from Störm's direction of 12:15:
+
+1. Which possible blockers are high level (section 8). Proposed there.
+2. K16's contents, if K16 takes the high-level ones. Proposed:
+   - 0075 (the PMIC's log): evidence for the modem stop, the L2G reset
+     and any reset from now on;
+   - 0083, split in two as planned: the step lines, and the memory
+     hand-back behind its switch, left off;
+   - a new draft, not yet written: the halt of the modem's data channels
+     after a stop, behind a switch, left off (35i, Day 1);
+   - 0076 and 0077: the two camera tests (both change nothing until
+     used);
+   - 0085: so that the first speech test needs no further flash;
+   - 0084: the release name.
+   Sleep has no draft yet; what K16 could carry for it depends on the
+   fuller rundown.
+3. K17's contents, proposed: 0074 (L1D), 0078 and 0079 (the NFC chip's
+   enable line), 0080 (microphone corner), 0081 and 0082 (start-up
+   prints), with the items the Roadmap already lists for K17.
+   Against moving 0074: it is one line, it is Sony's value, and gear 5
+   may be running under-volted today; if the storage reading shows gear
+   5, it could go in K16 as its only change of behaviour.
+4. 35d (dark start) and 35e (card speed) each need a second boot image
+   built from the same kernel. Under one image name at a time: do they
+   wait and become numbered images of their own, or is a test image of
+   the same kernel allowed under the same name with a suffix that is not
+   a kernel name?
+5. Whether to port the IPA channel halt as a draft (item 2 above).
+6. Whether a writable copy of the modem's files on the card may be put
+   to a rundown (35i, Day 2). It writes nothing to the partitions; it
+   does keep the modem's own files, which hold identifiers, as files on
+   the card.
+
+The night's nine, and where each stands:
+
+1. Which drafts K16 takes: replaced by items 2 and 3 above.
+2. 35d and 35e, one extra image or two: now item 4 above.
+3. 35e, K16's own image keeps Sony's card limit: stands, for whichever
+   image carries it.
+4. 35f, way 1 first on K15a: stands; it needs no kernel.
+5. 35g, no change: stands.
+6. 35h, the kernel with 0085 and without the voice session, the sound
+   modules later (then the build folder is kept): stands, for K16.
+7. 35j, the plasma-nm draft: stands; a package matter.
+8. 35n, PowerDevil's DDC probing off: on the mop-up list.
+9. The pre-build readings of section 3: stand.
 
 ## 6. To fetch or to ask
+
+Read in the day and no longer open: the two patchwork comments Störm
+pointed at (3045523 and 3262398), through Störm's browser, and the
+camera and video clock thread, from Störm's uploaded archive; OpenABL's
+README, whole; issue 4 of LuCiLuna/oneplus9pro-arch (section 9).
+
+Still open:
 
 - The board's drawing or service manual for the Xperia 1 VI, if Störm has
   or can find one: it would say what feeds the camera power chip's VDD and
@@ -639,11 +922,17 @@ phone):
   this phone without a restart (for 35i, point 2 of the comparison).
 - Whether to ask the phonewave and linux-perpetua people what their IPA
   changes cured on the RedMagic 11 Pro, and whether a modem stop works
-  there now (35i). Their full history would also name the authors of the
-  change behind 0085, who are to be credited before it goes further.
+  there now; and the cerro project about its resets (35i). linux-
+  perpetua's full history would also name the authors of the change
+  behind 0085, who are to be credited before it goes further.
+- For the fuller rundown of the high-level items: the kernel mailing-
+  list archive on stopping the modem on SM8550 and SM8650 and on sleep
+  on SM8650 (it refuses plain downloads; Störm's browser reads it); the
+  linux-msm status page; the remaining cerro notes (its kernel patch,
+  its five ModemManager patches).
 - The two search-result pages on the 2022 polling series were not read
-  whole; nothing rests on them. Not needed unless Störm wants the thread
-  checked again (it was read whole on 5 December).
+  whole; nothing rests on them (the thread itself was read whole on 5
+  December).
 
 ## 7. K16 tests and results (Roadmap 36): the plan
 
@@ -675,6 +964,118 @@ After the flash, in this order (Arch first, slot mark first, as always):
 Results go to the Hardware doc (progress) and the Image doc (image
 details), by "Agree records", as before.
 
+## 8. Possible blockers, by level (for Störm's Roadmap decision)
+
+"High level" here means: it may have no fix on this phone, and other
+things hang on it. "Lower level" means: it may stop one function, or
+there is a known way round. "Work" means: the route is known and only
+the doing is left. The phone-side ones are in
+`docs/phone-functions-rundown.md`, section 6; the two lists are meant to
+be read together.
+
+High level, kernel side:
+
+1. The modem cannot be stopped or restarted without resetting the phone,
+   and the modem's settings do not last over a restart of the phone
+   (35i). Hanging on it: another operator's SIM or eSIM where it needs
+   another operator profile; any modem setting that takes effect only
+   after a modem restart; recovery from a modem crash without a restart
+   of the phone. It may have no fix inside the secure world. A way
+   round that needs no kernel exists on paper (settings that last).
+   Evidence tools: the crash store, 0083's step lines, 0075.
+2. Linux's first request for some supply rails resets the phone (seen on
+   L2G; unexplained). Hanging on it: describing the panel's and the
+   touch controller's supplies (35g); switching the panel's supplies off
+   in sleep; every rail Linux has not asked for yet, the camera's among
+   them (0077 is such a first request). Evidence tool: 0075.
+3. Sleep. Three things are known. The FOSDEM slides (page 42) say
+   mainline supports the chip well and devices less so, and list
+   reliable low-power sleep among what is lacking at the start of 2026;
+   where 7.3.7 stands is not read. On 6 December
+   the phone went to sleep five times at 5 % battery and woke two to
+   three seconds later each time, with nothing showing what woke it
+   (status log). And the cerro project records, on this chip, the IPA's
+   stop timing out on sleep with a fatal error in the modem, and USB
+   not coming back after sleep. Hanging on it: battery life with the
+   screen off, and a call arriving while asleep. No reading of ours yet
+   says what the phone draws with the screen off; that reading is the
+   first step, and it needs no kernel.
+4. Cameras, for the camera function only; nothing else hangs on them.
+   The power chip is silent (35k), there is no board drawing, each of
+   Sony's sensors and lenses needs a driver or settings (not surveyed),
+   and the chip's image processing is not used in mainline, so pictures
+   are processed in software. The chip itself is not the obstacle
+   (cerro's main camera works).
+
+Lower level, kernel side:
+
+5. No slot to fall back to if slot a fails to start, and the way back
+   to Android is untested (the Roadmap's standing lines). A risk at
+   every flash, not a blocker to any function. It is also the reason
+   not to touch the boot chain (section 9, OpenABL).
+6. The USB link to the laptop drops, sometimes needing a restart of the
+   phone (usually at low battery), and the phone has restarted by
+   itself (S54; the Roadmap's wording). K17 by Störm's decision. 0075 in K16 would name
+   the cause of any self-restart as a side gain.
+7. Display memory faults at start: cosmetic as far as seen (35b, 7).
+
+Work, kernel side: L1D at Sony's voltage (0074); the NFC chip's enable
+line for the eSIM (0078, 0079); the microphone corner (0080); the
+start-up prints (0081, 0082); the clock at start (a package, 35b); the
+flight-mode patch (35j); the crash test, dark start and card speed
+(35c to 35e); the video encoder (FFmpeg's fault, mop-up).
+
+## 9. Störm's sources of 8 December for this rundown, and what each gave
+
+| Source | Read how | Gave |
+| --- | --- | --- |
+| Neil Armstrong, "Snapdragon 8 Gen 3 mainline" slides, FOSDEM, 31 January 2026 (44 pages) | the text of every page; pages 16 and 24 viewed as pictures; the other pictures not viewed | storage at gear 5 (35a); the power manager and votes (35g); the secure loader and memory protections (35i); graphics speed set by feature and product code, with only the common speeds supported (our 903 MHz question); raw-only cameras (35k); the bootloader can be replaced, shown on a handheld; lacking: reliable low-power sleep, some sound features, advanced panel and camera work. Nothing on the modem stop or the camera power chip |
+| Patchwork, camera and video clock controllers for SM8650, comment 3262398 | Störm's browser; the whole thread also from Störm's uploaded archive | 35k |
+| Patchwork, "rtc: pm8xxx: add support for uefi offset", comment 3045523, with a pasted summary on the PMIC clock offset | Störm's browser, whole with its four comments | 35b, item 10 |
+| OpenHandheldCollective/OpenABL (17df098) | cloned; README whole | see below |
+| Patchew, Neil Armstrong's first SM8650 device tree, version 4 | downloaded, whole | one review reply, on layout and one interrupt flag; nothing on the clock or the modem |
+| Pasted summary on why stopping the modem resets an SM8650 phone | read | no source named; no evidence added (35i) |
+| LuCiLuna/oneplus9pro-arch, issue 4 (asked for earlier) | Störm's browser, whole | on an SM8350 phone, starting the video encoder resets the chip at once with nothing in the crash store; its reporter puts it down to the driver having no data for that chip. Our chip has its own data in the driver, and our encoder failure is a crash in FFmpeg, not a reset. A note for the mop-up item, no more |
+
+OpenABL: advised against on this phone; useful as a reference only.
+
+- What it is: Qualcomm's own second-stage bootloader with a menu and
+  standard Linux boot added, flashed over the phone's own in both slots.
+  It lists SM8650.
+- Its images are signed by qtestsign with test keys. qtestsign's README
+  (msm8916-mainline/qtestsign, read whole) says it is only for devices
+  without firmware secure boot, and that most production devices have
+  that permanently on and "will fail to boot when flashing modified
+  firmware".
+- OpenABL's README says the stage before it does not fall back to the
+  other slot, and that a bad image is restored through the chip's
+  emergency download mode with the device's own flat build. We have no
+  such route for this phone, slot b is flagged unbootable, and the way
+  back to Android is untested.
+- Whether firmware secure boot is on in this phone is not read from the
+  phone; for a retail phone it is to be assumed on.
+- It would be a write to the boot chain on internal storage, which our
+  rules forbid. The cerro project, on this chip, keeps its stock boot
+  chain for the same reason (`docs/GOTCHAS.md`).
+- Of use as reading: how it boots from a card, and its kernel patch for
+  firmware variables (35b).
+
+## 10. Lines of the night's draft corrected in the day
+
+1. 35i: "No SM8650 phone is among their devices" and "no report of this
+   reset". True of phonewave and of the two searches; but the cerro
+   project, an SM8650 phone with notes on whole-phone resets, was in
+   our own status log and was left out. Added as Day 3.
+2. 35i: "The one difference in the sequence is the memory hand-back."
+   There are two; the second is the data path's channel halt. Added as
+   Day 1.
+3. The day's own proposal to split the drafts between K16 and K16A is
+   withdrawn (section 1).
+4. 35b, item 10: the clock offset was left "to decide with the 7.4
+   work" with one route named. Two more are now read (the firmware
+   variable, which is out of reach here, and a file kept by a service),
+   and the second is proposed.
+
 ## Sources
 
 - Linux 7.3.7 (gregkh/linux, v7.3.7) with `patches/linux-7.3.7`: the files
@@ -698,3 +1099,44 @@ details), by "Agree records", as before.
   `services/modem/dmail/DESIGN.md`.
 - KDE/plasma-nm v6.8.4; KDE/plasma-mobile (the flight-mode tile).
 - This repository's status log, 1 to 8 December 2026.
+
+Added in the day (8 December 2026):
+
+- Sony, kernel 69.2.A.2.59: `kernel-modules/qcom/opensource/dataipa/
+  drivers/platform/msm/ipa/ipa_v3/ipa.c` (the three clean-up functions)
+  and `rmnet_ipa.c` (where they are called). Sony's device tree:
+  `pineapple-ipa.dtsi`.
+- Linux 7.3.7: `arch/arm64/boot/dts/qcom/sm8650.dtsi` (the IPA node, the
+  shared memory block, the camera and video clock controllers),
+  `drivers/firmware/qcom/qcom_scm.c` (the list of machines for firmware
+  variables), `sound/soc/qcom/qdsp6/q6apm.c` and `q6prm.c` (callbacks).
+- ModemManager 1.24.2: `src/mm-shared-qmi.c`, `src/mm-broadband-modem-
+  qmi.c` (operating modes used for reset, power off and low power).
+- ycrrongos/SM8650-mainline_linux-cerro 27e6ed7 (GPL-2.0): `README.md`,
+  `docs/STATUS.md`, `docs/GOTCHAS.md`, `docs/PORTING.md`, and the notes
+  of `patches/stability-ipa-imem-c1`, `stability-adsp-serialize-c1`,
+  `cellular-ipa-gsi-stop-c1`, `cellular-memshare`, `cellular-modempr-c1`
+  and `usb-qmp-resume-c1`, each read whole. By its own README an
+  AI-assisted project.
+- denialwm/linux-perpetua f1a9549: `drivers/net/ipa/` (the channel halt
+  and its per-chip setting), read again. denialwm/phonewave 28ad2fd:
+  `services/clock/rtc-offset/README.md`.
+- Neil Armstrong (Linaro), "Snapdragon 8 Gen 3 mainline: from day-1
+  patches to product reality", FOSDEM 2026, slides (Störm's source):
+  https://archive.fosdem.org/2026/events/attachments/SXNNMZ-snapdragon_8_gen_3_mainline_from_day-1_patches_to_product_reality/slides/267187/fosdem_20_bqxykvk.pdf
+- Kernel mailing lists: "[PATCH 0/5] Add support for videocc and camcc
+  on SM8650" (Jagadeesh Kona, 6 February 2024) and its replies, from
+  Störm's uploaded archive and
+  https://patchwork.ozlabs.org/project/devicetree-bindings/cover/20240206113145.31096-1-quic_jkona@quicinc.com/
+  ; "[19/24] rtc: pm8xxx: add support for uefi offset" (Johan Hovold, 26
+  January 2023) and its comments,
+  https://patchwork.ozlabs.org/project/rtc-linux/patch/20230126142057.25715-20-johan+linaro@kernel.org/
+  (both through Störm's browser).
+- Patchew, "arm64: dts: qcom: add initial SM8650 dtsi", version 4 (Neil
+  Armstrong, 24 November 2023), with Stephan Gerhold's reply.
+- OpenHandheldCollective/OpenABL 17df098: `README.md`, `Scripts/`,
+  `Linux/` (the kernel patch). msm8916-mainline/qtestsign 0eef3b5:
+  `README.md`.
+- LuCiLuna/oneplus9pro-arch, issue 4 (through Störm's browser).
+- This repository's status log, 1, 2 and 6 December 2026 (rmtfs,
+  operator profiles, cerro, sleep at 5 %).
