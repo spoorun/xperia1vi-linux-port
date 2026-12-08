@@ -749,14 +749,19 @@ Fuller rundown, 8 December: `docs/blockers-rundown.md`, section 3.
   IMX563; that is an inference from the numbers. Our 7.3.7 tree has 17
   IMX sensor drivers and none for these four (`drivers/media/i2c`,
   listed). So each camera needs a sensor driver written, after the
-  power chip answers.
+  power chip answers. (Corrected 16:30: none of this was new. The
+  status log of 21 November already names the four sensors and records
+  that no Linux driver exists for them.)
 - Day (14:58), how cerro did it (its `patches/camera-identify-c1` and
   `camera-imx800-c1` notes, read whole): its phone has no camera power
   chip; the main camera's supplies are PMIC outputs and one pin, so its
   result says nothing about ours. Its sensor's register tables were
   exported from that phone's own vendor camera files by a script, with
   no vendor file published. Whether Sony's files hold such tables in a
-  readable form is not looked at. On our phone output 7 of the power
+  readable form is not looked at. (Wrong, corrected 16:30: our status
+  log of 21 November records the tables found in Sony's camera
+  library, 109 of them, with `scripts/pdx245-camtables.py`.) On our
+  phone output 7 of the power
   chip is every camera's I/O supply, so no camera can be tried before
   the chip answers.
 
@@ -1305,6 +1310,10 @@ OpenABL: advised against on this phone; useful as a reference only.
 7. The reply of 13:57 asked Störm what Renesas's documentation tab
    lists, in place of asking Störm to fetch it. The rule is to ask for
    the fetch; asked at 14:58's reply (section 6).
+8. 35k (14:58): the four sensors and the lack of drivers were given as
+   new, and Sony's register tables as "not looked at". Both were in
+   our status log since 21 November, with the tables found. A search
+   of our own records was not made. Corrected at 16:30.
 
 ## 11. Draft Roadmap lists (8 December, 13:57)
 

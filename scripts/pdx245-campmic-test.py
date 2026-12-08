@@ -30,14 +30,20 @@
 #          PMIC pins are set, whether the chip's driver is bound, and the
 #          converter regulator's state. Nothing is changed.
 #   run    after the same checks, reads one byte from every address on that
-#          bus (0x08 to 0x77) three times:
+#          bus (0x08 to 0x77) in these states:
 #            A  select line low
 #            B  select line high (20 ms after switching)
 #            C  select line high and the converter on (20 ms after)
+#            D  the other order (added 8 December 2026): converter off and
+#               select line low for 500 ms, then the converter on, 50 ms,
+#               then the select line high, 20 ms; and once more 200 ms
+#               later. The chip's data sheet wants its select line low
+#               before its own supply comes up; if that supply is the
+#               converter, C broke that rule and D keeps it.
 #          and in each case tries the chip's pattern-ID registers (0x1105
 #          to 0x1107) at 0x75, the same kind of read its driver makes.
-#          For C the converter regulator is unbound from its driver, so that
-#          its pin is free, and bound again afterwards.
+#          For C and D the converter regulator is unbound from its driver,
+#          so that its pin is free, and bound again afterwards.
 #          At the end: converter off, regulator bound again, select line low.
 #
 # It refuses to drive a pin unless the pin reads as set by our tree: a normal
@@ -416,6 +422,16 @@ def run(st):
             conv_line = request_output(conv_chip, CONVERTER[1], 1)
             time.sleep(0.02)
             scan(bus_fd, "C, select high, converter on:")
+            set_value(conv_line, 0)
+            set_value(sel_line, 0)
+            time.sleep(0.5)
+            set_value(conv_line, 1)
+            time.sleep(0.05)
+            set_value(sel_line, 1)
+            time.sleep(0.02)
+            scan(bus_fd, "D, converter on first, then select high:")
+            time.sleep(0.2)
+            scan(bus_fd, "D again, 200 ms later:")
     finally:
         msgs = []
         if conv_line is not None:

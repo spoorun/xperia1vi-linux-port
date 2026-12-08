@@ -18,7 +18,17 @@ same about pull and drive strength, which shows the registers read here
 are the right ones.
 The change lasts until the next restart, or until "plain" is given.
 
-usage: sudo python3 pdx245-i2c-pull.py status | strong | plain
+"lines" (added 8 December 2026) answers one question: does the board
+itself hold the two bus lines up? It reads each line's level as it
+stands, then with the SoC pulling the line down (its weak pull-down in
+place of the pull-up, strong bit off), then with no SoC pull at all, and
+puts each register back exactly as it was. A line that stays high against
+the SoC's pull-down has a pull-up on the board fed from a live rail; a
+line that goes low has none that is powered. Each changed state lasts
+about 20 ms. Run it with the chip's driver not bound, so nothing is using
+the bus. The level is bit 0 of the pin's second register (offset 4).
+
+usage: sudo python3 pdx245-i2c-pull.py status | strong | plain | lines
 
 Stoerm (spoorun), including assistance from Claude. GPL-3.0-or-later.
 """
@@ -26,6 +36,7 @@ import mmap
 import os
 import struct
 import sys
+import time
 
 TLMM_BASE = 0x0F100000
 REG_SIZE = 0x1000
@@ -68,6 +79,55 @@ def access(pin, new=None):
         os.close(fd)
 
 
+def level(pin):
+    """The line's level as the pin controller reads it (io register, bit 0)."""
+    addr = TLMM_BASE + REG_SIZE * pin + 4
+    fd = os.open(MEM, os.O_RDONLY | os.O_SYNC)
+    try:
+        m = mmap.mmap(fd, mmap.PAGESIZE, mmap.MAP_SHARED, mmap.PROT_READ,
+                      offset=addr & ~(mmap.PAGESIZE - 1))
+        off = addr & (mmap.PAGESIZE - 1)
+        try:
+            return struct.unpack("<I", m[off:off + 4])[0] & 1
+        finally:
+            m.close()
+    finally:
+        os.close(fd)
+
+
+def lines(vals):
+    """Levels of both lines: as set, SoC pulling down, no SoC pull."""
+    hl = {0: "low", 1: "high"}
+    seen = {p: [hl[level(p)]] for p in PINS}
+    try:
+        for pull in (1, 0):                      # 1 pull-down, 0 none
+            for p in PINS:
+                access(p, (vals[p] & ~I2C_PULL & ~3) | pull)
+            time.sleep(0.02)
+            for p in PINS:
+                seen[p].append(hl[level(p)])
+    finally:
+        bad = []
+        for p in PINS:
+            if access(p, vals[p]) != vals[p]:
+                bad.append(p)
+    for p in PINS:
+        print("gpio%d: as set: %s; SoC pulling down: %s; no SoC pull: %s" % (
+            p, seen[p][0], seen[p][1], seen[p][2]))
+    for p in PINS:
+        print("after   " + describe(p, access(p)))
+    if bad:
+        print("NOT restored: gpio %s; restart the phone" % ", ".join(map(str, bad)))
+    elif all(seen[p][1] == "high" for p in PINS):
+        print("Both lines stay high against the SoC's pull-down: "
+              "the board holds them up from a live rail.")
+    elif all(seen[p][1] == "low" for p in PINS):
+        print("Both lines go low with the SoC pulling down: "
+              "no powered pull-up on the board.")
+    else:
+        print("The two lines differ; read the three levels of each.")
+
+
 def describe(pin, val):
     pull = PULLS[val & 3]
     if val & I2C_PULL:
@@ -79,7 +139,7 @@ def describe(pin, val):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("status", "strong", "plain"):
+    if len(sys.argv) != 2 or sys.argv[1] not in ("status", "strong", "plain", "lines"):
         sys.exit(__doc__.strip().split("usage: ")[1].split("\n")[0].join(["usage: ", ""]))
     what = sys.argv[1]
     try:
@@ -100,6 +160,9 @@ def main():
             sys.exit("cannot read the kernel's pin listing (%s); nothing written" % e)
         if up is not True or drive != (((v >> 6) & 7) + 1) * 2:
             sys.exit("gpio%d: the register does not agree with the kernel's pin listing; nothing written" % p)
+    if what == "lines":
+        lines(vals)
+        return
     for p in PINS:
         v = vals[p]
         new = (v | I2C_PULL) if what == "strong" else (v & ~I2C_PULL)

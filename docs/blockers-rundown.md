@@ -167,6 +167,12 @@ decide.
   high-power mode.
 - So the two first requests differ in one thing: the mode. The panel
   draws its current from this rail at that moment.
+- Added 16:30: of the 43 supply rails of this kind in our device tree,
+  42 have a starting mode (high power) and L2G is the one that has none
+  (counted in `sm8650-sony-xperia-asahi-pdx245.dts`). The 42 include
+  every rail Linux has switched on without trouble. This does not prove
+  the mode is the cause; it does mean no other rail has ever made
+  L2G's kind of first request on this phone.
 
 ### 2.3 Candidate causes, and what each predicts
 
@@ -317,12 +323,17 @@ ID once the chip answers; the driver already reads those registers.
 
 ### 3.5 Tests, in order
 
-1. On K15a, no kernel: a fourth step in the test script, converter on
-   first, select line low, then high, then the scan (cause 3). The
-   data sheet allows that order. The script change is to write.
-2. On K15a, no kernel: the two bus lines read as plain inputs with the
-   processor's pulls off, select low and high (cause 4). Needs the bus
-   controller unbound for the reading and bound again; to write.
+1. On K15a, no kernel: a fourth step in the test script, converter off
+   and select line low, then the converter, then the select line, then
+   the scan (cause 3). The data sheet allows that order. Written 16:30
+   (`scripts/pdx245-campmic-test.py`, step D).
+2. On K15a, no kernel: each bus line's level with the processor pulling
+   it down in place of up, and with no pull, for about 20 ms each, then
+   put back (cause 4). A line that stays high has a pull-up on the
+   board from a live rail. Written 16:30 (`scripts/pdx245-i2c-pull.py`,
+   "lines"; checked against a made-up memory file only). It assumes the
+   pin controller's level bit reads the line while the pin serves the
+   bus, as the kernel's own pin listing does.
 3. K16: the select line's real level read back (cause 1).
 4. K16: the 1.8 V rail (L1B) on by hand, then the scan.
 5. K16: the read-only print of 2.4 also lists the camera-side rails as
@@ -338,8 +349,44 @@ ID once the chip answers; the driver already reads those registers.
 ### 3.6 After the chip answers
 
 Not part of this blocker, but part of "any chance of cameras": four
-sensors, none with a driver in mainline (K16 rundown, 35k), then
-tuning. cerro's main camera shows the chip side works on SM8650.
+sensors, none with a driver in mainline, then tuning. cerro's main
+camera shows the chip side works on SM8650.
+
+Corrected 16:30 against our own status log (21 November), which today's
+earlier lines missed: the sensors' register tables are already found.
+Sony's camera library holds 109 tables, about 10,000 register writes,
+and the one for the 52-megapixel sensor is identified; they can be
+taken from the library without running Android
+(`scripts/pdx245-camtables.py`). The same entry already recorded that
+no Linux driver exists for IMX888, IMX563, IMX650 or IMX663. So the
+drivers are still to write, and their tables are in hand.
+
+### 3.7 A reading under Android (Störm, 16:17: why was none taken?)
+
+- What was taken under Android before Linux's boot image went on
+  (13 November): Android's data, a tour of screenshots, sample camera
+  output, the trim-area dump, and checks of calls, texts, data, Wi-Fi
+  and location on both lines. No kernel-side reading: no kernel log,
+  no list of supply rails and their states, no pin states. The plan of
+  13 November listed none, and Claude did not propose one. A stock
+  Android build gives no root, so those readings would have needed a
+  rooted start of Android, which an unlocked phone allows. That was
+  the time to do it, and it was missed.
+- It is not lost. Android's own partitions have not been written since:
+  only its start-up images on slot a were replaced or erased, and
+  Sony's copies are kept with checksums (`~/xperia/restore/`). Putting
+  them back is the documented way to start Android again; it is
+  untested.
+- What one session under Android could give, for all three blockers:
+  for the camera chip, which rails and pins are on when Sony's module
+  reads it; for L2G, what Sony's kernel asks of the power manager for
+  that rail; for the modem, whether a modem restart works at all under
+  Sony's kernel on this phone (Android restarts the modem by itself in
+  some cases; to verify which).
+- What it needs first: the way to Android and back written out and
+  checked (part of the internal storage rundown); a way to read as
+  root under Android (to research; not chosen); and Android kept
+  offline while it runs, so that it does not update itself.
 
 Judgement: open. If the select line reads low, it is small work. If the
 chip is silent with the select line high in every order, the chance
@@ -349,9 +396,15 @@ then be called little until one is in hand.
 ## 4. What this adds to K16 (for Störm's Roadmap; headers only)
 
 - Supply rails as the power manager reports them at start (read-only
-  print).
-- L2G: allowed modes in the device tree (nothing sent at start).
+  print). A kernel change, so K16's image list; the reading is a K16
+  test. On K15a only what Linux recorded can be read (each rail's mode
+  as the driver took it at start), not the power manager's own figures.
+- L2G: allowed modes in the device tree (nothing sent at start). A
+  device tree change, so K16's image list; it cannot be done on K15a.
 - L2G hand test in two steps (mode first; then voltage and switch-on).
+  A K16 test: it needs the line above.
+- The select line's real level: a K16 test (it needs the read-back
+  switch). On K15a only its setting can be read, and that is done.
 - Camera test script: converter-first order (on K15a).
 - Camera bus lines' idle levels (on K15a).
 - Modem stop repeat: with mobile data off; what to look for in the log.
