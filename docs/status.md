@@ -2424,3 +2424,11 @@
 - Störm (23:07): hard to trust confident assurances after the select pin's rating was missed; the whole data sheet to be read again and analysed before anything else; asked where and when draft 0088 is dealt with, and about the list of things not compared (done at 20:29); full instructions to follow once agreed, without pointing to earlier messages.
 - docs/blockers-rundown.md, new 3.2a: every line of the data sheet (revision 3.11, 25 pages, figures looked at) that bears on the chip answering or on what a test may do, in a table. New against the earlier reading: the select pin's limit (VDD + 0.3 V) and its low level (at most 0.2 V); the bus pins are low-voltage pins (1.98 V absolute, not even briefly above); input supplies may be up without VDD; the maker's typical VDD is 3.8 V and the sleep current 0.15 to 0.65 µA, which points to an always-on supply (an inference); the functional chapters (register map, states, I/O level set-up) are left out of the public data sheet.
 - Nothing changed on the phone or in any Claude Doc.
+
+## 2026-12-08 23:45 - Agreements recorded; plan for the three parts not compared; the rest of 35 written out in full
+
+- Störm (23:34): agreed the two Manual rules (every claim marked by how it was checked; ratings of every chip on a line read and listed before a test drives a pin or switches a rail), 0087 straight into K16, the select-line proposals (low until K16; K16's driver takes it low when the chip does not answer; the test raises it only briefly), 0088 in K16 behind a switch that is off, and the records; git approved and pulled; Roadmap updated. Asked for the plan for the three data-path parts not compared, and for the rest of 35.
+- Records written: Manual, rules list, the two rules (rev 64); Hardware doc, camera row, the data sheet read again (rev 3615).
+- docs/ipa-against-sony-perpetua.md 4.5: plan proposed (microcontroller: same firmware, compare our side's exchange before K16; network manager settings: one reading and Sony's configuration values, after K16; the modem's table contents: not planned, with the reason).
+- The rest of 35 sent in full in the reply: reset timeline from the journals (two readings), encryption speed and memory map readings, the single modem stop on K15a with the crash store read after, and the SIM and provider test with the O2 card and back.
+- Nothing changed on the phone.

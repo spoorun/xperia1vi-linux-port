@@ -281,6 +281,26 @@ and proposal 5 only if it still hangs.
    (ingress format, aggregation sizes): not knowable from the source.
 3. The filter and route table contents the modem writes.
 
+Plan proposed 8 December, 23:45 (Störm asked, 23:34):
+
+1. Microcontroller: its firmware on Linux is the phone's own (the
+   ipa_fws pieces copied from the phone's modem partition backup on
+   30 November), so the code is the same as under Android. What is
+   left is what our side sends it: mainline's `ipa_uc.c` against
+   Sony's `ipa_uc.c` line by line (commands, the answers waited for,
+   time limits), and linux-perpetua's power hold while a modem
+   restarts. Desk work, before the K16 build.
+2. Run-time settings from Sony's network manager: the data format
+   agreed with the modem (link layer, aggregation in both directions,
+   limits). One reading on our phone (what Linux agreed), and Sony's
+   values from the data configuration file in the firmware package
+   (values only; the file never in git). After K16: mobile data works,
+   so this is not a blocker.
+3. The modem's own table contents: not planned. The modem writes them
+   at run time into the regions whose layout matches Sony's; neither
+   driver reads them back, and both clear the modem's entries at a
+   stop. Reopened only if a data fault points there.
+
 ## Sources
 
 - Linux 7.3.7 with our patches, k16-work at 768be5add:
