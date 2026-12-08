@@ -357,10 +357,14 @@ Day, four points:
 - Plasma Dialer has no record button (KDE bug 461857, Calls doc).
 - Proposal: last of the call items; first decide whether Andrews &
   Arnold's network-side recording covers the need for that line.
-- Day (Störm): recording a call taken on a Bluetooth headset is not
-  usually on offer under Android either, so that combination is dropped
-  as a goal. Recording on the handset stays, as work to create (a new
-  graph in the kernel's sound modules), not as a blocker.
+- Day (Störm, 12:15): recording a call taken on a Bluetooth headset is
+  not usually on offer under Android either, so it is not a high-level
+  blocker. Corrected at 13:10: the first version of this line said that
+  combination was "dropped as a goal". Störm did not say that and is not
+  dropping it. Störm's placing: a limit zey can live with if required
+  (the speakerphone or a wired headset when a call needs recording).
+  Recording on the handset is work to create (a new graph in the
+  kernel's sound modules).
 
 ### Three-way calling, call waiting, switching and merging
 
@@ -494,12 +498,34 @@ Day, four points:
   modem ran no second line with a profile switched on in slot 2
   ("Secondary GW: session doesn't exist"); cerro's preparation step for
   the second card is the thing to read before anything is tried.
-- Störm's question, is it necessary: no, not for a working phone. What
-  is lost with one line active is that calls and texts to the other
-  line do not arrive while it is inactive. A divert set at the network
-  from the inactive line to the active one would cover calls without
-  any code; whether each operator offers it on these two lines is to
-  ask, not assumed.
+- What Störm wants (13:10), which replaces the answer "not necessary"
+  given here earlier in the day: the same behaviour as under Android.
+  Texts work on both lines and neither blocks the other; a call can be
+  on one line while data runs; and the open question is whether, during
+  a call on one line, a call to the other can be shown as waiting and
+  switched to.
+- What Android does on this phone, from Sony's help guide for the Xperia
+  1 VI ("Setting SIMs", read whole): the phone is dual SIM by one card
+  and one eSIM (XQ-EC54). A call to the other line while one line is
+  unreachable is handled by "Smart Forwarding", which forwards calls to
+  the other SIM; it may not be available for some pairs of operators.
+  And with one SIM for calls and the other for data, the guide says the
+  internet may not be reachable during a call, and gives the cure:
+  switch mobile data to the calling SIM automatically for the length of
+  the call. Our own record has the phone built as dual standby under
+  Android (status log, 1 December).
+- So "the same as Android" is four things: both lines registered; texts
+  on both; data moved to the calling line during a call; and a divert at
+  the network so that a call to the other line arrives as a waiting call
+  on the line in use. The first two are shown on this chip (cerro); the
+  third is the modem's temporary data switch, which cerro's notes name
+  as a request, and it also needs VoLTE, since a 2G call carries no data
+  at all; the fourth needs each operator to allow the divert, and
+  then call waiting in the dialler (Three-way calling, above).
+- So the answer to the open question, as far as read: yes in the way
+  Android does it, by a divert and call waiting, if both operators
+  allow it; not by the modem taking two calls at once. Whether Lebara
+  and Andrews & Arnold each allow such a divert is to ask.
 
 ### Emergency alerts
 
@@ -857,11 +883,13 @@ Lower level, phone side:
 6. Bluetooth calls: work to create one; new kernel work that no project
    read has. Blocks nothing else.
 7. Call recording on the handset: work to create one (a new graph).
-   Network-side recording may cover the need. Recording over Bluetooth
-   is dropped (Störm).
-8. A second line in service: not necessary for a working phone (Störm's
-   question). Shown on this chip for registration, texts and data;
-   calls untried. A divert at the network may cover it.
+   Network-side recording may cover the need. Recording over Bluetooth:
+   not a high-level blocker, and a limit Störm can live with if
+   required; not dropped (corrected at 13:10).
+8. Both lines in service as under Android (Störm, 13:10): wanted.
+   Shown on this chip for registration, texts and data; calls on the
+   second line untried. A call to the other line during a call is done
+   under Android by a divert at the network (Dual SIM).
 9. Call quality: Sony's calibration is for another microphone port, and
    the echo and noise modules may need loading from the phone's own
    partition. This costs quality, not the call.
@@ -874,6 +902,25 @@ Work, phone side (Störm: "not blockers, just need resolving"; agreed):
     ending a call with the power button.
 12. USSD test, SAR unit, speakerphone profile, eSIM with lpac (with its
     own rundown before any change to a profile).
+
+Störm's own ranking (8 December, 13:10), which decides:
+
+- High: the modem stop; the supply-rail reset (L2G); camera power.
+- Mid: sleep.
+- Hard work: voice calls; camera recognition; camera tuning;
+  fingerprint set-up; the NFC sensor; NFC payment recognition; NFC use;
+  Wi-Fi calling; the pedometer; VoLTE; call quality; microphone
+  quality; call recording; dialler functions; the clock offset; the SAR
+  unit; USSD; the mop-up; lpac; emergency calls; emergency alerts.
+- Blockers Störm can live with if required: the SSH link (restart until
+  it works); recording over Bluetooth (the speakerphone or a headset
+  instead); no fallback slot (Android is not used); the microphone
+  click; the dark start.
+- Next focus: the modem stop, the supply-rail reset, camera power, and
+  Arch on the internal storage, encrypted, with how to recover if that
+  goes wrong.
+- Not on Störm's lists and raised in reply: both lines in service;
+  Bluetooth calls (a headset in a call).
 
 ## 7. Lines of the night's draft corrected in the day
 
@@ -892,8 +939,15 @@ Work, phone side (Störm: "not blockers, just need resolving"; agreed):
 6. Section 5 listed the Rhodes articles and the Sailfish thread as seen
    in search results only. All are read now.
 
-The cause is the same in each: a search, a fetch or a look in our own
-records would have answered, and was not made.
+7. Call recording and section 6 (written in the day): "Recording over
+   Bluetooth is dropped (Störm)." Störm did not say that; zey said it
+   was not a high-level blocker. Corrected at 13:10.
+8. Dual SIM (written in the day): "not necessary". Störm wants both
+   lines in service as under Android. Corrected at 13:10.
+
+The cause of the first six is the same: a search, a fetch or a look in
+our own records would have answered, and was not made. The last two are
+misreadings of Störm's words.
 
 ## Sources
 
@@ -961,3 +1015,6 @@ Added in the day (8 December 2026):
   its results are its own records.
 - This repository's status log: 1 December (operator profiles, Ofcom's
   2G dates, rmtfs, dual standby), 6 December (cerro's two lines).
+- Sony, Xperia 1 VI (XQ-EC54/XQ-EC72) help guide, "Setting SIMs"
+  (downloaded and read whole, 8 December 2026):
+  https://helpguide.sony.net/mobile/xperia-1m6/v1/en/contents/setting_sim.html

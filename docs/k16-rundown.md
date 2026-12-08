@@ -52,9 +52,10 @@ Day, Störm's direction (8 December, 12:15):
   - sound start: 0085 (0080's default changes nothing);
   - independent of both: 0075, 0076, 0077, 0081, 0082, 0084.
 - The proposed contents of K16 and K17 under this direction are in
-  section 5. 35d and 35e each need a second boot image from the same
-  kernel, which the one-name rule does not cover as it stands; that is a
-  question in section 5.
+  section 5.
+- Störm, 13:10: test images of the same kernel are allowed as
+  sub-images (a, b and so on). So the dark-start and card-speed tests
+  (35d, 35e) are sub-images of the kernel they are run on.
 
 ## 2. The items (Roadmap 35 a to n)
 
@@ -855,52 +856,120 @@ phone):
 
 ## 5. Decisions for Störm
 
-Rewritten in the day. The night's nine decisions are kept below the new
-ones, with what became of each.
+Rewritten twice on 8 December: in the day, and again after Störm's
+answers of 13:10. Each change is named by what it does; the patch number
+follows only as a reference.
 
-New, from Störm's direction of 12:15:
+Störm's answers (13:10):
 
-1. Which possible blockers are high level (section 8). Proposed there.
-2. K16's contents, if K16 takes the high-level ones. Proposed:
-   - 0075 (the PMIC's log): evidence for the modem stop, the L2G reset
-     and any reset from now on;
-   - 0083, split in two as planned: the step lines, and the memory
-     hand-back behind its switch, left off;
-   - a new draft, not yet written: the halt of the modem's data channels
-     after a stop, behind a switch, left off (35i, Day 1);
-   - 0076 and 0077: the two camera tests (both change nothing until
-     used);
-   - 0085: so that the first speech test needs no further flash;
-   - 0084: the release name.
-   Sleep has no draft yet; what K16 could carry for it depends on the
-   fuller rundown.
-3. K17's contents, proposed: 0074 (L1D), 0078 and 0079 (the NFC chip's
-   enable line), 0080 (microphone corner), 0081 and 0082 (start-up
-   prints), with the items the Roadmap already lists for K17.
-   Against moving 0074: it is one line, it is Sony's value, and gear 5
-   may be running under-volted today; if the storage reading shows gear
-   5, it could go in K16 as its only change of behaviour.
-4. 35d (dark start) and 35e (card speed) each need a second boot image
-   built from the same kernel. Under one image name at a time: do they
-   wait and become numbered images of their own, or is a test image of
-   the same kernel allowed under the same name with a suffix that is not
-   a kernel name?
-5. Whether to port the IPA channel halt as a draft (item 2 above).
-6. Whether a writable copy of the modem's files on the card may be put
-   to a rundown (35i, Day 2). It writes nothing to the partitions; it
-   does keep the modem's own files, which hold identifiers, as files on
-   the card.
+- The levels: Störm's own ranking (section 8).
+- Test images of the same kernel are allowed as sub-images (a, b and so
+  on).
+- The writable copy of the modem's files on the card may go to a
+  rundown.
+- The Assisted-by name in use is right.
 
-The night's nine, and where each stands:
+Proposed K16: one image for Störm's three high items.
 
-1. Which drafts K16 takes: replaced by items 2 and 3 above.
-2. 35d and 35e, one extra image or two: now item 4 above.
-3. 35e, K16's own image keeps Sony's card limit: stands, for whichever
-   image carries it.
-4. 35f, way 1 first on K15a: stands; it needs no kernel.
-5. 35g, no change: stands.
-6. 35h, the kernel with 0085 and without the voice session, the sound
-   modules later (then the build folder is kept): stands, for K16.
+For the modem stop:
+
+1. The PMIC's own power-on log, made readable from Linux. Device tree
+   only: two memory blocks of the clock-and-reset PMIC are described as
+   read-only cells, and our script decodes them. It names what set off
+   any reset: the processor or the secure world asking for it, a PMIC's
+   watchdog, or a fault on a named PMIC. (Draft 0075.)
+2. One log line for each step of the modem's stop, with each secure
+   call's result, so the saved console log names the last step reached.
+   (Draft 0083, first half.)
+3. The modem's data memory handed back at every stop and handed over
+   again at every start, as Sony's kernel does. Behind a switch, off by
+   default. (Draft 0083, second half.)
+4. The modem's data channels halted in the data-path hardware after a
+   stop, as Sony's driver does. Behind a switch, off by default. New;
+   not yet written.
+
+For the supply-rail reset (the L2G item: L2G is the panel's 1.7 V
+supply, and Linux's first request for it reset the phone):
+
+5. Nothing new in the kernel beyond item 1. The by-hand test device for
+   L2G is already in K15a. The test is the by-hand request repeated
+   once, with the PMIC's log read afterwards. It resets the phone once,
+   on demand, and cannot loop.
+
+For camera power:
+
+6. A test switch in the PMIC pin driver that lets the real level of an
+   output pin be read back. Off by default. It shows whether the camera
+   power chip's select line really goes high. (Draft 0076.)
+7. A by-hand switch for the 1.8 V rail L1B, built like the L2G test
+   device. It is itself a first request for a rail, so it is used only
+   after item 1 is in place. (Draft 0077.)
+
+For the image itself:
+
+8. A release name of its own, 7.3.7-sm8650-k16, so its modules sit in
+   their own folder and K15a's stay untouched. (Draft 0084.)
+
+Two to decide for K16:
+
+9. The storage link's core supply (L1D) at Sony's 0.912 V in place of
+   0.88 V. (Draft 0074.) Proposed for K17 in the day. With Arch on the
+   internal storage now in Störm's focus, the case for K16 is stronger:
+   Sony's value should be in before any write to that storage. Against:
+   the modem reads its files from that storage, so it adds a suspect if
+   the modem fails after the flash.
+10. The change in the sound processor's message layer that the
+    voice-call sound modules need. (Draft 0085.) It is on the Roadmap's
+    K16 list. Voice calls are hard work, not high, in Störm's ranking,
+    so it is proposed for K17, to keep K16 to its three subjects. For
+    keeping it in K16: one flash fewer before the first speech test,
+    and its risk at start is small (35h).
+
+Sub-images of K16: none are needed for the three high items.
+
+Alongside K16, with no kernel change:
+
+- A rundown: a writable copy of the modem's files on the card, never
+  the partitions (agreed to go to a rundown).
+- The modem stop repeated once with the crash store read; Sony's
+  last-logs region read; and, from the journals, what the other
+  processors were doing at each earlier reset.
+- A rundown: Arch on the internal storage, encrypted, with the ways
+  back (section 8).
+
+Proposed K17: the other kernel items.
+
+- The storage link's core supply at Sony's voltage (draft 0074), unless
+  taken in K16.
+- The NFC chip's enable line kept high from the start by a device
+  property, for the eSIM (drafts 0078, the driver, and 0079, the device
+  tree).
+- Microphone: the settled high-pass corner made adjustable, for the
+  hiss tests (draft 0080).
+- Start-up prints: the touch driver's three lines lowered (draft 0081);
+  the display host's error line given its raw status words (draft
+  0082).
+- The message-layer change for voice-call sound (draft 0085), unless
+  kept in K16.
+- The clock right at start: a package that keeps the offset in a file.
+  No kernel change.
+- Sleep (mid, in Störm's ranking): two readings first, the screen-off
+  drain and what wakes the phone; any kernel piece follows from them.
+- The Roadmap's own K17 lines.
+- Sub-images: the dark-start test and the card-speed test (K17a, K17b),
+  since Störm places the dark start among what zey can live with.
+
+The night's nine decisions, and where each stands:
+
+1. Which drafts K16 takes: replaced by the proposals above.
+2. 35d and 35e, one extra image or two: answered; sub-images.
+3. 35e, the image keeps Sony's card limit: stands, for whichever image
+   carries it.
+4. 35f, the eSIM test first on K15a: stands; it needs no kernel.
+5. 35g, no change to the touch supplies: stands.
+6. 35h, the kernel with the message-layer change and without the voice
+   session, the sound modules later (then the build folder is kept):
+   stands, for whichever image carries it.
 7. 35j, the plasma-nm draft: stands; a package matter.
 8. 35n, PowerDevil's DDC probing off: on the mop-up list.
 9. The pre-build readings of section 3: stand.
@@ -1024,6 +1093,69 @@ line for the eSIM (0078, 0079); the microphone corner (0080); the
 start-up prints (0081, 0082); the clock at start (a package, 35b); the
 flight-mode patch (35j); the crash test, dark start and card speed
 (35c to 35e); the video encoder (FFmpeg's fault, mop-up).
+
+Störm's own ranking (8 December, 13:10), which decides:
+
+- High: the modem stop; the supply-rail reset (the L2G item); camera
+  power.
+- Mid: sleep.
+- Hard work, kernel side: camera recognition and tuning; the NFC
+  sensor; microphone quality; the clock offset.
+- Blockers Störm can live with if required: the SSH link (restart until
+  it works); no fallback slot (Android is not used); the microphone
+  click; the dark start.
+- Next focus: the modem stop; the supply-rail reset; camera power; and
+  Arch on the internal storage, encrypted, with how to recover if that
+  goes wrong.
+
+Arch on the internal storage: what is on record before its rundown is
+written.
+
+- It is on the Roadmap as a rundown and then a move, "if feasible", and
+  has been on hold since 14 November behind the storage rules: no
+  deliberate writes to the internal storage from Linux, and no
+  formatting, purging, provisioning or trimming tools on it.
+- Why the rules exist: mainline's device trees still carry the warning
+  not to touch the internal storage on Sony's flagships of 2018 to 2021
+  (four files in 7.3.7, read again today), and the device trees of the
+  2022 and 2023 flagships in 7.3.7 do not switch it on at all. On this
+  phone it has been started and read at every start since 13 November
+  without harm, and the slot mark is written to it after each new
+  image. Larger writes from Linux have not been tried.
+- What the rundown has to settle: evidence that writing is safe on this
+  generation, before the first write; where the system goes and what
+  becomes of Android's data partition; how the encrypted system is
+  unlocked at start; how the start-up files choose between the card and
+  the internal system; the ways back (a rescue boot image by fastboot
+  with the card as the rescue system; Sony's flash mode, whose restore
+  commands are untested); and what a Sony firmware update costs
+  afterwards, since the one route known to work reinstalls Android and
+  with it the data partition.
+- One limit to state now: an unlocked bootloader starts any boot image.
+  Encryption protects a phone that is lost while switched off. It does
+  not protect against someone who changes the boot image and hands the
+  phone back.
+
+Sony's and Qualcomm's own parts on a Linux-only phone (Störm's follow-on
+question, whether they need security updates like a PC's firmware):
+
+- What stays theirs: the start-up chain and the secure world, in
+  partitions; and the firmware for the modem, the signal processors,
+  Wi-Fi, Bluetooth, graphics and video, which Linux loads from files or
+  from the modem partition. Fixes for these come only in Sony's
+  releases. The parts reachable over the air (modem, Wi-Fi, Bluetooth)
+  matter most.
+- The phone's release on record is 69.2.A.4.110 (downloaded 13
+  November). Whether Sony has issued a later one is to check.
+- Sony's promise at launch, as reported by GSMArena (read whole): three
+  Android versions and four years of security patches. A community
+  listing (endoflife.date, read) gives 1 April 2028 as the end. Sony's
+  own page is not read.
+- The Roadmap's route for taking a release is the firmware round trip
+  (Android reinstalled with newflasher, then Linux again); a
+  firmware-only flash is possible in principle and untested. A full
+  flash writes the active slot's start-up chain too, and no usable slot
+  stands behind it.
 
 ## 9. Störm's sources of 8 December for this rundown, and what each gave
 
