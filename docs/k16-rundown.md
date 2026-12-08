@@ -698,6 +698,34 @@ phonewave and cerro people.
   the same of the platform: raw capture only, no hardware image
   processing. So the camera question on this phone is the board (the
   silent chip, the supplies, Sony's sensors), not the chip.
+- Day, 13:57: Störm sent the data sheet and Renesas's product page.
+  The file is the same one read whole in the night (byte for byte:
+  revision 3.11, 10 May 2022, 25 pages). Its pictures were looked at
+  today (page 4, the block diagram; page 23, the ball map). The block
+  diagram adds one fact the text does not carry: VDD feeds the two
+  analogue outputs (LDO1 and LDO2) as well as the logic, and those two
+  have no input pin of their own. So VDD has to be a rail of 2.8 V or
+  more that can carry the cameras' analogue current, which on a phone
+  means the battery rail or a boost rail. Sony's tree names no supply
+  for it: the node has only the select line (a PMIC pin of PM8550VS)
+  and input 7's supply, whose enable pin Sony's own comment calls the
+  external boost converter's enable (`pineapple-asahi-common.dtsi`,
+  GPIO 8 of PM8550VE). That converter has been tried on, with no
+  answer.
+- From the same data sheet, for the fuller rundown: the select line
+  should be low before VDD comes up; the chip stays locked out below an
+  under-voltage threshold set at the factory (2.2 to 2.7 V); and the
+  thresholds of the bus pins follow a level of 1.2 V or 1.8 V for which
+  the chip has no pin. How that level is chosen is in a section the
+  data sheet points to and does not contain, like its register and
+  settings chapters.
+- Renesas's product page (downloaded; its static text read whole) adds
+  that the chip has a user-defined supply controller with its own logic
+  and six user-defined pins, set by factory programming. So how Sony's
+  unit behaves is partly fixed by Sony's programming of it, which no
+  public document shows. The page's list of documents loads by script
+  and was not read; the one document it links in its static text is
+  this data sheet.
 
 ### 35l Microphone start click: longer mute (no kernel change needed to test)
 
@@ -1210,114 +1238,100 @@ OpenABL: advised against on this phone; useful as a reference only.
    variable, which is out of reach here, and a file kept by a service),
    and the second is proposed.
 
-## 11. Batch IV 35 to 37 as proposed to Störm (8 December, 13:37)
+## 11. Draft Roadmap lists (8 December, 13:57)
 
-Störm asked for the Roadmap's Batch IV items 35 to 37 to be rewritten
-with anything missing added, with kernels, tests and work proposed
-inside it, and the three high-level blockers first. This is the text
-proposed; the Roadmap is Störm's to change.
+Störm asked for a draft Roadmap list to replace Batch IV items 35 to
+37, as short job headers with summaries under them, and for suggested
+changes to telephony (38 to 49). An earlier, longer version of this
+section (13:37) was not in the form of a roadmap and is replaced; it is
+in this file's history. The Roadmap is Störm's to change.
 
-35. K16 image: the three high-level blockers (modem stop; supply-rail
-reset; camera power)
+K16 IMAGE. Key elements: modem stop; supply-rail reset (L2G); camera
+power chip; PMIC power-on log.
 
-- 35.1 Rundowns first, no kernel:
-  - the fuller rundown of the three blockers, with fuller sourcing. To
-    close in it: the kernel mailing-list archive on stopping the modem
-    and on first rail requests (through the browser); the linux-msm
-    status page; the rest of the cerro project's notes; a question each
-    to the phonewave and cerro people; Sony's camera module read again;
-    what feeds the two PMIC pins and the camera power chip; a board
-    drawing, if one can be found;
-  - a writable copy of the modem's files on the card, never the
-    partitions (so a restart of the phone can stand in for a modem
-    restart);
-  - the internal storage: encryption, Sony firmware updates, Arch on
-    the internal storage, and the ways back. The move itself stays in
-    its later batch.
-- 35.2 Readings on the running kernel (K15a), each its own go:
-  - the storage link's speed;
-  - Sony's last-logs region (is anything written there without Sony's
-    kernel);
-  - from the journals, what the other processors were doing at each
-    earlier reset;
-  - the crash test: does a Linux panic's log survive a warm restart
-    (one reset);
-  - the modem stop repeated once with the crash store read afterwards
-    (one reset).
-- 35.3 What K16 carries. Nothing in it is meant to change behaviour
-  until a switch is set or a test is run by hand:
-  - modem stop: the PMIC's own power-on log, readable from Linux; one
-    log line for each step of the stop; the modem's data memory handed
-    back at stop and over again at start as Sony does (switch, off);
-    the modem's data channels halted after a stop as Sony does (switch,
-    off; still to write);
-  - supply-rail reset: nothing new (the by-hand L2G test is already in
-    the kernel);
-  - camera power: a switch to read back the real level of a PMIC output
-    pin; a by-hand switch for the 1.8 V rail the main camera uses;
-  - a release name of its own.
-- 35.4 Work for the build: write the channel halt; split the modem
-  stop draft in two; build, install, pack and flash as K15a was, with
-  the same checks; keep the build folder.
+1. Blockers rundown (modem stop, supply-rail reset, camera power:
+   fuller, with sources; before the build)
+2. Modem files rundown (a writable copy on the card, never the
+   partitions)
+3. Storage link speed reading (on K15a; decides when L1D goes in)
+4. Last-logs region reading (on K15a)
+5. Reset timeline from the journals (what else was starting at each
+   reset)
+6. Crash test (on K15a; does a panic's log survive)
+7. Modem stop repeat (on K15a; crash store read after; one reset)
+8. PMIC power-on log (readable from Linux; names what set off a reset)
+9. Modem stop step lines (one log line per step)
+10. Modem memory hand-back switch (as Sony; off by default)
+11. Modem data-channel halt switch (as Sony; off by default; to write)
+12. Camera pin read-back switch (the select line's real level)
+13. Camera 1.8 V rail hand switch (L1B; a first rail request)
+14. Release name (7.3.7-sm8650-k16)
+15. Build and flash K16
 
-36. K16 tests and results: one test at a time, each its own go, each
-at most one reset
+K16 TESTS & RESULTS. One at a time.
 
-- 36.1 After the flash: the slot mark; the release name; no failed
-  units; the standing checks (Wi-Fi start-up and scan times, sound in
-  and out, vibration, sensors, mobile data, the video unit, the card's
-  mode).
-- 36.2 The PMIC's log after an ordinary start and an ordinary restart,
-  kept as the reference.
-- 36.3 Supply-rail reset: the by-hand L2G request once; the PMIC's log
-  and the crash store read afterwards. First of the three, because it
-  is the reset that can be made at will, and it shows what the log says
-  about a known reset.
-- 36.4 Modem stop as it stands: one stop with the step lines; the crash
-  store and the PMIC's log read afterwards.
-- 36.5 Modem stop with the memory hand-back switched on.
-- 36.6 Modem stop with the channel halt switched on.
-- 36.7 Camera power: the two pins read back while driven.
-- 36.8 Camera power: the 1.8 V rail switched on by hand, the pins read
-  again, the chip asked to answer.
-- 36.9 Fixes that follow, one change to a sub-image (K16a, K16b and so
-  on): a vote for a supply, if the log shows one dropping; the
-  hand-back or the halt made the default, if a test shows it cures the
-  stop; the storage link's core supply at Sony's 0.912 V, by itself, if
-  the reading shows gear 5 and in any case before any write to the
-  internal storage.
+1. Post-flash checks (slot mark, units, Wi-Fi start-up and scan times,
+   standing checks)
+2. PMIC log reference (ordinary start and restart)
+3. L2G hand test (PMIC log and crash store read after)
+4. Modem stop test (step lines)
+5. Modem stop test, hand-back on
+6. Modem stop test, channel halt on
+7. Camera pins read back
+8. Camera chip test, 1.8 V rail on
+9. Fix sub-images (K16a, K16b and so on; one change each)
+10. L1D at 0.912 V as a sub-image (after the blocker tests; storage
+    link speed read again)
 
-Moved out of 35 and 36, so that nothing is lost:
+MOP-UP AFTER K16
 
-- To K17: the dark-start test (K17a) and the card-speed test (K17b);
-  the NFC chip's enable line kept high from the start, for the eSIM
-  (its first test needs no kernel); the message-layer change for
-  voice-call sound; the microphone's adjustable filter corner and the
-  hiss rundown; the quieter start-up prints; the clock right at start
-  (a package); the touch and panel supplies described, once the
-  supply-rail reset is explained; sleep (two readings first; and
-  ModemManager's abort when the phone is asked to sleep, untested since
-  its fix).
-- To telephony: the sound modules for voice calls and everything after
-  them.
-- Blockers Störm can live with: the microphone start click (a longer
-  mute can be tried with no kernel change); the dark start; the SSH
-  link.
+1. FFmpeg Iris video bug
+2. Keyboard height in plasma-keyboard
+3. PowerDevil's DDC setting
+4. Flight mode patch (plasma-nm draft: build, test, report to KDE)
+5. Crash dump reviews (plasmashell, FFmpeg, one Flatpak app)
+6. tpm2-tss .pacnew files
+7. VPN client autostart
+8. Unrecorded phone changes
+9. After-upgrade script wording
+10. SSH key types on the phone
+11. Login manager file header
 
-37. Mop-up after K16
+To add to K17: dark-start test (K17a); card speed test (K17b); eSIM:
+NFC chip's enable line; voice-call sound change; mic quality: filter
+corner; start-up prints; clock at start (a package); touch and panel
+supplies (after the L2G result); sleep readings; mic start click
+(optional; no kernel change).
 
-- the FFmpeg crash when encoding through the video unit;
-- the keyboard height in plasma-keyboard, which the upgrade undid;
-- PowerDevil's DDC probing switched off;
-- flight mode off after a restart leaves mobile off: our plasma-nm
-  draft built and tested, and the report to KDE;
-- the reviews of the crash dumps on record (plasmashell, FFmpeg twice,
-  one Flatpak application);
-- held from the upgrade of 8 December and before: the two tpm2-tss
-  .pacnew files; the VPN client that does not start at login; changes
-  on the phone not yet recorded; the after-upgrade script's wording on
-  the firewall; the phone's SSH key types; the login manager file's
-  header.
+TELEPHONY (38 to 49), suggested changes only:
+
+- Call audio: add "voice profile settings for this phone (microphone
+  port)"; add "kernel change for voice-call sound (in K17)"; reword
+  "Port and write the sound patches" to "Port linux-perpetua's sound
+  modules"; mark the research line done.
+- IMS, VoLTE: replace its note with "shown on this chip by cerro with
+  no modem restart; waits on the modem stop only if another operator
+  profile is needed"; package choice gains "81voltd with a settings
+  helper (as cerro)"; add "check libqmi for the IMS settings messages".
+- Call tuning, emergency calls: add "test 999 call through a provider
+  (note to Andrews & Arnold)".
+- Call recording: add "Bluetooth recording (can live without)"; add
+  "network-side recording on the Andrews & Arnold line (decide)".
+- Wi-Fi calling: add first "does the modem build the tunnel itself".
+- Bluetooth calls: add "call control from the headset"; add "call sound
+  to the headset (new kernel work)".
+- SIM changes: add "operator profile change (waits on the modem stop or
+  on modem settings that last)".
+- eSIM function: add "NFC chip's enable line (K17)"; add "lpac,
+  read-only first"; add "confirm a profile switch is a card refresh".
+- Dual SIM: rename "Dual SIM standby (as under Android)"; add "second
+  line registered (own service)"; "texts on both lines"; "data moved to
+  the calling line during a call"; "calls passed on from the other line
+  (divert; ask both operators)"; "SIM switch tile".
+- Emergency alerts: add "ModemManager: size the backport or wait";
+  "package cellbroadcastd"; "UK channels (4370 to 4378; tests 4380 to
+  4382)"; "UK entry for the provider database"; "alert display and
+  sound in Plasma"; "report cellbroadcastd's 4396 slip".
 
 ## Sources
 
@@ -1383,3 +1397,10 @@ Added in the day (8 December 2026):
 - LuCiLuna/oneplus9pro-arch, issue 4 (through Störm's browser).
 - This repository's status log, 1, 2 and 6 December 2026 (rmtfs,
   operator profiles, cerro, sleep at 5 %).
+- Renesas, SLG51000 product page (Störm's source; static text read
+  whole, 8 December 2026):
+  https://www.renesas.com/en/products/slg51000?tab=documentation
+  ; the data sheet's pictures on pages 4 and 23 viewed the same day.
+- Sony's device tree: `pineapple-camera-sensor-asahi-common.dtsi` (the
+  camera power chip's node and its two supplies) and
+  `pineapple-asahi-common.dtsi` (the PM8550VE pins), read again.
