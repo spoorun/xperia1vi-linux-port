@@ -281,7 +281,7 @@ and proposal 5 only if it still hangs.
    (ingress format, aggregation sizes): not knowable from the source.
 3. The filter and route table contents the modem writes.
 
-Plan proposed 8 December, 23:45 (Störm asked, 23:34):
+Plan proposed 8 December, 23:39 (Störm asked, 23:34):
 
 1. Microcontroller: its firmware on Linux is the phone's own (the
    ipa_fws pieces copied from the phone's modem partition backup on
