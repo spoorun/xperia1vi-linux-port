@@ -144,6 +144,15 @@ decide.
 - At start the driver read L2G back from the power manager as switched
   on, and recorded "standby" as its mode (status log, 7 December; what
   that can mean is in 2.2).
+- On 8 December (17:07, another start of the same kernel) the same
+  rail reads "unknown" in the regulator listing, the only supply rail
+  of its kind that does. The driver leaves the mode unknown when the
+  power manager reports the rail off, or in a mode outside the three
+  it names. So either the power manager's report for L2G differs
+  between starts, or the 7 December record is wrong; Störm has been
+  asked for that day's lines. The other rails' modes in that listing
+  are Linux's own starting votes and say nothing about the power
+  manager.
 
 ### 2.2 What the sources say (new today)
 

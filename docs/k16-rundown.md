@@ -94,6 +94,20 @@ Day, Störm's direction (8 December, 12:15):
   gear 5. That is the speed Qualcomm's comment ties to the higher
   voltage, so the reading is more likely than not to show gear 5. The
   reading is still the evidence.
+- The reading (8 December, 17:07, K15a): gear 2, rate B, two lanes,
+  fast mode. That is the idle step and not the top speed, which the
+  lines above did not allow for: the driver sets the gear from the
+  link's clock step (`drivers/ufs/host/ufs-qcom.c`,
+  `ufs_qcom_freq_to_gear_speed`: 100 MHz is gear 2, 201.5 MHz gear 3,
+  403 MHz gear 5, capped by what the link agreed at start), and the
+  chip's file gives those three steps (`sm8650.dtsi`, the storage's
+  table). Nothing uses the storage, so it sits at the bottom step; the
+  regulator listing of the same hour shows L1D with no user, so Linux
+  has the link's supply switched off while idle. Under load the link
+  would go to gear 5. So "gear 4 or lower: not urgent" does not apply:
+  0.912 V is wanted before any real use of the internal storage, which
+  is where K16A already puts it. The top gear the link agreed is not
+  shown by these files.
 
 ### 35b Outstanding fixes from K15a's tests
 
@@ -459,7 +473,11 @@ So the plan is evidence first:
    before, one of them the secure world's. Whether anything fills it when
    Sony's kernel is not running is not known; the script reads the table
    and prints names and sizes only. If the secure world's last log is
-   there, it is the best witness there is.
+   there, it is the best witness there is. Result (8 December, 17:07,
+   two runs): no table. The region does not hold Sony's header under
+   our kernel (the first words read 0xfdffffff and 0xffffffff). So
+   nothing fills it when Sony's kernel is not the one running, or what
+   fills it wants the header first. No witness here.
 
 Candidate fixes, to choose from once the evidence is in:
 
@@ -1281,7 +1299,11 @@ OpenABL: advised against on this phone; useful as a reference only.
   such route for this phone, slot b is flagged unbootable, and the way
   back to Android is untested.
 - Whether firmware secure boot is on in this phone is not read from the
-  phone; for a retail phone it is to be assumed on.
+  phone; for a retail phone it is to be assumed on. (Wrong, corrected
+  8 December, 17:18: it is on record. The Central Guide, section I,
+  item 37, has `secure: yes` from the phone on 9 November, and section
+  H, item 25, has "Secure Boot on" from the trim-area boot log. So a
+  bootloader signed with test keys would be refused on this phone.)
 - It would be a write to the boot chain on internal storage, which our
   rules forbid. The cerro project, on this chip, keeps its stock boot
   chain for the same reason (`docs/GOTCHAS.md`).
