@@ -22,8 +22,10 @@
 # ~/.cache/k15/after-upgrade-MMDD-HHMM.txt. The last part asks the AUR and
 # Flathub what is waiting (network; reading only).
 # What it prints: package names and versions, paths of our files, sums,
-# service states, counts, and the names of Linux apps whose launchers or
-# Flatpak settings we changed. No addresses or identifiers. Names of the
+# service states, counts, and the names of Linux apps whose launchers we
+# gave settings (scale, layout) or whose Flatpak settings we changed; other
+# launcher copies and failed units with app IDs in their names are counted,
+# not named. No addresses or identifiers. Names of the
 # form word.word.word are dropped from journal lines, so no Android app name
 # from Droidloom is printed; Droidloom's launchers are skipped.
 
@@ -63,7 +65,12 @@ ours() {
 	fi
 	own=$(owner "$f")
 	note=""
-	[ -n "$own" ] && note="; NOW OWNED BY PACKAGE $own"
+	if [ -n "$own" ]; then
+		case $f in
+		/etc/*) note="; a config file of package $own, holding ours (pacman keeps it; a new default comes as .pacnew)" ;;
+		*) note="; NOW OWNED BY PACKAGE $own" ;;
+		esac
+	fi
 	if [ "$want" = - ]; then
 		printf 'present   %s%s\n' "$f" "$note"
 		return
@@ -249,8 +256,8 @@ fi
 echo
 echo "== screen scale and app sizes (Workspace, scale recipes)"
 echo "screen scale: $(grep -o '"scale": *[0-9.]*' "$HOME/.config/kwinoutputconfig.json" 2>/dev/null | head -n 1)"
-echo "-- launcher copies of Linux apps (ours win over the system's and do not follow its updates)"
-local f b s ce se cmd note
+echo "-- launcher copies with settings of ours (they win over the system's and do not follow its updates)"
+local f b s ce se cmd note others=0 older=0
 for f in "$HOME"/.local/share/applications/*.desktop; do
 	[ -f "$f" ] || continue
 	b=${f##*/}
@@ -259,6 +266,12 @@ for f in "$HOME"/.local/share/applications/*.desktop; do
 	grep -q '^X-Pdx245-AppIdLink=true' "$f" && continue
 	ce=$(grep -m 1 '^Exec=' "$f")
 	se=$(grep -m 1 '^Exec=' "$s")
+	# Only copies whose command sets variables (scale, layout) are named;
+	# the others are counted, so no other app name is printed.
+	case $ce in
+	Exec=env\ *) ;;
+	*) others=$((others + 1)); [ "$s" -nt "$f" ] && older=$((older + 1)); continue ;;
+	esac
 	cmd=$(printf '%s\n' "${ce#Exec=}" | sed -E 's/^env( [A-Za-z_][A-Za-z0-9_]*=[^ ]*)* //')
 	if [ "$cmd" = "${se#Exec=}" ]; then
 		note="same command as the system launcher"
@@ -268,6 +281,7 @@ for f in "$HOME"/.local/share/applications/*.desktop; do
 	[ "$s" -nt "$f" ] && note="$note; SYSTEM LAUNCHER NEWER THAN OUR COPY: compare"
 	echo "  $b: ${ce#Exec=} ($note)"
 done
+echo "  other copies of system launchers, not named: $others ($older older than the system launcher)"
 echo "-- Flatpak scale settings (survive upgrades)"
 local d
 for d in /var/lib/flatpak/overrides "$HOME/.local/share/flatpak/overrides"; do
@@ -287,9 +301,14 @@ done
 for u in pdx245-voice-mic.service droidloom.service droidloom-appid-links.path; do
 	printf '  %-26s %s / %s (user)\n' "$u" "$(systemctl --user is-enabled "$u" 2>/dev/null)" "$(systemctl --user is-active "$u" 2>/dev/null)"
 done
-echo "failed units: system $(systemctl --failed --plain --no-legend | wc -l), user $(systemctl --user --failed --plain --no-legend | wc -l)"
-systemctl --failed --plain --no-legend | awk '{print "  " $1}'
-systemctl --user --failed --plain --no-legend | awk '{print "  " $1 " (user)"}'
+local fs fu hidden
+fs=$(systemctl --failed --plain --no-legend | awk '{print $1}')
+fu=$(systemctl --user --failed --plain --no-legend | awk '{print $1}')
+echo "failed units: system $(printf '%s' "$fs" | grep -c .), user $(printf '%s' "$fu" | grep -c .)"
+printf '%s\n' "$fs" | grep -v '^$' | grep -avE "$ANDROID" | sed 's/^/  /'
+printf '%s\n' "$fu" | grep -v '^$' | grep -avE "$ANDROID" | sed 's/^/  /; s/$/ (user)/'
+hidden=$(printf '%s\n%s\n' "$fs" "$fu" | grep -acE "$ANDROID")
+[ "$hidden" -gt 0 ] && echo "  ($hidden more, not named: the unit's name holds an app ID)"
 
 echo
 echo "== boot image (Image doc: an image is used only once it is flashed)"
