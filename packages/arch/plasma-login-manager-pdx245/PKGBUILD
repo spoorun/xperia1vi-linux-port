@@ -18,9 +18,10 @@
 # v6.8.4 the only build-file change is the version in CMakeLists.txt (read in
 # KDE's git, GitHub mirror); the three patches apply to v6.8.4 in order with
 # no offset or fuzz. KDE's signature is now checked (.sig and validpgpkeys,
-# the four Plasma release keys of our plasma-nm recipe); the tarball's
-# SHA-256 is SKIP until it is pinned from the downloaded file after the
-# first build.
+# the four Plasma release keys of our plasma-nm recipe). Tarball SHA-256
+# pinned 8 December 2026: the sum of the file downloaded on the phone at the
+# first build equals the one on KDE's download page
+# (plasma-login-manager-6.8.4.tar.xz.mirrorlist).
 
 pkgname=plasma-login-manager-pdx245
 _pkgname=plasma-login-manager
@@ -62,7 +63,7 @@ source=(https://download.kde.org/stable/plasma/$_dirver/$_pkgname-$pkgver.tar.xz
         0001-greeter-add-number-pad-and-pattern-pad-password-entry.patch
         0002-greeter-add-option-to-keep-the-login-form-shown.patch
         0003-kcm-show-the-password-entry-and-idle-hiding-settings.patch)
-sha256sums=('SKIP'
+sha256sums=('992ccbe561d4128250a0ebb6305688c0a8132829a1e7a86da7fd684249da04b3'
             'SKIP'
             '783f45d8c778b7208a8cec5489e5e722618605157e2aede8b622ec71aa8ef3f7'
             '678f8ab12f0e739be70816384467620b1b12e6fe4db4ff3473100c5ca9c35519'

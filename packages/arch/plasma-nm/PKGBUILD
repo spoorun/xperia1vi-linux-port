@@ -20,10 +20,11 @@
 # 1.1 again. Between tags v6.8.3 and v6.8.4 the only build-file change is the
 # version in CMakeLists.txt (read in KDE's git, GitHub mirror), so the 6.8.3
 # recipe's dependencies stand; Arch's 6.8.4-1 recipe could not be read from
-# this workspace. Both patches apply to v6.8.4 with no offset or fuzz. The
-# release tarball's SHA-256 is not yet known here, so it is SKIP; makepkg
-# still checks KDE's signature (.sig, validpgpkeys) before building. The sum
-# is to be pinned from the downloaded file after the first build.
+# this workspace. Both patches apply to v6.8.4 with no offset or fuzz.
+# Release tarball SHA-256 pinned 8 December 2026: the sum of the file
+# downloaded on the phone at the first build equals the one on KDE's download
+# page (plasma-nm-6.8.4.tar.xz.mirrorlist); makepkg also checks KDE's
+# signature (.sig, validpgpkeys).
 pkgname=plasma-nm
 pkgver=6.8.4
 _dirver=$(echo $pkgver | cut -d. -f1-3)
@@ -74,7 +75,7 @@ groups=(plasma)
 source=(https://download.kde.org/stable/plasma/$_dirver/$pkgname-$pkgver.tar.xz{,.sig}
         0001-cellular-wait-for-the-autoconnect-update-before-activating-mobile-data.patch
         0002-kcm_wifi_mobile-send-the-Wi-Fi-switch-only-when-the-user-toggles-it.patch)
-sha256sums=('SKIP'
+sha256sums=('74111ea898fa1fc5f72c895f22a261d1c8c2a4990ba6b4991be7458258570ced'
             'SKIP'
             '480b5ad5ff3085708a57a2b95999c80276997f5073079c0e79d60e713e5ac5ce'
             '289554bfb2a7bfae674d81ddd18ef67ddf92b03dac83003cfa5054c2c4045c38')
