@@ -1,4 +1,4 @@
-# Telephony: rundown (Roadmap, Batch IV 38 onward), draft
+# Telephony: rundown (Roadmap, Batch IV 40 to 50), draft
 
 Named "Phone functions" until 8 December 2026, 13:37, when Störm renamed
 the subject and this file to Telephony (the file was
@@ -35,6 +35,20 @@ and sent sources for both and for other points. What changed:
   possible blockers by level. Section 7 lists the lines corrected.
 - Marked "Day" where a point comes from the day's reading.
 
+Störm, 14:58 on 8 December, which governs everything below:
+
+- The telephony platform is not decided ("I haven't decided on Perpetua
+  etc... We'll come to that at Telephony"). Every line below that
+  proposes linux-perpetua's voice session, the modem route or a
+  particular IMS program is Claude's proposal for the Telephony stage's
+  rundown and decision (Roadmap, Call audio: "Rundown on options", then
+  "Decision"), and no more.
+- The blockers come first: if cameras, voice calls or a change of SIM
+  or provider have no chance on this phone, Störm needs to know now
+  (section 6, last part).
+- The Roadmap's numbers, in Störm's review of 8 December (read at
+  revision 16138): Batch IV, K16 is 35 to 39 and telephony 40 to 50.
+
 ## 1. The main finding: one platform is now shown for most of this
 
 New. The Calls doc left the platform open between the modem's own IMS and
@@ -67,9 +81,9 @@ for 2G and VoLTE" is shown working on the chips either side of ours, with
 open code for every part. The userspace IMS programs stay relevant for one
 thing the modem route cannot be seen to do here: Wi-Fi calling.
 
-Proposal: take the modem route as the platform for calls and VoLTE, keep
-ModemManager as the one front for the apps, and treat Wi-Fi calling as its
-own later piece of work.
+Proposal (Claude's; not decided, Störm 14:58): take the modem route as
+the platform for calls and VoLTE, keep ModemManager as the one front for
+the apps, and treat Wi-Fi calling as its own later piece of work.
 
 Against it, to be fair: no SM8650 phone is among phonewave's devices
 (aston and rtwo are SM8550; three are SM8850; one SM8750), so nothing is
@@ -105,7 +119,8 @@ development version is installed; Sony's ACDB is in the vendor copy.
 The parts, and what each needs:
 
 1. Kernel: the voice session.
-   - New: use linux-perpetua's, not marble-call-audio's. Same base as
+   - New, an option proposed and not decided (Störm, 14:58):
+     linux-perpetua's in place of marble-call-audio's. Same base as
      ours; applies and compiles (section 1); profile format version 2,
      which carries the board's ports and formats, so no board patch of
      ours is needed in the machine driver for the session itself.
@@ -483,7 +498,8 @@ Day, four points:
   cerro's ModemManager patch (picks the primary slot) and dmail's way of
   moving the session are the two models.
 - Proposal: switching first (a quick-settings tile was Störm's idea in
-  the comparison doc); two lines at once stays research.
+  the comparison doc); two lines at once stays research. (Withdrawn:
+  see Störm's words of 14:58 at the end of this item.)
 - Corrected in the day: the line above ("no working example in any
   project read") was wrong against our own status log (6 December,
   01:57). The cerro project (Nubia Z60 Ultra, SM8650, the same chip;
@@ -530,6 +546,17 @@ Day, four points:
   Android does it, by a divert and call waiting, if both operators
   allow it; not by the modem taking two calls at once. Whether Lebara
   and Andrews & Arnold each allow such a divert is to ask.
+- Störm, 14:58, on a "SIM switch tile" in the draft Roadmap list: with
+  dual standby the subscriber can be called or messaged on either SIM,
+  can call or message out on either, and can use data on either. The
+  one conflict is that calls cannot be made on both at once, which is
+  why call waiting needs IMS routing or call forwarding. So no switch
+  of the SIM in use is wanted. What is wanted: a switch for the data
+  SIM; the outgoing SIM chosen at the time a message is sent or a call
+  is placed; nothing for incoming, which depends only on who calls or
+  messages. Störm's Roadmap review already has these as "Data SIM
+  provider switch tile", a SIM store and display and an outbound SIM
+  selector in Spacebar, and the same two in Plasma Dialer.
 
 ### Emergency alerts
 
@@ -783,9 +810,12 @@ Inside telephony, the order that the day's reading suggests (to settle
 when that stage is reached):
 
 1. Call audio, on 2G, since it is the one function nothing else can
-   stand in for and it is unproven on this chip: voicegen on the laptop
-   against Sony's ACDB, the sound modules from linux-perpetua, the UCM
-   verb, a call with speech. It needs draft 0085 in the running kernel.
+   stand in for and it is unproven on this chip: the voice profile
+   built on the laptop from Sony's ACDB, the voice session's sound
+   modules, the UCM verb, a call with speech. Which series the sound
+   modules come from is the Telephony stage's decision (Störm, 14:58);
+   linux-perpetua's needs draft 0085 in the running kernel, marble's
+   needs nothing more built in than K15 has.
 2. VoLTE: registration first (81voltd with a settings helper as cerro
    shows it, or our own daemon; section 4), then a call that stays on 4G
    or 5G, then speech, then a text over IMS.
@@ -933,6 +963,43 @@ Störm's own ranking (8 December, 13:10), which decides:
   use. Störm takes the Xperia 1 VI to be dual standby, not dual active,
   which is what our record and Sony's help guide say.
 
+Is there any chance (Störm, 14:58: "if there's no chance of cameras,
+voice calls, or changing sim/provider, then I need to know now")?
+Cameras are in the K16 rundown, section 8. The other two, from what has
+been read; nothing here is measured on this phone unless it says so:
+
+- Voice calls. Nothing read says "no chance". Measured here: calls
+  connect both ways on 2G, with no sound (4 and 5 December). What is
+  missing is speech, which is the sound processor's voice session. It
+  is shown with open code on the same sound system on the OnePlus 12R
+  (SM8550; "works", 21 October 2026, on a call that fell back to 3G)
+  and the RedMagic 11 Pro (SM8850; two-way speech, "partial")
+  (phonewave, `FEATURES.md`, at 28ad2fd), and on the Poco F5
+  (marble-call-audio's README). On SM8650 nobody read has it; cerro
+  failed by another route. What could still stop it here: Sony's call
+  calibration is written for another microphone port, and call modules
+  the sound processor may want loaded. The test that decides is one 2G
+  call with speech both ways. It needs the voice session's sound
+  modules, a voice profile built from Sony's ACDB and call settings in
+  the sound profile; a kernel change alone tests nothing.
+- A change of SIM or provider. Nothing read says "no chance" either,
+  and less is at stake than the words "modem stop" suggest. From
+  ModemManager's source, a SIM taken out and another put in is a card
+  refresh with no modem restart; untried here with another operator's
+  SIM. What is blocked today is only a change of the modem's operator
+  profile (the one Android left is UK-VoLTE-Vodafone): choosing another
+  restarts the modem, which resets the phone, and the modem's files do
+  not last over a restart. What the profile is needed for is not
+  measured: whether another operator's SIM registers, carries data and
+  texts and connects 2G calls with Vodafone's profile left on is the
+  test, and it needs no kernel. For VoLTE, cerro registered with the
+  settings sent to the modem at run time and no profile change, on a
+  Chinese network. The ways out if a profile change does prove
+  necessary: a modem stop that works (K16's three tests); modem files
+  that last (the rundown on a writable copy on the card); Sony's
+  settings units read at modem start; and, on paper and untested,
+  letting Android choose the profile once.
+
 ## 7. Lines of the night's draft corrected in the day
 
 1. Emergency alerts: "The UK's channels and which networks carry them:
@@ -956,9 +1023,16 @@ Störm's own ranking (8 December, 13:10), which decides:
 8. Dual SIM (written in the day): "not necessary". Störm wants both
    lines in service as under Android. Corrected at 13:10.
 
+9. Draft Roadmap list (13:57): "Port linux-perpetua's sound modules",
+   and the same presumption in sections 1 to 4 here. Störm has not
+   decided the platform (14:58). Marked as proposals.
+10. Draft Roadmap list (13:57): "SIM switch tile". No switch of the
+    SIM in use is wanted; a data SIM switch is, with the outgoing SIM
+    chosen at the time of each call or message (Störm, 14:58).
+
 The cause of the first six is the same: a search, a fetch or a look in
-our own records would have answered, and was not made. The last two are
-misreadings of Störm's words.
+our own records would have answered, and was not made. The others are
+misreadings of Störm's words, or a proposal written as if decided.
 
 ## Sources
 

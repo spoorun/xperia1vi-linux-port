@@ -161,6 +161,12 @@ What K15a's tests left open, and where each goes:
 
 ### 35c Crash test (rundown; needs no new kernel)
 
+Status, 8 December, 14:58 (Störm asked whether this was completed or
+should be road-mapped): the rundown below is written; the test has not
+been run on the phone. It is on Störm's Roadmap review as K16 IMAGE,
+item 6, "Crash test (on K15a; does a panic's log survive)", and stays
+there until run.
+
 - What is known: the crash store (ramoops at Sony's address, K15a) kept the
   console log over the modem-stop reset and the L2G reset, and kept nothing
   over ordinary restarts and power-offs. systemd-pstore has been on since
@@ -727,6 +733,26 @@ phonewave and cerro people.
   and was not read; the one document it links in its static text is
   this data sheet.
 
+- Day (14:58), the cameras themselves, a first look only. Sony's tree
+  matches its four camera modules by an ID value read from each sensor:
+  0x0888 (back 0, module SEM52BC0), 0x0650 (back 1, LGI12BC1), 0x0663
+  (front 0, SUN12BS0) and 0x0563 (back 2, SEM12BC9)
+  (`pineapple-camera-sensor-asahi-common.dtsi`, the `match_id` lines).
+  By Sony's part numbering these would be IMX888, IMX650, IMX663 and
+  IMX563; that is an inference from the numbers. Our 7.3.7 tree has 17
+  IMX sensor drivers and none for these four (`drivers/media/i2c`,
+  listed). So each camera needs a sensor driver written, after the
+  power chip answers.
+- Day (14:58), how cerro did it (its `patches/camera-identify-c1` and
+  `camera-imx800-c1` notes, read whole): its phone has no camera power
+  chip; the main camera's supplies are PMIC outputs and one pin, so its
+  result says nothing about ours. Its sensor's register tables were
+  exported from that phone's own vendor camera files by a script, with
+  no vendor file published. Whether Sony's files hold such tables in a
+  readable form is not looked at. On our phone output 7 of the power
+  chip is every camera's I/O supply, so no camera can be tried before
+  the chip answers.
+
 ### 35l Microphone start click: longer mute (no kernel change needed to test)
 
 - Patch 0055 mutes a capture path for 40 ms after its decimator starts,
@@ -1032,6 +1058,11 @@ Still open:
 - The two search-result pages on the 2022 polling series were not read
   whole; nothing rests on them (the thread itself was read whole on 5
   December).
+- Asked of Störm, 8 December, 15:10: the list of documents on the
+  Documentation tab of Renesas's SLG51000 page (it loads by script and
+  was not read), and any document there besides the data sheet. The
+  data sheet's register and settings chapters are missing, and the
+  page says the chip's behaviour is partly user-defined.
 
 ## 7. K16 tests and results (Roadmap 36): the plan
 
@@ -1105,6 +1136,27 @@ High level, kernel side:
    and the chip's image processing is not used in mainline, so pictures
    are processed in software. The chip itself is not the obstacle
    (cerro's main camera works).
+
+Is there any chance of cameras (Störm, 14:58: "if there's no chance of
+cameras, voice calls, or changing sim/provider, then I need to know
+now")? Voice calls and a change of SIM or provider are in the telephony
+rundown, section 6. For cameras, from what has been read:
+
+- Nothing read says "no chance". The chip takes pictures on mainline
+  with processing in software (cerro's main camera), and Sony's open
+  kernel drives this very power chip, so what it needs is in Sony's
+  tree unless the firmware or the chip's own factory programming does
+  part of it.
+- Three gates stand in a row, and the cameras are the least certain of
+  the three functions Störm named. First, the power chip, which does
+  not answer; nothing has been found yet that explains it, and K16's
+  two camera tests (the pins' real levels; the 1.8 V rail) are the next
+  evidence. If both leave it silent, what feeds the chip's own supply
+  is the open question, and without a board drawing it may stay open.
+  Second, four sensor drivers that do not exist in mainline (35k).
+  Third, tuning.
+- A "no" cannot be given before the first gate is tried, and a "yes"
+  cannot be given before a sensor answers with its ID.
 
 Lower level, kernel side:
 
@@ -1237,6 +1289,13 @@ OpenABL: advised against on this phone; useful as a reference only.
    work" with one route named. Two more are now read (the firmware
    variable, which is out of reach here, and a file kept by a service),
    and the second is proposed.
+5. Section 11 (13:57): "Port linux-perpetua's sound modules". The
+   telephony platform is not decided (Störm, 14:58). Reworded.
+6. Section 11 (13:57): "SIM switch tile". No switch of the SIM in use
+   is wanted; a data SIM switch is (Störm, 14:58). Reworded.
+7. The reply of 13:57 asked Störm what Renesas's documentation tab
+   lists, in place of asking Störm to fetch it. The rule is to ask for
+   the fetch; asked at 14:58's reply (section 6).
 
 ## 11. Draft Roadmap lists (8 December, 13:57)
 
@@ -1307,8 +1366,9 @@ TELEPHONY (38 to 49), suggested changes only:
 
 - Call audio: add "voice profile settings for this phone (microphone
   port)"; add "kernel change for voice-call sound (in K17)"; reword
-  "Port and write the sound patches" to "Port linux-perpetua's sound
-  modules"; mark the research line done.
+  "Port and write the sound patches" to "Port and write the sound
+  modules" (reworded at 14:58: which series is not decided); mark the
+  research line done.
 - IMS, VoLTE: replace its note with "shown on this chip by cerro with
   no modem restart; waits on the modem stop only if another operator
   profile is needed"; package choice gains "81voltd with a settings
@@ -1327,11 +1387,25 @@ TELEPHONY (38 to 49), suggested changes only:
 - Dual SIM: rename "Dual SIM standby (as under Android)"; add "second
   line registered (own service)"; "texts on both lines"; "data moved to
   the calling line during a call"; "calls passed on from the other line
-  (divert; ask both operators)"; "SIM switch tile".
+  (divert; ask both operators)"; "data SIM switch tile" (reworded at
+  14:58: not a switch of the SIM in use); "outgoing SIM chosen at the
+  time of each message or call (Spacebar, Plasma Dialer)".
 - Emergency alerts: add "ModemManager: size the backport or wait";
   "package cellbroadcastd"; "UK channels (4370 to 4378; tests 4380 to
   4382)"; "UK entry for the provider database"; "alert display and
   sound in Plasma"; "report cellbroadcastd's 4396 slip".
+
+Störm's Roadmap review (read at revision 16138, 8 December, 15:00)
+replaces the lists above where they differ. What it holds, in brief:
+Batch IV, 35 K16 IMAGE (the 13:57 list, with "Kernel change for voice
+call sound (and GPR change for call audio 0085)" added as item 14 and
+as a key element), 36 K16 TESTS & RESULTS (with "Voice call test" added
+as item 9), 37 K16A SUBIMAGE (L1D at 0.912 V; clock at start, a
+package; eSIM, NFC chip enable line; results and testing), 38 K16B
+SUBIMAGE (touch supply regulators; touch and panel supplies; results
+and testing), 39 MOP-UP AFTER K16 (13 lines); telephony 40 to 50; and
+in Batch V, K17 IMAGE 5 to 10. Points raised with Störm in the reply of
+15:10 are in the status log.
 
 ## Sources
 
