@@ -591,6 +591,34 @@ leaves the two causes above: the select line's real level (which rail
 feeds the PMIC pin's power source 1) and the chip's VDD. Neither rail
 is described in either tree.
 
+The select pin's rating, 8 December, 22:53 (Störm quoted it; it was in
+the data sheet read on 8 December and missed then): the absolute
+maximum on CS is VDD + 0.3 V (data sheet 3.11, table 1), its operating
+range 0 to VDD (table 2), and CS is to be low before VDD comes up and
+before VDD falls (2.1.1). What follows:
+
+- If VDD is missing under Linux, every time the select line was high
+  it was outside the chip's rating: at least 1 h 40 min on 5 December
+  (K15, line requested high from 20:54, second bind at 22:36), and
+  briefly in each later run. Whether that did harm is not known; the
+  pin drives at low strength. The tests were designed here.
+- Sony's module (`slg51000-regulator.c`, read again) takes the select
+  line low after reading the chip at probe; each camera raises it first
+  at power-up and waits 10 ms (`sony,camera_modules`, power_on order:
+  the select line, then L1B, then the chip's outputs). Mainline's
+  driver leaves it high, also when the chip does not answer, since
+  releasing the line does not change its level.
+- Raising the pin's voltage (the other power source) is out until VDD
+  is known.
+- The K16 read-back can no longer tell the two causes apart by a low
+  reading: with VDD missing, the chip's own input would probably hold
+  the line low (a limit of VDD + 0.3 V suggests a path from CS to VDD;
+  the data sheet does not draw it). A high reading with the chip still
+  silent would point past both causes, damage included.
+- Proposed: no binding of the chip's driver and no raising of the line
+  before K16; in K16 the driver takes the line low when the chip does
+  not answer; the test raises it only for the read-back and one scan.
+
 ### 3.6 After the chip answers
 
 Not part of this blocker, but part of "any chance of cameras": four

@@ -2411,3 +2411,10 @@
 - Results (docs/port-against-sony.md, 2.8): the camera power chip's two pins match Sony's; the SD card's detect pin uses power source 1 in ours and 2 in Sony's (works today; Sony's value by default); Sony parks 27 unused PMIC pins in high impedance; 13 rails have users only in Sony's tree, all camera ones but the FM radio's.
 - cerro's Android camera tool (tools/cerro-camera-reference, 27e6ed7, read whole): a Camera2 probe that saves every camera's reported characteristics, per-shot results, a JPEG and, on request, a raw DNG; no tuning file is built from it. cerro used it to settle its main sensor's colour order.
 - Nothing changed on the phone.
+
+## 2026-12-08 23:05 - Camera power chip: the select pin's rating changes the K16 test; outstanding items listed
+
+- Störm (22:53): quoted the data sheet's absolute maximum for CS (VDD + 0.3 V) and pointed out the data sheet was already here (uploaded 13:57, read on 8 December); "we'll see" on unlocking the 512 GB phone; yes to the Android camera reference capture (now on the Roadmap, 41); 3104 and 3130 agreed; all listed commits approved and pulled; Roadmap updated; asked what is outstanding before 36 and from the messages since noon.
+- docs/blockers-rundown.md, after 3.5: if VDD is missing, the select line was outside the chip's rating whenever it was high (at least 1 h 40 min on 5 December); Sony's module takes the line low after probe, mainline's driver leaves it high even on failure; raising the pin's voltage is out; a low read-back no longer separates the two causes. Proposed: no driver binding or raising before K16; K16's driver takes the line low on failure; the test raises it only briefly.
+- Records written (agreed): Hardware doc, modem row (Sony's stop line by line, rev 3614); camera row (rev 3613, agreed at 21:50).
+- Nothing changed on the phone.
