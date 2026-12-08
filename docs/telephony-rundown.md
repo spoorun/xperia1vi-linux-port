@@ -1,11 +1,15 @@
-# Phone functions: rundown (Roadmap, Batch IV 38 onward), draft
+# Telephony: rundown (Roadmap, Batch IV 38 onward), draft
+
+Named "Phone functions" until 8 December 2026, 13:37, when Störm renamed
+the subject and this file to Telephony (the file was
+`docs/phone-functions-rundown.md`).
 
 Authors of this note: Störm (spoorun), including assistance from Claude,
 8 December 2026, written overnight for Störm to read. Nothing here has been
 built for the phone, installed or run on it.
 
-It covers the Roadmap's phone-function items as read at 03:39 on 8 December
-2026: call audio, IMS and VoLTE, call tuning, call recording, three-way
+It covers the Roadmap's telephony items (then called phone functions)
+as read at 03:39 on 8 December 2026: call audio, IMS and VoLTE, call tuning, call recording, three-way
 calling, Wi-Fi calling, Bluetooth calls, SIM changes, eSIM, dual SIM and
 emergency alerts. The items are named here, not numbered, because the
 struck item at the head of that list makes the numbers ambiguous by one.
@@ -908,7 +912,9 @@ Störm's own ranking (8 December, 13:10), which decides:
 - High: the modem stop; the supply-rail reset (L2G); camera power.
 - Mid: sleep.
 - Hard work: voice calls; camera recognition; camera tuning;
-  fingerprint set-up; the NFC sensor; NFC payment recognition; NFC use;
+  fingerprint set-up; the NFC sensor; NFC payment recognition; NFC use
+  through the Tutu wallet (awaited; Workspace doc, Android apps, 20
+  November);
   Wi-Fi calling; the pedometer; VoLTE; call quality; microphone
   quality; call recording; dialler functions; the clock offset; the SAR
   unit; USSD; the mop-up; lpac; emergency calls; emergency alerts.
@@ -921,6 +927,11 @@ Störm's own ranking (8 December, 13:10), which decides:
   goes wrong.
 - Not on Störm's lists and raised in reply: both lines in service;
   Bluetooth calls (a headset in a call).
+- Störm, 13:37: dual SIM standby is to be addressed in telephony, as
+  under Android: data on one line and calls on the other, voice calls
+  passed on, and texts sent and received while the other line is in
+  use. Störm takes the Xperia 1 VI to be dual standby, not dual active,
+  which is what our record and Sony's help guide say.
 
 ## 7. Lines of the night's draft corrected in the day
 

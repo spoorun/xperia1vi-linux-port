@@ -351,7 +351,7 @@ What K15a's tests left open, and where each goes:
   it our `apr.c` is the same file as theirs.
 - So for the voice session K16 should carry 0085, and nothing else built
   in. Details and the choice between the two series are in
-  `docs/phone-functions-rundown.md`.
+  `docs/telephony-rundown.md`.
 - A choice for K16 (section 5): either K16 is built without the voice
   session and the changed sound modules are built later from K16's tree
   and installed beside it (as ipa.ko was), or the port is done first and
@@ -361,16 +361,16 @@ What K15a's tests left open, and where each goes:
   must be built against the very kernel file K16 was built with.
 - The port itself (two failing places, our own board patch, the sound
   profile, Plasma Dialer's profile name) is Batch IV 38, in
-  `docs/phone-functions-rundown.md`.
+  `docs/telephony-rundown.md`.
 - Day: 0085's risk at start, checked. Both sound drivers' callbacks
   return at once when their driver data is not yet set (`apm_callback`
   in `q6apm.c`, `prm_callback` in `q6prm.c`, 7.3.7, read), so a packet
   that arrives during a probe is dropped as before. The choice of
   telephony programs does not have to be made before K16; every route
-  uses kernel parts already in (phone functions rundown, section 1).
+  uses kernel parts already in (telephony rundown, section 1).
 - Day: speech in a call is not shown on this chip by any project read;
   the cerro project tried by another route and did not get the far
-  end's voice (phone functions rundown, Call audio). That is the reason
+  end's voice (telephony rundown, Call audio). That is the reason
   to carry 0085 in K16: it lets the first speech test be made without a
   further flash.
 
@@ -910,22 +910,25 @@ For the image itself:
 8. A release name of its own, 7.3.7-sm8650-k16, so its modules sit in
    their own folder and K15a's stay untouched. (Draft 0084.)
 
-Two to decide for K16:
+Settled at 13:37:
 
-9. The storage link's core supply (L1D) at Sony's 0.912 V in place of
-   0.88 V. (Draft 0074.) Proposed for K17 in the day. With Arch on the
-   internal storage now in Störm's focus, the case for K16 is stronger:
-   Sony's value should be in before any write to that storage. Against:
-   the modem reads its files from that storage, so it adds a suspect if
-   the modem fails after the flash.
-10. The change in the sound processor's message layer that the
-    voice-call sound modules need. (Draft 0085.) It is on the Roadmap's
-    K16 list. Voice calls are hard work, not high, in Störm's ranking,
-    so it is proposed for K17, to keep K16 to its three subjects. For
-    keeping it in K16: one flash fewer before the first speech test,
-    and its risk at start is small (35h).
+9. The change in the sound processor's message layer that the
+   voice-call sound modules need (draft 0085) moves to K17 (Störm).
+10. Tests are run one thing at a time (Störm's question). The answer
+    proposed: K16 is one image that carries the tools and the switches,
+    all off. Each test is then its own step on that image, with one
+    switch set or one request made, and its own go. A change that
+    cannot be switched while the phone runs (a device-tree value, a new
+    default) gets a sub-image of its own with that one change: K16a,
+    K16b and so on.
+11. The storage link's core supply (L1D) at Sony's 0.912 V in place of
+    0.88 V (draft 0074) is such a change. Proposed: not in K16 itself;
+    a sub-image by itself after the three blockers' tests, if the
+    storage reading shows gear 5, and in any case before any write to
+    the internal storage.
 
-Sub-images of K16: none are needed for the three high items.
+The whole of Batch IV 35 to 37 as proposed after these answers is in
+section 11.
 
 Alongside K16, with no kernel change:
 
@@ -939,8 +942,8 @@ Alongside K16, with no kernel change:
 
 Proposed K17: the other kernel items.
 
-- The storage link's core supply at Sony's voltage (draft 0074), unless
-  taken in K16.
+- The storage link's core supply at Sony's voltage (draft 0074), if it
+  has not already gone in as a sub-image of K16.
 - The NFC chip's enable line kept high from the start by a device
   property, for the eSIM (drafts 0078, the driver, and 0079, the device
   tree).
@@ -949,8 +952,7 @@ Proposed K17: the other kernel items.
 - Start-up prints: the touch driver's three lines lowered (draft 0081);
   the display host's error line given its raw status words (draft
   0082).
-- The message-layer change for voice-call sound (draft 0085), unless
-  kept in K16.
+- The message-layer change for voice-call sound (draft 0085).
 - The clock right at start: a package that keeps the offset in a file.
   No kernel change.
 - Sleep (mid, in Störm's ranking): two readings first, the screen-off
@@ -1039,7 +1041,7 @@ details), by "Agree records", as before.
 things hang on it. "Lower level" means: it may stop one function, or
 there is a known way round. "Work" means: the route is known and only
 the doing is left. The phone-side ones are in
-`docs/phone-functions-rundown.md`, section 6; the two lists are meant to
+`docs/telephony-rundown.md`, section 6; the two lists are meant to
 be read together.
 
 High level, kernel side:
@@ -1207,6 +1209,115 @@ OpenABL: advised against on this phone; useful as a reference only.
    work" with one route named. Two more are now read (the firmware
    variable, which is out of reach here, and a file kept by a service),
    and the second is proposed.
+
+## 11. Batch IV 35 to 37 as proposed to Störm (8 December, 13:37)
+
+Störm asked for the Roadmap's Batch IV items 35 to 37 to be rewritten
+with anything missing added, with kernels, tests and work proposed
+inside it, and the three high-level blockers first. This is the text
+proposed; the Roadmap is Störm's to change.
+
+35. K16 image: the three high-level blockers (modem stop; supply-rail
+reset; camera power)
+
+- 35.1 Rundowns first, no kernel:
+  - the fuller rundown of the three blockers, with fuller sourcing. To
+    close in it: the kernel mailing-list archive on stopping the modem
+    and on first rail requests (through the browser); the linux-msm
+    status page; the rest of the cerro project's notes; a question each
+    to the phonewave and cerro people; Sony's camera module read again;
+    what feeds the two PMIC pins and the camera power chip; a board
+    drawing, if one can be found;
+  - a writable copy of the modem's files on the card, never the
+    partitions (so a restart of the phone can stand in for a modem
+    restart);
+  - the internal storage: encryption, Sony firmware updates, Arch on
+    the internal storage, and the ways back. The move itself stays in
+    its later batch.
+- 35.2 Readings on the running kernel (K15a), each its own go:
+  - the storage link's speed;
+  - Sony's last-logs region (is anything written there without Sony's
+    kernel);
+  - from the journals, what the other processors were doing at each
+    earlier reset;
+  - the crash test: does a Linux panic's log survive a warm restart
+    (one reset);
+  - the modem stop repeated once with the crash store read afterwards
+    (one reset).
+- 35.3 What K16 carries. Nothing in it is meant to change behaviour
+  until a switch is set or a test is run by hand:
+  - modem stop: the PMIC's own power-on log, readable from Linux; one
+    log line for each step of the stop; the modem's data memory handed
+    back at stop and over again at start as Sony does (switch, off);
+    the modem's data channels halted after a stop as Sony does (switch,
+    off; still to write);
+  - supply-rail reset: nothing new (the by-hand L2G test is already in
+    the kernel);
+  - camera power: a switch to read back the real level of a PMIC output
+    pin; a by-hand switch for the 1.8 V rail the main camera uses;
+  - a release name of its own.
+- 35.4 Work for the build: write the channel halt; split the modem
+  stop draft in two; build, install, pack and flash as K15a was, with
+  the same checks; keep the build folder.
+
+36. K16 tests and results: one test at a time, each its own go, each
+at most one reset
+
+- 36.1 After the flash: the slot mark; the release name; no failed
+  units; the standing checks (Wi-Fi start-up and scan times, sound in
+  and out, vibration, sensors, mobile data, the video unit, the card's
+  mode).
+- 36.2 The PMIC's log after an ordinary start and an ordinary restart,
+  kept as the reference.
+- 36.3 Supply-rail reset: the by-hand L2G request once; the PMIC's log
+  and the crash store read afterwards. First of the three, because it
+  is the reset that can be made at will, and it shows what the log says
+  about a known reset.
+- 36.4 Modem stop as it stands: one stop with the step lines; the crash
+  store and the PMIC's log read afterwards.
+- 36.5 Modem stop with the memory hand-back switched on.
+- 36.6 Modem stop with the channel halt switched on.
+- 36.7 Camera power: the two pins read back while driven.
+- 36.8 Camera power: the 1.8 V rail switched on by hand, the pins read
+  again, the chip asked to answer.
+- 36.9 Fixes that follow, one change to a sub-image (K16a, K16b and so
+  on): a vote for a supply, if the log shows one dropping; the
+  hand-back or the halt made the default, if a test shows it cures the
+  stop; the storage link's core supply at Sony's 0.912 V, by itself, if
+  the reading shows gear 5 and in any case before any write to the
+  internal storage.
+
+Moved out of 35 and 36, so that nothing is lost:
+
+- To K17: the dark-start test (K17a) and the card-speed test (K17b);
+  the NFC chip's enable line kept high from the start, for the eSIM
+  (its first test needs no kernel); the message-layer change for
+  voice-call sound; the microphone's adjustable filter corner and the
+  hiss rundown; the quieter start-up prints; the clock right at start
+  (a package); the touch and panel supplies described, once the
+  supply-rail reset is explained; sleep (two readings first; and
+  ModemManager's abort when the phone is asked to sleep, untested since
+  its fix).
+- To telephony: the sound modules for voice calls and everything after
+  them.
+- Blockers Störm can live with: the microphone start click (a longer
+  mute can be tried with no kernel change); the dark start; the SSH
+  link.
+
+37. Mop-up after K16
+
+- the FFmpeg crash when encoding through the video unit;
+- the keyboard height in plasma-keyboard, which the upgrade undid;
+- PowerDevil's DDC probing switched off;
+- flight mode off after a restart leaves mobile off: our plasma-nm
+  draft built and tested, and the report to KDE;
+- the reviews of the crash dumps on record (plasmashell, FFmpeg twice,
+  one Flatpak application);
+- held from the upgrade of 8 December and before: the two tpm2-tss
+  .pacnew files; the VPN client that does not start at login; changes
+  on the phone not yet recorded; the after-upgrade script's wording on
+  the firewall; the phone's SSH key types; the login manager file's
+  header.
 
 ## Sources
 
