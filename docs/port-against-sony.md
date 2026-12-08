@@ -46,7 +46,7 @@ topic. "No" means not compared.
 |---|---|---|---|
 | 1 | Supply rails: lowest and highest voltage | whole | 6 December; again this evening |
 | 2 | Supply rails: starting voltage, starting mode, allowed modes, load thresholds, always-on | whole, new | this evening, section 2.1 |
-| 3 | Supply rails Sony describes and we do not (18, and 11 power-domain levels) | listed, new | what each feeds is not traced yet |
+| 3 | Supply rails Sony describes and we do not (18, and 11 power-domain levels) | whole, new | this evening, section 2.1: one of them has device users (L6K) |
 | 4 | What each device asks of its rails while running: load, voltage, order, waits | in part | display (L2G rundown), camera power chip, storage PHY (0.912 V), Wi-Fi and Bluetooth chip (6 December); the rest no |
 | 5 | SoC pins: pull | whole | 6 December |
 | 6 | SoC pins our devices set: function, drive strength, output level, asleep state | whole, new | this evening, section 2.2 |
@@ -134,9 +134,16 @@ The full tables are in `docs/dt-whole-sony.md`. What differs:
 - Sony describes 29 rails we do not. Eleven are the power-domain
   levels, which mainline handles through another driver, so they are
   not missing. The other 18: L4B, L10B, L11B, L2C, L3D, L2E, the RF
-  power chip's seven (L1K to L7K), L4M, L7M, L7N, S3G and S5I. What
-  each feeds is not traced yet. L4B and L10B are two of L2G's
-  neighbours in the command table.
+  power chip's seven (L1K to L7K), L4M, L7M, L7N, S3G and S5I. L4B
+  and L10B are two of L2G's neighbours in the command table.
+- Traced the same evening, in Sony's compiled tree: of those 18, one
+  has device users. L6K (1.776 V) is asked for by Sony's Wi-Fi driver
+  (an antenna-sharing supply) and by its Bluetooth driver (an antenna
+  supply). Ours does not describe it, so it stays as the bootloader or
+  the modem leaves it; Wi-Fi and Bluetooth work here all the same.
+  The other 17 are named only by Sony's over-current watcher (L11B is
+  also held on through start-up), and L4B by nothing. So none of the
+  17 is a rail one of our devices should be asking for.
 
 ### 2.2 Pins (43 pins set by our devices; 42 states match one of Sony's)
 
@@ -231,8 +238,10 @@ draft 0086.
    touch and panel supplies (K16B).
 2. A reading on K15a, read-only: whether 0xd4e23000 to 0xd5100000 lies
    inside the memory Linux was given.
-3. The 18 rails Sony describes and we do not: trace what each feeds,
-   from the compiled tree.
+3. L6K, the one undescribed rail with users in Sony's tree (Wi-Fi and
+   Bluetooth antenna supplies): decide whether to describe it. To
+   weigh: it sits on the RF power chip, whose file Sony did not
+   publish.
 4. The data-path driver against linux-perpetua and Sony, file by file
    (item 30), before K16 is built.
 5. The script joins the standing checks: run again at every change of
