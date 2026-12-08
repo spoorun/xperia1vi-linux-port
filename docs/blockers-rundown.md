@@ -1,0 +1,422 @@
+# Blockers rundown (Roadmap, Batch IV 35, item 1), draft
+
+Authors of this note: Störm (spoorun), including assistance from Claude,
+8 December 2026. Nothing here has been built for the phone, installed or
+run on it.
+
+It is the fuller rundown, with sources, of the three blockers Störm
+ranked high on 8 December: the modem stop, the supply-rail reset (L2G)
+and the camera power chip. It builds on `docs/k16-rundown.md` (35i, 35g,
+35k) and does not repeat what is settled there; where it differs, this
+file is the later one.
+
+Why it matters (Störm, 15:45): if any of these turns out to have no or
+little chance, the project is to be reviewed or left, and that has to be
+known early. So each part ends with what decides it, what it costs if it
+is never fixed, and a judgement, marked as judgement.
+
+"Read" means read whole (cloned code, a document Störm sent, a doc of
+ours). What could not be reached is in section 6, and nothing rests on
+it.
+
+## 0. Summary
+
+| Blocker | State | Next evidence | If never fixed |
+| --- | --- | --- | --- |
+| Modem stop | Resets the phone. The same wall is recorded by two other projects on three other phones, one of them on this chip. | A repeat on K15a with the crash store read; then K16's step lines and the PMIC's power-on log. | No change of operator profile and no recovery from a modem crash without a restart of the phone, unless the modem's settings are made to last (no kernel). |
+| Supply-rail reset (L2G) | Linux's first request resets the phone. One difference from Sony's first request is now found in the sources: Sony's carries a mode, ours does not. | K16: the PMIC's power-on log; a read-only print of each rail as the power manager reports it at start; the hand test in two steps (mode first). | Panel and touch rails stay as the bootloader leaves them (they work); they cannot be cut in sleep; every rail Linux has not yet asked for is a risk. |
+| Camera power chip | Silent. The documents say when the chip answers, and Sony's module is written so that the chip must answer under Android with the select line alone. | Two checks on K15a with no kernel; K16's two tests. | No camera. Nothing else hangs on it. |
+
+Judgement, all three together: none is shown to be without a chance.
+The modem stop is the one most likely to stay unfixed, and it is also
+the one with a way round. The supply-rail reset has the best lead. The
+camera chip is the most open: after K16's tests it is either small work
+or it needs a reading taken under Android.
+
+## 1. Modem stop
+
+### 1.1 What is measured
+
+- Writing "stop" to the modem resets the phone (1 and 7 December). On
+  1 December the modem acknowledged the shutdown and the secure world's
+  shutdown call returned an error eight times before the reset; no data
+  connection had been made that day. One stop that day ended cleanly and
+  the next start reset the phone. Holding the crypto path's bandwidth as
+  Sony's kernel does (patch 0049) changed nothing (7 December).
+- The crash store kept the console log of the 7 December reset, and it
+  was lost before it was read. So no log of a stop has been read yet.
+
+### 1.2 What the sources say
+
+- Sony's stop and ours are the same up to and through the shutdown
+  calls (K16 rundown, 35i, the table). Sony's differs in two things
+  that come after: it hands the modem's memory back, and its data-path
+  driver halts the modem's own channels. Neither can explain a reset
+  during the calls; both can explain a reset at the next start.
+- Sony's kernel sets "recovery disabled", and Android does not stop the
+  modem short of switching off. So a working stop is not shown under
+  Sony's kernel either.
+- New today, from the cerro project (the other SM8650 phone on mainline;
+  `patches/cellular-ipa-rx-noaggr-c1/README.md`, read): its note says
+  not to unload the data-path module or stop the modem on that phone,
+  because "GSI STOP hangs the SoC" (observed 16 October 2026). Its
+  `cellular-ipa-gsi-stop-c1` note and patch (read) put a name to it: the
+  stop of the main processor's receive channel from the modem times out
+  (the kernel's time-out line for that channel), and the modem then
+  stops with a fatal error in its own data-path code. Their patch closes any
+  open aggregation on that channel before the stop and allows 50 tries
+  in place of 10. They also keep the data path from suspending.
+- Checked against our tree (`drivers/net/ipa/ipa_modem.c`, 7.3.7, read):
+  at a commanded stop the data-path driver runs its crash clean-up, and
+  inside it stops the two channels to the modem, but only if the data
+  interface is up at that moment. So on a stop with mobile data up we
+  make the very stop cerro records as hanging; on 1 December, with no
+  data connection ever made, we did not, and the phone reset all the
+  same. So there are at least two separate things that can go wrong.
+- phonewave (two phones with newer chips) records the same reset and is
+  designed never to stop the modem; its kernel halts the modem's
+  channels after a stop for one chip, not ours (K16 rundown, 35i).
+- So three projects on four phones meet this wall, and none read has a
+  stop that works. That is the strongest fact here.
+
+### 1.3 Candidate causes, and what each predicts
+
+1. The secure world refuses or mishandles the shutdown and asks for the
+   reset itself. Predicts: the PMIC's log names the processor or secure
+   world as the trigger, during the calls; no kernel line before it.
+2. The data path: a channel stop that times out, then a fatal error in
+   the modem. Predicts: the kernel's "timed out" line in the saved
+   console log, and only when mobile data is up at the stop.
+3. A supply or clock drops when the modem's own votes go. Predicts: the
+   PMIC's log names a fault on a PMIC.
+4. A memory-protection fault (cerro's kind). Predicts: a line from the
+   memory-protection driver in the saved console log.
+5. For the reset at the next start only: memory not handed back, or the
+   modem's channels left running. Predicts: the stop itself completes.
+
+### 1.4 Tests, in order
+
+1. On K15a, no kernel change: the stop repeated once with mobile data
+   off and the crash store saved first thing afterwards (Roadmap, K16
+   image list, "Modem stop repeat"). Before it, the reset timeline from
+   the journals (what else was starting at each earlier reset). Looked
+   for in the saved log: the data path's two event lines, "timed out",
+   "failed to shutdown", a memory-protection line.
+2. On K16: the same stop with one log line per step, and the PMIC's
+   power-on log read after it. This names the step and the trigger.
+3. On K16, only if a stop completes: the memory hand-back switch on, and
+   a start; then the channel halt switch on, and a start.
+4. Only if the saved log shows the channel stop timing out: cerro's
+   change (close aggregation first, more tries) as a draft behind a
+   switch. Not written; GPL-2.0, credited to that project if used.
+5. Each test can reset the phone once. None writes to storage.
+
+### 1.5 If it is never fixed
+
+- Daily use with the present SIMs loses nothing (flight mode, a SIM
+  swapped for another of the same operator, switching off and on all
+  work without a stop).
+- Lost: activating another operator profile; recovery from a modem
+  crash without restarting the phone.
+- The way round for the first is settings that last: a writable copy of
+  the modem's files on the card (Roadmap, K16 image list, "Modem files
+  rundown"), so that a restart of the phone applies a change. And it is
+  not yet measured that another operator's SIM needs another profile at
+  all (a test with such a SIM on K15a needs no kernel).
+
+Judgement: a real stop has a poor chance; nobody read has one on this
+family of chips under mainline. The function that hangs on it (changing
+provider) has a fair chance by the way round. Not a reason to leave the
+project on present evidence; the SIM test and the modem files rundown
+decide.
+
+## 2. Supply-rail reset (L2G)
+
+### 2.1 What is measured
+
+- L2G is the panel's 1.7 V supply (vddr). Under Linux nothing asks for
+  it; it is on because the bootloader left it on.
+- On 7 December Linux's first request for it reset the phone, twice.
+  The request was made by hand through the test device: the voltage
+  (1.704 V) and the switch-on, nothing else. The saved console log of
+  the second reset ends with ordinary lines; nothing was logged.
+- K14b, which asked for L2G at start, looped at start.
+- At start the driver read L2G back from the power manager as switched
+  on, and recorded "standby" as its mode (status log, 7 December; what
+  that can mean is in 2.2).
+
+### 2.2 What the sources say (new today)
+
+- What Linux sends, from the driver (`drivers/regulator/
+  qcom-rpmh-regulator.c`, 7.3.7, read): on the first switch-on it sends
+  the voltage and then the switch-on. It sends a mode only if the device
+  tree allows load-based modes for that rail, or gives it a starting
+  mode. Our L2G node has neither. So Linux's first request carried no
+  mode.
+- At start the driver reads each rail's state back from the power
+  manager. It records "standby" in two cases: the rail reads as on in
+  its retention mode, or it reads as on with mode 0, where the driver
+  assumes the lowest mode and its comment says mode 0 can mean the
+  bootloader never asked for a mode. Which of the two L2G showed was
+  not printed. Either way no high-power mode stood for it.
+- What Sony's kernel sends (`pineapple-regulators.dtsi`, the L2G entry,
+  read): a starting voltage and a starting mode, high power, with
+  low-power and high-power modes allowed and the change-over at 30 mA.
+  Sony's panel entry states 600 mA for this rail when on (status log,
+  25 November). So Sony's first request for L2G always carries the
+  high-power mode.
+- So the two first requests differ in one thing: the mode. The panel
+  draws its current from this rail at that moment.
+
+### 2.3 Candidate causes, and what each predicts
+
+1. The missing mode. Linux becomes a voter on L2G with no mode, and the
+   power manager then runs the rail in a mode that cannot carry the
+   panel. Predicts: a request for high-power mode first, and then the
+   voltage and switch-on, does not reset; and the PMIC's log of the
+   earlier kind of reset names a fault on PMIC g or a collapse, not the
+   secure world. A hypothesis: what the power manager does with a voter
+   that gives no mode is not in any source read.
+2. The power manager itself fails on the request (a voltage it will not
+   take for this rail, or a dependency). Predicts: the reset comes at
+   the first request whatever it is, the mode alone included; the
+   PMIC's log names the power manager or the processor.
+3. Something specific to this rail and the panel (the rail is re-made
+   under load). Predicts: other never-asked rails do not reset on their
+   first request.
+
+### 2.4 Tests, in order
+
+1. K16: the PMIC's power-on log, read for an ordinary start, then after
+   each reset below. It gives the kind of reset and what set it off.
+2. K16, new, read-only: one line per described rail at start with what
+   the power manager reports for it (on or off, voltage, mode). The
+   driver already makes these reads at start; the change prints them.
+   It shows L2G's voltage and mode before Linux touches it, and which
+   other rails are in the same never-asked state.
+3. K16, new, device tree only: L2G is given its two allowed modes, with
+   no starting mode, so that nothing is sent at start. The hand test
+   then has two steps: (a) the high-power mode alone; (b) the voltage
+   and the switch-on. A reset at (a) points to cause 2; no reset at (a)
+   or (b) confirms cause 1; a reset at (b) only leaves 2 and 3.
+4. Then the touch and panel supplies (Roadmap, K16B), written with
+   Sony's modes and loads, which is how they should be written anyway.
+5. Each step can reset the phone once; the phone came back by itself
+   both times on 7 December.
+
+Note on the camera's 1.8 V rail (L1B), which K16 asks for by hand in the
+camera test: its node already has a starting mode (high power), so its
+first switch-on is not the same kind of request as L2G's was.
+
+### 2.5 If it is never fixed
+
+- Display and touch keep working as now.
+- Lost: switching the panel's and touch controller's supplies off in
+  sleep (battery life with the screen off), and confidence in any first
+  request for a rail. The camera supplies on the two small camera PMICs
+  and on the camera power chip are such first requests.
+
+Judgement: a good chance. There is a concrete difference from Sony's
+request, a test that separates the causes, and a tool that names the
+reset. Not a reason to leave the project.
+
+## 3. Camera power chip (SLG51000)
+
+### 3.1 What is measured
+
+- Nothing answers on the chip's bus at any address, with the select
+  line low, high, and high with the converter for input 7 on (three
+  runs, 7 December). The bus reports "no answer" for each address, not
+  a bus fault.
+- Order tried: select line high first, converter on afterwards. The
+  other order has not been tried.
+- The select line's setting reads as Sony's; its real level cannot be
+  read on K15a (the pin driver reports what it was told to drive).
+
+### 3.2 What the documents say
+
+Störm sent everything on Renesas's documentation tab for this chip
+(8 December, 15:45): eight documents and the data sheet again. What
+bears on the silence:
+
+- The chip answers on its bus only in its ready state. In its low-power
+  reset state the bus interface is off (data sheet, table 4).
+- Ready needs two things: the chip's own supply, VDD, inside 2.8 to
+  5.0 V and above a lockout set at the factory between 2.2 and 2.7 V;
+  and the select line at 0.9 V or more. Ready follows the select line
+  within 10 ms (data sheet, tables 2, 5 and 13; evaluation board
+  manual, table 1; protection note, section 1).
+- Order: "CS should be held low before VDD is powered up" (data sheet,
+  2.1.1). The other inputs may be powered with VDD absent.
+- VDD is also the input of outputs 1 and 2 (evaluation board manual,
+  figure 15, where the pin is drawn as "VDD(1-2)"; the noise note's
+  table 2). Sony's main camera takes its 2.8 V analogue supply from
+  output 1, so VDD on this phone has to sit comfortably above 2.8 V.
+- Renesas's own bench set-up is 3.8 V on VDD and 1.8 V on the select
+  line (quick start guide, step 5).
+- The bus pins are two of the chip's general pins, switched to the bus
+  by the chip's programming, and their levels follow a 1.2 V or 1.8 V
+  setting, also programmed (GPIO note, table 1 and 4.3; evaluation
+  board manual, table 2). Renesas's tool has a selector for the chip's
+  bus address (user guide, serial debugger). Sony's kernel talks to the
+  chip at 0x75, so Sony's programming has the bus on.
+- Depending on the programming, a fault can hold the chip in reset
+  until the select line is taken low again (protection note, 2.2 and
+  3). Our runs took it low between tries.
+- None of the documents has the register map. The data sheet's own
+  register chapters are still missing; the kernel driver's header is
+  the only register list at hand.
+
+Not needed, with the reason: the power sequencer note and the user
+guide (read whole) describe how a design is drawn and timed in
+Renesas's tool, which bears on Sony's programming and not on the
+silence; the noise-measurement note (read whole) is a bench method; the
+white paper does not mention this chip (abstract read only). Not sent
+and not needed: the product family brochure, the motor brochure, the
+environmental statement. Gone from Renesas's site, by Störm's report:
+the note on identifying a programmed revision (CM-444) and the code
+samples. The first would have been useful for reading Sony's pattern
+ID once the chip answers; the driver already reads those registers.
+
+### 3.3 What Sony's code shows
+
+- Sony's module (`slg51000-regulator.c`, probe, read again): it takes a
+  "vdd" supply and the select-line supply, switches both on, waits
+  10 ms and reads the chip's registers. If that read failed, the module
+  would not load and no camera would work under Android.
+- Sony's device tree gives the chip no "vdd" supply (the request then
+  gets a stand-in that does nothing), and the converter for input 7 is
+  asked for only later, with a camera's first rail. Both pins start low
+  (`pineapple-asahi-common.dtsi`, the default pin list).
+- So under Android the chip answers with the select line alone. Its VDD
+  is therefore a rail that is already on at that time, with nothing in
+  Sony's tree switching it. No rail in Sony's regulator file or in the
+  phone's two common files is marked always on, so the tree does not
+  say which.
+- Candidates: the battery rail; BOB1, which Sony's phone file raises to
+  3.4 V and which Linux also holds on at 3.416 V (status log,
+  6 December); or a rail the bootloader leaves on that Linux has
+  switched off or lowered. The converter is not excluded by this alone
+  if something else has it on under Android, which the tree does not
+  show.
+
+### 3.4 Candidate causes, and what each predicts
+
+1. The select line does not reach 0.9 V at the chip (the pin's own
+   supply is off, or the pin is not driving). Predicts: the read-back
+   shows low while the driver says high.
+2. VDD is missing under Linux. Predicts: the select line reads high and
+   the chip stays silent in every order; the answer is in which rail
+   Android has on and we have not.
+3. VDD comes from the converter after all, and our order (select first)
+   breaks the data sheet's rule. Predicts: converter first, then select,
+   and the chip answers.
+4. The bus does not reach the chip (a pull-up rail that is off). The
+   chip's bus has no second device to test it with. Predicts: with the
+   processor's own pulls off, the two bus lines read low.
+
+### 3.5 Tests, in order
+
+1. On K15a, no kernel: a fourth step in the test script, converter on
+   first, select line low, then high, then the scan (cause 3). The
+   data sheet allows that order. The script change is to write.
+2. On K15a, no kernel: the two bus lines read as plain inputs with the
+   processor's pulls off, select low and high (cause 4). Needs the bus
+   controller unbound for the reading and bound again; to write.
+3. K16: the select line's real level read back (cause 1).
+4. K16: the 1.8 V rail (L1B) on by hand, then the scan.
+5. K16: the read-only print of 2.4 also lists the camera-side rails as
+   the power manager reports them.
+6. If 1 to 5 leave it silent with the select line high: the cause is
+   VDD (cause 2) and the tree cannot name the rail. The remaining route
+   is a reading taken under Android on this phone: the rails that are
+   on and the pins' states when Sony's module loads. That needs the way
+   back to Android, which is untested and belongs to the internal
+   storage rundown (Roadmap, K16 image list, item 2). A board drawing
+   would do the same.
+
+### 3.6 After the chip answers
+
+Not part of this blocker, but part of "any chance of cameras": four
+sensors, none with a driver in mainline (K16 rundown, 35k), then
+tuning. cerro's main camera shows the chip side works on SM8650.
+
+Judgement: open. If the select line reads low, it is small work. If the
+chip is silent with the select line high in every order, the chance
+rests on getting a reading under Android or a board drawing, and should
+then be called little until one is in hand.
+
+## 4. What this adds to K16 (for Störm's Roadmap; headers only)
+
+- Supply rails as the power manager reports them at start (read-only
+  print).
+- L2G: allowed modes in the device tree (nothing sent at start).
+- L2G hand test in two steps (mode first; then voltage and switch-on).
+- Camera test script: converter-first order (on K15a).
+- Camera bus lines' idle levels (on K15a).
+- Modem stop repeat: with mobile data off; what to look for in the log.
+- Another operator's SIM on the present profile (on K15a).
+- Not for now, named so it is not lost: the data path's channel-stop
+  change from cerro, only if the saved log shows that stop timing out.
+
+## 5. Questions for Störm
+
+1. The two camera checks on K15a (3.5, 1 and 2): write them and run
+   them before K16?
+2. The two K16 additions for L2G (2.4, 2 and 3): into K16's image list?
+3. Whether to ask the cerro and phonewave people what a modem stop
+   does on their phones today, and cerro what its channel-stop change
+   cured.
+4. A reading under Android as the last route for the camera chip (3.5,
+   6): is the way back to Android something Störm would use for that,
+   once its rundown is written?
+
+## 6. To fetch or to ask
+
+- The kernel mailing-list archive: threads on stopping the modem on
+  SM8550 and SM8650, on the data path's channel stop timing out, and on
+  a first supply request resetting a phone. It refuses plain downloads
+  and Störm's browser was not connected (15:00 and 15:50). Nothing here
+  rests on it.
+- The linux-msm status page, for what it lists as working on SM8650.
+- The forum thread Störm linked (a counter and delay question about
+  the GreenPAK logic family): not read; by its title it concerns
+  another product and is not needed.
+- A board drawing or service manual for the Xperia 1 VI, as before.
+
+## Sources
+
+- Renesas, sent by Störm on 8 December 2026, all public: SLG51000 data
+  sheet, revision 3.11, 10 May 2022, 25 pages (the same file as before);
+  SLG51000C Evaluation Board R1.1 Manual, R16UH0030EU0101, 17 October
+  2024, 18 pages (text read; schematics on pages 14 and 15 viewed; the
+  parts list not read); its Quick Start Guide, R16UZ0105EU0101, 2 pages;
+  AN-CM-267, SLG51000 GPIO Use Cases, revision 1.1, 18 August 2020;
+  AN-CM-356, Power Sequencer, R19AN0177EU0100, 4 December 2024;
+  AN-CM-377, Introduction to SLG5100x Protection Features,
+  R19AN0322EE0100, 16 December 2024; AN-CM-408, How to measure PSRR,
+  R19AN0396EE0100, 28 March 2025; SLG51000/1 Development Software 6.38
+  User Guide, 14 August 2023, 34 pages; white paper WP-CM-001 (abstract
+  only).
+- Sony, kernel-copyleft f82b117 (branch 69.2.A.2.xxx):
+  `kernel-modules/camera-kernel-module/slg51000_regulator/
+  slg51000-regulator.c`. Sony's device tree for the same release:
+  `pineapple-camera-sensor-asahi-common.dtsi`,
+  `pineapple-asahi-common.dtsi`, `pineapple-regulators.dtsi`,
+  `somc-asahi-display.dtsi`.
+- Linux 7.3.7 with our patches: `drivers/regulator/
+  qcom-rpmh-regulator.c`, `drivers/regulator/of_regulator.c` (allowed
+  modes), `drivers/regulator/virtual.c` (the test device's mode file),
+  `drivers/net/ipa/ipa_modem.c`, `gsi.c`, `ipa_endpoint.c`; our device
+  tree, `sm8650-sony-xperia-asahi-pdx245.dts`.
+- ycrrongos/SM8650-mainline_linux-cerro, 27e6ed7 (GPL-2.0; by its own
+  README an AI-assisted project, so its results are its own records):
+  the notes of `patches/cellular-ipa-rx-noaggr-c1`,
+  `cellular-ipa-gsi-stop-c1` (with its patch), `stability-adsp-
+  serialize-c1`, `stability-ipa-imem-c1`, `cellular-memshare`,
+  `cellular-modempr-nometa-c1`, `camera-identify-c1`,
+  `camera-imx800-c1`; `docs/GOTCHAS.md`, `docs/STATUS.md`.
+- denialwm/phonewave, 28ad2fd: `FEATURES.md` (call rows).
+- This repository: `docs/k16-rundown.md`, `docs/telephony-rundown.md`,
+  `docs/status.md` (25 November to 8 December 2026),
+  `scripts/pdx245-campmic-test.py`.

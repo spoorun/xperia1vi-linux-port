@@ -302,6 +302,9 @@ there until run.
 
 ### 35g Touch supplies (review; no change proposed for K16)
 
+The L2G reset, fuller rundown, 8 December: `docs/blockers-rundown.md`,
+section 2.
+
 - Sony's tree: the touch controller's two supplies belong to the display
   node, not to a touch node: `ts_io` is L4B at 1.8 V and `ts_vddh` is L14B
   at 3.3 V (`somc-asahi-display.dtsi`, panel supply entries 3 and 4, each
@@ -381,6 +384,8 @@ there until run.
   further flash.
 
 ### 35i Modem stop (rundown; evidence first, then the fix)
+
+Fuller rundown, 8 December: `docs/blockers-rundown.md`, section 1.
 
 What happens (1 and 7 December): writing "stop" to the modem's state resets
 the phone. On 1 December a trace showed the modem acknowledging the
@@ -640,6 +645,8 @@ phonewave and cerro people.
   go with the report.
 
 ### 35k Camera power chip silent (drafts 0076 and 0077: two tests)
+
+Fuller rundown, 8 December: `docs/blockers-rundown.md`, section 3.
 
 - Where it stands: with the select line driven high, and with the
   converter's enable driven high as well, nothing answers at any address
@@ -1062,7 +1069,9 @@ Still open:
   Documentation tab of Renesas's SLG51000 page (it loads by script and
   was not read), and any document there besides the data sheet. The
   data sheet's register and settings chapters are missing, and the
-  page says the chip's behaviour is partly user-defined.
+  page says the chip's behaviour is partly user-defined. Received at
+  15:45 (eight documents and the data sheet again) and read:
+  `docs/blockers-rundown.md`, section 3.2.
 
 ## 7. K16 tests and results (Roadmap 36): the plan
 
