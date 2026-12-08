@@ -1,6 +1,6 @@
 # The data-path driver, file by file, against Sony and linux-perpetua
 
-Written 8 December 2026, 20:15, after Störm asked (19:57) whether this
+Written 8 December 2026, 20:03, after Störm asked (19:57) whether this
 was "not possible yet". It was possible; it had been left for time.
 Störm (spoorun), including assistance from Claude.
 

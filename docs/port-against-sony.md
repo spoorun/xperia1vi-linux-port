@@ -78,7 +78,7 @@ topic. "No" means not compared.
 | # | Thing | Compared | Where, or what is left |
 |---|---|---|---|
 | 29 | Data path (IPA): endpoint table, bus limits, resource limits | whole, new | this evening; blockers rundown 1.2; draft 0086 |
-| 30 | Data path: memory layout, register addresses, messages to the modem, stop and restart steps, against Sony and linux-perpetua | whole but for four parts | `docs/ipa-against-sony-perpetua.md` (20:15): one register address wrong, three fields Sony sends and we do not; left: register bit layouts, each endpoint's settings, bandwidth and power, Sony's stop functions line by line |
+| 30 | Data path: memory layout, register addresses, messages to the modem, stop and restart steps, against Sony and linux-perpetua | whole but for four parts | `docs/ipa-against-sony-perpetua.md` (20:03): one register address wrong, three fields Sony sends and we do not; left: register bit layouts, each endpoint's settings, bandwidth and power, Sony's stop functions line by line |
 | 31 | Remote-processor driver: per-chip data, start and stop steps | whole | stop steps: K16 rundown 35i; per-chip data this evening (same numbers; Sony's differences are the two known ones) |
 | 32 | Regulator driver's tables for each power chip (types, ranges, modes) | no | |
 | 33 | Pin controller's table (functions per pin, wake lines) | no | mainline's comes from Qualcomm's own engineers |
