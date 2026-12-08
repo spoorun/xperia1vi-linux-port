@@ -2327,3 +2327,10 @@
 - Corrections: OpenABL, K16 rundown section 9: secure boot is on record for this phone (secure: yes, 9 November; the trim-area boot log), which Claude's line of this morning said was not read. Second batch of K15a steps sent (camera checks and a log check, 2954 to 2959).
 - Not reached: Sony's page on unlocking (blocked for Claude's tools; asked of Störm); the Arch user repository's page for unl0kr (refused; its package files cloned and read).
 - Nothing changed on the phone or in any Claude Doc.
+
+## 2026-12-08 17:22 - The 7 December L2G lines, fetched by Störm: "standby" then, "unknown" today
+
+- Störm sent the exchange of 7 December (zeir outputs 2364 to 2376 and the reply). The reading before the first L2G hand test, in the start of 12:57:37 that followed a power-off: vreg_l2g_1p7 use 0, open 1, mode standby, 1704 mV; vreg_bob1 use 5, open 11, mode fast, 3416 mV.
+- So the status entry of 7 December was right, and the two starts differ: L2G "standby" on 7 December, "unknown" on 8 December (17:07). By the driver (read today), "standby" is the power manager reporting the rail on with no mode or in retention; "unknown" is the rail reported off, or in a mode outside the three the driver names. BOB1's mode (fast then, idle now) is Linux's own vote and follows load.
+- What it adds to the L2G lead (blockers rundown 2.1): the state the bootloader leaves L2G in is not the same at every start. The first hand test was in the "standby" start; the second start's reading and the kind of start of 8 December are not on record. Proposed, reading only: L2G's line with how the start before ended, now and after each kind of start, the crash test's among them.
+- Nothing changed on the phone or in any Claude Doc.

@@ -153,6 +153,17 @@ decide.
   asked for that day's lines. The other rails' modes in that listing
   are Linux's own starting votes and say nothing about the power
   manager.
+- Settled 17:22: Störm sent the 7 December lines. They read "standby"
+  for L2G, in the start of 12:57 that followed a power-off. So the
+  record was right, and the power manager's report for L2G differs
+  between starts: on with no mode or the retention mode on 7 December;
+  off, or in a mode the driver has no name for, on 8 December. The
+  first hand test was made in the "standby" start. What the second
+  start's reading was, and what kind of start 8 December's is, is not
+  on record yet. A second variable beside the missing mode: the state
+  the bootloader leaves this rail in is not the same every time.
+  Reading proposed, no risk: L2G's line after each kind of start (a
+  start from off, a restart, the starts after the crash test).
 
 ### 2.2 What the sources say (new today)
 
