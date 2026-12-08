@@ -14,13 +14,24 @@ compares, for everything both trees describe:
   4. reserved memory: address, size, mapping
   5. hardware blocks under /soc that are switched on, by address
   6. remote processors: firmware names and memory regions
+  7. rails switched by a pin (fixed regulators): which pin, polarity,
+     delays, input, and who uses them
+  8. PMIC pins set by devices: function, power source, drive strength
+     (as the hardware gets it), output level, pull, drive type
+  9. who uses each power-manager rail that both trees describe
 
 Sony's tree is built from sonyxperiadev/kernel-copyleft-dts (folder qcom):
-the base pineapple-v2.dts with the overlay
-pineapple-asahi-pdx245_generic-overlay.dts applied by fdtoverlay, using the
-header files of sonyxperiadev/kernel-copyleft. Sony's published tree lacks
-one file, pmr735d.dtsi; a stub stands in for it, so nothing about that PMIC
-is compared. Nothing is read from a phone.
+the base pineapple-v2.dts with Sony's chip-level overlays and the pdx245
+board overlays applied by fdtoverlay (the list is in
+docs/port-against-sony.md), using the header files of
+sonyxperiadev/kernel-copyleft. Sony's published tree lacks one file,
+pmr735d.dtsi; a stub stands in for it, so nothing about that PMIC is
+compared. Nothing is read from a phone.
+
+PMIC drive strength: Sony's header numbers the strengths LOW 1, MEDIUM 2,
+HIGH 3, mainline's header HIGH 1, MEDIUM 2, LOW 3; both kernels' pin
+drivers (pinctrl-spmi-gpio.c) turn the name into the hardware value
+LOW 1, MEDIUM 2, HIGH 3. Section 8 compares the hardware values.
 
 usage: pdx245-dt-whole.py SONY.dtb OURS.dtb > out.md
 needs: the Python package "fdt"
@@ -517,13 +528,265 @@ def main():
     orr, on, op = load(sys.argv[2])
     print("# Sony's compiled device tree against ours, whole\n")
     print("Made by scripts/pdx245-dt-whole.py. Do not edit by hand; run the script again.")
-    print("Sony's side: the base pineapple-v2 with the pdx245 generic overlay applied; one missing file (pmr735d.dtsi) replaced by a stub.\n")
+    print("Sony's side: the base pineapple-v2 with Sony's chip-level overlays and the pdx245 board overlays applied (list in docs/port-against-sony.md); one missing file (pmr735d.dtsi) replaced by a stub.\n")
     report_rails(rails_sony(sr), rails_ours(orr))
     report_pins(pin_uses(sr, sp, "qcom,pineapple-pinctrl", True), pin_uses(orr, op, "qcom,sm8650-tlmm", False))
     report_buses(buses(sr), buses(orr))
     report_mem(sn, on)
     report_blocks(sn, on)
     report_rprocs(rprocs(sr, sp), rprocs(orr, op))
+    report_fixed(fixed_rails(sr, sp, "qcom,pineapple-pinctrl"), fixed_rails(orr, op, "qcom,sm8650-tlmm"))
+    report_pmic_pins(pmic_pin_uses(sr, sp, True), pmic_pin_uses(orr, op, False))
+    report_rail_users(rail_users(sr, sp, True), rail_users(orr, op, False))
+
+
+# ------------------------------------------------- 7. rails switched by a pin
+
+NOT_USERS = ("regulator-ocp-notifier",)
+
+
+def pin_key(byph, spec, tlmm_compat):
+    """(controller, pin) for a gpio specifier <phandle pin flags>"""
+    if len(spec) < 2:
+        return None
+    ctl = byph.get(spec[0])
+    if ctl is None:
+        return None
+    if tlmm_compat in strs(ctl, "compatible"):
+        return ("SoC", spec[1])
+    pm = ctl.parent
+    if pm is not None and words(pm, "reg"):
+        return ("PMIC bus ID %d" % words(pm, "reg")[0], spec[1])
+    return (who(ctl), spec[1])
+
+
+def users_of(root, phs):
+    out = []
+    for n in walk(root):
+        if not enabled(n) or any(x in n.name for x in NOT_USERS):
+            continue
+        for pn in n.props:
+            if pn.endswith("-supply"):
+                w = words(n, pn)
+                if w and w[0] in phs:
+                    out.append("%s (%s)" % (who(n), pn[:-7]))
+    return sorted(set(out))
+
+
+def fixed_rails(root, byph, tlmm_compat):
+    out = {}
+    for n in walk(root):
+        comp = strs(n, "compatible")
+        if not any(c in ("regulator-fixed", "qti-regulator-fixed", "regulator-gpio") for c in comp):
+            continue
+        if not enabled(n):
+            continue
+        spec = words(n, "gpio") or words(n, "gpios") or words(n, "enable-gpios")
+        key = pin_key(byph, spec, tlmm_compat) if spec else None
+        vin = words(n, "vin-supply")
+        out[key or ("no pin", who(n))] = dict(
+            name=(strs(n, "regulator-name") or [who(n)])[0],
+            pol="high" if has(n, "enable-active-high") else "low",
+            flags=(spec[2] if len(spec) > 2 else None),
+            uv=(words(n, "regulator-min-microvolt") or [None])[0],
+            start=(words(n, "startup-delay-us") or [0])[0],
+            offon=(words(n, "off-on-delay-us") or [0])[0],
+            vin=(strs(byph[vin[0]], "regulator-name") or [who(byph[vin[0]])])[0] if vin and vin[0] in byph else "-",
+            always=has(n, "regulator-always-on"),
+            users=users_of(root, set(words(n, "phandle"))))
+    return out
+
+
+def fx(d):
+    return "%s; %s V; on when %s; start %s us, off-on %s us; input %s%s; users: %s" % (
+        d["name"], v(d["uv"]), d["pol"], d["start"], d["offon"], d["vin"],
+        "; always on" if d["always"] else "", ", ".join(d["users"]) or "none")
+
+
+def report_fixed(s, o):
+    print("## 7. Rails switched by a pin (fixed regulators)\n")
+    ps = {k: d for k, d in s.items() if k[0] != "no pin"}
+    po = {k: d for k, d in o.items() if k[0] != "no pin"}
+    both = sorted(set(ps) & set(po), key=str)
+    print("- Switched by the same pin in both trees: %d. Only in Sony's: %d. Only in ours: %d. Fixed rails with no pin: Sony %d, ours %d.\n" % (
+        len(both), len(set(ps) - set(po)), len(set(po) - set(ps)),
+        len(s) - len(ps), len(o) - len(po)))
+    print("| Pin | Sony's | Ours | Differs in |")
+    print("|---|---|---|---|")
+    for k in both:
+        a, b = ps[k], po[k]
+        why = [lab for lab, x in (("voltage", "uv"), ("polarity", "pol"), ("start delay", "start"), ("off-on delay", "offon")) if a[x] != b[x]]
+        if not a["users"] or not b["users"]:
+            why.append("users on one side only")
+        print("| %s %s | %s | %s | %s |" % (k[0], k[1], fx(a), fx(b), ", ".join(why) or "-"))
+    for lab, side, other in (("Only in Sony's", ps, po), ("Only in ours", po, ps)):
+        ks = sorted(set(side) - set(other), key=str)
+        print("\n%s (%d):\n" % (lab, len(ks)))
+        for k in ks:
+            print("- %s %s: %s" % (k[0], k[1], fx(side[k])))
+    print()
+
+
+# ------------------------------------------------- 8. PMIC pins set by devices
+
+SONY_STRENGTH_HW = {0: 0, 1: 1, 2: 2, 3: 3}   # Sony's header: LOW 1, MED 2, HIGH 3
+OUR_STRENGTH_HW = {0: 0, 1: 3, 2: 2, 3: 1}    # mainline's header: HIGH 1, MED 2, LOW 3
+HW_NAME = {0: "none", 1: "low", 2: "medium", 3: "high"}
+
+
+def pmic_state(st, sony):
+    res = {}
+    for n in walk(st):
+        pins = strs(n, "pins")
+        if not pins:
+            continue
+        for p in pins:
+            d = res.setdefault(p, {})
+            f = strs(n, "function")
+            if f:
+                d["function"] = f[0]
+            ps = words(n, "power-source")
+            if ps:
+                d["source"] = ps[0]
+            ds = words(n, "qcom,drive-strength")
+            if ds:
+                d["strength"] = HW_NAME.get((SONY_STRENGTH_HW if sony else OUR_STRENGTH_HW).get(ds[0]), str(ds[0]))
+            for prop, lab in (("output-high", "high"), ("output-low", "low")):
+                if has(n, prop):
+                    d["out"] = lab
+            if has(n, "input-enable") and "out" not in d:
+                d["out"] = "input"
+            for prop, lab in (("bias-disable", "none"), ("bias-pull-down", "pull-down"), ("bias-pull-up", "pull-up"),
+                              ("bias-high-impedance", "high impedance")):
+                if has(n, prop):
+                    d["bias"] = lab
+            for prop, lab in (("drive-push-pull", "push-pull"), ("drive-open-drain", "open drain"), ("drive-open-source", "open source")):
+                if has(n, prop):
+                    d["type"] = lab
+    return res
+
+
+def pmic_pin_uses(root, byph, sony):
+    ctls = {}
+    for n in walk(root):
+        comp = strs(n, "compatible")
+        is_pmic_gpio = "qcom,spmi-gpio" in comp or any(re.match(r"qcom,pm[a-z0-9]+-gpio$", c) for c in comp)
+        if is_pmic_gpio and n.parent is not None and words(n.parent, "reg"):
+            ctls[n.path] = words(n.parent, "reg")[0]
+    uses = {}
+    for n in walk(root):
+        if not enabled(n):
+            continue
+        names = strs(n, "pinctrl-names")
+        i = 0
+        while ("pinctrl-%d" % i) in n.props:
+            nm = names[i] if i < len(names) else "state%d" % i
+            cls = "sleep" if re.search(r"sleep|suspend|off|idle|release|disable", nm) else "active"
+            for ph in words(n, "pinctrl-%d" % i):
+                st = byph.get(ph)
+                if st is None:
+                    continue
+                sid = None
+                for path, x in ctls.items():
+                    if st.path.startswith(path + "/"):
+                        sid = x
+                if sid is None:
+                    continue
+                for pin, d in pmic_state(st, sony).items():
+                    uses.setdefault((sid, pin), []).append(dict(d, dev=who(n), cls=cls))
+            i += 1
+    return uses
+
+
+PKEYS = ("function", "source", "strength", "out", "bias", "type")
+
+
+def pshow(d):
+    return ", ".join("%s %s" % (k, d[k]) for k in PKEYS if k in d) or "nothing stated"
+
+
+def report_pmic_pins(su, ou):
+    print("## 8. PMIC pins set by devices\n")
+    rows, same = [], 0
+    for key in sorted(ou):
+        for cls in ("active", "sleep"):
+            mine = [d for d in ou[key] if d["cls"] == cls]
+            theirs = [d for d in su.get(key, []) if d["cls"] == cls]
+            if not mine:
+                continue
+            if not theirs:
+                rows.append((key, cls, mine, [], "no state from a Sony device in use"))
+                continue
+            what, unstated = set(), set()
+            for d in mine:
+                for k in PKEYS:
+                    if k not in d:
+                        continue
+                    stated = {t[k] for t in theirs if k in t}
+                    if not stated:
+                        unstated.add(k)
+                    elif d[k] not in stated:
+                        what.add(k)
+            if what:
+                rows.append((key, cls, mine, theirs, ", ".join(sorted(what))))
+            else:
+                same += 1
+                if unstated:
+                    rows.append((key, cls, mine, theirs, "nothing (Sony states no %s)" % ", ".join(sorted(unstated))))
+    print("- PMIC pins our devices set: %d. Matching a state of Sony's in everything both state: %d. Rows below: %d (differences, pins Sony sets nowhere, and matches where Sony leaves a setting unstated).\n" % (len(ou), same, len(rows)))
+    print("| PMIC bus ID, pin | State | Ours (device: setting) | Sony's (device: setting) | Differs in |")
+    print("|---|---|---|---|---|")
+    for (sid, pin), cls, mine, theirs, what in rows:
+        m = "; ".join(sorted({"%s: %s" % (d["dev"], pshow(d)) for d in mine}))
+        t = "; ".join(sorted({"%s: %s" % (d["dev"], pshow(d)) for d in theirs})) or "-"
+        print("| %d, %s | %s | %s | %s | %s |" % (sid, pin, cls, m, t, what))
+    only = sorted(set(su) - set(ou))
+    print("\nPMIC pins set by a Sony device in use and by none of ours (%d):\n" % len(only))
+    for key in only:
+        ds = su[key]
+        print("- %d, %s: %s" % (key[0], key[1], "; ".join(sorted({"%s (%s): %s" % (d["dev"], d["cls"], pshow(d)) for d in ds}))))
+    print()
+
+
+# ------------------------------------------------- 9. who uses each rail in both
+
+def rail_users(root, byph, sony):
+    out = {}
+    for n in walk(root):
+        if sony:
+            rn = strs(n, "qcom,resource-name")
+            if not rn:
+                continue
+            kids = [c for c in n.kids if has(c, "regulator-name")]
+            if not kids:
+                continue
+            phs = {words(c, "phandle")[0] for c in kids if words(c, "phandle")}
+            out[rn[0]] = users_of(root, phs)
+        else:
+            pid = strs(n, "qcom,pmic-id")
+            if not pid:
+                continue
+            for c in n.kids:
+                m = re.match(r"(ldo|smps|bob)(\d+)$", c.name)
+                if not m or not has(c, "regulator-name"):
+                    continue
+                kind = {"ldo": "ldo", "smps": "smp", "bob": "bob"}[m.group(1)]
+                phs = set(words(c, "phandle"))
+                out["%s%s%s" % (kind, pid[0], m.group(2))] = users_of(root, phs) if phs else []
+    return out
+
+
+def report_rail_users(s, o):
+    print("## 9. Who uses each power-manager rail that both trees describe\n")
+    both = sorted(set(s) & set(o))
+    none_ours = [k for k in both if s[k] and not o[k]]
+    print("- Rails in both: %d. With users in Sony's tree and none in ours: %d. Names of devices differ between the trees, so read the two columns side by side.\n" % (
+        len(both), len(none_ours)))
+    print("| Rail | Sony's users | Our users |")
+    print("|---|---|---|")
+    for k in both:
+        print("| %s | %s | %s |" % (k, ", ".join(s[k]) or "none", ", ".join(o[k]) or "none"))
+    print()
 
 
 if __name__ == "__main__":

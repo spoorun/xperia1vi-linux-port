@@ -2403,3 +2403,11 @@
 - Checked: 7.3.7's regulator clean-up 30 s after start does not switch off power-manager rails the boot loader left on (their state reads as unknown, treated as off).
 - Left as before: the select line's real level (K16 read-back) and the chip's VDD.
 - Nothing changed on the phone or in any Claude Doc.
+
+## 2026-12-08 21:54 - Tree comparison script extended: rails switched by a pin, PMIC pins, who uses each rail
+
+- Störm (21:50): yes to 3114 (the script to cover the four gaps); records agreed; asked what follows if the camera power chip's select line does not read high on K16; asked whether the Android camera reading tool in cerro's repository was checked.
+- scripts/pdx245-dt-whole.py: sections 7 (rails switched by a pin), 8 (PMIC pins set by devices, drive strength as the hardware gets it, since Sony's header numbers the strengths the other way round from mainline's) and 9 (users of each power-manager rail both trees describe). The docstring and the generated header now say which Sony overlays were applied. docs/dt-whole-sony.md regenerated.
+- Results (docs/port-against-sony.md, 2.8): the camera power chip's two pins match Sony's; the SD card's detect pin uses power source 1 in ours and 2 in Sony's (works today; Sony's value by default); Sony parks 27 unused PMIC pins in high impedance; 13 rails have users only in Sony's tree, all camera ones but the FM radio's.
+- cerro's Android camera tool (tools/cerro-camera-reference, 27e6ed7, read whole): a Camera2 probe that saves every camera's reported characteristics, per-shot results, a JPEG and, on request, a raw DNG; no tuning file is built from it. cerro used it to settle its main sensor's colour order.
+- Nothing changed on the phone.

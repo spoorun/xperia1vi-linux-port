@@ -210,6 +210,36 @@ Blockers rundown, 1.2: one endpoint wrong, two bus limits swapped,
 nine modem endpoints in Sony's table against three in mainline's;
 draft 0086.
 
+### 2.8 Added 8 December, 21:54: rails switched by a pin, PMIC pins, who uses each rail
+
+Störm agreed (21:50) to close the gaps named at 21:42. The script now
+has sections 7 to 9 (`docs/dt-whole-sony.md`).
+
+1. Rails switched by a pin (section 7): one in both, the camera power
+   chip's converter for input 7 (PMIC bus ID 8, pin 8), the same in
+   pin, polarity and delays. Only in Sony's: the camera power chip's
+   select line as a fixed rail (PMIC bus ID 3, pin 4; ours drives the
+   same pin as the driver's select-line GPIO, so not missing), and two
+   second analogue supplies for cameras 0 and 1 switched by SoC pins
+   81 and 82. Ours has none Sony lacks.
+2. PMIC pins set by devices (section 8), drive strength compared as
+   the hardware gets it: of our 7, the two camera power chip pins and
+   the volume and other keys match Sony's. One real difference: the
+   SD card's detect pin (PMIC bus ID 1, pin 12) uses power source 1 in
+   ours and 2 in Sony's. The card works, so not urgent; Sony's value
+   by default. Sony also parks 27 unused PMIC pins in high impedance
+   and drives the fingerprint reader's pin (bus ID 1, pin 9); we set
+   none of them.
+3. Who uses each rail both trees describe (section 9): 13 rails have
+   users in Sony's tree and none in ours. All but one are camera ones:
+   eleven rails of the two small camera PMICs (L1M, L2M, L3M, L5M,
+   L6M and L1N to L6N, for the four camera modules) and L2I, the 0.9 V
+   supply of the six camera receivers (CSI PHYs). The other is L16B
+   (the FM radio chip, which we do not describe). L1B's only user in
+   Sony's tree is the main camera; ours has the by-hand test device on
+   it. These matter when cameras are added, not for the camera power
+   chip's silence.
+
 ## 3. Limits of this evening's comparison
 
 - Sony's published tree is the branch 69.2.A.2.xxx (device tree

@@ -1,7 +1,7 @@
 # Sony's compiled device tree against ours, whole
 
 Made by scripts/pdx245-dt-whole.py. Do not edit by hand; run the script again.
-Sony's side: the base pineapple-v2 with the pdx245 generic overlay applied; one missing file (pmr735d.dtsi) replaced by a stub.
+Sony's side: the base pineapple-v2 with Sony's chip-level overlays and the pdx245 board overlays applied (list in docs/port-against-sony.md); one missing file (pmr735d.dtsi) replaced by a stub.
 
 ## 1. Supply rails
 
@@ -345,4 +345,113 @@ Only Sony's:
 - 0x32300000
   - Sony: qcom,pineapple-cdsp-pas; firmware not named; memory cdsp_mem 0x9ca00000+0x1400000; q6_cdsp_dtb_mem 0x9de00000+0x80000; properties qcom,qmp, qcom,signal-aop
   - ours: qcom,sm8650-cdsp-pas; firmware qcom/sm8650/sony/asahi/cdsp.mbn, qcom/sm8650/sony/asahi/cdsp_dtb.mbn; memory cdsp@9ca00000 0x9ca00000+0x1400000; q6-cdsp-dtb@9de00000 0x9de00000+0x80000; global-sync@82600000 0x82600000+0x100000; properties qcom,qmp
+
+## 7. Rails switched by a pin (fixed regulators)
+
+- Switched by the same pin in both trees: 1. Only in Sony's: 3. Only in ours: 0. Fixed rails with no pin: Sony 1, ours 1.
+
+| Pin | Sony's | Ours | Differs in |
+|---|---|---|---|
+| PMIC bus ID 8 8 | cam_pmic0_vin7_supply; - V; on when high; start 5000 us, off-on 5000 us; input -; users: dialog_pmic_0 (vin7) | cam_pmic_vin7; - V; on when high; start 5000 us, off-on 5000 us; input -; users: pmic@75 (vin7) | - |
+
+Only in Sony's (3):
+
+- PMIC bus ID 3 4: cam_pmic0_cs; - V; on when high; start 0 us, off-on 0 us; input -; users: dialog_pmic_0 (cs), sony_camera_module_0 (cam_pmic_cs0), sony_camera_module_1 (cam_pmic_cs0), sony_camera_module_2 (cam_pmic_cs0), sony_camera_module_3 (cam_pmic_cs0)
+- SoC 81: camera0_vana_vreg; - V; on when high; start 0 us, off-on 0 us; input -; users: sony_camera_module_0 (cam_vana2)
+- SoC 82: camera1_vana_vreg; - V; on when high; start 0 us, off-on 0 us; input -; users: sony_camera_module_1 (cam_vana2)
+
+Only in ours (0):
+
+
+## 8. PMIC pins set by devices
+
+- PMIC pins our devices set: 7. Matching a state of Sony's in everything both state: 6. Rows below: 4 (differences, pins Sony sets nowhere, and matches where Sony leaves a setting unstated).
+
+| PMIC bus ID, pin | State | Ours (device: setting) | Sony's (device: setting) | Differs in |
+|---|---|---|---|---|
+| 1, gpio12 | active | mmc@8804000: function normal, source 1, out input, bias pull-down | sdhc_2: function normal, source 2, out input, bias pull-down | source |
+| 1, gpio12 | sleep | mmc@8804000: function normal, source 1, out input, bias pull-down | sdhc_2: function normal, source 2, out input, bias pull-down | source |
+| 3, gpio4 | active | pmic@75: function normal, source 1, strength low, out low, type push-pull | somc_pinctrl_pmic: source 1, strength low, out low, type push-pull | nothing (Sony states no function) |
+| 8, gpio8 | active | cam-pmic-vin7-regulator: function normal, source 1, strength low, out low, type push-pull | somc_pinctrl_pmic: source 1, strength low, out low, type push-pull | nothing (Sony states no function) |
+
+PMIC pins set by a Sony device in use and by none of ours (28):
+
+- 0, gpio1: somc_pinctrl_pmic (active): function normal, source 1, bias high impedance
+- 0, gpio2: somc_pinctrl_pmic (active): function normal, source 1, bias high impedance
+- 0, gpio5: somc_pinctrl_pmic (active): function normal, source 1, bias high impedance
+- 1, gpio1: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 1, gpio11: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 1, gpio2: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 1, gpio3: somc_pinctrl_pmic (active): function normal, source 0, bias high impedance
+- 1, gpio9: egistec_fp (active): function normal, source 1, strength low, out high, type push-pull; egistec_fp (active): function normal, source 1, strength low, out low, type push-pull; somc_pinctrl_pmic (active): function normal, source 1, strength low, out low, type push-pull
+- 2, gpio4: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 2, gpio5: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 2, gpio6: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 4, gpio4: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 4, gpio5: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 4, gpio6: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 6, gpio6: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 7, gpio1: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 7, gpio10: somc_pinctrl_pmic (active): function normal, source 0, bias high impedance
+- 7, gpio12: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 7, gpio2: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 7, gpio3: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 7, gpio4: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 7, gpio5: somc_pinctrl_pmic (active): function normal, source 1, bias high impedance
+- 7, gpio6: somc_pinctrl_pmic (active): function normal, source 1, bias high impedance
+- 7, gpio9: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 8, gpio4: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 8, gpio5: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 8, gpio6: somc_pinctrl_pmic (active): function normal, bias high impedance
+- 8, gpio7: somc_pinctrl_pmic (active): function normal, bias high impedance
+
+## 9. Who uses each power-manager rail that both trees describe
+
+- Rails in both: 43. With users in Sony's tree and none in ours: 13. Names of devices differ between the trees, so read the two columns side by side.
+
+| Rail | Sony's users | Our users |
+|---|---|---|
+| bobb1 | egistec_fp (vcc_fp), wcd939x_codec (cdc-vdd-mic-bias) | audio-codec (vdd-mic-bias), regulators-0 (vdd-l2-l13-l14), regulators-0 (vdd-l5-l16), regulators-0 (vdd-l6-l7), regulators-0 (vdd-l8-l9), regulators-6 (vdd-l6) |
+| bobb2 | none | regulators-0 (vdd-l17), regulators-6 (vdd-l3-l4), regulators-7 (vdd-l5), regulators-7 (vdd-l6) |
+| ldob1 | sony_camera_module_0 (cam_gyro) | l1b-test (default) |
+| ldob12 | none | panel@0 (vddio) |
+| ldob13 | none | panel@0 (vci) |
+| ldob14 | none | none |
+| ldob15 | bluetooth (qcom,bt-vdd18-aon), fm_rtc6226 (vio), pm8550b_eusb2_repeater (vdd18), wcd939x_codec (cdc-vdd-buck), wcd939x_codec (cdc-vdd-px), wcd939x_codec (cdc-vdd-rx), wcd939x_codec (cdc-vdd-tx), wcd_usbss (vdd-usb-cp), wlan_kiwi (vdd-wlan-io) | audio-codec (vdd-buck), audio-codec (vdd-io), audio-codec (vdd-px), audio-codec (vdd-rxtx), phy@fd00 (vdd18), wcn7850-pmu (vddio) |
+| ldob16 | fm_rtc6226 (vdd) | none |
+| ldob17 | ufshc_mem (vcc) | ufshc@1d84000 (vcc) |
+| ldob2 | none | none |
+| ldob5 | pm8550b_eusb2_repeater (vdd3) | phy@fd00 (vdd3) |
+| ldob6 | none | none |
+| ldob7 | none | none |
+| ldob8 | sdhc_2 (vdd-io) | mmc@8804000 (vqmmc) |
+| ldob9 | sdhc_2 (vdd) | mmc@8804000 (vmmc) |
+| ldoc1 | ufshc_mem (vccq) | ufshc@1d84000 (vccq) |
+| ldoc3 | bluetooth (qcom,bt-vdd12-io), ufshc_mem (qcom,vddp-ref-clk), wlan_kiwi (vdd-wlan-io12) | wcn7850-pmu (vddio1p2) |
+| ldod1 | ufsphy_mem (vdda-phy) | phy@1d80000 (vdda-phy) |
+| ldoe3 | none | none |
+| ldog1 | none | none |
+| ldog2 | none | l2g-test (default) |
+| ldog3 | sde_dp (vdda-0p9), usb_qmp_dp_phy (vdd) | phy@88e8000 (vdda-phy) |
+| ldoi1 | eusb2_phy0 (vdd), mdss_dsi_phy0 (vdda-0p9), mdss_dsi_phy1 (vdda-0p9), qcom,limits-dcvs (isens_vref_0p8), rpmh-regulator-ldoi1 (proxy), sde_dp (vdda_usb-0p9), ufsphy_mem (vdda-qref) | phy@1c06000 (vdda-phy), phy@88e3000 (vdd), phy@ae95000 (vdds) |
+| ldoi2 | cam_csiphy0 (csi-vdd-0p9), cam_csiphy1 (csi-vdd-0p9), cam_csiphy2 (csi-vdd-0p9), cam_csiphy3 (csi-vdd-0p9), cam_csiphy4 (csi-vdd-0p9), cam_csiphy5 (csi-vdd-0p9) | none |
+| ldoi3 | cam_csiphy0 (csi-vdd-1p2), cam_csiphy1 (csi-vdd-1p2), cam_csiphy2 (csi-vdd-1p2), cam_csiphy3 (csi-vdd-1p2), cam_csiphy4 (csi-vdd-1p2), cam_csiphy5 (csi-vdd-1p2), eusb2_phy0 (vdda12), mdss_dsi0 (vdda-1p2), mdss_dsi1 (vdda-1p2), qcom,limits-dcvs (isens_vref_1p8), rpmh-regulator-ldoi3 (proxy), sde_dp (vdda-1p2), ufsphy_mem (vdda-pll), usb_qmp_dp_phy (core) | dsi@ae94000 (vdda), phy@1c06000 (vdda-pll), phy@1d80000 (vdda-pll), phy@88e3000 (vdda12), phy@88e8000 (vdda-pll) |
+| ldom1 | sony_camera_module_0 (cam_vdig) | none |
+| ldom2 | sony_camera_module_2 (cam_vdig) | none |
+| ldom3 | sony_camera_module_2 (cam_vana) | none |
+| ldom5 | sony_camera_module_3 (cam_vana2) | none |
+| ldom6 | sony_camera_module_3 (cam_vana) | none |
+| ldon1 | sony_camera_module_1 (cam_vdig) | none |
+| ldon2 | sony_camera_module_1 (cam_vdig2) | none |
+| ldon3 | sony_camera_module_1 (cam_vaf) | none |
+| ldon4 | sony_camera_module_1 (cam_vaf2) | none |
+| ldon5 | sony_camera_module_1 (cam_ois2) | none |
+| ldon6 | sony_camera_module_1 (cam_ois) | none |
+| smpc1 | bluetooth (qcom,bt-vdd-rfa1), ufshc_mem (qcom,vccq-parent), wlan_kiwi (vdd-wlan-rfa2) | regulators-0 (vdd-l11), regulators-0 (vdd-l3), regulators-1 (vdd-l1), regulators-1 (vdd-l2), regulators-1 (vdd-l3), regulators-5 (vdd-l3), regulators-6 (vdd-l1-l2), regulators-7 (vdd-l1-l2), wcn7850-pmu (vddrfa1p2) |
+| smpc2 | wlan_kiwi (vdd-wlan-aon) | wcn7850-pmu (vddaon) |
+| smpc3 | bluetooth (qcom,bt-vdd-aon), bluetooth (qcom,bt-vdd-dig), bluetooth (qcom,bt-vdd-rfaOp8), wlan_kiwi (vdd-wlan-dig) | regulators-2 (vdd-l1), regulators-3 (vdd-l3), regulators-4 (vdd-l1), regulators-4 (vdd-l3), regulators-5 (vdd-l1), regulators-5 (vdd-l2), wcn7850-pmu (vdddig) |
+| smpc4 | none | none |
+| smpc5 | none | none |
+| smpc6 | bluetooth (qcom,bt-vdd-rfa2), wlan_kiwi (vdd-wlan-rfa1) | regulators-0 (vdd-l12), regulators-0 (vdd-l15), regulators-6 (vdd-l5), wcn7850-pmu (vddrfa1p8) |
+| smpi4 | wlan_kiwi (vdd-wlan) | wcn7850-pmu (vdd) |
 
