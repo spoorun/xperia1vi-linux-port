@@ -16,6 +16,29 @@ sections I, M, Z and AK; the Overview's stages L and M) and is brought
 together here. "Read" means read whole. What could not be reached is in
 section 9.
 
+## In plain words (Störm's own summary of 17:43, checked point by point)
+
+1. The phone's internal storage is one chip with many partitions. Yes.
+2. Fastboot and Sony's flash mode are there whatever is installed,
+   Android or not. Yes, with one correction: they are part of Sony's
+   bootloader, not of the "recovery" partition. Sony's recovery needs
+   Android's own start-up image and does not start with ours in place.
+3. Firmware can be updated without Android: yes, on paper. The tool
+   (newflasher, on the laptop) writes Sony's packages through flash
+   mode. A firmware-only run is untested here.
+4. With Android not kept, Linux needs no new partition. It takes
+   Android's data partition as it stands, by name; the partition table
+   is not changed and no boot-chain, firmware or secure partition is
+   touched. A new partition is needed only if Android is kept as well.
+5. If Linux inside goes wrong, fastboot is still there. What is
+   flashed is a start-up image, not a card: a rescue image that starts
+   the system on an SD card. From that card the inside system is
+   repaired or restored. This is today's stop rule, unchanged.
+6. Störm's wish (17:43): the whole Linux system encrypted. That means
+   a passphrase at start. The boot chain, the firmware partitions and
+   the start-up image itself cannot be encrypted, since the bootloader
+   has to read them.
+
 ## 0. Summary
 
 | Question | Answer as it stands | What decides it |
@@ -155,6 +178,12 @@ Notes.
   And a short PIN is weak here: unlike Android, nothing ties the key to
   the phone's secure hardware, so the passphrase alone carries the
   protection. A longer passphrase is the price.
+- A keyboard on the USB port in place of the screen (Störm's question,
+  17:43): possible as a fallback, not as the daily way. Our start-up
+  files already take keyboards. But this phone's USB port is switched
+  to host mode by the sound processor, which today starts only from
+  the main system (status log, 18 November), so its firmware would
+  have to be in the start-up files too.
 - A lighter alternative: leave the system open and encrypt only the
   home folder, opened at login. No passphrase screen at start; weaker
   (logs, temporary files and saved Wi-Fi passwords stay open).
@@ -178,11 +207,11 @@ With Android (arrangement B or C, or after a reinstall):
    the new package, let it start once, then install Linux again. Known
    to work in the sense that each part is a standard procedure; it
    wipes the data partition, so under A it wipes Linux.
-2. Android's own updater. Not known to work on an unlocked phone: our
-   note of Sony's own page says unlocked phones get no official
-   upgrades, and that page could not be read by Claude (section 9). It
+2. Android's own updater. Not a route: Sony's page on unlocking says
+   "you will not be able to get any more official software upgrades"
+   once the bootloader is unlocked (text fetched by Störm, 17:43). It
    would also write slot b and switch to it, which our rules forbid
-   until slot b is understood. Not a route to count on.
+   until slot b is understood.
 
 Without Android:
 
@@ -262,7 +291,8 @@ damaged, slot b is older and marked unbootable (section 7).
 ## 9. Not reached, and to fetch
 
 - Sony's page on unlocking the bootloader (what it says about official
-  upgrades afterwards): blocked for Claude's tools. Asked of Störm.
+  upgrades afterwards): blocked for Claude's tools. Asked of Störm,
+  who sent its text at 17:43 (section 5, 2).
 - Whether Android must start once after a firmware flash: one report,
   not confirmed anywhere read.
 - Whether this phone's fastboot accepts a write as large as a system

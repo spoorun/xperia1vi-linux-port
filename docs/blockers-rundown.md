@@ -164,6 +164,12 @@ decide.
   the bootloader leaves this rail in is not the same every time.
   Reading proposed, no risk: L2G's line after each kind of start (a
   start from off, a restart, the starts after the crash test).
+- 17:43: the start of 8 December (17:00) also followed a power-off, as
+  7 December's did, and reads "unknown". So "from off or restart" does
+  not explain the difference. The driver logged no failed reading at
+  this start. Still to ask and read: how the phone was switched on
+  each time (power key, or a cable plugged in while off), and whether
+  the bootloader lit the screen.
 
 ### 2.2 What the sources say (new today)
 
@@ -365,6 +371,25 @@ ID once the chip answers; the driver already reads those registers.
    back to Android, which is untested and belongs to the internal
    storage rundown (Roadmap, K16 image list, item 2). A board drawing
    would do the same.
+
+Results, 8 December, 17:43 (K15a):
+
+- Test 1: with the converter off and the select line low, then the
+  converter on, then the select line high, nothing answers; nor 200 ms
+  later. So cause 3 (the supply coming from the converter, with our
+  order wrong) is out as far as this test can show.
+- Test 2: both bus lines read high as set, low with the processor
+  pulling down, and low with no pull. So the board has no pull-ups of
+  its own on this bus. That agrees with Sony's tree, which uses the
+  processor's strong pull-up for it, and ours does the same since
+  K15a. So there is no pull-up rail to be missing, and cause 4 is out
+  in the form tested. That the wires reach the chip is not shown by
+  it.
+- The select line's setting reads as before: output, high after the
+  driver's try, power source 1, push-pull.
+- Left: cause 1 (the select line's real level) and cause 2 (the chip's
+  own supply missing). K16's read-back comes next; if the line reads
+  high there, it is cause 2, and 3.5's step 6 applies.
 
 ### 3.6 After the chip answers
 
