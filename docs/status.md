@@ -2549,3 +2549,15 @@
 - Störm (15:59): K15a's start marked successful (10:28:32), no failed units; in fastboot mode, slot a successful yes, retry count 6, unbootable no; boot-k16.img 33f5727c...a428 on the laptop. Records agreed; git pulled.
 - The go given for the flash of boot-k16.img to boot_a, with the stop rule, then the read-only checks (run instructions F 1 to 9).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 16:12 - K16 flashed and running: started at the first try; read-only checks of the first start
+
+- Störm (16:09): the flash at about 16:02 (sent and written OKAY; slot a then successful no, retry count 7, unbootable no); fastboot reboot; Plasma's lock screen, Plasma started, SSH answered (case a of the stop rule).
+- First start (a cable start): slot marked successful at 16:03:04, no "already marked"; 7.3.7-sm8650-k16, built 15:09 on the laptop; start 22.19 s (kernel 0.88 s, start-up file 1.58 s, user space 19.73 s): inside K15a's three starts (21.2 to 24.3 s in all, 18.8 to 22.0 s user space); the kernel's part 0.06 s over K15a's highest, one sample only. No failed units; root rw,relatime.
+- Kernel error lines against K15a's (K16 rundown, 35n): the same kinds (the two storage multi-queue lines, the three touch start-up lines (0081 left out), QRTR's two, cgroup cpuset, the sound manager's one timeout, one display host line (0082 left out)), and the Android container's own lines as before. Not on K15a's list: "Bluetooth: hci0: unexpected event for opcode 0xfc48" (none of K16's patches touches Bluetooth; to watch over the next starts).
+- Switches: init_stats_info, modem_power_hold, modem_channel_halt, reclaim_at_stop and read_back_outputs N; start_print Y. Four crash-store lines (the registration, as on K15a, inferred from the count). The camera chip's driver not loaded.
+- Rails at this cable start (37 k, first half; 43 lines): on at start: L1D 912 mV normal mode, BOB1 3400 mV, L3I 1200 mV, L3G 880 mV, L12B 1800 mV, L13B 3000 mV, L14B 3300 mV, L17B 2504 mV; L2G off, 0 mV; L1B off; L1M off. The boot chain leaves L1D at Sony's 912 mV, where K16's tree allows down to 880 mV (0074 with Sony's value is K16A): support for K16A.
+- PMIC log (37 b, first half; 58 entries, 16 printed): the last entries are the menu shutdown (PS_HOLD, shutdown), the fastboot start by the charger, then PS_HOLD with a hard reset type and this start's trigger HARD_RESET (the fastboot reboot). Kept as the reference for a cable start.
+- Mobile data and a text both worked (37 d, with 0086); the data path's lines show no error (initialised, set up, modem starting, modem running).
+- Records: K16 run instructions F (results of 1 to 8; steps 14 and 18 now also read the start time and failed units).
+- Nothing changed on the phone by Claude.

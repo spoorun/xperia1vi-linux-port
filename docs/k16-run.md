@@ -462,6 +462,22 @@ journalctl -k -b --no-pager -o short-iso | grep -iE ' ipa |qcom-ipa|ipa:' | sed 
 
 9. Stop. Send the outputs of 2 to 8 and wait for my reply before 10.
 
+   Result (9 December, Störm, 3443 to 3457 as numbered in the chat):
+   flashed at about 16:02 (slot a then: successful no, retry count 7,
+   unbootable no); started at the first try, SSH and Plasma's lock
+   screen both; slot marked at 16:03:04 with no "already marked";
+   7.3.7-sm8650-k16, built 15:09; start 22.19 s (kernel 0.88, start-up
+   file 1.58, user space 19.73), inside K15a's three starts (21.2 to
+   24.3 s); no failed units; root rw,relatime. Error lines as K15a's
+   list (35n) plus one Bluetooth line not on it ("unexpected event for
+   opcode 0xfc48"). Switches all N, the rail print Y; four crash-store
+   lines; the camera chip's driver not loaded. Rails at this cable
+   start: L2G off (0 mV), L1B off, L1D on at 912 mV in normal mode (the
+   K16 tree's minimum is 880 mV; 0074, Sony's 912 mV, waits for K16A).
+   PMIC log: the last start a hard reset (PS_HOLD, hard reset type),
+   after a charger start. Mobile data and a text both worked (37 d);
+   the data path's lines clean.
+
 10. Arch (via SSH), needs sudo. Roadmap 37 e: the start-up fields
     switch on for the next start (0088), by a modprobe setting of its
     own. Nothing to send (11 checks it).
@@ -483,11 +499,12 @@ cat /etc/modprobe.d/pdx245-k16-ipa-stats.conf
     mobile data on, a web page and one text to yourself as in 7.
     Nothing to send; tell me what worked.
 
-14. Arch (via SSH). The switch as the module took it, and the values
-    0088 sent (its information line). Send me the output.
+14. Arch (via SSH). The start time and failed units (a second
+    sample), the switch as the module took it, and the values 0088 sent
+    (its information line). Send me the output.
 
 ```
-cat /sys/module/ipa/parameters/init_stats_info; journalctl -k -b --no-pager -o short-iso | grep -iE 'stats|smem item|ipa' | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+systemd-analyze; systemctl --failed --no-legend; cat /sys/module/ipa/parameters/init_stats_info; journalctl -k -b --no-pager -o short-iso | grep -iE 'stats|smem item|ipa' | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
 ```
 
 15. If 13 failed: the setting comes out again before anything else (16).
@@ -507,10 +524,11 @@ if [ "$(uname -m)" = aarch64 ]; then sudo mv /etc/modprobe.d/pdx245-k16-ipa-stat
     unlock it with the screen on, then plug the cable in. Nothing to
     send.
 
-18. Arch (via SSH). The rails at this key start. Send me the output.
+18. Arch (via SSH). The start time and failed units (a third sample),
+    then the rails at this key start. Send me the output.
 
 ```
-journalctl -k -b --no-pager -o short-iso | grep -E ': at start: ' | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+systemd-analyze; systemctl --failed --no-legend; journalctl -k -b --no-pager -o short-iso | grep -E ': at start: ' | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
 ```
 
 19. Arch (via SSH), needs sudo. The PMIC's log for this start. Send me
