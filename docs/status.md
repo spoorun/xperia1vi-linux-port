@@ -2664,3 +2664,8 @@
 - Störm (18:32): "normal" written to the test device's mode and read back "normal" after 5 s; no reset; no kernel line after the earlier -22 (live log to 18:32). The request went to the power manager with the driver waiting for its answer (qcom-rpmh-regulator.c sends a mode request at once and waits; inferred from the source, no error seen). This was a power-key start, at which the boot chain had already left L2G on in the high-power mode.
 - Meaning (blockers rundown 2.4): a request for this rail does not by itself upset the power manager, at least at a power-key start (inferred). Part (b), the voltage (1.704 V) and the switch-on, needs Störm's go.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:35 - 37 c: the go for part (b)
+
+- Störm (18:35): go for part (b), the voltage (1.704 V) and the switch-on of L2G through the test device. Afterwards the files are not written back to 0: that would withdraw Linux's vote and might switch the panel's rail off (inferred); the vote clears at the next start.
+- Nothing changed on the phone by Claude.
