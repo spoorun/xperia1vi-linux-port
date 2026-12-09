@@ -2678,3 +2678,9 @@
 - Fixed in the run instructions, G 2 step 9: the crash store's listing with sudo.
 - Next on the plan: 37 f, the modem stop with the step lines (G 2).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:48 - 37 f: the go for the modem stop; the L2G cable-start repeat agreed
+
+- Störm (18:47): agreed to repeat 37 c part (b) at a cable start (L2G off at start) to exclude by elimination; proposed to follow 37 f, g and h. Remote processors: remoteproc0 modem, remoteproc1 adsp, remoteproc2 cdsp, all running.
+- The go given for 37 f (run instructions G 2 step 6), with mobile data off, the live log in stop-1.log and the journal flushed.
+- Nothing changed on the phone by Claude.
