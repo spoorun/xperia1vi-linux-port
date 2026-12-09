@@ -1,8 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 676374cd7d50115eac415b52ff470e4ead01b852 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 19:10:21 +0000
-Subject: [PATCH] net: ipa: IPA v5.5: the plain LAN consumer endpoint and the
- bus limits
+Subject: [PATCH 86/94] net: ipa: IPA v5.5: the plain LAN consumer endpoint and
+ the bus limits
 
 Two more places where the IPA v5.5 data differs from the downstream
 driver's IPA 5.5 table (Qualcomm's dataipa as published by Sony,
@@ -30,7 +30,6 @@ Not yet tested on the Xperia 1 VI (K16).
 
 Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
-Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  drivers/net/ipa/data/ipa_data-v5.5.c | 12 ++++++------
  1 file changed, 6 insertions(+), 6 deletions(-)
@@ -68,3 +67,6 @@ index 8cefca215..47fcbe9ef 100644
  		.toward_ipa	= false,
  		.channel = {
  			.tre_count	= 256,
+-- 
+2.43.0
+

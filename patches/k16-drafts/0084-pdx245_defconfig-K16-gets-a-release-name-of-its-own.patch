@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 845caa371edb3e36581c73c3de44623bcfb11b89 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 04:15:01 +0000
-Subject: [PATCH 84/84] pdx245_defconfig: K16 gets a release name of its own
+Subject: [PATCH 84/94] pdx245_defconfig: K16 gets a release name of its own
 
 K16 is a full rebuild with driver changes, so its modules must not mix
 with K15a's. Release name 7.3.7-sm8650-k16; module folder
@@ -9,7 +9,6 @@ with K15a's. Release name 7.3.7-sm8650-k16; module folder
 
 Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
-Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  arch/arm64/configs/pdx245_defconfig | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

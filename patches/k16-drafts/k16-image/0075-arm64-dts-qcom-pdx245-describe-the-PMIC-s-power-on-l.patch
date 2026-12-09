@@ -1,0 +1,85 @@
+From a2e59a9afdd1dbe5b4934364dd656440e0605130 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 04:11:43 +0000
+Subject: [PATCH 01/14] arm64: dts: qcom: pdx245: describe the PMIC's power-on
+ log memory
+
+The PMIC keeps its own log of power-on, reset and fault events in the
+FIFO part of PMK8550's memory blocks 5 and 6 (0x7400 and 0x7500). Sony's
+tree hands the two blocks to Qualcomm's pmic-pon-log driver
+(pineapple-pmic-overlay.dtsi: nvmem = pmk8550_sdam_5, pmk8550_sdam_6),
+which prints the log at every start; mainline has no such driver.
+
+Describe the two blocks as read-only qcom,spmi-sdam memory with cells for
+the write position (0x45 to 0x47 of block 5) and the FIFO (0x4b to 0xbf of
+each), so that a script can read and decode the log from
+/sys/bus/nvmem/devices/*/cells/. Nothing is written, and nothing uses the
+cells in the kernel.
+
+The log names what reset the phone and the kind of reset: wanted for the
+resets at the modem's stop and at the first L2G request, and for the crash
+test.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 43 +++++++++++++++++++
+ 1 file changed, 43 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index 403c08066..3c5b1e02b 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -1539,6 +1539,49 @@ cam_pmic_vin7_en: cam-pmic-vin7-en-state {
+ 	};
+ };
+ 
++/*
++ * The PMIC's own log of power-on, reset and fault events: a ring of
++ * four-byte entries in the FIFO part (0x4b to 0xbf) of PMK8550's memory
++ * blocks 5 and 6, with its write position at 0x45 to 0x47 of block 5.
++ * Sony's tree names the two blocks for Qualcomm's pmic-pon-log driver
++ * (pineapple-pmic-overlay.dtsi, pon_log0 and pon_log1; pmk8550.dtsi,
++ * sdam@7400 and sdam@7500), which mainline does not have. Here they are
++ * read-only memory cells, for scripts/pdx245-pon-log.py to decode: the
++ * log names what reset the phone (PS_HOLD, the PMIC's watchdog, a supply
++ * fault or over-current on one PMIC) and the kind of reset.
++ */
++&pmk8550 {
++	nvram@7400 {
++		compatible = "qcom,spmi-sdam";
++		reg = <0x7400>;
++		#address-cells = <1>;
++		#size-cells = <1>;
++		ranges = <0 0x7400 0x100>;
++		read-only;
++
++		pon-log-state@45 {
++			reg = <0x45 0x3>;
++		};
++
++		pon-log-fifo@4b {
++			reg = <0x4b 0x75>;
++		};
++	};
++
++	nvram@7500 {
++		compatible = "qcom,spmi-sdam";
++		reg = <0x7500>;
++		#address-cells = <1>;
++		#size-cells = <1>;
++		ranges = <0 0x7500 0x100>;
++		read-only;
++
++		pon-log-fifo@4b {
++			reg = <0x4b 0x75>;
++		};
++	};
++};
++
+ &pmk8550_gpios {
+ 	pinctrl-0 = <&pmk8550_sleep_clk>;
+ 	pinctrl-names = "default";
+-- 
+2.43.0
+

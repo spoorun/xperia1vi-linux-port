@@ -46,6 +46,15 @@
 #          so that its pin is free, and bound again afterwards.
 #          At the end: converter off, regulator bound again, select line low.
 #
+#   readback  K16 only (added 9 December 2026; drafts 0076 and 0089): with
+#          the PMIC pin driver's switch read_back_outputs on, the select line
+#          is held low for 1 s, raised once, its pad level read, one scan
+#          made (and, if the chip answers, its registers 0x1109 and 0x1115
+#          read), then taken low again and read; then the converter's
+#          enable is raised, read and taken low the same way, its regulator
+#          unbound and bound again as in run. Reads only on the bus; the
+#          line levels come from the pad, not from the value written.
+#
 # It refuses to drive a pin unless the pin reads as set by our tree: a normal
 # digital pin on power source 1, push-pull (Sony's and our setting). The
 # select pin is set only when the chip's driver has been loaded once, so load
@@ -54,7 +63,7 @@
 # It prints addresses, register bytes, pin settings and fixed labels only.
 # Nothing is written to storage.
 #
-# Usage (as root):  python3 pdx245-campmic-test.py check | run
+# Usage (as root):  python3 pdx245-campmic-test.py check | run | readback
 #
 # Interfaces: /dev/i2c-N (I2C_RDWR), /dev/gpiochipN (GPIO character device,
 # version 2), debugfs (pinctrl), sysfs (regulator class, platform bind and
@@ -78,12 +87,16 @@ SELECT = ("pmic@3:gpio@8800", 3, "gpio4", "select line (PM8550VS unit 3, GPIO 4)
 CONVERTER = ("pmic@8:gpio@8800", 7, "gpio8", "converter enable (PM8550VE unit 8, GPIO 8)")
 REG_NAME = "cam_pmic_vin7"
 FIXED_DRV = "/sys/bus/platform/drivers/reg-fixed-voltage"
+READ_BACK = "/sys/module/pinctrl_spmi_gpio/parameters/read_back_outputs"
+EXTRA_REGS = ((0x1109, "SYS_CONF_A (own address, bus off bit)"),
+              (0x1115, "FAULT_LOG1 (reset reason)"))
 DEBUGFS = "/sys/kernel/debug/pinctrl"
 
 # GPIO character device, version 2 (linux/gpio.h)
 GPIO_GET_CHIPINFO_IOCTL = 0x8044B401
 GPIO_V2_GET_LINEINFO_IOCTL = 0xC100B405
 GPIO_V2_GET_LINE_IOCTL = 0xC250B407
+GPIO_V2_LINE_GET_VALUES_IOCTL = 0xC010B40E
 GPIO_V2_LINE_SET_VALUES_IOCTL = 0xC010B40F
 GPIO_V2_LINE_FLAG_USED = 0x1
 GPIO_V2_LINE_FLAG_INPUT = 0x4
@@ -237,6 +250,15 @@ def request_output(chip_fd, offset, value):
 def set_value(line_fd, value):
     fcntl.ioctl(line_fd, GPIO_V2_LINE_SET_VALUES_IOCTL,
                 struct.pack("<QQ", 1 if value else 0, 1))
+
+
+def get_value(line_fd):
+    """The line's value as the PMIC pin driver reports it: with the K16
+    switch read_back_outputs on, the level on the pad."""
+    buf = bytearray(struct.pack("<QQ", 0, 1))
+    fcntl.ioctl(line_fd, GPIO_V2_LINE_GET_VALUES_IOCTL, buf)
+    (bits,) = struct.unpack_from("<Q", buf, 0)
+    return bits & 1
 
 
 # ------------------------------------------------------------ debugfs ----
@@ -462,9 +484,116 @@ def run(st):
     return 0
 
 
+def read_extra(fd):
+    """Reads only (agreed 9 December, 3225 a): the chip's own address
+    register and its reset-reason log, if it answers."""
+    for reg, label in EXTRA_REGS:
+        try:
+            (val,) = i2c_transfer(fd, [("w", bytes([reg >> 8, reg & 0xFF])), ("r", 1)])
+            print("  0x%04x %s: 0x%02x" % (reg, label, val[0]))
+        except OSError as e:
+            print("  0x%04x %s: no answer (error %d, %s)" % (
+                reg, label, e.errno, errno.errorcode.get(e.errno, "?")))
+
+
+def readback(st):
+    """K16 only (drafts 0076 and 0089): the select line's and the
+    converter enable's real levels. The select line is held low for 1 s,
+    raised once, read, one scan made, and taken low again; then the
+    converter's enable is raised, read and taken low, with its regulator
+    unbound and bound again as in run. Nothing is written to the chip."""
+    problems = []
+    if read_text(READ_BACK) != "Y":
+        problems.append("the read-back switch is off (%s reads %s)" % (
+            READ_BACK, read_text(READ_BACK) or "nothing: not a K16 kernel?"))
+    if st.get("bus") is None:
+        problems.append("the bus was not found")
+    if st.get("bound"):
+        problems.append("the chip's driver is bound, so it answers already; nothing to test")
+    if not st.get("select_ok"):
+        problems.append("the select pin is not set as our tree sets it; "
+                        "load the chip's driver once first (sudo modprobe slg51000-regulator)")
+    if not st.get("select_free"):
+        problems.append("the select line is in use")
+    if not st.get("converter_ok"):
+        problems.append("the converter pin is not set as our tree sets it")
+    reg = st.get("reg")
+    if not reg or reg["state"] != "disabled" or reg["users"] != "0":
+        problems.append("the converter regulator is not registered, off and unused")
+    if problems:
+        print("Not run: " + "; ".join(problems) + ".")
+        return 1
+
+    bus_fd = os.open("/dev/i2c-%d" % st["bus"], os.O_RDWR | os.O_CLOEXEC)
+    sel_chip, _ = find_chip(SELECT[0])
+    conv_chip, _ = find_chip(CONVERTER[0])
+    sel_line = conv_line = None
+    unbound = False
+    try:
+        sel_line = request_output(sel_chip, SELECT[1], 0)
+        time.sleep(1.0)
+        print("== select line driven low for 1 s; pad reads %d" % get_value(sel_line))
+        set_value(sel_line, 1)
+        time.sleep(0.02)
+        print("== select line driven high, 20 ms later; pad reads %d" % get_value(sel_line))
+        found = scan(bus_fd, "one scan, select high:")
+        if CHIP_ADDR in found:
+            read_extra(bus_fd)
+        print("== select line still driven high; pad reads %d" % get_value(sel_line))
+        set_value(sel_line, 0)
+        time.sleep(0.02)
+        print("== select line driven low again; pad reads %d" % get_value(sel_line))
+        os.close(sel_line)
+        sel_line = None
+
+        write_text(os.path.join(FIXED_DRV, "unbind"), reg["device"])
+        unbound = True
+        used, consumer, _ = line_info(conv_chip, CONVERTER[1])
+        if used:
+            print("== converter not read: its line is still in use (%s)" % consumer)
+        else:
+            conv_line = request_output(conv_chip, CONVERTER[1], 0)
+            time.sleep(0.02)
+            print("== converter enable driven low; pad reads %d" % get_value(conv_line))
+            set_value(conv_line, 1)
+            time.sleep(0.02)
+            print("== converter enable driven high, 20 ms later; pad reads %d" % get_value(conv_line))
+            set_value(conv_line, 0)
+            time.sleep(0.02)
+            print("== converter enable driven low again; pad reads %d" % get_value(conv_line))
+    finally:
+        msgs = []
+        if conv_line is not None:
+            set_value(conv_line, 0)
+            os.close(conv_line)
+            msgs.append("converter off")
+        if unbound:
+            try:
+                write_text(os.path.join(FIXED_DRV, "bind"), reg["device"])
+                msgs.append("regulator bound again")
+            except OSError as e:
+                msgs.append("regulator NOT bound again (error %d): restart the phone" % e.errno)
+        if sel_line is not None:
+            set_value(sel_line, 0)
+            os.close(sel_line)
+            msgs.append("select low")
+        os.close(bus_fd)
+        for fd in (sel_chip, conv_chip):
+            if fd is not None:
+                os.close(fd)
+        print("== restored: " + (", ".join(msgs) if msgs else "nothing left to restore"))
+    time.sleep(0.2)
+    reg = find_regulator()
+    print("== regulator %s now: %s" % (REG_NAME, "%s, users %s" % (reg["state"], reg["users"])
+                                         if reg else "not registered"))
+    print("== select pin now: %s" % (pin_setting(SELECT[0], SELECT[2]) or "not readable"))
+    print("== converter pin now: %s" % (pin_setting(CONVERTER[0], CONVERTER[2]) or "not readable"))
+    return 0
+
+
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("check", "run"):
-        print("usage: sudo python3 pdx245-campmic-test.py check | run")
+    if len(sys.argv) != 2 or sys.argv[1] not in ("check", "run", "readback"):
+        print("usage: sudo python3 pdx245-campmic-test.py check | run | readback")
         return 2
     if os.geteuid() != 0:
         print("Run it with sudo: the I2C bus, the pins and debugfs need root.")
@@ -472,6 +601,8 @@ def main():
     st = report()
     if sys.argv[1] == "run":
         return run(st)
+    if sys.argv[1] == "readback":
+        return readback(st)
     return 0
 
 

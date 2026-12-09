@@ -1,7 +1,7 @@
-From 6b564db7519b8c4c33d8dec4c1d0cdeb84ab15ae Mon Sep 17 00:00:00 2001
+From 7d0cbd2ba79ca676efd8d92f0bfc3ee4455a7d02 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 00:58:47 +0000
-Subject: [PATCH 90/90] arm64: dts: qcom: pdx245: reserve the hardware-fence
+Subject: [PATCH 90/94] arm64: dts: qcom: pdx245: reserve the hardware-fence
  buffer at Sony's place too
 
 Sony's tree for this phone (sonyxperiadev/kernel-copyleft-dts,
@@ -24,7 +24,6 @@ Not yet tested on the Xperia 1 VI (K16).
 
 Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
-Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  .../dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts    | 13 +++++++++++++
  1 file changed, 13 insertions(+)

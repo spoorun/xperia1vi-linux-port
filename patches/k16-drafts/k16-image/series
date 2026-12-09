@@ -1,0 +1,14 @@
+0075-arm64-dts-qcom-pdx245-describe-the-PMIC-s-power-on-l.patch
+0076-pinctrl-qcom-spmi-gpio-a-test-switch-to-read-back-pu.patch
+0077-arm64-dts-qcom-pdx245-a-by-hand-user-of-L1B-for-the-.patch
+0083-remoteproc-qcom-pas-name-each-step-of-a-stop-a-switc.patch
+0084-pdx245_defconfig-K16-gets-a-release-name-of-its-own.patch
+0086-net-ipa-IPA-v5.5-the-plain-LAN-consumer-endpoint-and.patch
+0087-net-ipa-IPA-v5.5-the-router-cache-register-is-at-0x1.patch
+0088-net-ipa-IPA-v5.5-a-switch-to-send-the-modem-its-stat.patch
+0089-regulator-slg51000-take-CS-low-again-when-the-probe-.patch
+0090-arm64-dts-qcom-pdx245-reserve-the-hardware-fence-buf.patch
+0091-net-ipa-a-switch-to-hold-power-while-the-modem-stops.patch
+0092-arm64-dts-qcom-pdx245-give-L2G-its-two-allowed-modes.patch
+0093-regulator-qcom-rpmh-print-each-rail-s-state-at-start.patch
+0094-net-ipa-a-switch-to-halt-the-modem-s-channels-after-.patch

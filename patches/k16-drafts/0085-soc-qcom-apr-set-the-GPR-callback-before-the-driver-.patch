@@ -1,26 +1,29 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 5690892e1b4f2df23eea2f6d44d58ef27207decf Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 04:26:52 +0000
-Subject: [PATCH] soc: qcom: apr: set the GPR callback before the driver's
- probe
+Subject: [PATCH 85/94] soc: qcom: apr: set the GPR callback before the
+ driver's probe
 
 A GPR driver's callback is set only after its probe has returned, so a
 driver that asks the DSP something from its probe never gets the reply.
 
 Set the callback before calling probe and clear it again if probe fails.
 
-Taken from linux-perpetua (denialwm/linux-perpetua, branch perpetua/v7.3
-at f1a9549, drivers/soc/qcom/apr.c), whose q6apm voice session is the one
-this port means to use for call audio; with this change our apr.c is the
-same file as theirs. apr.c is built in, so the change has to be in the
-kernel image before those sound modules can be built and loaded without
-another flash. The commit that introduced it there lies before the part
-of their history that was read; its author is to be credited here before
-this goes further.
+This is Doctor Logix's change from linux-perpetua (denialwm/linux-perpetua,
+commit e8758b2600fe, "soc: qcom: apr: deliver GPR replies while the
+service's driver probes", 10 November 2026); the change to apr.c is the
+same, compared line by line. Their message gives the effect: q6apm asks
+the DSP for its state in its probe, the reply was dropped, and every boot
+waited the whole 5 s command timeout before the sound card appeared.
+q6apm's voice session is the one this port means to use for call audio.
+apr.c is built in, so the change has to be in the kernel image before
+those sound modules can be built and loaded without another flash.
+
+Before this goes upstream, the author line is to be Doctor Logix's, with
+their Signed-off-by.
 
 Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
-Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  drivers/soc/qcom/apr.c | 6 ++++--
  1 file changed, 4 insertions(+), 2 deletions(-)

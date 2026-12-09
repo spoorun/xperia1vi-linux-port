@@ -1,0 +1,712 @@
+# K16: run instructions (draft for Störm's decision)
+
+Authors of this note: Störm (spoorun), including assistance from Claude,
+9 December 2026, written overnight while Störm was asleep. Nothing here
+has been built, installed, flashed or run.
+
+How to read it: section A is what Störm decides first; B is what Claude
+does after that go; C to G are Störm's steps, each printed in full, with
+where it runs, whether to send the output, and one code box. A step
+marked "Stop" is a mandatory stop point and stands alone. A step that
+says "if" is a conditional stop. Every journal or log output goes
+through the mask agreed on 9 December (mask v3). Every command that
+changes the phone carries the aarch64 guard.
+
+When these steps are sent for running, they are sent again in a
+message, numbered in that message's sequence, in full; nothing is to be
+followed from an earlier message.
+
+## A. Decisions before anything runs
+
+1. What K16 carries: the 14 patches in
+   `patches/k16-drafts/k16-image/`, from the Roadmap's K16 image list
+   (36). In words:
+   i) the PMIC's power-on log described as read-only memory cells (0075);
+   ii) the PMIC pin driver's read-back test switch, off (0076);
+   iii) the by-hand test device for the camera's 1.8 V rail L1B (0077);
+   iv) one log line per step of the modem's stop, and the memory
+       hand-back switch, off (0083);
+   v) the release name 7.3.7-sm8650-k16 (0084);
+   vi) the data path: Sony's LAN receive endpoint and bus limits (0086),
+       the route-cache register at 0x1070 (0087), the start-up fields
+       switch, off (0088), power held through a modem stop and start,
+       switch off (0091), the modem's channels 0 to 8 halted after a
+       stop, switch off (0094);
+   vii) the camera power chip's driver: the select line low again when
+        the chip does not answer, with the chip's IDs and fault log
+        printed when it does (0089);
+   viii) the hardware-fence buffer reserved at Sony's place too (0090);
+   ix) L2G's two allowed modes, no initial mode (0092);
+   x) every rail printed at start as the power manager reports it,
+      before Linux votes (0093).
+   Left out: the storage link's core supply (0074, K16A), the NFC chip's
+   enable line (0078, 0079), the microphone filter corner (0080), the
+   touch and display start-up prints (0081, 0082) and the GPR change for
+   call audio (0085, K16C).
+2. Question: the Roadmap's "Changes picked from kernel.org and kernel
+   errors" lists only the data-path items. Are the touch and display
+   print changes (0081, 0082) meant to stay out of K16? Proposed: out,
+   as above.
+3. The kernel package for K16 (Claude writes it after the go):
+   i) version 7.3.7.k16-1, release name 7.3.7-sm8650-k16;
+   ii) 98 patches (K15a's 84 and these 14);
+   iii) the device tree checked against 146,990 bytes, SHA-256
+        634575a06a3ffc3b8190c1f7cdef37c61f52392e85d736474ad40b85d71d5a9a;
+   iv) the settings compared with K15a's running settings in place of
+       K14d's. The K14d settings file the K15 and K15a builds used is
+       named in Störm's messages of 5 December, not in our records; the
+       K15a file is on the phone (its package installs it), so the
+       build asks for it and expects one differing line, LOCALVERSION,
+       plus the compiler's own lines if the laptop's compiler has
+       changed;
+   v) the install script names the K16 module folder.
+   Devil's advocate: comparing with K15a's settings loses the check
+   against K14d's. K15a's own build already passed that check, and K16
+   changes no setting but the release name, so nothing is lost that
+   K15a did not already prove.
+4. The way back: boot-k15a.img on the laptop (31,506,432 bytes, SHA-256
+   ee7a4f28e7fd2be9f15324ff2ad236e8e3e13383ade3456fc805efeab262a783),
+   with K15a's modules copied aside before the install and back after
+   it. Question: has any other image been flashed to boot_a since
+   7 December? If so, that image is the way back instead.
+5. Question: the Roadmap's "only if 37 e–g hang" and "only if 37 e–g
+   reset" (quiet all nine; power hold). Since the start-up fields check
+   went in as e, the three stop tests are f to h. Read as f to h?
+6. The order of the stop tests (section G). The K16 rundown has the
+   hand-back and channel-halt tests only if a stop ever completes; the
+   Roadmap lists them as tests. Proposed: f first; if f resets, power
+   hold on for the next stop (0091), since a reset with nothing logged
+   is what it is for; g and h only once a stop completes. For Störm.
+7. The tests that drive a pin or switch a rail (G 1, G 4, G 5) wait for
+   their ratings lists to be complete (Manual rule of 8 December). Two
+   are not: the panel's rating on L2G, and the camera module's gyro on
+   L1B. Each of those steps is closed until the list is complete or
+   Störm decides Sony's own value stands in for it.
+
+## B. What Claude does after the go (no phone step)
+
+1. The 14 files move from `patches/k16-drafts/k16-image/` into
+   `patches/linux-7.3.7/` under their draft numbers; `series`,
+   `SHA256SUMS` and that folder's README are extended.
+2. `packages/arch/linux-pdx245/PKGBUILD` and `linux-pdx245.install`
+   are changed as in A 3, with the K15a comparison.
+3. Checked here before the push: the 98 files apply with `patch -Np1
+   -F0` to plain v7.3.7 and give the tree checked tonight; the PKGBUILD
+   parses.
+4. Committed and pushed; Störm pulls (step D 1).
+
+Expected check lines of the build (D 4):
+
+- "source archive matches git tag v7.3.7";
+- "98 patches applied";
+- "release name 7.3.7-sm8650-k16";
+- "settings against K15a's: 1 differing lines" (more if the laptop's
+  compiler or pahole changed since 7 December: those are the compiler's
+  own lines, listed in the file);
+- "device tree matches the checked one";
+- a module count and the kernel file's size.
+
+## C. On K15a, before the build: the last reading left from 35
+
+1. Arch (via SSH). The stopped start's last 60 journal lines: the start
+   whose last entry is 9 December at 00:42 or 00:43, chosen by its end
+   time (the start time is not reliable, since the clock is set from a
+   file at start). It prints nothing and says so if no start or more
+   than one matches. Send me the output.
+
+```
+n=$(journalctl --list-boots --no-pager | awk '$8=="2026-12-09" && $9 ~ /^00:4[23]/ {print $1}'); if [ "$(printf '%s\n' "$n" | grep -c .)" = 1 ]; then echo "start $n"; journalctl -b "$n" -n 60 --no-pager -o short-iso | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'; else echo "no single start ends at 00:42 or 00:43 on 9 December: nothing printed"; fi
+```
+
+## D. Build on the laptop, install on the phone
+
+1. Laptop. Bring in section B's commit. Send me the output.
+
+```
+git -C /home/storm/xperia/port pull --ff-only
+```
+
+2. Laptop. The build tools, against 7 December (clang and LLD 23.1.5,
+   pahole 1:1.32-1). Send me the output.
+
+```
+pacman -Q clang lld llvm pahole
+```
+
+3. Laptop. A folder for K16, and K15a's running settings from the phone
+   (the file K15a's package installed). Send me the output.
+
+```
+mkdir -p /home/storm/xperia/k16 && scp arch:/usr/lib/modules/7.3.7-sm8650-k15a/config /home/storm/xperia/k16/k15a.config && grep -c '^CONFIG_' /home/storm/xperia/k16/k15a.config && grep '^CONFIG_LOCALVERSION=' /home/storm/xperia/k16/k15a.config
+```
+
+4. Laptop. The build, about 20 minutes. It reuses the source archive in
+   /home/storm/xperia/k15 and writes everything else under
+   /home/storm/xperia/k16; the full log is kept in build.log there.
+   Send me the output.
+
+```
+cd /home/storm/xperia/port/packages/arch/linux-pdx245 && K15A_CONFIG=/home/storm/xperia/k16/k15a.config BUILDDIR=/home/storm/xperia/k16/build SRCDEST=/home/storm/xperia/k15 PKGDEST=/home/storm/xperia/k16 CARCH=aarch64 makepkg -C 2>&1 | tee /home/storm/xperia/k16/build.log | grep -E 'CHECK|ERROR|rror:'
+```
+
+5. Laptop. The package's size and checksum. Send me the output.
+
+```
+ls -l /home/storm/xperia/k16/linux-pdx245-7.3.7.k16-1-aarch64.pkg.tar.zst && sha256sum /home/storm/xperia/k16/linux-pdx245-7.3.7.k16-1-aarch64.pkg.tar.zst
+```
+
+6. Laptop. The way back's checksum (expected ee7a4f28...a783). Send me
+   the output.
+
+```
+sha256sum /home/storm/xperia/build/boot-k15a.img
+```
+
+7. Stop. Send the outputs of 1 to 6 and wait for my reply before 8.
+
+8. Laptop. The package and two scripts to the phone, into a folder of
+   their own. Nothing to send (9 checks it).
+
+```
+ssh arch mkdir -p /home/alarm/.cache/k16 && scp /home/storm/xperia/k16/linux-pdx245-7.3.7.k16-1-aarch64.pkg.tar.zst /home/storm/xperia/port/scripts/pdx245-pon-log.py /home/storm/xperia/port/scripts/pdx245-campmic-test.py arch:/home/alarm/.cache/k16/
+```
+
+9. Arch (via SSH). What is installed now, K15a's module count
+   (expected 1178), the package's checksum as the phone sees it, and
+   the boot image now on the card. Send me the output.
+
+```
+pacman -Q linux-pdx245 device-sm8650-sony-pdx245 && uname -r && find /usr/lib/modules/7.3.7-sm8650-k15a -name '*.ko*' | wc -l && sha256sum /home/alarm/.cache/k16/linux-pdx245-7.3.7.k16-1-aarch64.pkg.tar.zst /boot/pdx245/boot.img && ls /boot/pdx245
+```
+
+10. Arch (via SSH), needs sudo. K15a's boot image, start-up file,
+    kernel file, device tree and module folder copied to
+    /boot/pdx245/k15a, so that the way back stays whole. Nothing to send
+    (11 checks it).
+
+```
+if [ "$(uname -m)" = aarch64 ]; then sudo mkdir -p /boot/pdx245/k15a && sudo cp -a /boot/pdx245/boot.img /boot/pdx245/initramfs-pdx245.img /boot/pdx245/vmlinuz /boot/dtbs/qcom/sm8650-sony-xperia-asahi-pdx245.dtb /boot/pdx245/k15a/ && sudo cp -a /usr/lib/modules/7.3.7-sm8650-k15a /boot/pdx245/k15a/modules-7.3.7-sm8650-k15a; else echo "Not the phone: nothing done"; fi
+```
+
+11. Arch (via SSH). The copies read back. Send me the output.
+
+```
+ls -l /boot/pdx245/k15a && find /boot/pdx245/k15a/modules-7.3.7-sm8650-k15a -name '*.ko*' | wc -l && sha256sum /boot/pdx245/k15a/sm8650-sony-xperia-asahi-pdx245.dtb
+```
+
+12. Stop. Send the outputs of 9 and 11 and wait for my reply before 13.
+
+13. Arch (via SSH), needs sudo. Install the K16 kernel package. pacman
+    asks to confirm; it takes K15a's module folder away as an upgrade
+    (14 puts it back). It packs no boot image and writes no partition.
+    Send me the output.
+
+```
+if [ "$(uname -m)" = aarch64 ]; then sudo pacman -U /home/alarm/.cache/k16/linux-pdx245-7.3.7.k16-1-aarch64.pkg.tar.zst; else echo "Not the phone: nothing done"; fi
+```
+
+14. Arch (via SSH), needs sudo. K15a's module folder put back from the
+    copy, into the folder whatever pacman left. Nothing to send (15
+    checks it).
+
+```
+if [ "$(uname -m)" = aarch64 ]; then sudo mkdir -p /usr/lib/modules/7.3.7-sm8650-k15a && sudo cp -a /boot/pdx245/k15a/modules-7.3.7-sm8650-k15a/. /usr/lib/modules/7.3.7-sm8650-k15a/; else echo "Not the phone: nothing done"; fi
+```
+
+15. Arch (via SSH). Both module folders counted, and one module's
+    version line from each (they must name their own kernels). Send me
+    the output.
+
+```
+for k in 7.3.7-sm8650-k16 7.3.7-sm8650-k15a; do echo "$k $(find /usr/lib/modules/$k -name '*.ko*' | wc -l)"; modinfo -k "$k" -F vermagic md4; done
+```
+
+16. Arch (via SSH), needs sudo. Pack the boot image from the K16 kernel
+    file, device tree and modules (mkinitcpio and our hook; nothing
+    writes a partition). The boot line is masked. Send me the output.
+
+```
+if [ "$(uname -m)" = aarch64 ]; then sudo mkinitcpio -p pdx245 2>&1 | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g; s/(root=)[^ ]+/\1(root)/g'; else echo "Not the phone: nothing done"; fi
+```
+
+17. Arch (via SSH). The start-up file's summary (kernel version and
+    module list). Send me the output.
+
+```
+lsinitcpio -a /boot/pdx245/initramfs-pdx245.img
+```
+
+18. Laptop. The packed image to the laptop, its checksum, and the
+    comparison with K15a's image (boot line masked). Send me the output.
+
+```
+scp arch:/boot/pdx245/boot.img /home/storm/xperia/build/boot-k16.img && sha256sum /home/storm/xperia/build/boot-k16.img && python3 /home/storm/xperia/port/scripts/bootimg-v0-compare.py /home/storm/xperia/build/boot-k15a.img /home/storm/xperia/build/boot-k16.img | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g; s/(root=)[^ ]+/\1(root)/g'
+```
+
+19. Stop. Send the outputs of 13 to 18 and wait for my go before E.
+
+## E. The flash
+
+1. Arch (via SSH). This start's slot mark and failed units, the last
+   reading under K15a. Send me the output.
+
+```
+journalctl -b --no-pager -o short-iso | grep -iE 'marked boot successful|already marked' | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'; systemctl --failed --no-legend
+```
+
+2. Arch (phone's screen). Shut down from the phone's menu. Pull the
+   cable once the shutdown has started (with the cable in, the phone
+   starts again after a power-off). Nothing to send.
+
+3. Arch (phone's screen). Fastboot mode: hold Volume Up while plugging
+   the cable in. Nothing to send.
+
+4. Laptop. First of three single reads. Send me the output.
+
+```
+fastboot getvar slot-successful:a
+```
+
+5. Laptop. Second read. Send me the output.
+
+```
+fastboot getvar slot-retry-count:a
+```
+
+6. Laptop. Third read. Send me the output.
+
+```
+fastboot getvar slot-unbootable:a
+```
+
+7. Laptop. The image's checksum, to compare with D 18. Send me the
+   output.
+
+```
+sha256sum /home/storm/xperia/build/boot-k16.img
+```
+
+8. Stop. Send the outputs of 4 to 7 and wait for my go before 9.
+
+9. Laptop. The flash. Send me the output.
+
+```
+fastboot flash boot_a /home/storm/xperia/build/boot-k16.img
+```
+
+10. Laptop. First read after the flash (expected no). Send me the output.
+
+```
+fastboot getvar slot-successful:a
+```
+
+11. Laptop. Second read (expected 7). Send me the output.
+
+```
+fastboot getvar slot-retry-count:a
+```
+
+12. Laptop. Third read (expected no). Send me the output.
+
+```
+fastboot getvar slot-unbootable:a
+```
+
+13. Laptop. Start the phone. Nothing to send.
+
+```
+fastboot reboot
+```
+
+14. If, the stop rule (one try). If SSH answers within 3 minutes of the
+    Sony logo, the phone has started, whatever the screen shows: go on
+    with F. If SSH is silent but the screen shows Plasma's lock screen,
+    the phone has started and USB is the fault: no flash back; F's
+    readings on the phone's own terminal. If SSH is silent and the
+    screen is dark, stuck, or shows that the root account is locked:
+    hold Power and Volume Up until it vibrates, enter fastboot mode,
+    and run 15. Why one try: each start before the slot mark uses one
+    of seven tries, a flash resets the count to 7, and slot b is
+    unbootable.
+
+15. Laptop, only under 14's last case. The way back. Send me the output.
+
+```
+fastboot flash boot_a /home/storm/xperia/build/boot-k15a.img
+```
+
+## F. After the flash: read-only (Roadmap 37 a, b, k, d, e)
+
+1. Arch (phone's screen). Unlock Plasma with the screen on. Nothing to
+   send.
+
+2. Arch (via SSH). The slot mark first (expected "Marked boot
+   successful" and no "already marked"), then the kernel's name and
+   build time, start-up times, failed units and the root's mount
+   options. Send me the output.
+
+```
+journalctl -b --no-pager -o short-iso | grep -iE 'marked boot successful|already marked' | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'; uname -r; uname -v; systemd-analyze; systemctl --failed --no-legend; findmnt -no OPTIONS /
+```
+
+3. Arch (via SSH). The kernel's error lines, against K15a's list (K16
+   rundown, 35n). Send me the output.
+
+```
+journalctl -k -b -p err --no-pager -o short-iso | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+```
+
+4. Arch (via SSH). The switches K16 adds, each expected off (N), the
+   rail print on (Y), the crash store's line, and whether the camera
+   chip's driver is loaded (expected not). Send me the output.
+
+```
+grep -H . /sys/module/ipa/parameters/init_stats_info /sys/module/ipa/parameters/modem_power_hold /sys/module/ipa/parameters/modem_channel_halt /sys/module/qcom_q6v5_pas/parameters/reclaim_at_stop /sys/module/pinctrl_spmi_gpio/parameters/read_back_outputs /sys/module/qcom_rpmh_regulator/parameters/start_print; journalctl -k -b --no-pager | grep -ci ramoops; lsmod | grep -c slg51000
+```
+
+5. Arch (via SSH). Roadmap 37 k, first half: every rail as the power
+   manager reported it before Linux voted. This start was a cable start
+   (fastboot reboot). Send me the output.
+
+```
+journalctl -k -b --no-pager -o short-iso | grep -E ': at start: ' | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+```
+
+6. Arch (via SSH), needs sudo. Roadmap 37 b, first half: the PMIC's
+   power-on log for this start, with the raw cells kept on the phone.
+   Send me the output.
+
+```
+sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/k16/pon-1
+```
+
+7. Arch (phone's screen). Roadmap 37 d: with mobile data on, open a web
+   page in the browser, send one text to yourself, and receive it.
+   Nothing to send; tell me what worked.
+
+8. Arch (via SSH). The data path's lines from this start. Send me the
+   output.
+
+```
+journalctl -k -b --no-pager -o short-iso | grep -iE ' ipa |qcom-ipa|ipa:' | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+```
+
+9. Stop. Send the outputs of 2 to 8 and wait for my reply before 10.
+
+10. Arch (via SSH), needs sudo. Roadmap 37 e: the start-up fields
+    switch on for the next start (0088), by a modprobe setting of its
+    own. Nothing to send (11 checks it).
+
+```
+if [ "$(uname -m)" = aarch64 ]; then echo 'options ipa init_stats_info=1' | sudo tee /etc/modprobe.d/pdx245-k16-ipa-stats.conf; else echo "Not the phone: nothing done"; fi
+```
+
+11. Arch (via SSH). The setting read back. Send me the output.
+
+```
+cat /etc/modprobe.d/pdx245-k16-ipa-stats.conf
+```
+
+12. Arch (phone's screen). Restart from the phone's menu, with the
+    cable in. Nothing to send.
+
+13. Arch (phone's screen). Unlock Plasma with the screen on; then, with
+    mobile data on, a web page and one text to yourself as in 7.
+    Nothing to send; tell me what worked.
+
+14. Arch (via SSH). The switch as the module took it, and the values
+    0088 sent (its information line). Send me the output.
+
+```
+cat /sys/module/ipa/parameters/init_stats_info; journalctl -k -b --no-pager -o short-iso | grep -iE 'stats|smem item|ipa' | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+```
+
+15. If 13 failed: the setting comes out again before anything else (16).
+    If 13 worked, it stays for now and 16 is skipped.
+
+16. Arch (via SSH), needs sudo, only under 15's first case. The file
+    moved aside (not deleted), for the next start. Send me the output.
+
+```
+if [ "$(uname -m)" = aarch64 ]; then sudo mv /etc/modprobe.d/pdx245-k16-ipa-stats.conf /home/alarm/.cache/k16/pdx245-k16-ipa-stats.conf.off && ls /etc/modprobe.d; else echo "Not the phone: nothing done"; fi
+```
+
+17. Arch (phone's screen). Roadmap 37 k, second half, and 37 b, second
+    half: shut down from the phone's menu, pull the cable once the
+    shutdown has started, wait 10 seconds, and start the phone with the
+    power key, the cable still out. When Plasma's lock screen shows,
+    unlock it with the screen on, then plug the cable in. Nothing to
+    send.
+
+18. Arch (via SSH). The rails at this key start. Send me the output.
+
+```
+journalctl -k -b --no-pager -o short-iso | grep -E ': at start: ' | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+```
+
+19. Arch (via SSH), needs sudo. The PMIC's log for this start. Send me
+    the output.
+
+```
+sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/k16/pon-2
+```
+
+20. Stop. Send the outputs of 14 to 19 and wait for my reply before G.
+
+## G. Tests that can reset the phone or drive a pin
+
+Each needs Störm's go of its own, given after the readings before it.
+None writes to storage. Each can reset the phone once; none can loop,
+since nothing of it runs at start.
+
+### G 1. L2G hand test, two steps (Roadmap 37 c)
+
+Ratings list (Manual rule), as far as read:
+
+- L2G: PMIC G's LDO 2, asked at 1.704 V (Sony asks 1.7 V,
+  `pineapple-asahi-common.dtsi`; 1.704 V is the LDO's next step).
+- On L2G in Sony's tree: the panel's vddr (`somc-asahi-display.dtsi`),
+  and the PMIC's over-current notifier (`pineapple-qrd.dtsi`,
+  periph-6c2; it watches, it draws nothing named).
+- The panel's own rating for vddr: not found in any source read. Open
+  (A 7): this test stays closed until it is found or Störm accepts
+  Sony's 1.7 V as the rating.
+
+Steps, when open:
+
+1. Arch (via SSH). The test device's files and its present mode. Send me
+   the output.
+
+```
+ls /sys/devices/platform/l2g-test/ && cat /sys/devices/platform/l2g-test/mode /sys/devices/platform/l2g-test/min_microvolts /sys/devices/platform/l2g-test/max_microvolts
+```
+
+2. Laptop. The kernel log streamed live to a file on the laptop, in a
+   second terminal, left running (it ends by itself if the phone
+   resets). Nothing to send yet.
+
+```
+ssh -t arch sudo dmesg -w --time-format iso | tee /home/storm/xperia/k16/l2g-1.log
+```
+
+3. Arch (via SSH), needs sudo. Flush the journal to the card first.
+   Nothing to send.
+
+```
+if [ "$(uname -m)" = aarch64 ]; then sudo journalctl --flush; else echo "Not the phone: nothing done"; fi
+```
+
+4. Arch (via SSH), needs sudo. Step (a): the high-power mode alone; no
+   voltage, no switch-on. Send me the output, or tell me the phone
+   reset.
+
+```
+if [ "$(uname -m)" = aarch64 ]; then echo fast | sudo tee /sys/devices/platform/l2g-test/mode; sleep 5; cat /sys/devices/platform/l2g-test/mode; else echo "Not the phone: nothing done"; fi
+```
+
+5. Stop. Send 4's output (or that the phone reset) and the last lines of
+   the laptop's log, and wait for my reply before 6.
+
+```
+tail -n 30 /home/storm/xperia/k16/l2g-1.log | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+```
+
+6. Arch (via SSH), needs sudo, only if 4 did not reset. Step (b): the
+   voltage and the switch-on. The test device sends both when the
+   second of its two voltage files is written. Send me the output, or
+   tell me the phone reset.
+
+```
+if [ "$(uname -m)" = aarch64 ]; then echo 1704000 | sudo tee /sys/devices/platform/l2g-test/max_microvolts; echo 1704000 | sudo tee /sys/devices/platform/l2g-test/min_microvolts; sleep 5; cat /sys/devices/platform/l2g-test/min_microvolts; else echo "Not the phone: nothing done"; fi
+```
+
+7. If the phone reset at 4 or 6 and came back: after unlocking Plasma
+   with the screen on, 8 and 9. If it did not come back within
+   3 minutes: hold Power and Volume Up until it vibrates, then start it
+   with the power key, and 8 and 9.
+
+8. Arch (via SSH), needs sudo. What set off the reset: the PMIC's log,
+   and the crash store's file names (names only). Send me the output.
+
+```
+sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/k16/pon-l2g; ls /sys/fs/pstore/
+```
+
+9. Arch (via SSH). The journal's last 40 lines of the start before.
+   Send me the output.
+
+```
+journalctl -b -1 -n 40 --no-pager -o short-iso | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+```
+
+What the results mean (blockers rundown, 2.4): a reset at (a) points to
+the power manager failing on any request for this rail; no reset at (a)
+or (b) confirms the missing mode; a reset at (b) only leaves the power
+manager or this rail and the panel.
+
+### G 2. Modem stop with the step lines (Roadmap 37 f)
+
+No pin or rail is driven by Linux here; the ratings rule does not
+apply.
+
+1. Arch (phone's screen). Mobile data off in Plasma. Nothing to send.
+
+2. Arch (via SSH). The remote processors and their states, to name the
+   modem's. Send me the output.
+
+```
+for r in /sys/class/remoteproc/remoteproc*; do echo "$r $(cat $r/name) $(cat $r/state)"; done
+```
+
+3. Laptop. The kernel log streamed live to the laptop, in a second
+   terminal, left running. Nothing to send yet.
+
+```
+ssh -t arch sudo dmesg -w --time-format iso | tee /home/storm/xperia/k16/stop-1.log
+```
+
+4. Arch (via SSH), needs sudo. Flush the journal to the card. Nothing to
+   send.
+
+```
+if [ "$(uname -m)" = aarch64 ]; then sudo journalctl --flush; else echo "Not the phone: nothing done"; fi
+```
+
+5. Stop. Tell me 1 to 4 are done and wait for my go before 6.
+
+6. Arch (via SSH), needs sudo. The stop, by the modem's name. Send me the
+   output, or tell me the phone reset.
+
+```
+if [ "$(uname -m)" = aarch64 ]; then for r in /sys/class/remoteproc/remoteproc*; do if [ "$(cat $r/name)" = modem ]; then echo "$r"; echo stop | sudo tee $r/state; sleep 10; cat $r/state; fi; done; else echo "Not the phone: nothing done"; fi
+```
+
+7. Laptop. The stop's own lines as they reached the laptop before
+   anything else (the step lines begin "stop:"). Send me the output.
+
+```
+grep -E 'stop:|remoteproc|modem|ipa|qcom_q6v5|smp2p|panic|Oops|SError|watchdog' /home/storm/xperia/k16/stop-1.log | tail -n 60 | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+```
+
+8. If the phone reset and came back: after unlocking Plasma with the
+   screen on, 9 and 10. If it did not come back within 3 minutes: hold
+   Power and Volume Up until it vibrates, start it with the power key,
+   then 9 and 10. If it did not reset: 9 and 10 as well, and the modem
+   is not started again until we have read them.
+
+9. Arch (via SSH), needs sudo. The PMIC's log and the crash store's
+   file names. Send me the output.
+
+```
+sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/k16/pon-stop-1; ls /sys/fs/pstore/
+```
+
+10. Arch (via SSH). The journal's last 60 lines of the start before (or
+    of this start if the phone did not reset). Send me the output.
+
+```
+journalctl -b -1 -n 60 --no-pager -o short-iso | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+```
+
+### G 3. The next stops (Roadmap 37 f to h, by result)
+
+Written in full once G 2's result is read, since which switch comes
+next depends on it (A 6). The switches, each set at run time with no
+restart:
+
+- power hold through the stop: `/sys/module/ipa/parameters/modem_power_hold`;
+- channel halt after the stop: `/sys/module/ipa/parameters/modem_channel_halt`;
+- memory hand-back: `/sys/module/qcom_q6v5_pas/parameters/reclaim_at_stop`.
+
+### G 4. Camera pins read back (Roadmap 37 i)
+
+Ratings list (Manual rule), from the blockers rundown 3.2a (SLG51000
+data sheet 3.11, read whole):
+
+- The select line (PM8550VS, unit 3, GPIO 4, power source 1,
+  push-pull, low drive) into the chip's CS: absolute -0.3 V to VDD +
+  0.3 V; operating 0 V to VDD; high from 0.9 V; low before VDD rises
+  and before it falls.
+- The chip's VDD: not known which rail; if it is missing, a high select
+  line is outside the rating.
+- The converter's enable (PM8550VE GPIO 8): the converter's part and
+  rating are not known; it has been driven high before on K15a.
+
+The script mode for it, `pdx245-campmic-test.py readback`, was written
+on 9 December (checked against stand-ins only): with the pin driver's
+switch on, the select line is held low for 1 s, raised once, its pad
+level read, one scan made (and 0x1109 and 0x1115 read if the chip
+answers), and taken low again; then the converter's enable is raised,
+read and taken low. Reads only on the bus, as agreed in 3225.
+
+1. Arch (via SSH), needs sudo. Load the chip's driver once. With 0089 it
+   holds the select line low, raises it, waits 10 ms and reads the chip;
+   if the chip does not answer it takes the line low again and says so.
+   Send me the output.
+
+```
+if [ "$(uname -m)" = aarch64 ]; then sudo modprobe slg51000-regulator; echo "modprobe returned $?"; else echo "Not the phone: nothing done"; fi
+```
+
+2. Arch (via SSH). The driver's lines from this start. Send me the
+   output.
+
+```
+journalctl -k -b --no-pager -o short-iso | grep -i slg51000 | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
+```
+
+3. If 2 shows the chip's IDs: stop here and send them; the camera work
+   goes on from there, not with 4 to 9.
+
+4. Arch (via SSH), needs sudo. The pin driver's read-back switch on.
+   Send me the output.
+
+```
+if [ "$(uname -m)" = aarch64 ]; then echo 1 | sudo tee /sys/module/pinctrl_spmi_gpio/parameters/read_back_outputs; else echo "Not the phone: nothing done"; fi
+```
+
+5. Arch (via SSH), needs sudo. The script's reading-only check. Send me
+   the output.
+
+```
+sudo python3 /home/alarm/.cache/k16/pdx245-campmic-test.py check
+```
+
+6. Stop. Send 1 to 5 and wait for my go before 7.
+
+7. Arch (via SSH), needs sudo. The read-back. Send me the output.
+
+```
+sudo python3 /home/alarm/.cache/k16/pdx245-campmic-test.py readback
+```
+
+8. Arch (via SSH), needs sudo. The switch off again. Send me the output.
+
+```
+if [ "$(uname -m)" = aarch64 ]; then echo 0 | sudo tee /sys/module/pinctrl_spmi_gpio/parameters/read_back_outputs; else echo "Not the phone: nothing done"; fi
+```
+
+What the results mean (blockers rundown, 3.4 and 3.2a): the select line
+reading low while driven high is cause 1 (the pad cannot drive high);
+high with the chip silent leaves cause 2 (VDD missing) or worse, and
+G 5 comes next; the chip answering ends the blocker's first part.
+
+### G 5. Camera chip test with L1B on (Roadmap 37 j)
+
+Ratings list, as far as read:
+
+- L1B: PMIC B's LDO 1 at 1.8 V, high-power mode from registration (our
+  tree), as Sony's.
+- On L1B in Sony's tree: camera 0's gyro supply ("cam_gyro",
+  `pineapple-camera-sensor-asahi-common.dtsi`) and the PMIC's
+  over-current notifier (periph-1c1).
+- The gyro part's rating: not found in any source read. Open (A 7).
+
+The steps follow G 4's result.
+
+## H. What is not covered here
+
+- Roadmap 37 l to o (the go/stop review, further crash tests, fix
+  sub-images, status suppression on endpoint 2): after the tests above.
+- The CDSP-stop diagnostic (35 i review, 4): proposed, not agreed.
+- Sub-images K16A to K16C: their own instructions.

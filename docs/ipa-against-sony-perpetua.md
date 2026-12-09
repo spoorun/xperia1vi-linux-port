@@ -343,6 +343,12 @@ What it changes:
    Sony's) matters once a stop succeeds and the modem is started
    again. Proposed with item 2, the same switch.
 
+Items 2 and 3 written 9 December as draft 0091 (Störm, 3277): one
+switch, `modem_power_hold`, off, changeable at run time; the start-up
+half follows Reixo's 04ceb136a9ae (credited). The halt list of section
+3, item 3, written the same night as 0094 (`modem_channel_halt`, off;
+channels 0 to 8; Reixo's 7e54e1068561, credited).
+
 ## Sources
 
 - Linux 7.3.7 with our patches, k16-work at 768be5add:

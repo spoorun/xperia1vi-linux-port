@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 37a6c05a900597e8b970fb39b1e4b9f165b82052 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 04:13:08 +0000
-Subject: [PATCH 78/84] nfc: nxp-nci: let the enable line stay high while the
+Subject: [PATCH 78/94] nfc: nxp-nci: let the enable line stay high while the
  NFC device is down
 
 The driver raises the enable line only while the NFC device is up and
@@ -22,7 +22,6 @@ line high from its start.
 
 Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
-Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  .../devicetree/bindings/net/nfc/nxp,nci.yaml  |  7 +++
  drivers/nfc/nxp-nci/i2c.c                     | 48 +++++++++++++++++--

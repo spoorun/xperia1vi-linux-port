@@ -1,0 +1,204 @@
+From ab13624744170ec1de4dfe33a8db15d23c6ebe55 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 02:08:43 +0000
+Subject: [PATCH 91/94] net: ipa: a switch to hold power while the modem stops
+ and starts
+
+When the modem stops, the driver takes power only for its own clean-up
+in ipa_modem_crashed() and lets it go again at the end of the "before
+shutdown" event; with the 500 ms autosuspend delay IPA may be suspended
+while the remote processor is still being shut down. When the modem
+starts again, power is held by proxy only on the first boot, until the
+microcontroller reports that it is loaded; on a restart the
+microcontroller is already running, does not report again, and nothing
+holds power while the modem boots.
+
+The downstream driver (Sony's copy for this phone, rmnet_ipa.c and
+ipa.c) holds a proxy vote from the modem's "before shutdown" event to
+its "after shutdown" event, and again from its "before power-up" event;
+after a restart the vote is dropped once the modem's initialisation has
+completed (ipa3_q6_handshake_complete()).
+
+Add a module switch, modem_power_hold, off by default, that does the
+same: when it is set, take a runtime PM reference at the "before
+shutdown" and "before power-up" events, and drop it at the "after
+shutdown" event, once the AP/modem QMI handshake has completed, or when
+the driver is removed. A mutex keeps the SSR notifier and the QMI
+handshake from taking or dropping the reference twice. The switch may be
+changed at run time; a reference already taken is dropped whatever its
+value. Each step is logged.
+
+The start-up half follows Reixo's linux-perpetua commit 04ceb136a9ae
+("net: ipa: hold power while a restarted modem boots", 26 October 2026),
+whose message reports that on Kaanapali the restarted modem's first
+access hung the SoC when IPA was suspended; here it sits behind the
+switch and is joined by the shutdown half.
+
+Not tested: built with W=1 (drivers/net/ipa/ whole, with no message) and
+checked with checkpatch only. On this phone a modem stop resets the
+whole phone (K15a, 9 December 2026); whether holding power makes any
+difference is what the switch is for.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/net/ipa/ipa.h       |  2 ++
+ drivers/net/ipa/ipa_modem.c | 63 +++++++++++++++++++++++++++++++++++++
+ drivers/net/ipa/ipa_modem.h |  2 ++
+ drivers/net/ipa/ipa_qmi.c   |  3 ++
+ 4 files changed, 70 insertions(+)
+
+diff --git a/drivers/net/ipa/ipa.h b/drivers/net/ipa/ipa.h
+index e6a19fb3c..bdf864da4 100644
+--- a/drivers/net/ipa/ipa.h
++++ b/drivers/net/ipa/ipa.h
+@@ -41,6 +41,7 @@ struct ipa_smp2p;
+  * @interrupt:		IPA Interrupt information
+  * @uc_powered:		true if power is active by proxy for microcontroller
+  * @uc_loaded:		true after microcontroller has reported it's ready
++ * @modem_power_held:	true while power is held for a stopping or starting modem
+  * @reg_virt:		Virtual address used for IPA register access
+  * @regs:		IPA register definitions
+  * @mem_addr:		DMA address of IPA-local memory space
+@@ -95,6 +96,7 @@ struct ipa {
+ 	struct ipa_interrupt *interrupt;
+ 	bool uc_powered;
+ 	bool uc_loaded;
++	bool modem_power_held;
+ 
+ 	void __iomem *reg_virt;
+ 	const struct regs *regs;
+diff --git a/drivers/net/ipa/ipa_modem.c b/drivers/net/ipa/ipa_modem.c
+index d84c1dbd3..079ad76f0 100644
+--- a/drivers/net/ipa/ipa_modem.c
++++ b/drivers/net/ipa/ipa_modem.c
+@@ -8,6 +8,8 @@
+ #include <linux/etherdevice.h>
+ #include <linux/if_arp.h>
+ #include <linux/if_rmnet.h>
++#include <linux/moduleparam.h>
++#include <linux/mutex.h>
+ #include <linux/netdevice.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/skbuff.h>
+@@ -405,6 +407,61 @@ int ipa_modem_stop(struct ipa *ipa)
+ }
+ 
+ /* Treat a "clean" modem stop the same as a crash */
++/* Off by default.  When set, IPA is kept powered from the modem's "before
++ * shutdown" event until its "after shutdown" event, and from its "before
++ * power-up" event until the AP/modem QMI handshake has completed, as the
++ * downstream driver does with its proxy vote.  It may be changed at run
++ * time; a hold already taken is released whatever its value.
++ */
++static bool modem_power_hold;
++module_param(modem_power_hold, bool, 0644);
++MODULE_PARM_DESC(modem_power_hold,
++		 "Keep IPA powered while the modem stops and starts (default: off)");
++
++/* The SSR notifier and the QMI handshake can take and release the hold */
++static DEFINE_MUTEX(ipa_modem_power_mutex);
++
++static void ipa_modem_power_hold(struct ipa *ipa, const char *event)
++{
++	struct device *dev = ipa->dev;
++	int ret;
++
++	if (!READ_ONCE(modem_power_hold))
++		return;
++
++	mutex_lock(&ipa_modem_power_mutex);
++
++	if (ipa->modem_power_held)
++		goto out_unlock;
++
++	ret = pm_runtime_get_sync(dev);
++	if (ret < 0) {
++		pm_runtime_put_noidle(dev);
++		dev_err(dev, "error %d getting power held for the modem\n", ret);
++		goto out_unlock;
++	}
++
++	ipa->modem_power_held = true;
++	dev_info(dev, "power held for the modem from its %s event\n", event);
++
++out_unlock:
++	mutex_unlock(&ipa_modem_power_mutex);
++}
++
++void ipa_modem_power_release(struct ipa *ipa, const char *reason)
++{
++	mutex_lock(&ipa_modem_power_mutex);
++
++	if (ipa->modem_power_held) {
++		ipa->modem_power_held = false;
++		dev_info(ipa->dev, "power held for the modem released: %s\n",
++			 reason);
++		(void)pm_runtime_put_autosuspend(ipa->dev);
++	}
++
++	mutex_unlock(&ipa_modem_power_mutex);
++}
++
+ static void ipa_modem_crashed(struct ipa *ipa)
+ {
+ 	struct device *dev = ipa->dev;
+@@ -458,6 +515,7 @@ static int ipa_modem_notify(struct notifier_block *nb, unsigned long action,
+ 	switch (action) {
+ 	case QCOM_SSR_BEFORE_POWERUP:
+ 		dev_info(dev, "received modem starting event\n");
++		ipa_modem_power_hold(ipa, "starting");
+ 		ipa_uc_power(ipa);
+ 		ipa_smp2p_notify_reset(ipa);
+ 		break;
+@@ -469,12 +527,15 @@ static int ipa_modem_notify(struct notifier_block *nb, unsigned long action,
+ 	case QCOM_SSR_BEFORE_SHUTDOWN:
+ 		dev_info(dev, "received modem %s event\n",
+ 			 notify_data->crashed ? "crashed" : "stopping");
++		ipa_modem_power_hold(ipa, notify_data->crashed ?
++					  "crashed" : "stopping");
+ 		if (ipa->setup_complete)
+ 			ipa_modem_crashed(ipa);
+ 		break;
+ 
+ 	case QCOM_SSR_AFTER_SHUTDOWN:
+ 		dev_info(dev, "received modem offline event\n");
++		ipa_modem_power_release(ipa, "modem offline");
+ 		break;
+ 
+ 	default:
+@@ -511,4 +572,6 @@ void ipa_modem_deconfig(struct ipa *ipa)
+ 
+ 	ipa->notifier = NULL;
+ 	memset(&ipa->nb, 0, sizeof(ipa->nb));
++
++	ipa_modem_power_release(ipa, "driver removed");
+ }
+diff --git a/drivers/net/ipa/ipa_modem.h b/drivers/net/ipa/ipa_modem.h
+index b1d2c80ed..d8e86880c 100644
+--- a/drivers/net/ipa/ipa_modem.h
++++ b/drivers/net/ipa/ipa_modem.h
+@@ -22,4 +22,6 @@ void ipa_modem_resume(struct net_device *netdev);
+ int ipa_modem_config(struct ipa *ipa);
+ void ipa_modem_deconfig(struct ipa *ipa);
+ 
++void ipa_modem_power_release(struct ipa *ipa, const char *reason);
++
+ #endif /* _IPA_MODEM_H_ */
+diff --git a/drivers/net/ipa/ipa_qmi.c b/drivers/net/ipa/ipa_qmi.c
+index f29b6da54..a706e200b 100644
+--- a/drivers/net/ipa/ipa_qmi.c
++++ b/drivers/net/ipa/ipa_qmi.c
+@@ -163,6 +163,9 @@ static void ipa_qmi_ready(struct ipa_qmi *ipa_qmi)
+ 	ret = ipa_modem_start(ipa);
+ 	if (ret)
+ 		dev_err(ipa->dev, "error %d starting modem\n", ret);
++
++	/* The modem has started; it no longer needs power held for it */
++	ipa_modem_power_release(ipa, "QMI handshake complete");
+ }
+ 
+ /* All QMI clients from the modem node are gone (modem shut down or crashed). */
+-- 
+2.43.0
+

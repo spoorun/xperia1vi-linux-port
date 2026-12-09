@@ -969,6 +969,18 @@ Which drafts K16 then carries follows Störm's decision on section 8.
 | 0088 | data path: switch, off, to send the modem its statistics and SMEM item (added 9 December) | data path |
 | 0089 | camera power chip driver: CS low again when the probe fails; IDs and fault log printed (added 9 December) | camera power chip |
 | 0090 | device tree: hardware-fence buffer reserved at Sony's place too (added 9 December) | memory |
+| 0091 | data path: switch, off, to hold power through a modem stop and start (added 9 December) | modem stop |
+| 0092 | device tree: L2G's two allowed modes, no initial mode (added 9 December) | supply-rail reset |
+| 0093 | power manager's rails: each printed at start before Linux votes (added 9 December) | supply-rail reset, camera power |
+| 0094 | data path: switch, off, to halt the modem's channels 0 to 8 after a stop (added 9 December) | modem stop |
+
+9 December, 02:00 to 03:00: the 14 drafts the Roadmap's K16 image list
+asks for are set out as one set in `patches/k16-drafts/k16-image/`
+(checked: they apply with the kernel package's own `patch -F0` and give
+the branch's tree; device tree 146,990 bytes, SHA-256 634575a0...5a9a).
+The run instructions are `docs/k16-run.md`; the review of K15a's tests
+is `docs/k15a-tests-review.md`. Signed-off-by is removed from every
+draft (Störm, 3274 b), and 0085 credits Doctor Logix.
 
 Checks made off the phone, in the tree K15a was compiled in (Linux 7.3.7
 with the 84 patches, K15's settings, clang 18.1.3, the kernel's own build):

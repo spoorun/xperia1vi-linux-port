@@ -1,0 +1,176 @@
+From 8f5f26b06f8a3668f3ad77d0987dbfaade903398 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 04:14:54 +0000
+Subject: [PATCH 04/14] remoteproc: qcom: pas: name each step of a stop; a
+ switch to take assigned memory back at stop
+
+Two changes for the Sony Xperia 1 VI, whose modem's stop resets the phone
+(to be split in two before either goes further):
+
+1. Print one line for each step of qcom_pas_stop: the stop request, the
+   first shutdown call and every polled retry with its return value, the
+   dtb shutdown, the release of the bandwidth hold and the unmapping, the
+   unprepare, and the return. The reset leaves no line of ours today; the
+   crash store keeps the console log over this kind of reset, so these
+   lines name the last step reached.
+
+2. Add a module setting, reclaim_at_stop (off by default, adjustable at
+   run time). Qualcomm's downstream driver as published by Sony
+   (qcom_q6v5_pas.c, adsp_start and adsp_stop, mpss_dsm_hyp_assign_control)
+   assigns the modem's data memory to the modem at every start and takes
+   it back at every stop; mainline assigns once at probe and takes back
+   only at remove. With the setting on, a stop takes the regions back and
+   the next start assigns them again. The assign and unassign functions
+   now skip regions already in the wanted state, so they can be called
+   from start and stop as well as from probe and remove. With the setting
+   off the only change is that a start calls the assign function, which
+   then finds nothing to do.
+
+Neither change is tested on the phone.
+
+Assisted-by: Claude Fable 5.2 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/remoteproc/qcom_q6v5_pas.c | 52 ++++++++++++++++++++++++++++++
+ 1 file changed, 52 insertions(+)
+
+diff --git a/drivers/remoteproc/qcom_q6v5_pas.c b/drivers/remoteproc/qcom_q6v5_pas.c
+index 7c0a6ba7a..91c74eadf 100644
+--- a/drivers/remoteproc/qcom_q6v5_pas.c
++++ b/drivers/remoteproc/qcom_q6v5_pas.c
+@@ -198,6 +198,21 @@ static void qcom_pas_pds_disable(struct qcom_pas *pas, struct device **pds,
+ 	}
+ }
+ 
++/*
++ * Qualcomm's downstream driver (qcom_q6v5_pas.c as published by Sony for
++ * the Xperia 1 VI, adsp_start and adsp_stop) hands the modem's data memory
++ * (the regions named after the firmware and its device tree in
++ * memory-region) to the modem at every start and takes it back at every
++ * stop. Mainline hands it over once at probe and takes it back only at
++ * remove. With this setting on, a stop takes the memory back and the next
++ * start hands it over again, as downstream does. Off by default, so
++ * nothing changes; adjustable at run time.
++ */
++static bool reclaim_at_stop;
++module_param(reclaim_at_stop, bool, 0644);
++MODULE_PARM_DESC(reclaim_at_stop,
++		 "Take assigned memory regions back at stop and hand them over again at start");
++
+ static int qcom_pas_shutdown_poll_decrypt(struct qcom_pas *pas)
+ {
+ 	unsigned int retry_num = 50;
+@@ -206,6 +221,8 @@ static int qcom_pas_shutdown_poll_decrypt(struct qcom_pas *pas)
+ 	do {
+ 		msleep(QCOM_PAS_DECRYPT_SHUTDOWN_DELAY_MS);
+ 		ret = qcom_pas_shutdown(pas->pas_id);
++		dev_info(pas->dev, "stop: shutdown retry %u returned %d\n",
++			 51 - retry_num, ret);
+ 	} while (ret == -EINVAL && --retry_num);
+ 
+ 	return ret;
+@@ -277,6 +294,9 @@ static int qcom_pas_map_carveout(struct rproc *rproc, phys_addr_t mem_phys, size
+ 	return ret;
+ }
+ 
++static int qcom_pas_assign_memory_region(struct qcom_pas *pas);
++static void qcom_pas_unassign_memory_region(struct qcom_pas *pas);
++
+ static int qcom_pas_start(struct rproc *rproc)
+ {
+ 	struct qcom_pas *pas = rproc->priv;
+@@ -286,6 +306,11 @@ static int qcom_pas_start(struct rproc *rproc)
+ 	if (ret)
+ 		return ret;
+ 
++	/* Does nothing for regions that are still assigned. */
++	ret = qcom_pas_assign_memory_region(pas);
++	if (ret)
++		goto disable_irqs;
++
+ 	ret = qcom_pas_pds_enable(pas, pas->proxy_pds, pas->proxy_pd_count);
+ 	if (ret < 0)
+ 		goto disable_irqs;
+@@ -409,9 +434,14 @@ static int qcom_pas_stop(struct rproc *rproc)
+ 	int dtb_ret;
+ 	int ret;
+ 
++	/*
++	 * One line per step, so that the console log kept by the crash store
++	 * names the last step reached if the stop resets the machine.
++	 */
+ 	ret = qcom_q6v5_request_stop(&pas->q6v5, pas->sysmon);
+ 	if (ret == -ETIMEDOUT)
+ 		dev_err(pas->dev, "timed out on wait\n");
++	dev_info(pas->dev, "stop: stop request returned %d\n", ret);
+ 
+ 	/*
+ 	 * Keep the crypto engine's path to DDR at full bandwidth from the
+@@ -421,7 +451,10 @@ static int qcom_pas_stop(struct rproc *rproc)
+ 	 */
+ 	bw_held = !qcom_scm_pas_bw_hold();
+ 
++	dev_info(pas->dev, "stop: bandwidth hold %s; first shutdown call\n",
++		 bw_held ? "taken" : "not taken");
+ 	ret = qcom_pas_shutdown(pas->pas_id);
++	dev_info(pas->dev, "stop: first shutdown call returned %d\n", ret);
+ 	if (ret && pas->decrypt_shutdown)
+ 		ret = qcom_pas_shutdown_poll_decrypt(pas);
+ 
+@@ -432,6 +465,7 @@ static int qcom_pas_stop(struct rproc *rproc)
+ 		dtb_ret = qcom_pas_shutdown(pas->dtb_pas_id);
+ 		if (dtb_ret)
+ 			dev_err(pas->dev, "failed to shutdown dtb: %d\n", dtb_ret);
++		dev_info(pas->dev, "stop: dtb shutdown returned %d\n", dtb_ret);
+ 
+ 		if (!ret && dtb_ret)
+ 			ret = dtb_ret;
+@@ -444,13 +478,21 @@ static int qcom_pas_stop(struct rproc *rproc)
+ 		qcom_pas_unmap_carveout(rproc, pas->dtb_mem_phys, pas->dtb_mem_size);
+ 
+ 	qcom_pas_unmap_carveout(rproc, pas->mem_phys, pas->mem_size);
++	dev_info(pas->dev, "stop: bandwidth released, memory unmapped\n");
+ 
+ 	handover = qcom_q6v5_unprepare(&pas->q6v5);
+ 	if (handover)
+ 		qcom_pas_handover(&pas->q6v5);
++	dev_info(pas->dev, "stop: unprepared (handover %d)\n", handover);
++
++	if (reclaim_at_stop) {
++		qcom_pas_unassign_memory_region(pas);
++		dev_info(pas->dev, "stop: assigned memory taken back\n");
++	}
+ 
+ 	if (pas->smem_host_id)
+ 		ret = qcom_smem_bust_hwspin_lock_by_host(pas->smem_host_id);
++	dev_info(pas->dev, "stop: done, returning %d\n", ret);
+ 
+ 	return ret;
+ }
+@@ -792,6 +834,11 @@ static int qcom_pas_assign_memory_region(struct qcom_pas *pas)
+ 			perm_size = 1;
+ 		}
+ 
++		/* Already handed over, and not taken back since. */
++		if (pas->region_assign_owners[offset] &&
++		    pas->region_assign_owners[offset] != BIT(QCOM_SCM_VMID_HLOS))
++			continue;
++
+ 		pas->region_assign_phys[offset] = res.start;
+ 		pas->region_assign_size[offset] = resource_size(&res);
+ 		pas->region_assign_owners[offset] = BIT(QCOM_SCM_VMID_HLOS);
+@@ -819,6 +866,11 @@ static void qcom_pas_unassign_memory_region(struct qcom_pas *pas)
+ 		return;
+ 
+ 	for (offset = 0; offset < pas->region_assign_count; ++offset) {
++		/* Never handed over, or taken back already. */
++		if (!pas->region_assign_owners[offset] ||
++		    pas->region_assign_owners[offset] == BIT(QCOM_SCM_VMID_HLOS))
++			continue;
++
+ 		perm.vmid = QCOM_SCM_VMID_HLOS;
+ 		perm.perm = QCOM_SCM_PERM_RW;
+ 
+-- 
+2.43.0
+

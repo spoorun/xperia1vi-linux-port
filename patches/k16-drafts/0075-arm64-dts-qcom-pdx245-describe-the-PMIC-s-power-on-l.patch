@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From fa6b54e7e5d8acfc41f7f02a0014cf8a0451f3f6 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 04:11:43 +0000
-Subject: [PATCH 75/84] arm64: dts: qcom: pdx245: describe the PMIC's power-on
+Subject: [PATCH 75/94] arm64: dts: qcom: pdx245: describe the PMIC's power-on
  log memory
 
 The PMIC keeps its own log of power-on, reset and fault events in the
@@ -22,7 +22,6 @@ test.
 
 Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
-Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  .../qcom/sm8650-sony-xperia-asahi-pdx245.dts  | 43 +++++++++++++++++++
  1 file changed, 43 insertions(+)

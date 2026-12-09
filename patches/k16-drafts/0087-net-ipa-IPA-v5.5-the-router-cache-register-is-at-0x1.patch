@@ -1,7 +1,7 @@
-From efef1194648c5a019bdb1bb6df7c54b87577e5f7 Mon Sep 17 00:00:00 2001
+From eef8533001f503d87b0de56c7fa3bcc96ac3b85a Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 00:26:36 +0000
-Subject: [PATCH 87/90] net: ipa: IPA v5.5: the router cache register is at
+Subject: [PATCH 87/94] net: ipa: IPA v5.5: the router cache register is at
  0x1070
 
 The IPA v5.5 register file puts ENDP_ROUTER_CACHE_CFG at 0x1060. The
@@ -25,7 +25,6 @@ Fixes: 1bfeafabcd5e ("net: ipa: add IPA v5.5 register definitions")
 
 Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
-Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  drivers/net/ipa/reg/ipa_reg-v5.5.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

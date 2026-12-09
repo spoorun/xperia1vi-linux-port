@@ -1,0 +1,225 @@
+From be09b1e0589944bf93e3be4bd83d06f9ca83af84 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 02:17:27 +0000
+Subject: [PATCH 14/14] net: ipa: a switch to halt the modem's channels after
+ the modem stops
+
+The downstream driver halts the GSI channels of every modem endpoint
+once the modem has shut down (IPA v4.0 and later; Sony's copy for this
+phone, ipa3_q6_post_shutdown_cleanup() and ipa3_halt_q6_gsi_channels():
+all nine of the modem's channels, up to 10 tries each). The upstream
+driver halts modem channels only in teardown and only for IPA v4.2,
+where the AP allocates them. On this phone the modem's own channels
+are 0 to 8 (Sony's endpoint table for IPA v5.5); upstream's table lists
+three of them.
+
+Add an optional mask of modem channels to the IPA data, set it to
+channels 0 to 8 for IPA v5.5, and add a module switch,
+modem_channel_halt, off by default, that halts those channels at the
+modem's "after shutdown" event, with power held for the halt. The
+switch may be changed at run time. The halt is logged before and
+after, and each channel that fails is logged by gsi.c as before.
+
+The mask, the GSI function and the halt are Reixo's linux-perpetua
+commit 7e54e1068561 ("net: ipa: halt modem channels after the modem
+stops", 26 October 2026), where the mask is set only for their newer
+SoC; here the mask is set for IPA v5.5 and the halt sits behind the
+switch.
+
+Not tested: built with W=1 (drivers/net/ipa/ whole, with no message)
+and checked with checkpatch only. On this phone a modem stop resets the
+whole phone (K15a, 9 December 2026), and whether the stop reaches the
+"after shutdown" event first is not known.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/net/ipa/data/ipa_data-v5.5.c |  2 ++
+ drivers/net/ipa/gsi.c                | 15 +++++++++++++
+ drivers/net/ipa/gsi.h                | 10 +++++++++
+ drivers/net/ipa/ipa.h                |  2 ++
+ drivers/net/ipa/ipa_data.h           |  2 ++
+ drivers/net/ipa/ipa_main.c           |  1 +
+ drivers/net/ipa/ipa_modem.c          | 33 ++++++++++++++++++++++++++++
+ 7 files changed, 65 insertions(+)
+
+diff --git a/drivers/net/ipa/data/ipa_data-v5.5.c b/drivers/net/ipa/data/ipa_data-v5.5.c
+index 8297dc51d..d59136bd8 100644
+--- a/drivers/net/ipa/data/ipa_data-v5.5.c
++++ b/drivers/net/ipa/data/ipa_data-v5.5.c
+@@ -3,6 +3,7 @@
+ /* Copyright (C) 2023-2024 Linaro Ltd. */
+ 
+ #include <linux/array_size.h>
++#include <linux/bits.h>
+ #include <linux/log2.h>
+ 
+ #include "../ipa_data.h"
+@@ -481,6 +482,7 @@ const struct ipa_data ipa_data_v5_5 = {
+ 	.modem_route_count	= 11,
+ 	.modem_fnr_start	= 128,
+ 	.modem_fnr_count	= 52,
++	.modem_halt_channels	= GENMASK(8, 0),	/* as the downstream driver */
+ 	.endpoint_count		= ARRAY_SIZE(ipa_gsi_endpoint_data),
+ 	.endpoint_data		= ipa_gsi_endpoint_data,
+ 	.resource_data		= &ipa_resource_data,
+diff --git a/drivers/net/ipa/gsi.c b/drivers/net/ipa/gsi.c
+index 624649484..c95a2e96a 100644
+--- a/drivers/net/ipa/gsi.c
++++ b/drivers/net/ipa/gsi.c
+@@ -1837,6 +1837,21 @@ static void gsi_modem_channel_halt(struct gsi *gsi, u32 channel_id)
+ 			ret, channel_id);
+ }
+ 
++/* Halt the modem GSI channels in a mask, after the modem has stopped */
++void gsi_modem_channels_halt(struct gsi *gsi, u32 mask)
++{
++	mutex_lock(&gsi->mutex);
++
++	while (mask) {
++		u32 channel_id = __ffs(mask);
++
++		mask ^= BIT(channel_id);
++		gsi_modem_channel_halt(gsi, channel_id);
++	}
++
++	mutex_unlock(&gsi->mutex);
++}
++
+ /* Enable or disable flow control for a modem GSI TX channel (IPA v4.2+) */
+ void
+ gsi_modem_channel_flow_control(struct gsi *gsi, u32 channel_id, bool enable)
+diff --git a/drivers/net/ipa/gsi.h b/drivers/net/ipa/gsi.h
+index 9d8e05d95..fe1b67a73 100644
+--- a/drivers/net/ipa/gsi.h
++++ b/drivers/net/ipa/gsi.h
+@@ -198,6 +198,16 @@ int gsi_channel_start(struct gsi *gsi, u32 channel_id);
+  */
+ int gsi_channel_stop(struct gsi *gsi, u32 channel_id);
+ 
++/**
++ * gsi_modem_channels_halt() - Halt modem GSI channels
++ * @gsi:	GSI pointer
++ * @mask:	Bitmap of modem channel IDs to halt
++ *
++ * Some modems leave their channels running when they stop, and need
++ * them halted before they are started again.
++ */
++void gsi_modem_channels_halt(struct gsi *gsi, u32 mask);
++
+ /**
+  * gsi_modem_channel_flow_control() - Set channel flow control state (IPA v4.2+)
+  * @gsi:	GSI pointer returned by gsi_setup()
+diff --git a/drivers/net/ipa/ipa.h b/drivers/net/ipa/ipa.h
+index bdf864da4..38bd930db 100644
+--- a/drivers/net/ipa/ipa.h
++++ b/drivers/net/ipa/ipa.h
+@@ -37,6 +37,7 @@ struct ipa_smp2p;
+  * @modem_route_count:	Number of modem entries in a routing table
+  * @modem_fnr_start:	Index of the modem's first filter/route statistics counter
+  * @modem_fnr_count:	Number of modem filter/route statistics counters
++ * @modem_halt_channels: Modem GSI channels to halt after the modem stops
+  * @filter_count:	Maximum number of entries in a filter table
+  * @interrupt:		IPA Interrupt information
+  * @uc_powered:		true if power is active by proxy for microcontroller
+@@ -91,6 +92,7 @@ struct ipa {
+ 	u32 modem_route_count;
+ 	u32 modem_fnr_start;
+ 	u32 modem_fnr_count;
++	u32 modem_halt_channels;
+ 	u32 filter_count;
+ 
+ 	struct ipa_interrupt *interrupt;
+diff --git a/drivers/net/ipa/ipa_data.h b/drivers/net/ipa/ipa_data.h
+index c812f46fe..7c91e1275 100644
+--- a/drivers/net/ipa/ipa_data.h
++++ b/drivers/net/ipa/ipa_data.h
+@@ -228,6 +228,7 @@ struct ipa_power_data {
+  * @modem_route_count:	number of modem entries in a routing table
+  * @modem_fnr_start:	index of the modem's first filter/route statistics counter
+  * @modem_fnr_count:	number of modem filter/route statistics counters
++ * @modem_halt_channels: modem GSI channels to halt after the modem stops
+  * @endpoint_count:	number of entries in the endpoint_data array
+  * @endpoint_data:	IPA endpoint/GSI channel data
+  * @resource_data:	IPA resource configuration data
+@@ -242,6 +243,7 @@ struct ipa_data {
+ 	u32 modem_route_count;
+ 	u32 modem_fnr_start;
+ 	u32 modem_fnr_count;
++	u32 modem_halt_channels;
+ 	u32 endpoint_count;	/* number of entries in endpoint_data[] */
+ 	const struct ipa_gsi_endpoint_data *endpoint_data;
+ 	const struct ipa_resource_data *resource_data;
+diff --git a/drivers/net/ipa/ipa_main.c b/drivers/net/ipa/ipa_main.c
+index 6b3c196b5..82cf1fd74 100644
+--- a/drivers/net/ipa/ipa_main.c
++++ b/drivers/net/ipa/ipa_main.c
+@@ -851,6 +851,7 @@ static int ipa_probe(struct platform_device *pdev)
+ 	ipa->modem_route_count = data->modem_route_count;
+ 	ipa->modem_fnr_start = data->modem_fnr_start;
+ 	ipa->modem_fnr_count = data->modem_fnr_count;
++	ipa->modem_halt_channels = data->modem_halt_channels;
+ 	init_completion(&ipa->completion);
+ 
+ 	ret = ipa_reg_init(ipa, pdev);
+diff --git a/drivers/net/ipa/ipa_modem.c b/drivers/net/ipa/ipa_modem.c
+index 079ad76f0..83d6dee88 100644
+--- a/drivers/net/ipa/ipa_modem.c
++++ b/drivers/net/ipa/ipa_modem.c
+@@ -418,6 +418,15 @@ module_param(modem_power_hold, bool, 0644);
+ MODULE_PARM_DESC(modem_power_hold,
+ 		 "Keep IPA powered while the modem stops and starts (default: off)");
+ 
++/* Off by default.  When set, the modem's GSI channels named in the IPA
++ * data are halted at the modem's "after shutdown" event, as the downstream
++ * driver does for IPA v4.0 and later.  It may be changed at run time.
++ */
++static bool modem_channel_halt;
++module_param(modem_channel_halt, bool, 0644);
++MODULE_PARM_DESC(modem_channel_halt,
++		 "Halt the modem's GSI channels after the modem stops (default: off)");
++
+ /* The SSR notifier and the QMI handshake can take and release the hold */
+ static DEFINE_MUTEX(ipa_modem_power_mutex);
+ 
+@@ -505,6 +514,27 @@ static void ipa_modem_crashed(struct ipa *ipa)
+ 	(void)pm_runtime_put_autosuspend(dev);
+ }
+ 
++/* Halt the channels the modem left running before it is started again */
++static void ipa_modem_halt_channels(struct ipa *ipa)
++{
++	struct device *dev = ipa->dev;
++	int ret;
++
++	dev_info(dev, "halting modem channels 0x%08x\n",
++		 ipa->modem_halt_channels);
++
++	ret = pm_runtime_get_sync(dev);
++	if (ret < 0)
++		dev_err(dev, "error %d getting power to halt modem channels\n",
++			ret);
++	else
++		gsi_modem_channels_halt(&ipa->gsi, ipa->modem_halt_channels);
++
++	(void)pm_runtime_put_autosuspend(dev);
++
++	dev_info(dev, "modem channels halted\n");
++}
++
+ static int ipa_modem_notify(struct notifier_block *nb, unsigned long action,
+ 			    void *data)
+ {
+@@ -535,6 +565,9 @@ static int ipa_modem_notify(struct notifier_block *nb, unsigned long action,
+ 
+ 	case QCOM_SSR_AFTER_SHUTDOWN:
+ 		dev_info(dev, "received modem offline event\n");
++		if (READ_ONCE(modem_channel_halt) && ipa->setup_complete &&
++		    ipa->modem_halt_channels)
++			ipa_modem_halt_channels(ipa);
+ 		ipa_modem_power_release(ipa, "modem offline");
+ 		break;
+ 
+-- 
+2.43.0
+

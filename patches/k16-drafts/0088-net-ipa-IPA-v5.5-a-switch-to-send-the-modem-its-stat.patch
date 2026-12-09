@@ -1,7 +1,7 @@
-From 1d79468fc79119dd7770fa4eb9fb2677e96859c0 Mon Sep 17 00:00:00 2001
+From e3decc3a53a954cfb5c56d0105d38b3372af577f Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 00:38:16 +0000
-Subject: [PATCH 88/90] net: ipa: IPA v5.5: a switch to send the modem its
+Subject: [PATCH 88/94] net: ipa: IPA v5.5: a switch to send the modem its
  statistics and SMEM item
 
 For IPA v5.5 the downstream driver (Qualcomm's dataipa as published by
@@ -40,7 +40,6 @@ Not yet tested on the Xperia 1 VI (K16).
 
 Assisted-by: Claude Opus 5.5 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
-Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  drivers/net/ipa/data/ipa_data-v5.5.c |  2 +
  drivers/net/ipa/ipa.h                |  8 +++

@@ -1,0 +1,143 @@
+From 4f36e5f0b37320b68c7f21bd12191b2aa7ed9139 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 02:15:53 +0000
+Subject: [PATCH 93/94] regulator: qcom-rpmh: print each rail's state at start,
+ before Linux votes
+
+The driver reads each rail back from the power manager at start (the
+enable state, and the mode of a rail that is on) and the regulator core
+reads its voltage, but nothing prints what was read, and the mode read
+is made only after registration, by which time the core has already
+sent the initial mode of every rail that has one. On this phone the
+state the bootloader leaves L2G in differs between kinds of start
+("standby" after a start by the power key, "unknown" with the cable
+in), and Linux's first request for L2G reset the phone; the values
+behind those two words were not printed.
+
+Add a test print, on by default (start_print, a parameter of this
+built-in driver, so qcom_rpmh_regulator.start_print=0 on the boot line
+turns it off): one line per rail with the enable state, the mode word
+and the voltage as the power manager reports them, read in
+rpmh_regulator_init_vreg() before the rail is registered, so before
+any vote of Linux's. The mode is read only for a rail that is on, as
+rpmh_regulator_determine_initial_mode() does; the voltage read is the
+one the core makes at registration (print_constraints_debug() with
+CONFIG_DYNAMIC_DEBUG, or apply_uV). No request is sent.
+
+Test print, not for upstream as it stands. Not tested: built with W=1
+and checked with checkpatch only.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/regulator/qcom-rpmh-regulator.c | 87 +++++++++++++++++++++++++
+ 1 file changed, 87 insertions(+)
+
+diff --git a/drivers/regulator/qcom-rpmh-regulator.c b/drivers/regulator/qcom-rpmh-regulator.c
+index 7db573024..1b9cb0fce 100644
+--- a/drivers/regulator/qcom-rpmh-regulator.c
++++ b/drivers/regulator/qcom-rpmh-regulator.c
+@@ -481,6 +481,91 @@ static const struct regulator_ops rpmh_regulator_xob_ops = {
+ 	.is_enabled		= rpmh_regulator_is_enabled,
+ };
+ 
++static bool start_print = true;
++module_param(start_print, bool, 0444);
++MODULE_PARM_DESC(start_print,
++		 "Print each rail's state as the power manager reports it before Linux votes on it (default: on)");
++
++static const char *rpmh_regulator_mode_name(const struct rpmh_vreg *vreg,
++					    u32 pmic_mode)
++{
++	int mode;
++
++	if (!pmic_mode)
++		return "none";
++
++	if (vreg->hw_data->pmic_bypass_mode == pmic_mode)
++		return "bypass";
++
++	for (mode = REGULATOR_MODE_STANDBY; mode > REGULATOR_MODE_INVALID;
++	     mode >>= 1) {
++		if (vreg->hw_data->pmic_mode_map[mode] != pmic_mode)
++			continue;
++
++		switch (mode) {
++		case REGULATOR_MODE_FAST:
++			return "fast";
++		case REGULATOR_MODE_NORMAL:
++			return "normal";
++		case REGULATOR_MODE_IDLE:
++			return "idle";
++		case REGULATOR_MODE_STANDBY:
++			return "standby";
++		}
++	}
++
++	return "unnamed";
++}
++
++/*
++ * Test print, not for upstream as it stands: one line per rail with what
++ * the power manager reports before this driver registers the rail, so
++ * before any vote of Linux's.  The reads are the ones the driver and the
++ * regulator core make anyway at registration: the enable state, the mode
++ * only for a rail that is on, and the voltage.
++ */
++static void rpmh_regulator_print_start_state(struct rpmh_vreg *vreg,
++					     const char *rsc_name)
++{
++	struct tcs_cmd cmd = { .addr = vreg->addr + RPMH_REGULATOR_REG_ENABLE };
++	char mode[24] = "not read", voltage[16] = "not read";
++	u32 enable, pmic_mode;
++	int ret;
++
++	if (!start_print)
++		return;
++
++	ret = rpmh_read(vreg->dev, &cmd);
++	if (ret) {
++		dev_info(vreg->dev, "%s (%s): at start: enable state not read (%d)\n",
++			 vreg->rdesc.name, rsc_name, ret);
++		return;
++	}
++	enable = cmd.data & RPMH_REGULATOR_ENABLE_MASK;
++
++	if (vreg->hw_data->regulator_type == XOB) {
++		dev_info(vreg->dev, "%s (%s): at start: enable %u\n",
++			 vreg->rdesc.name, rsc_name, enable);
++		return;
++	}
++
++	/* As rpmh_regulator_determine_initial_mode(): mode read only if on */
++	cmd.addr = vreg->addr + RPMH_REGULATOR_REG_VRM_MODE;
++	if (enable && !rpmh_read(vreg->dev, &cmd)) {
++		pmic_mode = cmd.data & RPMH_REGULATOR_MODE_MASK;
++		snprintf(mode, sizeof(mode), "%u (%s)", pmic_mode,
++			 rpmh_regulator_mode_name(vreg, pmic_mode));
++	}
++
++	cmd.addr = vreg->addr + RPMH_REGULATOR_REG_VRM_VOLTAGE;
++	if (!rpmh_read(vreg->dev, &cmd))
++		snprintf(voltage, sizeof(voltage), "%u mV",
++			 (u32)(cmd.data & RPMH_REGULATOR_VOLTAGE_MASK));
++
++	dev_info(vreg->dev, "%s (%s): at start: enable %u, mode %s, voltage %s\n",
++		 vreg->rdesc.name, rsc_name, enable, mode, voltage);
++}
++
+ /**
+  * rpmh_regulator_init_vreg() - initialize all attributes of an rpmh-regulator
+  * @vreg:		Pointer to the individual rpmh-regulator resource
+@@ -543,6 +628,8 @@ static int rpmh_regulator_init_vreg(struct rpmh_vreg *vreg, struct device *dev,
+ 	vreg->voltage_selector = -ENOTRECOVERABLE;
+ 	vreg->mode = REGULATOR_MODE_INVALID;
+ 
++	rpmh_regulator_print_start_state(vreg, rpmh_resource_name);
++
+ 	if (rpmh_data->hw_data->n_voltages) {
+ 		vreg->rdesc.linear_ranges = rpmh_data->hw_data->voltage_ranges;
+ 		vreg->rdesc.n_linear_ranges = rpmh_data->hw_data->n_linear_ranges;
+-- 
+2.43.0
+

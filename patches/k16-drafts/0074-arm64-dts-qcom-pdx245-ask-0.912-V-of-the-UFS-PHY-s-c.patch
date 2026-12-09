@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 3685562b06c6f5768ebea490a83d2f92f8ad1c20 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 04:09:23 +0000
-Subject: [PATCH 74/84] arm64: dts: qcom: pdx245: ask 0.912 V of the UFS PHY's
+Subject: [PATCH 74/94] arm64: dts: qcom: pdx245: ask 0.912 V of the UFS PHY's
  core supply
 
 L1D feeds the internal storage PHY's core. Sony's tree gives it a range of
@@ -15,7 +15,6 @@ is on the regulator's 8 mV grid.
 
 Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
-Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  .../boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts    | 9 +++++++--
  1 file changed, 7 insertions(+), 2 deletions(-)

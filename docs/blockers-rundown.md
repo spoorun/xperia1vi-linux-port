@@ -214,6 +214,22 @@ Results, 9 December (K15a):
   with the quiet-all-nine switch.
 - Written for K16: 0087 (the router cache register at Sony's address)
   and 0088 (the three start-up fields, behind a switch that is off).
+- Later the same night: at the start after the stop, "ramoops: found
+  existing invalid buffer", so RAM was not kept over this reset, where
+  on 7 December it was (a different kind of reset, inferred). The
+  stopped start's last 60 journal lines are still to read (K16 run
+  instructions, C 1).
+- The SIM and provider test (Störm, 9 December): with O2's SIM the
+  modem chose its own profile at start; data (APN picked once), texts
+  and calls worked and held; the Lebara SIM back worked at once. A
+  change of operator between these two needs no stop. The stop now
+  matters for crash recovery and a profile switch at run time
+  (telephony rundown, SIM changes; modem files rundown, 6).
+- Written for K16 on 9 December: 0091 (power held through the stop and
+  the next start, switch off) and 0094 (the modem's channels 0 to 8
+  halted after the stop, switch off). A new lead from another chip
+  (an ADSP stop hard-resetting an SM8550 device) and a proposed CDSP
+  stop as a diagnostic: `docs/k15a-tests-review.md`, 3 and 4.
 
 ### 1.5 If it is never fixed
 

@@ -170,6 +170,15 @@ What it does not give:
 
 Each of 2 to 5 is one change and one reading. None writes a partition.
 
+Result of test 1, 9 December (K15a, Störm): the modem chose
+Telefonica_UK_Commercial for O2's card at start, with nothing asked of
+it; data (after the APN was picked once by hand in Plasma), texts and
+calls worked and held across restarts. Test 5 the same night: the
+Lebara card came back by itself, data, calls and texts at once. So
+tests 2 to 4 are no longer needed for a change of operator between
+these two; the copy remains a choice for settings that last (IMS and
+VoLTE settings, to judge at Telephony).
+
 ## 7. Questions for Störm
 
 1. May the four copies sit on the card before the system is
@@ -183,7 +192,8 @@ Each of 2 to 5 is one change and one reading. None writes a partition.
 - What Sony's own program swaps at each start: the `oem` partition's
   folder list (names only) from the firmware package on the laptop.
 - A public statement of whether this modem chooses its profile from
-  the SIM by itself: none found; the SIM test measures it.
+  the SIM by itself: none found; the SIM test measures it. (Answered by
+  the SIM test, 9 December: it does, at start; see section 6.)
 
 ## Sources
 

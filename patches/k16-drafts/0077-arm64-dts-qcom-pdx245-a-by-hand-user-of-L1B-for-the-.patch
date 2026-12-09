@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 769b67f60e027a6d517a544aeb4b59b88096eaee Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 04:12:08 +0000
-Subject: [PATCH 77/84] arm64: dts: qcom: pdx245: a by-hand user of L1B for the
+Subject: [PATCH 77/94] arm64: dts: qcom: pdx245: a by-hand user of L1B for the
  camera power chip test
 
 Test scaffolding, not for upstream, as l2g-test: a
@@ -19,7 +19,6 @@ written.
 
 Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
-Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  .../dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts    | 13 +++++++++++++
  1 file changed, 13 insertions(+)

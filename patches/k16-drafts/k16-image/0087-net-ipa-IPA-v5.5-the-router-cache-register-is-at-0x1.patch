@@ -1,0 +1,47 @@
+From 0149e9f5baa4e5cdfe2b08c6585a8e90a636a66c Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 00:26:36 +0000
+Subject: [PATCH 07/14] net: ipa: IPA v5.5: the router cache register is at
+ 0x1070
+
+The IPA v5.5 register file puts ENDP_ROUTER_CACHE_CFG at 0x1060. The
+downstream driver's IPA 5.5 table (Qualcomm's dataipa as published by
+Sony, drivers/platform/msm/ipa/ipahal/ipahal_reg.c,
+[IPA_HW_v5_5][IPA_ROUTER_CACHE_CFG_n]) has 0x1070, as do its 5.0 table
+and this driver's own ipa_reg-v5.0.c. The filter cache register just
+before it, ENDP_FILTER_CACHE_CFG, is at 0x105c in all four.
+
+0x1060 is not a register in the downstream 5.5 table. With the wrong
+offset, ipa_route_tuple_zero() writes zero to that unnamed place for
+each of the modem's route entries and leaves the real router cache
+register as the hardware set it.
+
+Still 0x1060 in mainline master of 8 December 2026 (v7.4-rc6) and in
+linux-perpetua (denialwm/linux-perpetua, perpetua/v7.3 at f1a9549).
+
+Not yet tested on the Xperia 1 VI (K16).
+
+Fixes: 1bfeafabcd5e ("net: ipa: add IPA v5.5 register definitions")
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ drivers/net/ipa/reg/ipa_reg-v5.5.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/net/ipa/reg/ipa_reg-v5.5.c b/drivers/net/ipa/reg/ipa_reg-v5.5.c
+index abb0c443e..68e904268 100644
+--- a/drivers/net/ipa/reg/ipa_reg-v5.5.c
++++ b/drivers/net/ipa/reg/ipa_reg-v5.5.c
+@@ -477,7 +477,7 @@ static const u32 reg_endp_router_cache_cfg_fmask[] = {
+ };
+ 
+ REG_STRIDE_FIELDS(ENDP_ROUTER_CACHE_CFG, endp_router_cache_cfg,
+-		  0x00001060, 0x0080);
++		  0x00001070, 0x0080);
+ 
+ /* Valid bits defined by enum ipa_irq_id; only used for GSI_EE_AP */
+ REG(IPA_IRQ_STTS, ipa_irq_stts, 0x0000c008 + 0x1000 * GSI_EE_AP);
+-- 
+2.43.0
+

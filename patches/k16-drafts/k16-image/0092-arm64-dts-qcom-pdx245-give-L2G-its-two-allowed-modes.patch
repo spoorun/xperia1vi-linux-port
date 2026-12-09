@@ -1,0 +1,58 @@
+From 55dcd424b3a372e056aded9662b0c03f8ccd3325 Mon Sep 17 00:00:00 2001
+From: spoorun <627140+spoorun@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 02:14:18 +0000
+Subject: [PATCH 12/14] arm64: dts: qcom: pdx245: give L2G its two allowed
+ modes for the hand test
+
+Linux's first request for L2G (the panel's 1.7 V supply, which nothing
+in this tree uses) reset the phone twice on 7 December, made by hand
+through the l2g-test device: the voltage and the switch-on, with no
+mode, since the node allows no modes and gives no initial mode. Sony's
+regulator file gives this LDO low-power and high-power modes and an
+initial high-power mode (pineapple-regulators.dtsi, ldog2), so Sony's
+first request always carries the high-power mode. Of the 43 RPMh
+rails in this tree, L2G is the only one with no initial mode.
+
+Allow the same two modes, and still give no initial mode, so that
+registering the rail sends nothing and the bootloader's setting stands.
+The by-hand test can then be made in two steps: the high-power mode
+alone through the test device's mode file, then the voltage and the
+switch-on. With allowed modes the regulator core grants mode changes
+(of_regulator.c), and the RPMh driver sends a mode request on its own
+(qcom-rpmh-regulator.c).
+
+Test change, not for upstream as it stands. Not tested: compiled only.
+
+Assisted-by: Claude Opus 5.5 (claude.ai)
+Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
+---
+ .../boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts     | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+index b436418d4..061bd8e0b 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
++++ b/arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts
+@@ -729,11 +729,19 @@ vreg_l1g_0p91: ldo1 {
+ 		 * phone from starting (K14, K14b), so nothing in this tree uses
+ 		 * it. With no consumer and no initial mode, registering it
+ 		 * sends no request, and the bootloader's setting stands.
++		 *
++		 * Test change, not for upstream as it stands: Sony's two allowed
++		 * modes (pineapple-regulators.dtsi), still with no initial mode,
++		 * so that registering sends nothing and the by-hand test device
++		 * can ask for the high-power mode alone before it asks for the
++		 * voltage and the switch-on.
+ 		 */
+ 		vreg_l2g_1p7: ldo2 {
+ 			regulator-name = "vreg_l2g_1p7";
+ 			regulator-min-microvolt = <1704000>;
+ 			regulator-max-microvolt = <1704000>;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+ 		/*
+-- 
+2.43.0
+

@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 38356eafe990e402a4582bf3ab26954d44b3673d Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 04:13:08 +0000
-Subject: [PATCH 79/84] arm64: dts: qcom: pdx245: keep the NFC chip's enable
+Subject: [PATCH 79/94] arm64: dts: qcom: pdx245: keep the NFC chip's enable
  line high for the eSIM
 
 The eSIM sits on the NFC chip's secure element (SN220), so the modem finds
@@ -11,7 +11,6 @@ binds and not only while the NFC device is up.
 
 Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h
-Signed-off-by: spoorun <627140+spoorun@users.noreply.github.com>
 ---
  .../boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dts      | 7 +++++++
  1 file changed, 7 insertions(+)

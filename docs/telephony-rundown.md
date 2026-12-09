@@ -472,6 +472,18 @@ Day, four points:
   2003 were read at modem start on 1 December). If one of them carries
   the operator choice, our settings service could serve another value at
   start.
+- Measured 9 December (K15a, Störm): with O2's SIM in place of
+  Lebara's, the modem chose its own profile at start,
+  Telefonica_UK_Commercial (Lebara's start had UK-VoLTE-Vodafone), with
+  no action of ours and no modem restart. Mobile data needed the APN
+  picked once by hand in Plasma; the choice held through the next
+  restart. Texts and calls worked and held across restarts. With the
+  Lebara SIM back, data on LTE, calls and texts worked at once with no
+  change. So a change of operator between these two needs neither a
+  modem stop nor the writable copy; the APN is a one-off choice per
+  SIM. How the modem decides is not read (inferred: from the SIM at
+  start, as Sony's ModemConfig describes). Not measured: an operator
+  whose profile the modem does not carry, and an eSIM profile switch.
 
 ### eSIM
 
