@@ -296,6 +296,19 @@ scp arch:/home/alarm/.cache/k16/boot-k16.img /home/storm/xperia/build/boot-k16.i
 
 20. Stop. Send the outputs of 13 to 19 and wait for my go before E.
 
+    Result (9 December, Störm, 3417 to 3423 as numbered in the chat):
+    linux-pdx245 7.3.7.k16-1 installed (module lists written, nothing
+    packed or flashed); both module folders 1178, each module naming its
+    own kernel; mkinitcpio built the start-up file for 7.3.7-sm8650-k16
+    (one warning from the kms hook: no module for
+    drm_privacy_screen_register, none expected on a phone, inferred) and
+    the hook packed and checked /boot/pdx245/boot.img: 31,510,528 bytes,
+    SHA-256 33f5727c9e672759d4cf897f07ceaf5b1dfb7a4b90ea33c69f1d4c1f5e1ba428,
+    kernel part the K16 kernel file followed by the package's device
+    tree, boot line unchanged, not flashed. The laptop's copy
+    (boot-k16.img) has the same checksum; against boot-k15a.img only the
+    file size, the kernel part and the start-up file differ.
+
 ## E. The flash
 
 1. Arch (via SSH). This start's slot mark and failed units, the last

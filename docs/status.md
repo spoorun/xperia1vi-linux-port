@@ -2536,3 +2536,10 @@
 - Störm (15:40): the card's boot image ee7a4f28...a783 (mode 600, root's); /boot/pdx245 also holds the earlier way-backs k14d and k15. The copies in /boot/pdx245/k15a read back: boot image ee7a4f28...a783, device tree 1d17a783...b34a (K15a's package figure), 1178 modules, with the start-up file and kernel file. Records agreed, git pulled, Roadmap updated.
 - Next: the K16 package installed, K15a's module folder put back, the boot image packed and fetched to the laptop (run instructions D 13 to 20).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 15:49 - K16 installed on the card and its boot image packed: 33f5727c...a428; ready for the flash
+
+- Störm (15:47, 3417 to 3423): linux-pdx245 7.3.7.k16-1 installed; K15a's module folder put back (1178 modules in each folder, each naming its own kernel); mkinitcpio and the hook packed /boot/pdx245/boot.img for 7.3.7-sm8650-k16, 31,510,528 bytes, SHA-256 33f5727c9e672759d4cf897f07ceaf5b1dfb7a4b90ea33c69f1d4c1f5e1ba428, header version 0, kernel part checked against the kernel file and the package's device tree, boot line unchanged, not flashed. The start-up file: 14.47 MiB, nine modules. The laptop's copy has the same checksum; against K15a's image only the file size, kernel part (16,231,409 to 16,231,579 bytes) and start-up file (15,267,797 to 15,271,727 bytes) differ. Records agreed; git pulled.
+- One warning from mkinitcpio's kms hook (no module providing drm_privacy_screen_register): a laptop privacy-screen feature, nothing to find on this phone (inferred).
+- Next: the flash (run instructions E), with the stop rule.
+- Nothing changed on the phone by Claude.
