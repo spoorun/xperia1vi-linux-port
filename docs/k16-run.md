@@ -862,6 +862,28 @@ Sent after Störm's message of 23:08, in G 3b's form, with the halt switch
 "halting modem channels 0x..." and "modem channels halted", at IPA's
 modem offline event, after the stop completes (ipa_modem.c read).
 
+Result (23:14 to 23:16, mobile data off): the switches read back power
+hold N, halt Y, hand-back N. The stop completed, no reset: "stop: done,
+returning 0" 23:14:12.959; IPA's modem offline event; "halting modem
+channels 0x000001ff" (channels 0 to 8); "modem channels halted" 2 ms later;
+"stopped remote processor modem". The start at 23:16:45 reset the phone
+about 12 s after the command (Störm); it came back by itself. PMIC log: a
+new PS_HOLD with a warm reset. Journal: last line the start command
+(sudo tee on remoteproc0's state). The start's lines (step 3905) were not
+sent; asked for again. Afterwards all three switches N, modem running,
+mobile data disconnected.
+
+Meaning: the halt is harmless at the stop and does not by itself stop the
+start reset.
+
+#### G 3d. Modem stop with the power hold on, then a start (Roadmap 37 s)
+
+Sent after Störm's message of 23:20, in G 3b's form, with
+/sys/module/ipa/parameters/modem_power_hold; its lines are "power held for
+the modem from its <event> event" and "power held for the modem released:
+<reason>" (modem offline; QMI handshake complete) (ipa_modem.c, ipa_qmi.c
+read).
+
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
 completes. The CDSP stop (37 m, agreed 3321) is proposed to run straight

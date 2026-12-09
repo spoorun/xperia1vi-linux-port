@@ -2764,3 +2764,11 @@
 - Meaning (inferred): the switch is read only at the hand-back, after "unprepared" (qcom_q6v5_pas.c line 488), so the path up to it was 37 f's; the few milliseconds of lines after retry 9 were lost with the reset. The hand-back itself (the SCM call returning the modem's three regions to Linux) most likely set off the reset. One run. Whether the hand-back would have cured the start reset is unanswered; the switch stays off.
 - Sent: 37 h (channel halt on), stop, a conditional stop, start, readings, then a stop.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 23:20 - 37 h: the halt worked at the stop with no reset, but the start still reset the phone; 37 s (power hold) sent
+
+- Störm (23:20): switches power hold N, halt Y, hand-back N; the stop completed, no reset; the start reset the phone about 12 s after the command, and it came back by itself; records agreed; d42bb14 approved and pulled; Roadmap updated.
+- Stop lines: "stop: done, returning 0" 23:14:12.959; IPA's offline event; "halting modem channels 0x000001ff"; "modem channels halted" 2 ms later; "stopped remote processor modem". PMIC log: a new PS_HOLD with a warm reset. Journal: nothing after the start command at 23:16:45. The start's lines (3905) were not sent; asked for again. Afterwards: all switches N, modem running, mobile data disconnected.
+- Meaning: the channel halt does no harm at the stop, and alone does not stop the reset after a start.
+- Sent: 3905 again, then 37 s (power hold on), stop, conditional stop, start, readings, stop.
+- Nothing changed on the phone by Claude.
