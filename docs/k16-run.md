@@ -540,6 +540,19 @@ sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/
 
 20. Stop. Send the outputs of 14 to 19 and wait for my reply before G.
 
+## F2. The restart that did not come back (9 December)
+
+F 12 (restart from the menu, cable in, 16:17) hung after the journal
+stopped and before any reset (the PMIC log has no PS_HOLD reset for
+it); a forced Power and Volume Up started the phone again. 37 e passed
+on that start (0088's line printed; data and a text worked). Until the
+hang is found: no restart or power-off from the menu; the emergency
+sequence (sync, sysrq s, u, b) restarts without the device shutdown.
+Next: unbinding IPA on a running phone, which runs the same
+ipa_remove as a restart, with the kernel log live on the laptop and
+sysrq w if the command blocks (status.md, 9 December). The key start
+of F 17 to 19 waits for a working power-off.
+
 ## G. Tests that can reset the phone or drive a pin
 
 Each needs Störm's go of its own, given after the readings before it.
