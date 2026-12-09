@@ -630,7 +630,7 @@ if [ "$(uname -m)" = aarch64 ]; then sudo journalctl --flush; else echo "Not the
    reset.
 
 ```
-if [ "$(uname -m)" = aarch64 ]; then echo fast | sudo tee /sys/devices/platform/l2g-test/mode; sleep 5; cat /sys/devices/platform/l2g-test/mode; else echo "Not the phone: nothing done"; fi
+if [ "$(uname -m)" = aarch64 ]; then echo normal | sudo tee /sys/devices/platform/l2g-test/mode; sleep 5; cat /sys/devices/platform/l2g-test/mode; else echo "Not the phone: nothing done"; fi
 ```
 
 5. Stop. Send 4's output (or that the phone reset) and the last lines of
@@ -667,6 +667,12 @@ sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/
 ```
 journalctl -b -1 -n 40 --no-pager -o short-iso | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
 ```
+
+Corrected 9 December (18:30): step 4 first wrote "fast", which this
+regulator type does not offer (qcom-rpmh-regulator.c: pmic5_nldo515 maps
+the high-power mode to the kernel's "normal"; "fast" is refused), so the
+kernel answered "Failed to configure mode: -22" and nothing reached the power
+manager. The word is "normal".
 
 What the results mean (blockers rundown, 2.4): a reset at (a) points to
 the power manager failing on any request for this rail; no reset at (a)

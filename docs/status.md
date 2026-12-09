@@ -2651,3 +2651,10 @@
 - Störm (18:25): the test device present (driver, mode, voltage and current files; supplier regulator.12); mode "unknown", both voltages 0, so the test device has sent nothing (as designed). Go given for part (a), the high-power mode alone, with the live log on the laptop (l2g-1.log) and the journal flushed. Records agreed; git pulled; Roadmap updated.
 - Fixed in the run instructions, G 1 step 8: the crash store's listing needs sudo.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:30 - 37 c part (a) sent nothing: the wrong mode word; repeated with "normal"
+
+- Störm (18:29): part (a) at 18:27:58: tee echoed "fast", the mode read back "unknown", no reset; the kernel: "reg-virt-consumer l2g-test: Failed to configure mode: -22".
+- Read now in the K16 tree: L2G is PM8550VS LDO 2, type pmic5_nldo515, whose device-tree mode map turns the high-power mode into the kernel's REGULATOR_MODE_NORMAL (rpmh_regulator_pmic4_ldo_of_map_mode); the allowed modes are therefore idle and normal, and "fast" is outside them, so the regulator core refused it (-EINVAL) before anything reached the power manager. Claude's run instructions used the wrong word; G 1 step 4 corrected to "normal". Part (a) is still untested.
+- Störm's go for part (a) (the high-power mode alone) covers the same request with the right word.
+- Nothing changed on the phone by Claude.
