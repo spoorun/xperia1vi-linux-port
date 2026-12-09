@@ -2524,3 +2524,9 @@
 - The crop step (3383) cropped nothing: the laptop's shell is zsh (inferred from its prompt and this result), which does not split an unquoted variable into words, so "set -- $c" gave one argument and the crop got no size. Laptop steps are written without word splitting from now on. Its output files are whole frames at twice the size.
 - Records: K16 run instructions, D (the build's result).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 15:35 - Install part 1: the boot image on the card is root's only; the run instructions corrected
+
+- Störm (15:33, 3399): installed linux-pdx245 7.3.7.k15.a-1 and device-sm8650-sony-pdx245 0.4-1; running 7.3.7-sm8650-k15a; K15a's modules 1178; the K16 package's checksum on the phone 3743d663...368f, the same as the laptop's. The boot image's checksum failed: "Permission denied" (readable by root only), so the folder listing after it did not run.
+- Claude's mistake: the steps read root-only files without sudo. Corrected in the K16 run instructions, D: 9 and 11 read the boot images and device tree copy with sudo; 17 (the start-up file is also packed root-only, inferred) with sudo; a new 18 copies the packed image to the K16 folder as alarm's, mode 600, for the laptop to fetch; the laptop step is now 19, the stop 20; E 7 refers to D 19.
+- Nothing changed on the phone by Claude.

@@ -204,12 +204,13 @@ sha256sum /home/storm/xperia/build/boot-k15a.img
 ssh arch mkdir -p /home/alarm/.cache/k16 && scp /home/storm/xperia/k16/linux-pdx245-7.3.7.k16-1-aarch64.pkg.tar.zst /home/storm/xperia/port/scripts/pdx245-pon-log.py /home/storm/xperia/port/scripts/pdx245-campmic-test.py arch:/home/alarm/.cache/k16/
 ```
 
-9. Arch (via SSH). What is installed now, K15a's module count
+9. Arch (via SSH), needs sudo (the boot image on the card is readable
+   by root only: found 9 December, 3399). What is installed now, K15a's module count
    (expected 1178), the package's checksum as the phone sees it, and
    the boot image now on the card. Send me the output.
 
 ```
-pacman -Q linux-pdx245 device-sm8650-sony-pdx245 && uname -r && find /usr/lib/modules/7.3.7-sm8650-k15a -name '*.ko*' | wc -l && sha256sum /home/alarm/.cache/k16/linux-pdx245-7.3.7.k16-1-aarch64.pkg.tar.zst /boot/pdx245/boot.img && ls /boot/pdx245
+pacman -Q linux-pdx245 device-sm8650-sony-pdx245 && uname -r && find /usr/lib/modules/7.3.7-sm8650-k15a -name '*.ko*' | wc -l && sha256sum /home/alarm/.cache/k16/linux-pdx245-7.3.7.k16-1-aarch64.pkg.tar.zst && sudo sha256sum /boot/pdx245/boot.img && sudo ls -l /boot/pdx245
 ```
 
 10. Arch (via SSH), needs sudo. K15a's boot image, start-up file,
@@ -221,10 +222,12 @@ pacman -Q linux-pdx245 device-sm8650-sony-pdx245 && uname -r && find /usr/lib/mo
 if [ "$(uname -m)" = aarch64 ]; then sudo mkdir -p /boot/pdx245/k15a && sudo cp -a /boot/pdx245/boot.img /boot/pdx245/initramfs-pdx245.img /boot/pdx245/vmlinuz /boot/dtbs/qcom/sm8650-sony-xperia-asahi-pdx245.dtb /boot/pdx245/k15a/ && sudo cp -a /usr/lib/modules/7.3.7-sm8650-k15a /boot/pdx245/k15a/modules-7.3.7-sm8650-k15a; else echo "Not the phone: nothing done"; fi
 ```
 
-11. Arch (via SSH). The copies read back. Send me the output.
+11. Arch (via SSH), needs sudo. The copies read back (K15a's device
+    tree 1d17a783...b34a, its boot image ee7a4f28...a783). Send me the
+    output.
 
 ```
-ls -l /boot/pdx245/k15a && find /boot/pdx245/k15a/modules-7.3.7-sm8650-k15a -name '*.ko*' | wc -l && sha256sum /boot/pdx245/k15a/sm8650-sony-xperia-asahi-pdx245.dtb
+ls -l /boot/pdx245/k15a && find /boot/pdx245/k15a/modules-7.3.7-sm8650-k15a -name '*.ko*' | wc -l && sudo sha256sum /boot/pdx245/k15a/sm8650-sony-xperia-asahi-pdx245.dtb /boot/pdx245/k15a/boot.img
 ```
 
 12. Stop. Send the outputs of 9 and 11 and wait for my reply before 13.
@@ -262,21 +265,29 @@ for k in 7.3.7-sm8650-k16 7.3.7-sm8650-k15a; do echo "$k $(find /usr/lib/modules
 if [ "$(uname -m)" = aarch64 ]; then sudo mkinitcpio -p pdx245 2>&1 | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g; s/(root=)[^ ]+/\1(root)/g'; else echo "Not the phone: nothing done"; fi
 ```
 
-17. Arch (via SSH). The start-up file's summary (kernel version and
+17. Arch (via SSH), needs sudo. The start-up file's summary (kernel version and
     module list). Send me the output.
 
 ```
-lsinitcpio -a /boot/pdx245/initramfs-pdx245.img
+sudo lsinitcpio -a /boot/pdx245/initramfs-pdx245.img
 ```
 
-18. Laptop. The packed image to the laptop, its checksum, and the
+18. Arch (via SSH), needs sudo. A copy of the packed image that alarm
+    can read, mode 600, in the K16 folder (the card's copy is root's
+    only). Nothing to send (19 checks it).
+
+```
+if [ "$(uname -m)" = aarch64 ]; then sudo install -m 600 -o alarm -g alarm /boot/pdx245/boot.img /home/alarm/.cache/k16/boot-k16.img; else echo "Not the phone: nothing done"; fi
+```
+
+19. Laptop. The packed image to the laptop, its checksum, and the
     comparison with K15a's image (boot line masked). Send me the output.
 
 ```
-scp arch:/boot/pdx245/boot.img /home/storm/xperia/build/boot-k16.img && sha256sum /home/storm/xperia/build/boot-k16.img && python3 /home/storm/xperia/port/scripts/bootimg-v0-compare.py /home/storm/xperia/build/boot-k15a.img /home/storm/xperia/build/boot-k16.img | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g; s/(root=)[^ ]+/\1(root)/g'
+scp arch:/home/alarm/.cache/k16/boot-k16.img /home/storm/xperia/build/boot-k16.img && sha256sum /home/storm/xperia/build/boot-k16.img && python3 /home/storm/xperia/port/scripts/bootimg-v0-compare.py /home/storm/xperia/build/boot-k15a.img /home/storm/xperia/build/boot-k16.img | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g; s/(root=)[^ ]+/\1(root)/g'
 ```
 
-19. Stop. Send the outputs of 13 to 18 and wait for my go before E.
+20. Stop. Send the outputs of 13 to 19 and wait for my go before E.
 
 ## E. The flash
 
@@ -312,7 +323,7 @@ fastboot getvar slot-retry-count:a
 fastboot getvar slot-unbootable:a
 ```
 
-7. Laptop. The image's checksum, to compare with D 18. Send me the
+7. Laptop. The image's checksum, to compare with D 19. Send me the
    output.
 
 ```
