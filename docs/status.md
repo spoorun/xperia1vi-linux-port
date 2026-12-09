@@ -2604,3 +2604,9 @@
 - Claude's 3557 was wrong: the live log (3536) was started after the restart and was still running.
 - Next proposed: initcall_debug on at run time (core_param, 0644, init/main.c; device_shutdown prints "shutdown" for each device when it is set, drivers/base/core.c; read now) with the console log level at 7, then a restart from the menu with IPA still unbound: whether it hangs without IPA, and the last device printed, on the screen or in the crash store's console.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 17:37 - initcall_debug on, IPA unbound: the go for a menu restart
+
+- Störm (17:37): initcall_debug Y; console log level 7 (printk 7 4 1 7); IPA's driver folder without 3f40000.ipa. Records agreed, git pulled, Roadmap updated.
+- The go given for a restart from the menu with the cable in; the screen to be photographed if text shows; forced reset if no logo within 3 minutes; afterwards the crash store's names, the PMIC log, the restarted start's last journal lines and this start's fsck lines. Consent asked to read a crash-store console file, filtered and masked, if one is found.
+- Nothing changed on the phone by Claude.
