@@ -785,6 +785,17 @@ Mobile data stays off, as for 37 f.
 5. Arch (via SSH), sudo, guarded: `sync; sudo journalctl --flush; sync`.
 6. Stop: outputs of 2 and 3 read, and Störm's go, before the CDSP stop.
 
+Results of 2 and 3 (22:40): in both starts e2fsck recovered root's journal
+and cleared nine orphaned inodes (deleted files still held open, owned by
+Android app user IDs and user 1000), then clean. /dev/fastrpc-adsp is held
+by hexagonrpcd; nothing holds /dev/fastrpc-cdsp or /dev/fastrpc-cdsp-secure.
+Go given (Störm: yes to 3774). Next, sent 22:42: unlock; live log (if not
+running); sync and flush; the stop by the name cdsp, then `cat` of the state
+after 10 s; the stop's lines from cdsp-1.log; the PMIC log (pon-cdsp-1) and
+the crash store's names; the journal's last 60 lines only if the phone
+reset; the loop-device check (Waydroid's state; how many loop devices; the
+first 12 backing files, masked); then a stop before the start.
+
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
 completes. The CDSP stop (37 m, agreed 3321) is proposed to run straight

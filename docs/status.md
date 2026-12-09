@@ -2729,3 +2729,12 @@
 - Processors modem, adsp and cdsp running; rmtfs, tqftpserv, sony-modem-qmi, ModemManager and pdx245-modem active; the three switches N; mobile data disconnected, Wi-Fi unavailable.
 - Noticed: in both starts 48 ext4 images were mounted read-only without journal on loop devices (18:40, about a minute into the start before; 19:20, about 20 minutes into this one). What mounts them is not known; Störm asked.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 22:42 - Each reset costs a journal replay, not damage; the loop mounts are most likely the Android container's; 37 m stop sent
+
+- Störm (22:40): yes to 3774; Störm thinks Claude made the read-only mounts, and asked for them to be investigated; records agreed; Roadmap updated; feaf13c approved and pulled.
+- Root (3808): in both starts after today's resets, e2fsck recovered the journal and cleared nine orphaned inodes (files deleted but still held open; owners Android app user IDs 10125 to 10158, and user 1000), then reported clean. So each reset costs a journal replay (about 13.6 s more in the start-up file), not damage.
+- Call devices (3809): /dev/fastrpc-adsp held by hexagonrpcd; nothing holds the CDSP's two, so a CDSP stop takes nothing away from a running program.
+- The 48 loop mounts: most likely the Android container (Waydroid), whose apexd mounts each APEX image read-only on its own loop device. It starts with the Plasma session (status, K15's first start, 16:41:47), and apexd's lines reach the kernel log (status, 7 December). Nothing in the records shows Claude setting up loop mounts (inferred from the records; a read-only check sent).
+- 37 m: the CDSP stop and its readings sent, with a stop before the start.
+- Nothing changed on the phone by Claude.
