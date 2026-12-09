@@ -2691,3 +2691,10 @@
 - Every earlier stop on this phone (1 and 7 December, 9 December 00:43 on K15a) reset it at once. K16 changes the stop's surroundings in 0083 (step lines), 0086 (the exception endpoint at 17/channel 14, where mainline's stop clean-up sends its marker and waits without limit), 0087 and 0090; which of them made the difference is not shown (0086 is the likely one, inferred from the 8 December reading of the clean-up path).
 - Asked: the step lines from the live log, the PMIC log and crash-store names, and this start's journal since 18:48. The modem stays stopped until they are read; mobile data is off meanwhile.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:54 - 37 f read: a clean modem stop in 1.6 s; 37 g next, after starting the modem again
+
+- Störm (18:53): live-log step lines from 18:48:42.285 (IPA "received modem stopping event") to 18:48:43.841 ("stopped remote processor modem"): stop request 0; bandwidth hold and first secure shutdown call -22, retries 1 to 9 -22, retry 10 0 (mainline's decrypt-shutdown polling, sm8650_mpss_resource.decrypt_shutdown, up to 50 tries 100 ms apart; read now in qcom_q6v5_pas.c); dtb shutdown 0; bandwidth released, memory unmapped; unprepared (handover 0); done 0; IPA "received modem offline event". PMIC log: no new entry. Crash store: empty. Journal: NetworkManager dropped qrtr0 (link removed); nothing else from the modem services in the window read.
+- The modem-stop blocker (blockers rundown 1) is answered on K16 for a stop with mobile data off; results added there (1.4). 0086 is the likely cure (inferred).
+- Next by the agreed order: 37 g (the stop with the memory hand-back on) and 37 h (with the channel halt on), each needing a running modem. Proposed: start the modem again in place (remoteproc state "start"), which is also what crash recovery would do; untested on this phone, so it is its own step after Störm's go, with a phone restart as the fallback.
+- Nothing changed on the phone by Claude.

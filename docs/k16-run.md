@@ -753,6 +753,10 @@ sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/
 journalctl -b -1 -n 60 --no-pager -o short-iso | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
 ```
 
+Result (9 December, 18:48, mobile data off): the stop completed, no
+reset; step lines as in the blockers rundown 1.4; secure shutdown answered
+after ten tries (decrypt polling); PMIC log unchanged; crash store empty.
+
 ### G 3. The next stops (Roadmap 37 f to h, by result), and the CDSP stop (37 m)
 
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the

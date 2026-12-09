@@ -239,6 +239,18 @@ Results, 9 December (K15a):
   (an ADSP stop hard-resetting an SM8550 device) and a proposed CDSP
   stop as a diagnostic: `docs/k15a-tests-review.md`, 3 and 4.
 
+- K16, 9 December 2026, 18:48 (Batch IV 37 f, mobile data off): the stop
+  completed with no reset, the first on this phone. Step lines (0083): IPA's
+  "modem stopping" event; the stop request answered (0); the first secure
+  shutdown call and nine retries returned -22 and the tenth 0 after about
+  1.15 s (mainline's decrypt-shutdown polling for sm8650's modem, up to 50
+  tries 100 ms apart: expected); the dtb shutdown 0; bandwidth released,
+  memory unmapped, unprepared; IPA's "modem offline" event; remoteproc0
+  stopped. PMIC log unchanged; crash store empty. What changed from K15a:
+  0083, 0086, 0087 and 0090 around the stop; 0086 (the exception endpoint
+  that IPA's stop clean-up sends its marker to and waits on) is the likely
+  cure (inferred, not shown by a sub-image).
+
 ### 1.5 If it is never fixed
 
 - Daily use with the present SIMs loses nothing (flight mode, a SIM
