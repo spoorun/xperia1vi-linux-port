@@ -553,6 +553,10 @@ ipa_remove as a restart, with the kernel log live on the laptop and
 sysrq w if the command blocks (status.md, 9 December). The key start
 of F 17 to 19 waits for a working power-off.
 
+The emergency restart worked (9 December, 17:07; the PMIC log records it
+as PS_HOLD with a hard reset type, like a fastboot reboot); its start-up
+file phase took 44 s (usually 1.5 s), cause asked.
+
 ## G. Tests that can reset the phone or drive a pin
 
 Each needs Störm's go of its own, given after the readings before it.

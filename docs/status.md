@@ -2587,3 +2587,11 @@
 - Störm (16:59): SSH did not come back after replugging and after pdx245-usb-gadget down and up; working from the phone's own terminal with synced notes.
 - Proposed: the two read-only readings from the phone's own terminal, then the emergency restart (sync, sysrq s, u, b), which also tests the way to restart K16 until the hang is found; the IPA unbind test after it, once SSH is back, since a reset during that test can only be seen from the laptop.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 17:14 - The emergency restart works on K16; a 44 s start-up file phase after it; the IPA unbind test given its go
+
+- Störm (17:13): root file system lines at the forced-reset start: mounted read-only, re-mounted read-write (stamped 16:17:21 from the saved clock), no "recovery" or orphan line from the kernel; the crash store empty (with sudo). The emergency restart (sync, sysrq s, u, b) worked: Plasma and SSH back. This start: slot marked at 17:07:47; 7.3.7-sm8650-k16; 1 min 4.3 s (kernel 0.81 s, start-up file 43.97 s, user space 19.54 s); no failed units. PMIC log: after the forced-reset start, PS_HOLD with a hard reset type, then HARD_RESET, the same record as the fastboot reboot: the emergency restart is an ordinary hardware restart (measured). IPA's driver folder as expected.
+- Not conclusive: the kernel printed no journal recovery, but the start-up file runs fsck before mounting, which would replay a journal itself; its lines asked. The 44 s start-up file phase (usually 1.5 s) is new and unexplained; fsck after the emergency remount or a wait for the card are guesses (inferred); its timing lines asked.
+- Störm: steps beyond a mandatory stop are not to be sent in the same message; the next steps follow only after touching base. Claude's 3540 to 3544 broke that.
+- The go given for the IPA unbind test, with the live kernel log.
+- Nothing changed on the phone by Claude.
