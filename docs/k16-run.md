@@ -884,6 +884,28 @@ the modem from its <event> event" and "power held for the modem released:
 <reason>" (modem offline; QMI handshake complete) (ipa_modem.c, ipa_qmi.c
 read).
 
+37 h's start lines (sent 23:32): powering up 23:16:45.92; firmware
+qcom/sm8650/sony/asahi/modem.mbn; IPA's starting event; 5.5 s later the
+modem's GLINK edge (rpmsg_ctrl), IPA's running event and "now up" at
+23:16:51.42; nothing after; the reset about 6 s later.
+
+Result of 37 s (23:25 to 23:28, mobile data off): switches power hold Y,
+halt N, hand-back N. The stop completed, no reset: hold taken at the
+stopping event 23:25:21.12; the secure shutdown -22 ten times, 0 at
+retry 10 (23:25:22.56); "done, returning 0"; offline event; hold released
+("modem offline"). The start at 23:27:47.20: hold taken at the starting
+event; GLINK edge, running event and "now up" at 23:27:53.70; nothing after;
+the reset about 18 s after the command (about 11 s after "now up"). PMIC
+log: a new PS_HOLD with a warm reset. Journal: last lines the start's own
+(23:27:47). Afterwards all switches N, modem running, mobile data off.
+
+Meaning: the power hold alone does not stop the reset either. In both
+starts no QRTR channel (glink-edge.IPCRTR) opened before the reset, where
+the CDSP's opened 1 ms after "now up"; whether the modem's first start
+opens it later is not known yet (inferred from absence). Two read-only
+reads sent: the unfiltered end of s-1.log (did the kernel go silent after
+"now up"?) and the kernel lines after this start's first modem start.
+
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
 completes. The CDSP stop (37 m, agreed 3321) is proposed to run straight

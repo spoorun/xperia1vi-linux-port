@@ -2772,3 +2772,12 @@
 - Meaning: the channel halt does no harm at the stop, and alone does not stop the reset after a start.
 - Sent: 3905 again, then 37 s (power hold on), stop, conditional stop, start, readings, stop.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 23:34 - 37 s: the power hold works at the stop, but the start still resets; none of the three switches alone cures the restart reset
+
+- Störm (23:32): 37 h's start lines (3920); 37 s outputs; the start reset at about 18 s after the command; records agreed; 89a7961 approved and pulled; Roadmap updated.
+- 37 h's start: "now up" 5.5 s after powering up (23:16:51.42); nothing after; reset about 6 s later.
+- 37 s: hold Y, halt N, hand-back N. Stop: hold taken at the stopping event, shutdown 0 at retry 10, done 0, hold released at offline; no reset. Start: hold taken at the starting event; "now up" at 23:27:53.70 (6.5 s); nothing after; reset about 11 s after "now up". PMIC log: a new PS_HOLD with a warm reset.
+- Meaning: neither the hand-back (it resets at the stop), nor the halt, nor the power hold alone stops the reset after a start. In both modem restarts no QRTR channel (glink-edge.IPCRTR) opened before the reset; the CDSP's opened 1 ms after "now up" (inferred from absence).
+- Sent: two read-only reads (the unfiltered end of s-1.log; the kernel lines after this start's first modem start); the next order asked of Störm (the Roadmap's next item is the L2G cable-start repeat, 37 c); the restart follow-ups proposed, not sent.
+- Nothing changed on the phone by Claude.
