@@ -227,7 +227,9 @@ Results, 9 December (K15a):
   only records K16 can count on.
 - The SIM and provider test (Störm, 9 December): with O2's SIM the
   modem chose its own profile at start; data (APN picked once), texts
-  and calls worked and held; the Lebara SIM back worked at once. A
+  and calls worked and held; the Lebara SIM back worked at once
+  (with both SIMs the calls connected without sound either way;
+  Störm, 9 December). A
   change of operator between these two needs no stop. The stop now
   matters for crash recovery and a profile switch at run time
   (telephony rundown, SIM changes; modem files rundown, 6).

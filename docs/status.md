@@ -2501,3 +2501,17 @@
   - Narration: USB-C is USB 3.2 Gen 1 at 5 Gbit/s, matching Sony's limit (Batch V 27; that it is a hardware design choice is inferred); the front light sensor sits on the main board, far from the screen, with a light guide (3:14 to 3:31; for automatic brightness); panel by Samsung Display (patent label), 2340 x 1080, PWM dimming at 240 Hz (the video's table); battery 5000 mAh; three microphones.
 - Stills chosen for Störm to take at full size from the higher-resolution copy (times hold if its length is the same, about 653 s): 222.5 s (the main board's chip face, shields off), 246.5 and 248.1 s (the two legends), 257 and 263 s (camera module flexes), 448 s (panel flex label), 482.5 s (the touch chip). Not for the repository (someone else's work).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 14:55 - Störm's full-size stills read; the order for 37 j agreed; no sound in the 9 December calls; the K16 build under way
+
+- Störm (14:51): ffmpeg 2:9.0.2-3; the higher-resolution copy is 3840 x 1920 and 652.97 s long (the same timings); seven stills sent; the Roadmap changes made (3366); 3350 d agreed and added; the 9 December calls had no sound either way; git approved and pulled; build steps 3356 to 3358 done (pulled to d747985; clang, LLD and LLVM 23.1.5-1 and pahole 1:1.32-1, as on 7 December; K15a's settings file: 3378 lines, release name -sm8650-k15a); 3359 running.
+- The stills arrived at 2576 x 1288 (scaled down on upload). Read:
+  - the touch chip: LX82907A, GCXY891E, 2401 (now exact; the sw82907 driver);
+  - the panel flex: AMB646FJ01 GRIFFIN6 MAIN REV3.6 BH2410 2, with Samsung Display's patent mark; beside it an 8-pin chip marked U4UL 208BR, not identified;
+  - the camera modules: the main and wide module's flex reads FY23_DUAL V0.8 22.12.28; the periscope module carries codes only; no module names;
+  - the main board's screen side: Samsung K3KL4L4 (RAM, on the SoC), Micron JZ588 (storage), two Cirrus Logic chips (partly legible); three small chips unread, asked of Störm;
+  - the legends: nothing more legible than at 1920 x 960.
+- The SLG51000 and the camera converter are not located. The board's camera side is shown with its shields off only in the legends, too small to read; no still can change that.
+- Settings count: the stand-in for K15a's settings used for the check here had 3356 lines; the real file has 3378 (the 22 lines depend on the laptop's tools, inferred). The build's own comparison against the real file is the check that counts.
+- Records: K16 run instructions, G 5 (decision 3350 d); the missing call sound added to the blockers, telephony and modem files rundowns and the K15a review.
+- Nothing changed on the phone by Claude.

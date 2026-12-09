@@ -744,6 +744,12 @@ Ratings list, as far as read:
   rail, which needs the camera power chip working. Whether that matters
   for this part is not known (inferred: small, and only for as long as
   the test holds the rail on). For Störm before this test.
+- Decision (Störm, 9 December 2026, 3350 d): L1B stays off for G 4.
+  This test runs only if G 4 reads the select line high with the chip
+  silent, in this order: select line low; L1B on; select line high;
+  one scan; select line low; L1B off. L1B before the select line keeps
+  the chip within its rating whichever rail is its VDD; the gyro has
+  power without its I/O rail for about a second (accepted).
 
 The steps follow G 4's result.
 

@@ -479,7 +479,8 @@ Day, four points:
   picked once by hand in Plasma; the choice held through the next
   restart. Texts and calls worked and held across restarts. With the
   Lebara SIM back, data on LTE, calls and texts worked at once with no
-  change. So a change of operator between these two needs neither a
+  change. With both SIMs the calls connected without sound either way (Störm, 9
+  December; call sound is Roadmap 43). So a change of operator between these two needs neither a
   modem stop nor the writable copy; the APN is a one-off choice per
   SIM. How the modem decides is not read (inferred: from the SIM at
   start, as Sony's ModemConfig describes). Not measured: an operator

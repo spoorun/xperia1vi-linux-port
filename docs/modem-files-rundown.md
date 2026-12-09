@@ -174,7 +174,9 @@ Result of test 1, 9 December (K15a, Störm): the modem chose
 Telefonica_UK_Commercial for O2's card at start, with nothing asked of
 it; data (after the APN was picked once by hand in Plasma), texts and
 calls worked and held across restarts. Test 5 the same night: the
-Lebara card came back by itself, data, calls and texts at once. So
+Lebara card came back by itself, data, calls and texts at once (in both
+tests the calls connected without sound either way; Störm, 9
+December). So
 tests 2 to 4 are no longer needed for a change of operator between
 these two; the copy remains a choice for settings that last (IMS and
 VoLTE settings, to judge at Telephony).
