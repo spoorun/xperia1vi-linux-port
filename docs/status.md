@@ -2711,3 +2711,12 @@
 - So the stop completes but a start after it resets (blockers rundown 1.4, added). Candidates, each a K16 switch that is off: 0091 (IPA power held while a restarted modem starts, as Sony does), 0083's reclaim (memory handed back at stop, as Sony does), 0094 (the modem's channels halted after stop, as Sony does).
 - Proposed to Störm (a change to the order, so asked): from now each stop test (37 g with the hand-back, then 37 h with the halt, and the power hold from 36 k) followed by a start, one switch on at a time; the stop answers 37 g or h, the start shows which switch a restart needs.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 19:20 - Option 1 chosen for the stop-and-start tests; 37 m proposed again as a CDSP stop and start; Roadmap texts proposed
+
+- Störm (19:16): option 1 (37 g, then 37 h, then the power hold, each stop followed by a start in place with only that switch on); asked whether 37 m was due; 37 l moved to after these tests; records agreed; git pulled and approved; Roadmap updated in part; past items to be sorted by pasting their text, not by reference.
+- Roadmap read at revision 18959: the start note went into 37 g, 37 h and 37 j (the camera chip test), with the option 2 sentence; 36 k is the item that wrote the power-hold switch (struck as written), so the power-hold run has no 37 item; 37 c still says "(b) to do"; 36 j is struck but the switch was never written (no such change in K16).
+- 37 m fell away by its own condition (only if 37 f reset), which Claude did not say at the time. Proposed now as one stop and one start of the CDSP before 37 g: same driver and start path, memory handed over once at probe (one shared region against the modem's three; sm8650_cdsp_resource and sm8650_mpss_resource read in K16), no IPA. A clean CDSP restart points at the modem's side; a reset points at the shared start path (inferred).
+- Noted: reclaim_at_stop covers every processor the PAS driver runs, acting only at a stop.
+- Texts proposed for 37 g, 37 h, 37 j, a new 37 s (the power-hold run), 37 m, 37 c, 37 f, 36 j and 37 p ii. Read-only checks sent (root's mount lines for this start and the previous one; processors, services, switches, device states).
+- Nothing changed on the phone by Claude.

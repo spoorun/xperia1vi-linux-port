@@ -762,6 +762,9 @@ after ten tries (decrypt polling); PMIC log unchanged; crash store empty.
 Start in place after 37 f (19:00): the modem came up, then the phone reset
 (PMIC: PS_HOLD, warm reset). Proposed to Störm: each next stop followed by
 a start, with one switch on at a time.
+Störm (19:16): option 1, the Roadmap order: 37 g (hand-back), then 37 h
+(halt), then the power hold (0091), each stop followed by a start in place
+with only that switch on. Asked: 37 m as a CDSP stop and start before 37 g.
 
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
