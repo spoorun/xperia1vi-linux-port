@@ -2530,3 +2530,9 @@
 - Störm (15:33, 3399): installed linux-pdx245 7.3.7.k15.a-1 and device-sm8650-sony-pdx245 0.4-1; running 7.3.7-sm8650-k15a; K15a's modules 1178; the K16 package's checksum on the phone 3743d663...368f, the same as the laptop's. The boot image's checksum failed: "Permission denied" (readable by root only), so the folder listing after it did not run.
 - Claude's mistake: the steps read root-only files without sudo. Corrected in the K16 run instructions, D: 9 and 11 read the boot images and device tree copy with sudo; 17 (the start-up file is also packed root-only, inferred) with sudo; a new 18 copies the packed image to the K16 folder as alarm's, mode 600, for the laptop to fetch; the laptop step is now 19, the stop 20; E 7 refers to D 19.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 15:41 - Install part 1 done: the way back kept whole on the card
+
+- Störm (15:40): the card's boot image ee7a4f28...a783 (mode 600, root's); /boot/pdx245 also holds the earlier way-backs k14d and k15. The copies in /boot/pdx245/k15a read back: boot image ee7a4f28...a783, device tree 1d17a783...b34a (K15a's package figure), 1178 modules, with the start-up file and kernel file. Records agreed, git pulled, Roadmap updated.
+- Next: the K16 package installed, K15a's module folder put back, the boot image packed and fetched to the laptop (run instructions D 13 to 20).
+- Nothing changed on the phone by Claude.

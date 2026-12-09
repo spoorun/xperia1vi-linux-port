@@ -232,6 +232,13 @@ ls -l /boot/pdx245/k15a && find /boot/pdx245/k15a/modules-7.3.7-sm8650-k15a -nam
 
 12. Stop. Send the outputs of 9 and 11 and wait for my reply before 13.
 
+    Result (9 December, Störm, 3399, 3408 and 3410 as numbered in the
+    chat): K15a installed (linux-pdx245 7.3.7.k15.a-1, device package
+    0.4-1), 1178 modules; the K16 package 3743d663...368f on the phone;
+    the card's boot image ee7a4f28...a783 (root's only, mode 600); the
+    copies in /boot/pdx245/k15a read back: boot image ee7a4f28...a783,
+    device tree 1d17a783...b34a, 1178 modules.
+
 13. Arch (via SSH), needs sudo. Install the K16 kernel package. pacman
     asks to confirm; it takes K15a's module folder away as an upgrade
     (14 puts it back). It packs no boot image and writes no partition.
