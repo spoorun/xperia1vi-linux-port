@@ -2658,3 +2658,9 @@
 - Read now in the K16 tree: L2G is PM8550VS LDO 2, type pmic5_nldo515, whose device-tree mode map turns the high-power mode into the kernel's REGULATOR_MODE_NORMAL (rpmh_regulator_pmic4_ldo_of_map_mode); the allowed modes are therefore idle and normal, and "fast" is outside them, so the regulator core refused it (-EINVAL) before anything reached the power manager. Claude's run instructions used the wrong word; G 1 step 4 corrected to "normal". Part (a) is still untested.
 - Störm's go for part (a) (the high-power mode alone) covers the same request with the right word.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:33 - 37 c part (a): the high-power mode for L2G accepted, no reset
+
+- Störm (18:32): "normal" written to the test device's mode and read back "normal" after 5 s; no reset; no kernel line after the earlier -22 (live log to 18:32). The request went to the power manager with the driver waiting for its answer (qcom-rpmh-regulator.c sends a mode request at once and waits; inferred from the source, no error seen). This was a power-key start, at which the boot chain had already left L2G on in the high-power mode.
+- Meaning (blockers rundown 2.4): a request for this rail does not by itself upset the power manager, at least at a power-key start (inferred). Part (b), the voltage (1.704 V) and the switch-on, needs Störm's go.
+- Nothing changed on the phone by Claude.

@@ -674,6 +674,10 @@ the high-power mode to the kernel's "normal"; "fast" is refused), so the
 kernel answered "Failed to configure mode: -22" and nothing reached the power
 manager. The word is "normal".
 
+Result of (a) (9 December, 18:31, a power-key start, L2G already on in
+the high-power mode from the boot chain): "normal" accepted and read back,
+no error line, no reset.
+
 What the results mean (blockers rundown, 2.4): a reset at (a) points to
 the power manager failing on any request for this rail; no reset at (a)
 or (b) confirms the missing mode; a reset at (b) only leaves the power
