@@ -906,6 +906,31 @@ opens it later is not known yet (inferred from absence). Two read-only
 reads sent: the unfiltered end of s-1.log (did the kernel go silent after
 "now up"?) and the kernel lines after this start's first modem start.
 
+Reads (23:39): s-1.log ends at "now up" (23:27:53.70); no line in the
+11 s to the reset, but none was due (healthd's next at 23:28:24; display
+error bursts irregular): inconclusive. The first start's 40 lines ended at
+23:28:36, before the modem came up: the window was too narrow.
+Störm: finish the modem stop now with the two follow-ups (halt and hold
+together; a restart without user space's part); if they do not find the
+cause, park it.
+
+#### G 3e. Modem stop with the halt and the power hold both on, then a start (37 t)
+
+Sent with Störm's go, in G 3b's form; the journal step dropped (it added
+nothing in G 3b to G 3d). Before it, read-only: the modem's own lines from
+this start's first modem start, and whether ModemManager, gnss-bridged,
+GeoClue and the three helpers are running.
+
+The second follow-up as first proposed (a start with the modem's services
+stopped) cannot work: modem-start waits for QRTR services 14 (rmtfs), 4096
+(tqftpserv) and 227, 228, 230 (sony-modem-qmi) before starting the modem,
+which looks for them while it boots (modem-start read whole). Proposed to
+Störm instead (37 u): with the modem stopped, stop ModemManager and
+gnss-bridged, restart rmtfs, tqftpserv and sony-modem-qmi fresh, then start
+the modem, switches off: the state at boot. pdx245-modem has no stop
+action, and rmtfs no longer stops the modem when it exits (no -s since
+1 December), so none of this stops or starts the modem by itself.
+
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
 completes. The CDSP stop (37 m, agreed 3321) is proposed to run straight

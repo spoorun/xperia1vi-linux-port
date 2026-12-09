@@ -2781,3 +2781,11 @@
 - Meaning: neither the hand-back (it resets at the stop), nor the halt, nor the power hold alone stops the reset after a start. In both modem restarts no QRTR channel (glink-edge.IPCRTR) opened before the reset; the CDSP's opened 1 ms after "now up" (inferred from absence).
 - Sent: two read-only reads (the unfiltered end of s-1.log; the kernel lines after this start's first modem start); the next order asked of Störm (the Roadmap's next item is the L2G cable-start repeat, 37 c); the restart follow-ups proposed, not sent.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 23:41 - The two reads did not answer; 37 t (halt and hold together) sent; 37 u redesigned and asked
+
+- Störm (23:39): finish the modem stop first with the two follow-ups (3952 a and b); if they do not resolve the cause, park it. Records agreed; 4544caa approved and pulled; Roadmap updated.
+- 3948: the live log ends at "now up"; no line in the 11 s before the reset, but none was due: inconclusive. 3949: the window ended before the first start's modem came up: too narrow (Claude's error); re-read with the modem's lines only.
+- 3952 b as written cannot work: the modem needs rmtfs, tqftpserv and sony-modem-qmi while it boots (modem-start waits for their five QRTR services). Proposed instead: stop ModemManager and gnss-bridged, restart the three helpers fresh, then start the modem, switches off (the state at boot). Asked, not sent.
+- Sent: the first-start read, a read of which modem programs are running, and 37 t (stop and start with the halt and the hold both on).
+- Nothing changed on the phone by Claude.
