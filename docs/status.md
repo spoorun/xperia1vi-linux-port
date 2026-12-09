@@ -2629,3 +2629,10 @@
 - Störm: Roadmap items are to be named by their numbers (the restart hang is Batch IV 37 r).
 - Asked: the restart mode; the display and session lines in the minutes before 16:17; whether initcall_debug and the console level should be set at every start until the hang is caught.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:09 - Batch IV 37 r parked behind two debug files; back to K16's tests
+
+- Störm (18:09): restart mode "cold" (/sys/kernel/reboot/type does not exist), so 16:17 was not the warm-mode fault (measured). The start that hung is boot -4 (last line "Journal stopped" at 16:17:20). Its last two minutes: a burst of display host errors (dsi_err_worker status=5) at 16:16:53; the login session closed and the login manager stopped at 16:17:15 to 16:17:16; KWin then could not apply output settings (EACCESS, drmModeListLessees permission denied), which is what a compositor losing the display at log-out prints (inferred); the backlight service stopped at 16:17:18. Nothing there shows the cause.
+- 3619 agreed: initcall_debug and console level 7 at every start until the hang is caught (/etc/tmpfiles.d/pdx245-shutdown-debug.conf, /etc/sysctl.d/pdx245-console-level.conf); a hang then shows its last device on the screen; a hang is met with a forced reset (the card stayed clean that way).
+- Störm: two hours went on one restart that then worked; the post-flash tests matter more. Agreed: 37 r is parked; the order from here: the power-key start (37 a, 37 b and 37 k second halves), then 37 c (L2G hand test), 37 f (modem stop, then 37 g, 37 h or 37 m by result), 37 i (camera pins read back), 37 j (camera chip with L1B), then 37 n and 37 l.
+- Nothing changed on the phone by Claude.

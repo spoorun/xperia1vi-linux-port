@@ -565,6 +565,11 @@ of modem-service stop jobs; the kernel's part ended. Next: the same
 restart with IPA bound, photographing the last device line if it hangs.
 That restart (17:55, IPA bound, initcall_debug on) got through quickly: the
 hang is intermittent, one of three menu restarts (Roadmap Batch IV 37 r).
+Parked (Störm, 9 December, 18:09) behind two debug files that print each
+device's shutdown on the screen at every start: /etc/tmpfiles.d/pdx245-
+shutdown-debug.conf and /etc/sysctl.d/pdx245-console-level.conf. A hang is
+met with a forced reset and a photograph of the last lines. The tests go on:
+F 17 to 19 (the power-key start), then G.
 
 ## G. Tests that can reset the phone or drive a pin
 
