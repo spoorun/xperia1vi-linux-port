@@ -809,6 +809,35 @@ the start by the name cdsp, state after 20 s; 2 minutes' watch; the start's
 lines; PMIC log (pon-cdsp-2) and crash store; the journal only if reset;
 the call devices; whether Waydroid is installed; then a stop.
 
+Result of the start (22:54:39, mobile data off): running after 20 s; no
+reset in the 2-minute watch. Powering up 22:54:39.22; firmware
+qcom/sm8650/sony/asahi/cdsp.mbn booted; "remote processor cdsp is now up"
+at 22:54:39.80 (0.58 s); GLINK edges (rpmsg_ctrl, QRTR, FastRPC with
+compute banks 1 to 8 and 12 to 14) probed; /dev/fastrpc-cdsp and
+-cdsp-secure recreated at 22:54. "no reserved DMA memory for FASTRPC" is
+an information line (the node has no memory-region; fastrpc.c line 2571).
+PMIC log unchanged; crash store empty. Waydroid: no package, no units, no
+folders.
+
+Meaning (inferred): a start after a stop works through the same driver and
+start path for the CDSP, so the modem's restart reset lies on the modem's
+side (IPA, its own memory, its handshakes, or its firmware). 37 g, 37 h and
+37 s stand. Correction to the note before G 3a's start: the hand-back
+switch is one for every processor of this driver, but it skips shared
+regions (the CDSP's) and the ADSP has none, so in practice it acts on the
+modem only (qcom_pas_unassign_memory_region read).
+
+#### G 3b. Modem stop with the hand-back on, then a start (Roadmap 37 g)
+
+Sent 9 December after Störm's records of 22:58: unlock; a fresh live log
+(g-1.log); the switch set to Y and read back; sync and flush; the modem
+stop (10 s); the stop lines (including any "unassign memory" failure); a
+conditional stop (on only if no reset, offline, "assigned memory taken
+back" and "done, returning 0" with no failure line); sync and flush; the
+start (20 s); 2 minutes' watch; the start lines; PMIC log (pon-g-1) and
+crash store; the journal only if reset; the switch and device states; then
+a stop.
+
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
 completes. The CDSP stop (37 m, agreed 3321) is proposed to run straight

@@ -2746,3 +2746,13 @@
 - Correction to the 22:42 entry: the loop mounts are Droidloom's, not Waydroid's. 49 loop devices, backed by /usr/lib/droidloom/images/images/system_ext.img and APEX files under /system/apex and /system_ext/apex; waydroid-container inactive. Droidloom is the Android container of Batch II, which our packages and settings link to (gnss-bridged's org.dmail.Location1, the app-ID links helper, the firewall's forwarding). Whether Waydroid is still installed is being checked (read-only); removal steps follow only once read.
 - Sent: the CDSP start (37 m), with a 2-minute watch, then a stop before 37 g.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 23:00 - 37 m done: the CDSP restarted with no reset, so the modem's restart reset is on the modem's side; Waydroid is already gone; 37 g sent
+
+- Störm (22:58): the CDSP start printed "running" after the 20 s wait; no reset; records agreed; 0c24269 approved and pulled; Roadmap updated.
+- The start: "now up" 0.58 s after powering up; GLINK edges and FastRPC banks probed; call devices recreated; PMIC log unchanged; crash store empty. Stop and start of the CDSP through the same driver and start path: both clean.
+- Meaning (inferred): the modem's reset after its start lies on the modem's side: IPA, the modem's own memory (three regions, not shared, against the CDSP's one shared region), its handshakes, or its firmware. 37 g, 37 h and 37 s are worth their resets.
+- Correction to 3775: the hand-back switch skips shared regions and the ADSP has none, so it acts on the modem only.
+- Waydroid: no package, no units, no data folders; nothing to remove.
+- Sent: 37 g, stop and start with the hand-back on, with a conditional stop between and a stop at the end.
+- Nothing changed on the phone by Claude.
