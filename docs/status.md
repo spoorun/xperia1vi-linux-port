@@ -2720,3 +2720,12 @@
 - Noted: reclaim_at_stop covers every processor the PAS driver runs, acting only at a stop.
 - Texts proposed for 37 g, 37 h, 37 j, a new 37 s (the power-hold run), 37 m, 37 c, 37 f, 36 j and 37 p ii. Read-only checks sent (root's mount lines for this start and the previous one; processors, services, switches, device states).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 22:35 - Read-only checks read; 37 m (CDSP stop and start) next, steps 1 to 5 sent
+
+- Störm (22:32): 37 p ii now ends "after 37 j and 37 n" (Störm: it can come before the Go/Stop review); records agreed; c077cd0 approved and pulled; Roadmap updated (read at revision 19072: 37 c, 37 f, 37 g, 37 h, 37 j, 37 m and the new 37 s as proposed; 37 m's title still says "One stop").
+- This start: 34.518 s (kernel 0.736 s, start-up file 15.198 s, user space 18.583 s), against a start-up file of about 1.6 s at today's normal starts: most likely e2fsck replaying root's journal after the 19:00 reset (inferred; step 2 of G 3a checks). The kernel buffer no longer holds this start's early lines (wrapped).
+- The start before (after the L2G reset): root (mmcblk0p2) mounted read-only, then remounted read-write; no error lines. The first line carries the start-up file's clock (10 November) and host name.
+- Processors modem, adsp and cdsp running; rmtfs, tqftpserv, sony-modem-qmi, ModemManager and pdx245-modem active; the three switches N; mobile data disconnected, Wi-Fi unavailable.
+- Noticed: in both starts 48 ext4 images were mounted read-only without journal on loop devices (18:40, about a minute into the start before; 19:20, about 20 minutes into this one). What mounts them is not known; Störm asked.
+- Nothing changed on the phone by Claude.

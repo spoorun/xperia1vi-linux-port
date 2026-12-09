@@ -765,6 +765,25 @@ a start, with one switch on at a time.
 Störm (19:16): option 1, the Roadmap order: 37 g (hand-back), then 37 h
 (halt), then the power hold (0091), each stop followed by a start in place
 with only that switch on. Asked: 37 m as a CDSP stop and start before 37 g.
+Störm (22:32): 37 m's Roadmap line now reads "before 37 g, to show whether a
+start after a stop resets the phone for the CDSP too": 37 m is next.
+
+#### G 3a. One stop and one start of the CDSP (Roadmap 37 m), steps 1 to 5
+
+No pin or rail is driven by Linux here; the ratings rule does not apply.
+Mobile data stays off, as for 37 f.
+
+1. Arch (phone's screen). Unlock Plasma, screen on. Nothing to send.
+2. Arch (via SSH), sudo. Root's file-system check in this start and the one
+   before: `for b in -1 0; do echo "start $b"; sudo journalctl -b $b -u
+   systemd-fsck-root.service --no-pager -o cat; done | grep -v -e '-- Boot'`
+   piped through mask v3.
+3. Arch (via SSH), sudo. Whether anything holds the call devices:
+   `ls -l /dev/fastrpc* 2>&1; sudo fuser -v /dev/fastrpc* 2>&1`.
+4. Laptop. Live log: `ssh -t arch sudo dmesg -w --time-format iso | tee
+   /home/storm/xperia/k16/cdsp-1.log`.
+5. Arch (via SSH), sudo, guarded: `sync; sudo journalctl --flush; sync`.
+6. Stop: outputs of 2 and 3 read, and Störm's go, before the CDSP stop.
 
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
