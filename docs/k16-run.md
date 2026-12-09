@@ -555,7 +555,12 @@ of F 17 to 19 waits for a working power-off.
 
 The emergency restart worked (9 December, 17:07; the PMIC log records it
 as PS_HOLD with a hard reset type, like a fastboot reboot); its start-up
-file phase took 44 s (usually 1.5 s), cause asked.
+file phase took 44 s (usually 1.5 s): fsck recovering the journal, since
+the sequence did not wait for the read-only remount; next time it waits for
+"Emergency Remount complete" before sysrq b. The forced reset after the
+hang left the root clean. IPA unbound on the running phone in 1 s, no
+reset: its remove path completes on its own. Next: initcall_debug on and a
+menu restart with IPA unbound.
 
 ## G. Tests that can reset the phone or drive a pin
 

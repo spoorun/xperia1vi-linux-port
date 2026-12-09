@@ -2595,3 +2595,12 @@
 - Störm: steps beyond a mandatory stop are not to be sent in the same message; the next steps follow only after touching base. Claude's 3540 to 3544 broke that.
 - The go given for the IPA unbind test, with the live kernel log.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 17:30 - IPA's teardown is not the hang on its own; the root file system was clean after the hang; the emergency restart left a journal to recover
+
+- Störm (17:29): fsck at the forced-reset start: "arch_root: clean" (no journal to recover). At the start after the emergency restart: "recovering journal", then 25 or so deleted inodes with zero dtime fixed, extent trees that could be narrower or shorter (ignored), and the orphan file's block 0 cleared, from 1.46 s to about 43.5 s: the 44 s start-up file phase.
+- So at the hang the root had already been made read-only (inferred from the clean fsck): it hung in the last stretch, systemd-shutdown's final steps or the kernel's device shutdown; and a forced reset there cost the card nothing (measured). The emergency sequence as written did not wait for the read-only remount to finish (sysrq u runs in the background, inferred), so fsck had to recover the journal; nothing lost as far as fsck reports. If it is used again, it waits for "Emergency Remount complete" before sysrq b.
+- IPA unbind on the running phone (17:23:07 to 17:23:08, mobile data on before): "IPA driver removed", returned 0, no reset, SSH stayed; mobile data off. IPA's remove path completes on its own (measured); at a restart it runs after other devices have shut down, so it is not cleared completely (inferred).
+- Claude's 3557 was wrong: the live log (3536) was started after the restart and was still running.
+- Next proposed: initcall_debug on at run time (core_param, 0644, init/main.c; device_shutdown prints "shutdown" for each device when it is set, drivers/base/core.c; read now) with the console log level at 7, then a restart from the menu with IPA still unbound: whether it hangs without IPA, and the last device printed, on the screen or in the crash store's console.
+- Nothing changed on the phone by Claude.
