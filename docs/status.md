@@ -2698,3 +2698,9 @@
 - The modem-stop blocker (blockers rundown 1) is answered on K16 for a stop with mobile data off; results added there (1.4). 0086 is the likely cure (inferred).
 - Next by the agreed order: 37 g (the stop with the memory hand-back on) and 37 h (with the channel halt on), each needing a running modem. Proposed: start the modem again in place (remoteproc state "start"), which is also what crash recovery would do; untested on this phone, so it is its own step after Störm's go, with a phone restart as the fallback.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:58 - The go for starting the modem in place; a sub-image without 0086 offered for later
+
+- Störm (18:58): go for (a), starting the modem in place (remoteproc "start"); a phone restart is the fallback. Störm offered to build the sub-image without 0086 if useful, perhaps to show the effect when the fix goes upstream.
+- Claude's view: useful for upstream, not needed for the port. Alexander Koskovich's RFC of 16 April 2026 carries the same correction and rests on Sony's table; a K16-minus-0086 stop that resets, beside K16's stop that completes, would let us offer a Tested-by with a shown before-and-after on the same kernel. Proposed after 37 j, 37 n and 37 l, reusing 37 p ii.
+- Nothing changed on the phone by Claude.
