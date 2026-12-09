@@ -2669,3 +2669,12 @@
 
 - Störm (18:35): go for part (b), the voltage (1.704 V) and the switch-on of L2G through the test device. Afterwards the files are not written back to 0: that would withdraw Linux's vote and might switch the panel's rail off (inferred); the vote clears at the next start.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:42 - 37 c done: L2G's high-power mode alone is accepted; its switch-on resets the phone (warm reset, then shutdown)
+
+- Störm (18:41): part (b): the first write (maximum 1.704 V) echoed; at the second (minimum, which makes the test device ask for the voltage and switch L2G on) the phone reset and came back by itself. Nothing reached the live log (last line 18:37:02) or the journal (last lines: NetworkManager failing every 30 s to set qrtr0's MTU, unrelated).
+- PMIC log (pon-l2g), after the power-key start: PS_HOLD with a WARM_RESET type, then PS_HOLD with a SHUTDOWN type, then PON by USB_CHARGER (cable in). First PMIC record of this reset: a reset asked for from the SoC's side, not a supply fault (no over-current or under-voltage trigger; inferred).
+- Meaning (blockers rundown 2.4, results added there): the missing starting mode was not the whole cause; the switch-on itself resets, at least at a power-key start with L2G already on from the boot chain. The voltage was most likely sent already at registration (fixed 1.704 V; inferred), so the new request was the switch-on (inferred). Our tree gives L2G no input supply. Left: the power manager's handling of the on-vote, or the rail and the panel. Open, for Störm: Sony's input supply for L2G; a cable-start repeat (off the plan, not proposed).
+- Fixed in the run instructions, G 2 step 9: the crash store's listing with sudo.
+- Next on the plan: 37 f, the modem stop with the step lines (G 2).
+- Nothing changed on the phone by Claude.

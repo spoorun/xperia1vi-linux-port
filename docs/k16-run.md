@@ -678,6 +678,12 @@ Result of (a) (9 December, 18:31, a power-key start, L2G already on in
 the high-power mode from the boot chain): "normal" accepted and read back,
 no error line, no reset.
 
+Result of (b) (9 December, about 18:38): the first write echoed, then the
+phone reset at the second (the voltage and switch-on); nothing reached the
+live log or the journal. PMIC log: PS_HOLD with a warm reset type, then
+PS_HOLD with a shutdown type, then power-on by the charger (cable in). The
+phone came back by itself.
+
 What the results mean (blockers rundown, 2.4): a reset at (a) points to
 the power manager failing on any request for this rail; no reset at (a)
 or (b) confirms the missing mode; a reset at (b) only leaves the power
@@ -737,7 +743,7 @@ grep -E 'stop:|remoteproc|modem|ipa|qcom_q6v5|smp2p|panic|Oops|SError|watchdog' 
    file names. Send me the output.
 
 ```
-sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/k16/pon-stop-1; ls /sys/fs/pstore/
+sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/k16/pon-stop-1; sudo ls /sys/fs/pstore/
 ```
 
 10. Arch (via SSH). The journal's last 60 lines of the start before (or

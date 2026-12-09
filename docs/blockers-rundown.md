@@ -446,6 +446,29 @@ Note on the camera's 1.8 V rail (L1B), which K16 asks for by hand in the
 camera test: its node already has a starting mode (high power), so its
 first switch-on is not the same kind of request as L2G's was.
 
+Results on K16 (9 December 2026, Batch IV 37 c, a power-key start at which
+the boot chain had left L2G on in the high-power mode):
+
+- (a) the high-power mode alone ("normal" for this regulator type; the
+  first try with "fast" was refused by the kernel and sent nothing):
+  accepted, no reset.
+- (b) the voltage (1.704 V) and the switch-on: the phone reset at once and
+  came back by itself. The voltage had very likely been sent already when
+  the regulator registered at start (min and max both 1.704 V, so the
+  core applies it; inferred from of_regulator.c), so the new request in
+  (b) was the switch-on (inferred). Our tree names no input supply for
+  L2G, so no parent rail was switched with it.
+- PMIC log of the reset (0075, its first record of this reset): PS_HOLD with
+  a warm reset type, then PS_HOLD with a shutdown type, then power-on by
+  the charger. No over-current or under-voltage trigger: a reset asked
+  for from the SoC's side, as firmware does after a fatal error, rather
+  than a supply fault (inferred).
+- So the missing starting mode was not the whole cause: with the mode set,
+  the switch-on still resets. Left (by the table above): the power
+  manager's handling of an on-vote for this rail, or this rail and the
+  panel. Open: L2G's input supply in Sony's tree, and whether a cable
+  start (L2G off) behaves the same (not tested; Störm to decide).
+
 ### 2.5 If it is never fixed
 
 - Display and touch keep working as now.
