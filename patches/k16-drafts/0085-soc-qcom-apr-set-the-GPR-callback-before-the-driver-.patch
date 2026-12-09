@@ -1,8 +1,11 @@
-From 5690892e1b4f2df23eea2f6d44d58ef27207decf Mon Sep 17 00:00:00 2001
-From: spoorun <627140+spoorun@users.noreply.github.com>
-Date: Tue, 8 Dec 2026 04:26:52 +0000
+From 0730cb835b7029e09f0eeb80e6022767356c5a9b Mon Sep 17 00:00:00 2001
+From: Doctor Logix <doctor.logix@gmail.com>
+Date: Tue, 10 Nov 2026 11:11:12 +0100
 Subject: [PATCH 85/94] soc: qcom: apr: set the GPR callback before the
  driver's probe
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 A GPR driver's callback is set only after its probe has returned, so a
 driver that asks the DSP something from its probe never gets the reply.
@@ -19,8 +22,8 @@ q6apm's voice session is the one this port means to use for call audio.
 apr.c is built in, so the change has to be in the kernel image before
 those sound modules can be built and loaded without another flash.
 
-Before this goes upstream, the author line is to be Doctor Logix's, with
-their Signed-off-by.
+The author line is Doctor Logix's. Their Signed-off-by is still to be
+asked for; until then this stays a draft (Störm, 9 December 2026).
 
 Assisted-by: Claude Fable 5.2 (claude.ai)
 Claude-Session: https://claude.ai/code/session_01W7jP2x8UCXxkdDdCfnVv2h

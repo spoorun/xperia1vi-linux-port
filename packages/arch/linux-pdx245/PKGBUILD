@@ -2,7 +2,7 @@
 # Maintainer: Störm
 #
 # Kernel package for the Sony Xperia 1 VI (pdx245, SM8650) on Arch Linux ARM:
-# kernel K15 (Linux 7.3.7 with the port's series, patches/linux-7.3.7/), its
+# kernel K16 (Linux 7.3.7 with the port's series, patches/linux-7.3.7/), its
 # device tree and its modules. Built on a computer, not on the phone:
 #
 #     CARCH=aarch64 makepkg -C
@@ -17,7 +17,7 @@
 # What it installs, in the places device package 0.2/0.3 already reads:
 #   /boot/pdx245/vmlinuz                                     the kernel (Image.gz)
 #   /boot/dtbs/qcom/sm8650-sony-xperia-asahi-pdx245.dtb      the device tree
-#   /usr/lib/modules/7.3.7-sm8650-k15a/                      modules, settings, System.map
+#   /usr/lib/modules/7.3.7-sm8650-k16/                       modules, settings, System.map
 # It packs no boot image and writes no partition: mkinitcpio's preset pdx245
 # and its post hook (device package) do the packing; boot_a is written with
 # fastboot from the laptop only. K14d's kernel file and device tree were
@@ -26,12 +26,13 @@
 # Checks made during the build, each printed on a line starting "K15-CHECK:":
 # the source archive against the git tag, the patch files against their
 # list, the release name, the device tree against the one compiled and
-# compared in the port's work tree, and the settings against K14d's running
-# ones. For that last check the build must be given K14D_CONFIG=<file>, the
-# output of "zcat /proc/config.gz" on the phone under K14d; it stops at the
-# start without it. All differing lines go to <file>.diff-k15, and those
-# outside the list of expected ones (_cfg_expected) to
-# <file>.diff-k15.not-expected.
+# compared in the port's work tree, and the settings against K15a's running
+# ones. For that last check the build must be given K15A_CONFIG=<file>, K15a's
+# settings as its package installed them on the phone
+# (/usr/lib/modules/7.3.7-sm8650-k15a/config); it stops at the start without
+# it. All differing lines go to <file>.diff-k16, and those outside the list
+# of expected ones (_cfg_expected) to <file>.diff-k16.not-expected. (K15
+# and K15a were checked against K14d's settings, given as K14D_CONFIG.)
 #
 # Written 5 December 2026 by Störm (spoorun), including assistance from
 # Claude (Claude Fable 5.2, claude.ai).
@@ -52,13 +53,31 @@
 # checksum below is K15a's (K15's was d4c3d0cc...8f4c); both were built
 # from this patch set on 7 December 2026 with the kernel's own build before
 # the figure was written here. The check lines keep the prefix "K15-CHECK:".
+#
+# 7.3.7.k16 (9 December 2026): kernel K16. K15a's 84 patches and 14 more,
+# 0075 to 0094 without the drafts left for later (the Roadmap's K16 image
+# list, agreed by Störm on 9 December 2026, 11:47): the PMIC's power-on
+# log, the pin driver's read-back switch, a by-hand user of L1B, the modem
+# stop's step lines and memory hand-back switch, the release name
+# 7.3.7-sm8650-k16, the data path's LAN endpoint, bus limits, route-cache
+# register and three switches (start-up fields, power hold, channel halt),
+# the camera power chip's select line, the hardware-fence buffer, L2G's
+# allowed modes and a print of every rail at start. Every switch is off;
+# the print is on. The settings are checked against K15a's: one line is
+# expected to differ, the release name, beside the compiler's own lines
+# (checked by resolving both settings files under one compiler,
+# 9 December 2026). The device tree checksum below is K16's (K15a's was
+# 1d17a783...b34a); both were reproduced from the patch files on
+# 9 December 2026 with the kernel's own build. The package replaces
+# K15a's, so copy K15a's module folder aside before installing and put it
+# back afterwards if K15a's boot image is to stay a way back.
 
 pkgname=linux-pdx245
 _kver=7.3.7
-_krel=${_kver}-sm8650-k15a
-pkgver=7.3.7.k15.a
+_krel=${_kver}-sm8650-k16
+pkgver=7.3.7.k16
 pkgrel=1
-pkgdesc='Linux for the Sony Xperia 1 VI (pdx245): kernel K15a, device tree and modules'
+pkgdesc='Linux for the Sony Xperia 1 VI (pdx245): kernel K16, device tree and modules'
 arch=(aarch64)
 url='https://github.com/spoorun/xperia1vi-linux-port'
 license=(GPL-2.0-only)
@@ -76,13 +95,12 @@ sha256sums=('SKIP')
 _tar_sha256=4a12ea1fa8309e0e8f9d2e6366ba437fcaef062a414e2a57ebc09ae13178f0c5
 # SHA-256 of the device tree as the kernel's build gives it for this series.
 _dtb=arch/arm64/boot/dts/qcom/sm8650-sony-xperia-asahi-pdx245.dtb
-_dtb_sha256=1d17a7832117105d86ee91f04c7cd7cfe43fd5ab2279b1607b4f2c6fcdc8b34a
+_dtb_sha256=634575a06a3ffc3b8190c1f7cdef37c61f52392e85d736474ad40b85d71d5a9a
 _patches="$startdir/../../../patches/linux-${_kver}"
-# Settings expected to differ from K14d's running ones: the compiler's and
-# tools' own lines, what the K15 settings file changes against K14's (found
-# by resolving both files under one compiler, 5 December 2026) and the two
-# lines Linux 7.3.7 adds.
-_cfg_expected='CC_VERSION_TEXT|CLANG_VERSION|AS_VERSION|LD_VERSION|LLD_VERSION|PAHOLE_VERSION|RUSTC_VERSION|RUSTC_LLVM_VERSION|LOCALVERSION|EEPROM_AT24|REGULATOR_SLG51000|REGULATOR_VIRTUAL_CONSUMER|RTC_DRV_PM8XXX|ARM64_ERRATUM_2738461|ARM64_WORKAROUND_BROKEN_AMU_CORECNT'
+# Settings expected to differ from K15a's running ones: the compiler's and
+# tools' own lines and the release name (found by resolving both settings
+# files under one compiler, 9 December 2026: the release name alone).
+_cfg_expected='CC_VERSION_TEXT|CLANG_VERSION|AS_VERSION|LD_VERSION|LLD_VERSION|PAHOLE_VERSION|RUSTC_VERSION|RUSTC_LLVM_VERSION|LOCALVERSION'
 
 _make() {
     make ARCH=arm64 LLVM=1 LOCALVERSION= "$@"
@@ -95,12 +113,12 @@ prepare() {
         echo "K15-CHECK: FAILED: sha256sum does not work on this computer (is a system upgrade under way?)"
         return 1
     fi
-    if [ -z "${K14D_CONFIG:-}" ] || [ ! -s "${K14D_CONFIG}" ]; then
-        echo "K15-CHECK: FAILED: give K14d's running settings as K14D_CONFIG=<file>"
+    if [ -z "${K15A_CONFIG:-}" ] || [ ! -s "${K15A_CONFIG}" ]; then
+        echo "K15-CHECK: FAILED: give K15a's running settings as K15A_CONFIG=<file>"
         return 1
     fi
-    if ! grep -q '^CONFIG_LOCALVERSION="-sm8650"$' "$K14D_CONFIG"; then
-        echo "K15-CHECK: FAILED: $K14D_CONFIG does not hold K14d's settings"
+    if ! grep -q '^CONFIG_LOCALVERSION="-sm8650-k15a"$' "$K15A_CONFIG"; then
+        echo "K15-CHECK: FAILED: $K15A_CONFIG does not hold K15a's settings"
         return 1
     fi
     have=$(xz -dc "$srcdir/linux-${_kver}.tar.xz" | sha256sum | cut -d' ' -f1)
@@ -123,7 +141,7 @@ prepare() {
 }
 
 build() {
-    local rel have d="${K14D_CONFIG}.diff-k15"
+    local rel have d="${K15A_CONFIG}.diff-k16"
     cd "$srcdir/linux-${_kver}"
     # Keep the builder's user and computer names out of the kernel.
     export KBUILD_BUILD_USER=spoorun KBUILD_BUILD_HOST=pdx245-port
@@ -137,11 +155,11 @@ build() {
     echo "K15-CHECK: release name $rel"
     echo "K15-CHECK: compiler $(clang --version | head -n1); linker $(ld.lld --version | head -n1)"
 
-    diff <(grep -E '^(CONFIG_|# CONFIG_)' "$K14D_CONFIG" | sort) \
+    diff <(grep -E '^(CONFIG_|# CONFIG_)' "$K15A_CONFIG" | sort) \
          <(grep -E '^(CONFIG_|# CONFIG_)' .config | sort) > "$d" || true
     grep '^[<>]' "$d" |
         grep -vE "^[<>] (# )?CONFIG_(${_cfg_expected})([= ]|\$)" > "$d.not-expected" || true
-    echo "K15-CHECK: settings against K14d's: $(grep -c '^[<>]' "$d") differing lines, $(wc -l < "$d.not-expected") of them not expected (listed in $d.not-expected)"
+    echo "K15-CHECK: settings against K15a's: $(grep -c '^[<>]' "$d") differing lines, $(wc -l < "$d.not-expected") of them not expected (listed in $d.not-expected)"
 
     _make -j"$(nproc)" Image.gz modules qcom/sm8650-sony-xperia-asahi-pdx245.dtb
 

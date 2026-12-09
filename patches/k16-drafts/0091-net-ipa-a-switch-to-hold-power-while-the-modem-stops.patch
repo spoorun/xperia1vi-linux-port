@@ -1,4 +1,4 @@
-From ab13624744170ec1de4dfe33a8db15d23c6ebe55 Mon Sep 17 00:00:00 2001
+From f9b432b48e37bc8cea5375e2d8964ccc032db9a4 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 02:08:43 +0000
 Subject: [PATCH 91/94] net: ipa: a switch to hold power while the modem stops

@@ -1,4 +1,4 @@
-From 45d02eb330a71cc028c153eabfaa27fc567974d3 Mon Sep 17 00:00:00 2001
+From c4949ff3de43f18d22f16cc2dfbfddda5bac3017 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 02:17:27 +0000
 Subject: [PATCH 94/94] net: ipa: a switch to halt the modem's channels after

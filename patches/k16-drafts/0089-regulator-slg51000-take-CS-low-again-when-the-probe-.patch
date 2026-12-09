@@ -1,4 +1,4 @@
-From d61f9843e972275c93d8d2ab51a1ad736ac7ceac Mon Sep 17 00:00:00 2001
+From 201a1d82e0b66916faf5a105415ba2c5c06716a9 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 00:40:06 +0000
 Subject: [PATCH 89/94] regulator: slg51000: take CS low again when the probe

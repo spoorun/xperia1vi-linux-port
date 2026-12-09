@@ -34,3 +34,24 @@ the phone.
 0073 (7 December 2026, 01:30) gives K15a a release name of its own,
 7.3.7-sm8650-k15a, so its modules never mix with K15's: 84 in all. The
 device tree figure above is unchanged by it.
+
+## K16 (9 December 2026)
+
+Fourteen more patches, moved here from `patches/k16-drafts/k16-image/`
+under their draft numbers on Störm's decision of 9 December 2026, 11:47:
+0075, 0076, 0077, 0083, 0084 and 0086 to 0094; 98 in all. What each does
+and why: `patches/k16-drafts/README.md`, `docs/k16-rundown.md` and
+`docs/blockers-rundown.md`. They were exported from a branch built for
+this set, so their context lines fit without the drafts left for later
+(0074, 0078 to 0082, 0085).
+
+Checked here on 9 December 2026: the 98 files, applied in `series` order
+with `patch -Np1 -F0` to plain v7.3.7 (archive checksum as in the kernel
+package), give exactly that branch's tree (tree hash 3bdf3e646bad); the
+device tree they give is 146,990 bytes, SHA-256
+634575a06a3ffc3b8190c1f7cdef37c61f52392e85d736474ad40b85d71d5a9a (K15a's
+figure reproduced in the same build); resolved under one compiler, the
+settings differ from K15a's in the release name alone. The kernel
+package's prepare() and its settings check ran here against them
+("98 patches applied", "settings against K15a's: 2 differing lines, 0 of
+them not expected"). No whole kernel built yet; nothing run on the phone.

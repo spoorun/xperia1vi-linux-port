@@ -1,4 +1,4 @@
-From 4f36e5f0b37320b68c7f21bd12191b2aa7ed9139 Mon Sep 17 00:00:00 2001
+From cd227ea9260e4b649f2f307f8abd85dfa4c79304 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 02:15:53 +0000
 Subject: [PATCH 93/94] regulator: qcom-rpmh: print each rail's state at start,

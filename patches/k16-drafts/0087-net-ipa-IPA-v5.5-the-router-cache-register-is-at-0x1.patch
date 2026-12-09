@@ -1,4 +1,4 @@
-From eef8533001f503d87b0de56c7fa3bcc96ac3b85a Mon Sep 17 00:00:00 2001
+From fb545fccf38be8dc3de3502b5bb2926cbc8b336a Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 00:26:36 +0000
 Subject: [PATCH 87/94] net: ipa: IPA v5.5: the router cache register is at

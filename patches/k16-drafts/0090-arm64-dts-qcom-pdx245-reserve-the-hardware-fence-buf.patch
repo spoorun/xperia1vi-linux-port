@@ -1,4 +1,4 @@
-From 7d0cbd2ba79ca676efd8d92f0bfc3ee4455a7d02 Mon Sep 17 00:00:00 2001
+From 19b2adebcd9d8af3e7c098c445eba14b8738043c Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 00:58:47 +0000
 Subject: [PATCH 90/94] arm64: dts: qcom: pdx245: reserve the hardware-fence

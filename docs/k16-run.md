@@ -1,4 +1,14 @@
-# K16: run instructions (draft for Störm's decision)
+# K16: run instructions
+
+Decided by Störm on 9 December 2026, 11:47: the order (decisions, the
+leftover K15a reading, build, install, flash with the stop rule; the
+read-only checks twice, after a cable start and after a power-key start;
+then the tests that can set off a reset, each opened by its ratings
+list), the set of 14 patches (A 1), 0081 and 0082 left for after K16
+(A 2), the comparison with K15a's settings (A 3), the way back (A 4:
+nothing flashed since K15a), the Roadmap's "37 f–h" (A 5), the order of
+the stop tests (A 6) and the CDSP stop as Roadmap 37 m. Section B is
+done (9 December 2026). On A 7, see G 1 and G 5.
 
 Authors of this note: Störm (spoorun), including assistance from Claude,
 9 December 2026, written overnight while Störm was asleep. Nothing here
@@ -85,6 +95,14 @@ followed from an earlier message.
 
 ## B. What Claude does after the go (no phone step)
 
+Done 9 December 2026: the 14 files are in `patches/linux-7.3.7/` (98 in
+all); the kernel package is 7.3.7.k16-1 with the K15a comparison; the
+98 files applied with `patch -Np1 -F0` to plain v7.3.7 give the work
+branch's tree (3bdf3e646bad); the package's prepare() and settings check
+ran here ("98 patches applied"; "2 differing lines, 0 of them not
+expected"); the device tree from the patch files matches the package's
+figure.
+
 1. The 14 files move from `patches/k16-drafts/k16-image/` into
    `patches/linux-7.3.7/` under their draft numbers; `series`,
    `SHA256SUMS` and that folder's README are extended.
@@ -100,9 +118,10 @@ Expected check lines of the build (D 4):
 - "source archive matches git tag v7.3.7";
 - "98 patches applied";
 - "release name 7.3.7-sm8650-k16";
-- "settings against K15a's: 1 differing lines" (more if the laptop's
-  compiler or pahole changed since 7 December: those are the compiler's
-  own lines, listed in the file);
+- "settings against K15a's: 2 differing lines, 0 of them not expected"
+  (the release name, old and new; more lines, still expected, if the
+  laptop's compiler or pahole changed since 7 December: those are the
+  compiler's own lines, listed in the file);
 - "device tree matches the checked one";
 - a module count and the kernel file's size.
 
@@ -468,9 +487,15 @@ Ratings list (Manual rule), as far as read:
 - On L2G in Sony's tree: the panel's vddr (`somc-asahi-display.dtsi`),
   and the PMIC's over-current notifier (`pineapple-qrd.dtsi`,
   periph-6c2; it watches, it draws nothing named).
-- The panel's own rating for vddr: not found in any source read. Open
-  (A 7): this test stays closed until it is found or Störm accepts
-  Sony's 1.7 V as the rating.
+- The panel's own rating for vddr: not found in any source read. The
+  panel is Samsung Display's AMB646FJ01 with Samsung's S6E3FAE driver
+  chip (our tree's compatible and Sony's panel file); no data sheet for
+  either was found (four searches, 9 December 2026).
+- Decision (Störm, 9 December 2026, 3319): where no rating is found,
+  Sony's own value stands in. For L2G there is no voltage risk beyond
+  Sony's own: the bootloader leaves the rail on for the panel, and the
+  test asks the same 1.7 V step again. The risk is the reset seen twice
+  on 7 December, with no harm found. So this test is open.
 
 Steps, when open:
 
@@ -608,11 +633,14 @@ sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/
 journalctl -b -1 -n 60 --no-pager -o short-iso | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'
 ```
 
-### G 3. The next stops (Roadmap 37 f to h, by result)
+### G 3. The next stops (Roadmap 37 f to h, by result), and the CDSP stop (37 m)
 
-Written in full once G 2's result is read, since which switch comes
-next depends on it (A 6). The switches, each set at run time with no
-restart:
+Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
+next stop is made with the power hold on; g and h only once a stop
+completes. The CDSP stop (37 m, agreed 3321) is proposed to run straight
+after f if f resets, since it decides whether the modem's own switches
+are worth the resets. Written in full once G 2's result is read. The
+switches, each set at run time with no restart:
 
 - power hold through the stop: `/sys/module/ipa/parameters/modem_power_hold`;
 - channel halt after the stop: `/sys/module/ipa/parameters/modem_channel_halt`;
@@ -700,7 +728,16 @@ Ratings list, as far as read:
 - On L1B in Sony's tree: camera 0's gyro supply ("cam_gyro",
   `pineapple-camera-sensor-asahi-common.dtsi`) and the PMIC's
   over-current notifier (periph-1c1).
-- The gyro part's rating: not found in any source read. Open (A 7).
+- The gyro part: not named in any source read. Sony's tree names camera
+  0 as module SEM52BC0 (sensor ID 0x0888) and its supply "cam_gyro",
+  powered second in Sony's order, 1 ms after the camera power chip's
+  select line and before the module's 1.8 V I/O rail.
+- Decision (Störm, 9 December 2026, 3319): Sony's 1.8 V stands in for
+  the rating. One difference from Sony remains, in the order rather than
+  the voltage: here the gyro's supply comes on without the module's I/O
+  rail, which needs the camera power chip working. Whether that matters
+  for this part is not known (inferred: small, and only for as long as
+  the test holds the rail on). For Störm before this test.
 
 The steps follow G 4's result.
 
@@ -708,5 +745,6 @@ The steps follow G 4's result.
 
 - Roadmap 37 l to o (the go/stop review, further crash tests, fix
   sub-images, status suppression on endpoint 2): after the tests above.
-- The CDSP-stop diagnostic (35 i review, 4): proposed, not agreed.
+- The CDSP-stop diagnostic (35 i review, 4): agreed as Roadmap 37 m;
+  its steps follow G 2's result (G 3).
 - Sub-images K16A to K16C: their own instructions.

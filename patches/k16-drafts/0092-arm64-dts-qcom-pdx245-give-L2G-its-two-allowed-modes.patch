@@ -1,4 +1,4 @@
-From eea0990bd3a50f09d8e40b4b07b2b37e15fb4916 Mon Sep 17 00:00:00 2001
+From c4b4e2ded53cc72b8b1fb67010310cc2cf5a2384 Mon Sep 17 00:00:00 2001
 From: spoorun <627140+spoorun@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 02:14:18 +0000
 Subject: [PATCH 92/94] arm64: dts: qcom: pdx245: give L2G its two allowed

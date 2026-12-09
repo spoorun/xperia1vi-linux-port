@@ -1,9 +1,9 @@
-# linux-pdx245: module lists for kernel K15a (7.3.7-sm8650-k15a).
+# linux-pdx245: module lists for kernel K16 (7.3.7-sm8650-k16).
 # The package packs no boot image: after installing, mkinitcpio's preset
 # pdx245 (device package) builds the start-up file and packs and checks
 # /boot/pdx245/boot.img. Nothing writes a partition.
 
-_krel=7.3.7-sm8650-k15a
+_krel=7.3.7-sm8650-k16
 
 post_install() {
     depmod "$_krel"

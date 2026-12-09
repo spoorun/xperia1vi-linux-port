@@ -138,3 +138,9 @@ compiles with no message: 146,990 bytes, SHA-256
 634575a06a3ffc3b8190c1f7cdef37c61f52392e85d736474ad40b85d71d5a9a.
 Nothing built whole, installed or run. The run instructions are in
 `docs/k16-run.md`.
+
+Moved 9 December 2026 (Störm's decision, 11:47): the 14 patch files of
+`k16-image/` are now in `patches/linux-7.3.7/` under the same names; the
+`series` and `SHA256SUMS` left in `k16-image/` are the record of the set
+as proposed. The same day, 0085's author line was changed to Doctor
+Logix's (Störm, 3320); their Signed-off-by is still to be asked for.

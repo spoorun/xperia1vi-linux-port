@@ -1228,6 +1228,26 @@ Still open, and who can close it:
 - Not needed, by their titles: the GreenPAK forum thread, the two
   search pages on the 2022 polling series, and the pasted summary's
   Pixel, phosh and Debian links.
+
+Closed 9 December 2026 through Störm's Chrome (read whole):
+
+- The mailing-list threads on stopping the modem: read overnight (the
+  dtb_firmware thread, Luca Weiss's IPA v5.2 series, NeoSymbian pull
+  request 38, retroforge issue 46); findings in
+  `docs/k15a-tests-review.md`, 3 and 4.
+- Sleep on SM8650: the LPASS LPI pin controller patch of 12 November
+  (v1, sm8650 driver only) and its v2 of 18 November (two patches: the
+  power callbacks moved into the common driver, then system-sleep
+  callbacks added, pm_runtime_force_suspend and _resume). The problem it
+  fixes: with a SoundWire consumer active when suspend starts, the pin
+  controller keeps its LPASS clock votes through the whole suspend; on
+  the Glymur reference board that kept CX and DDR from collapsing in
+  s2idle. Applied by Bartosz Golaszewski on 23 November for v7.5
+  (brgl tree, d4a6257af491 and 55d571be69fa); tested only on Glymur's
+  board, which uses the sm8650 driver. Our 7.3.7 has the old,
+  runtime-only callbacks in pinctrl-sm8650-lpass-lpi.c (built in). For
+  the sleep work, not K16: a one-line backport candidate (the
+  SYSTEM_SLEEP_PM_OPS line in the sm8650 driver, or both v2 patches).
 ## 7. K16 tests and results (Roadmap 36): the plan
 
 After the flash, in this order (Arch first, slot mark first, as always):
