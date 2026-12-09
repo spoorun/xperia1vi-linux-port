@@ -658,7 +658,7 @@ if [ "$(uname -m)" = aarch64 ]; then echo 1704000 | sudo tee /sys/devices/platfo
    and the crash store's file names (names only). Send me the output.
 
 ```
-sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/k16/pon-l2g; ls /sys/fs/pstore/
+sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/k16/pon-l2g; sudo ls /sys/fs/pstore/
 ```
 
 9. Arch (via SSH). The journal's last 40 lines of the start before.

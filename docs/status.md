@@ -2645,3 +2645,9 @@
 - K16's start times so far: 22.19, 21.17, 64.3 (fsck after the emergency restart) and 21.17 s; inside K15a's range apart from the fsck start.
 - Next: 37 c, the L2G hand test (run instructions G 1), its ratings list first and Störm's go before step (a). This start is a key start, with L2G already on in the high-power mode from the boot chain.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:25 - 37 c: the go for part (a)
+
+- Störm (18:25): the test device present (driver, mode, voltage and current files; supplier regulator.12); mode "unknown", both voltages 0, so the test device has sent nothing (as designed). Go given for part (a), the high-power mode alone, with the live log on the laptop (l2g-1.log) and the journal flushed. Records agreed; git pulled; Roadmap updated.
+- Fixed in the run instructions, G 1 step 8: the crash store's listing needs sudo.
+- Nothing changed on the phone by Claude.
