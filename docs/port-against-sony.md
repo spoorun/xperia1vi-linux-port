@@ -267,7 +267,11 @@ has sections 7 to 9 (`docs/dt-whole-sony.md`).
    today, so not urgent; a candidate for the same sub-image as the
    touch and panel supplies (K16B).
 2. A reading on K15a, read-only: whether 0xd4e23000 to 0xd5100000 lies
-   inside the memory Linux was given.
+   inside the memory Linux was given. Answered 9 December: yes, wholly
+   (System RAM 0xa1f80000 to 0xd50fffff). Sony's pineapple.dtsi shares
+   that buffer with another virtual machine under the hypervisor
+   (gunyah-label 5, peer-name 3). Draft 0090 reserves it at Sony's place
+   and keeps mainline's (Störm's choice b, 9 December).
 3. L6K, the one undescribed rail with users in Sony's tree (Wi-Fi and
    Bluetooth antenna supplies): decide whether to describe it. To
    weigh: it sits on the RF power chip, whose file Sony did not

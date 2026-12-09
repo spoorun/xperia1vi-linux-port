@@ -8,7 +8,7 @@ Nothing here is built into a kernel, installed, flashed or tested on the
 phone. Each draft still needs Störm's decision before it joins
 `patches/linux-7.3.7`.
 
-## Kernel (0074 to 0086)
+## Kernel (0074 to 0090)
 
 They apply in order on Linux 7.3.7 with the 84 patches of
 `patches/linux-7.3.7` (K15a).
@@ -28,6 +28,10 @@ They apply in order on Linux 7.3.7 with the 84 patches of
 | 0084 | pdx245_defconfig: K16 gets a release name of its own | all |
 | 0085 | soc: qcom: apr: set the GPR callback before the driver's probe | 35h |
 | 0086 | net: ipa: IPA v5.5: the plain LAN consumer endpoint and the bus limits | modem stop (blockers rundown, 1.2) |
+| 0087 | net: ipa: IPA v5.5: the router cache register is at 0x1070 | modem stop (data-path comparison, 2.2) |
+| 0088 | net: ipa: IPA v5.5: a switch to send the modem its statistics and SMEM item | data path (data-path comparison, 2.3) |
+| 0089 | regulator: slg51000: take CS low again when the probe fails | camera power chip (blockers rundown, 3.2b) |
+| 0090 | arm64: dts: qcom: pdx245: reserve the hardware-fence buffer at Sony's place too | memory (port against Sony, 2.4) |
 
 Checked off the phone (Linux 7.3.7 with the 84 patches, K15's settings,
 clang 18.1.3, the kernel's own build): all twelve apply; the seven changed C
@@ -54,6 +58,26 @@ Notes:
   16 April 2026 and are carried by linux-perpetua. A table change only;
   not compiled here. Mobile data and texts are checked before any stop
   test (Roadmap 37).
+- 0087 to 0090 (9 December, written as agreed by Störm at 23:34 and
+  00:23): the data path, the camera power chip's driver and the
+  hardware-fence reservation each compile with W=1 and no message
+  (`drivers/net/ipa/` whole, with 0086 to 0088; `slg51000-regulator.c`);
+  the device tree with 0074 to 0090 compiles with no message (147,003
+  bytes); checkpatch passes all four. 0088's switch is off by default
+  (`options ipa init_stats_info=1` and a restart to try it). 0087 carries
+  the Fixes tag the kernel's rules ask for; the commit that put 0x1060
+  there is 1bfeafabcd5e (Alex Elder, 22 November 2023), found in
+  linux-perpetua's full history.
+- 0085's author, now found: Doctor Logix, linux-perpetua commit
+  e8758b2600fe of 10 November 2026 (the same change, compared). The
+  patch's message still says the author is to be credited; to amend
+  once Störm agrees.
+- The kernel's rules on tool-assisted patches
+  (`Documentation/process/coding-assistants.rst`, master of
+  8 December 2026) say an AI agent must not add Signed-off-by; only the
+  human submitter certifies the DCO. The drafts carry spoorun's
+  Signed-off-by, added by Claude's commits. For Störm to decide before
+  anything goes upstream.
 
 ## plasma-nm (not the kernel)
 

@@ -964,6 +964,11 @@ Which drafts K16 then carries follows Störm's decision on section 8.
 | 0083 | modem driver: one line per stop step; switch for the memory hand-back | 35i |
 | 0084 | settings: release name 7.3.7-sm8650-k16 | all |
 | 0085 | GPR: the callback is set before a driver's probe (from linux-perpetua) | 35h, call audio |
+| 0086 | data path: the LAN receive endpoint and the bus limits (Sony's values) | modem stop |
+| 0087 | data path: the router cache register at 0x1070 (added 9 December) | modem stop |
+| 0088 | data path: switch, off, to send the modem its statistics and SMEM item (added 9 December) | data path |
+| 0089 | camera power chip driver: CS low again when the probe fails; IDs and fault log printed (added 9 December) | camera power chip |
+| 0090 | device tree: hardware-fence buffer reserved at Sony's place too (added 9 December) | memory |
 
 Checks made off the phone, in the tree K15a was compiled in (Linux 7.3.7
 with the 84 patches, K15's settings, clang 18.1.3, the kernel's own build):
@@ -1151,6 +1156,66 @@ Still open:
   15:45 (eight documents and the data sheet again) and read:
   `docs/blockers-rundown.md`, section 3.2.
 
+
+### Sweep of the parked fetches, 9 December 00:43 (Roadmap 35 n)
+
+Every "to fetch", "to copy" and "not read" item in the Upstream and
+Tasks docs and in the rundowns (blockers, modem files, internal
+storage, K16, telephony), with where each stands.
+
+Done tonight:
+
+- The kernel's rules on tool-assisted patches
+  (`Documentation/process/coding-assistants.rst` and
+  `generated-content.rst`, mainline master of 8 December 2026, both
+  read whole). An AI agent must not add Signed-off-by; the changelog
+  says which tools were used and for what; a bug fix carries a Fixes
+  tag, passes checkpatch and says what could not be tested. Applied to
+  0087 to 0090 (Fixes tag on 0087, checkpatch clean, "not yet tested"
+  in each). Their Signed-off-by lines are Störm's to decide.
+- linux-perpetua's authors, from a deeper fetch of its history:
+  0085 is Doctor Logix's e8758b2600fe (10 November 2026); 0088's three
+  fields are Doctor Logix's 92217a804977, 337d669e965d and
+  874b3d18e4d7 (19 October); the LAN endpoint and bus limits of 0086
+  are Doctor Logix's fa7d19c97813 and 829eb59dc815 (19 October); the
+  restart power hold, the channel halt and the marker word are
+  Reixo's 04ceb136a9ae, 7e54e1068561 and a024142b90c3 (26 October).
+  None carries Signed-off-by.
+- The linux-msm status page (read whole): SM8650 rows give versions
+  only (remoteproc 6.8, IPA 6.8, camera 6.19, watchdog WIP); nothing on
+  stopping the modem.
+- Already done before tonight, and closed here: Koskovich's thread
+  (read 8 December through Störm's browser); KDE's location pages
+  (Störm's copies, 4 December); Sony's unlock page (Störm's text,
+  8 December); the unl0kr package (cloned instead); the plasma-nm
+  recipe (Störm's copy, 3 December); the Renesas documents.
+
+Still open, and who can close it:
+
+- The kernel mailing-list threads on stopping the modem on SM8550 and
+  SM8650, on the data path's channel stop timing out, and on sleep on
+  SM8650. ratatoskr.run, an archive of the same lists, came up in
+  tonight's search results (lore refuses plain downloads); whether its
+  pages can be read is not yet tried. To try before asking for Störm's
+  browser.
+- cerro's kernel patch and its five ModemManager patches (local copy;
+  for the blockers and the telephony stage).
+- The `oem` partition's folder list (names only), from the firmware
+  package on Störm's laptop.
+- A board drawing or service manual; whether Störm knows of the modem
+  being stopped under Android without a restart.
+- Whether to ask the linux-perpetua, phonewave and cerro people about
+  their modem stops (Störm's decision).
+- KDE's work item 187 (draft LLM guidelines), for Störm to copy.
+- Telephony stage, parked until then: Wi-Fi calling's tunnel (a search
+  of Sony's kernel), PipeWire's hands-free setting
+  (`bluez5.hfphsp-backend-native-modem`), OpenIMSD and libqmi's IMS
+  messages, Plasma's alert sound on a silent phone, linux-perpetua's
+  voice session authors.
+- Batch VII: the third-party lock screen pull request.
+- Not needed, by their titles: the GreenPAK forum thread, the two
+  search pages on the 2022 polling series, and the pasted summary's
+  Pixel, phosh and Debian links.
 ## 7. K16 tests and results (Roadmap 36): the plan
 
 After the flash, in this order (Arch first, slot mark first, as always):

@@ -189,6 +189,32 @@ or it needs a reading taken under Android.
    stop. One patch or two is to decide.
 5. Each test can reset the phone once. None writes to storage.
 
+Results, 9 December (K15a):
+
+- Reset timeline (15 starts, 7 December 11:41 to 8 December 19:34):
+  10 ended cleanly; 4 ended abruptly, each at a deliberate test (the
+  modem stop of 7 December 12:50, the two L2G writes, the crash test of
+  8 December); 1 not explained, the restart of 7 December at about
+  22:58, whose journal stops partway through the shutdown (a reset
+  during the shutdown, very probably; inferred). No start ended
+  abruptly in ordinary use.
+- At a reset the journal loses its last 20 to 30 s: on 7 December its
+  last line was 12:49:42 and the stop went in at 12:50:08. The stop
+  step now flushes the journal first.
+- The stop, 00:43:02: the phone reset at once and came back by itself,
+  as on 1 and 7 December. The crash store kept nothing this time
+  (only the two copies saved by hand on 7 December were found), where
+  the 7 December reset left a console log. Why is still to read (the
+  kernel's crash-store lines and the store service at the starts
+  either side), with the flushed journal's last minutes.
+- The microcontroller exchange compared with Sony's (data-path
+  comparison, 4.6): the same; but Sony's driver holds the data path's
+  power from before the modem's shutdown until after it, and ours lets
+  it go after its own clean-up. A switch for that is proposed, to sit
+  with the quiet-all-nine switch.
+- Written for K16: 0087 (the router cache register at Sony's address)
+  and 0088 (the three start-up fields, behind a switch that is off).
+
 ### 1.5 If it is never fixed
 
 - Daily use with the present SIMs loses nothing (flight mode, a SIM
@@ -565,7 +591,11 @@ read-back still decides between them, with the possibility in row 10
 alongside cause 2. Proposed for the K16 test (not agreed): if 0x75
 answers, read 0x1109 and 0x1115 as well as the pattern ID; hold the
 select line low at least 1 s before raising it again; no writes to the
-chip except by its driver.
+chip except by its driver. Agreed by Störm, 9 December 00:23 (3225),
+and written into the driver as draft 0089: CS requested low and raised
+only after any wait, taken low again if the probe fails, and the
+pattern ID, own address, bus-off bit and fault log printed once the
+chip answers (reads only).
 
 ### 3.3 What Sony's code shows
 

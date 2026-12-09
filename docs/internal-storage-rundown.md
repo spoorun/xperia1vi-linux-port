@@ -197,9 +197,13 @@ Notes.
   home folder, opened at login. No passphrase screen at start; weaker
   (logs, temporary files and saved Wi-Fi passwords stay open).
 - Speed: the processor has hardware AES, and the chip's own inline
-  encryption engine is described in mainline's file for it. Not
-  measured here; `cryptsetup benchmark` on the phone would say, with no
-  risk.
+  encryption engine is described in mainline's file for it. Measured
+  on K15a, 9 December (`cryptsetup benchmark`, in memory): AES-XTS
+  2,698/2,712 MiB/s (encrypt/decrypt) with 256-bit keys and 2,368/2,388
+  MiB/s with 512-bit keys; argon2id settled on 4 passes over 1 GiB on 4
+  threads for its 2 s target. The benchmark runs one stream (inferred),
+  so the processor will not be what limits an encrypted internal
+  storage.
 
 ## 5. Firmware updates
 

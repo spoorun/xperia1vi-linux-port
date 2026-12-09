@@ -125,8 +125,16 @@ comes from the newer chip's driver. Not proposed here.
 1. A one-line patch: the route-cache configuration register at 0x1070
    (Sony's value, and mainline's own for version 5.0). For K16 as its
    own draft (0087), and for upstream.
+   Written 9 December as 0087, with the Fixes tag for 1bfeafabcd5e
+   (the commit that added the IPA v5.5 register file, 2023).
 2. The three fields of 2.3, carried over from linux-perpetua (GPL-2.0,
    credited), as its own draft (0088). About 170 lines in six files.
+   Written 9 December as 0088, behind a module option that is off
+   (`options ipa init_stats_info=1`). One difference from
+   linux-perpetua, following Sony: the filter and route statistics
+   start is sent without the shared-memory base offset; the base is
+   printed so the two can be compared. Authors credited: Doctor Logix's
+   three commits of 19 October 2026.
    Devil's advocate: it changes what a working modem is told at
    start; Sony's value by default, but one change at a time, so after
    0086 is tested.
@@ -301,6 +309,40 @@ Plan proposed 8 December, 23:39 (Störm asked, 23:34):
    driver reads them back, and both clear the modem's entries at a
    stop. Reopened only if a data fault points there.
 
+### 4.6 The microcontroller exchange, compared 9 December
+
+Störm agreed the plan above (9 December, 00:23, item 3166 d). Read
+whole: mainline's `ipa_uc.c` (7.3.7; unchanged in master of 8 December,
+7.4-rc6), Sony's `ipa_uc.c` and `ipa_uc_offload_i.h` (the shared-memory
+layout), Sony's `rmnet_ipa.c` modem notifier, the INIT_DRIVER request
+in both, and linux-perpetua's `ipa_uc.c` changes.
+
+| Part | Sony | Ours | How known |
+|---|---|---|---|
+| Shared memory, first 40 bytes (command, parameters, response, event, error address, state, warnings, interface version) | the layout below; Sony adds one word at 0x28 for statistics | the same 40 bytes | read |
+| Doorbell to the microcontroller | 1 written to 0xc01c (IPA_IRQ_EE_UC, EE 0); a mailbox is used only with `qcom,use-rg10-limitation-mitigation`, which Sony's tree does not set | 1 written to 0xc01c | read |
+| Commands sent | error-fatal at a panic (then 100 µs), plus, at load, HOLB monitoring and an event ring (Sony's tree sets `qcom,ipa-uc-holb-monitor`) and offload-feature commands | error-fatal at a panic (then 100 µs), nothing else | read; that HOLB monitoring serves only USB and Wi-Fi offload channels is inferred from its callers |
+| Microcontroller ready (INIT_COMPLETED) | proxy power dropped; register retention switched on by the message `{class: bcm, res: ipa_pc, val: 1}` to the always-on processor | the same: power dropped, the same message (spaced differently) through `qcom,qmp` | read |
+| Telling the modem the microcontroller is loaded (INIT_DRIVER TLV 0x18) | left out at first start; 1 after a modem restart | 0 at first start, 1 after | read; the same meaning |
+| Error event from the microcontroller | deliberate panic | logged | read |
+| Power around a modem stop | proxy clock vote from before the shutdown until after it | power held only during our own clean-up (`ipa_modem_crashed`), then released (autosuspend 500 ms); a clock query from the modem holds it on only if it comes while power is on | read |
+| Power while a restarted modem starts | proxy clock vote from before power-up | none after the first start (`ipa_uc_power` acts once); linux-perpetua holds it until the modem handshake ends | read |
+
+What it changes:
+
+1. The exchange itself matches Sony's in everything our driver does.
+   Nothing to change there.
+2. Power around a modem stop differs, and that bears on blocker 1. If
+   our clean-up finishes and the modem's own shutdown then touches
+   the data path after power is gone, that could reset the phone
+   (inferred; not shown). Proposed (not agreed): a switch, off by
+   default, that holds power from before the shutdown until after it,
+   as Sony's driver does, to sit with the quiet-all-nine switch and be
+   tried only if the K16 stop test with 0086 still resets.
+3. Power while a restarted modem starts: linux-perpetua's hold (as
+   Sony's) matters once a stop succeeds and the modem is started
+   again. Proposed with item 2, the same switch.
+
 ## Sources
 
 - Linux 7.3.7 with our patches, k16-work at 768be5add:
@@ -310,7 +352,10 @@ Plan proposed 8 December, 23:39 (Störm asked, 23:34):
 - sonyxperiadev/kernel-copyleft, 69.2.A.2.xxx, f82b117:
   `kernel-modules/qcom/opensource/dataipa/drivers/platform/msm/`
   `ipa/ipa_v3/ipa_utils.c`, `ipa.c`, `ipa_qmi_service.c`, `ipa_i.h`,
-  `ipa/ipa_v3/ipahal/ipahal_reg.c`, `gsi/gsihal/gsihal_reg.c`.
+  `ipa/ipa_v3/ipahal/ipahal_reg.c`, `gsi/gsihal/gsihal_reg.c`;
+  added 9 December: `ipa/ipa_v3/ipa_uc.c`, `ipa_uc_offload_i.h`,
+  `ipa_qmi_service_v01.c`, `rmnet_ipa.c`, and
+  `include/uapi/linux/ipa_qmi_service_v01.h`.
 - Alexander Koskovich, "[PATCH RFC 0/4] net: ipa: add support for
   Eliza SoC (IPA 5.5)", 16 April 2026 (read 8 December 2026):
   https://lore.kernel.org/all/20260416-eliza-ipa-v1-0-f4109a8e43c4@pm.me/
