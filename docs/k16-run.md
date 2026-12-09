@@ -838,6 +838,30 @@ start (20 s); 2 minutes' watch; the start lines; PMIC log (pon-g-1) and
 crash store; the journal only if reset; the switch and device states; then
 a stop.
 
+Result (23:03, mobile data off): the switch read back Y. The stop reset
+the phone; it came back by itself. Lines that reached the laptop: IPA
+"received modem stopping event" 23:03:06.97; stop request 0 at 23:03:07.29;
+bandwidth hold, first shutdown call -22, then retries 1 to 8 each -22, the
+last at 23:03:08.22; nothing after. In 37 f the tenth call (retry 9)
+returned 0 at the same point. PMIC log: one new record, PS_HOLD with a warm
+reset. Journal: last line the flush at 23:02:53. After the start: switch N,
+modem running, mobile data disconnected. No Waydroid launchers left (0).
+
+Meaning (inferred): the switch is read in one place only (the hand-back
+after "unprepared"; qcom_q6v5_pas.c line 488), so everything up to that
+point ran as in 37 f, and the lines between retry 9 and the hand-back (a
+few milliseconds) did not reach the laptop before the reset. So the
+hand-back itself, the SCM call that returns the modem's three regions to
+Linux, most likely reset the phone. One run only. 37 g's question (does the
+hand-back cure the start reset?) stays unanswered; the switch stays off.
+
+#### G 3c. Modem stop with the channel halt on, then a start (Roadmap 37 h)
+
+Sent after Störm's message of 23:08, in G 3b's form, with the halt switch
+(/sys/module/ipa/parameters/modem_channel_halt); its own lines are
+"halting modem channels 0x..." and "modem channels halted", at IPA's
+modem offline event, after the stop completes (ipa_modem.c read).
+
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
 completes. The CDSP stop (37 m, agreed 3321) is proposed to run straight

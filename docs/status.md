@@ -2756,3 +2756,11 @@
 - Waydroid: no package, no units, no data folders; nothing to remove.
 - Sent: 37 g, stop and start with the hand-back on, with a conditional stop between and a stop at the end.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 23:09 - 37 g: the modem stop with the hand-back on reset the phone, most likely at the hand-back; 37 h sent
+
+- Störm (23:08): the hand-back switch read back Y; the stop then reset the phone, which came back by itself; records agreed; 0360369 approved and pulled; Roadmap updated.
+- Stop lines that reached the laptop: IPA's stopping event 23:03:06.97; stop request 0; first shutdown call and retries 1 to 8 all -22, the last at 23:03:08.22; nothing after. In 37 f the next call returned 0 at this point. PMIC log: a new PS_HOLD with a warm reset. Journal: nothing after the flush at 23:02:53. Afterwards: switch N (reset by the start), modem running, mobile data disconnected; no Waydroid launchers left.
+- Meaning (inferred): the switch is read only at the hand-back, after "unprepared" (qcom_q6v5_pas.c line 488), so the path up to it was 37 f's; the few milliseconds of lines after retry 9 were lost with the reset. The hand-back itself (the SCM call returning the modem's three regions to Linux) most likely set off the reset. One run. Whether the hand-back would have cured the start reset is unanswered; the switch stays off.
+- Sent: 37 h (channel halt on), stop, a conditional stop, start, readings, then a stop.
+- Nothing changed on the phone by Claude.
