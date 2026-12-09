@@ -540,6 +540,11 @@ sudo python3 /home/alarm/.cache/k16/pdx245-pon-log.py --save /home/alarm/.cache/
 
 20. Stop. Send the outputs of 14 to 19 and wait for my reply before G.
 
+    Result for 17 to 19 (9 December, 18:18): the power-off and the key
+    start were normal; 21.17 s; L2G on in normal mode at this key start
+    (off at the cable start); PMIC log: PS_HOLD shutdown, then KPDPWR_N.
+    Steps 10 to 16 were done in F2's order (37 e passed at the 16:29 start).
+
 ## F2. The restart that did not come back (9 December)
 
 F 12 (restart from the menu, cable in, 16:17) hung after the journal

@@ -2636,3 +2636,12 @@
 - 3619 agreed: initcall_debug and console level 7 at every start until the hang is caught (/etc/tmpfiles.d/pdx245-shutdown-debug.conf, /etc/sysctl.d/pdx245-console-level.conf); a hang then shows its last device on the screen; a hang is met with a forced reset (the card stayed clean that way).
 - Störm: two hours went on one restart that then worked; the post-flash tests matter more. Agreed: 37 r is parked; the order from here: the power-key start (37 a, 37 b and 37 k second halves), then 37 c (L2G hand test), 37 f (modem stop, then 37 g, 37 h or 37 m by result), 37 i (camera pins read back), 37 j (camera chip with L1B), then 37 n and 37 l.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:20 - The power-key start: 37 a, 37 b and 37 k second halves done; 37 c next
+
+- Störm (18:18): steps off the Roadmap are to be asked first. The debug files read back as written. Shutdown from the menu normal and quick; started with the power key, cable out; Plasma, then cable in, SSH up. Start 21.17 s (kernel 0.77 s, start-up file 1.58 s, user space 18.83 s); no failed units; initcall_debug Y; console level 7.
+- Rails at this key start (37 k, second half): L2G on, normal mode, no voltage recorded (off at the cable start, on with mode none at the forced-reset start); BOB1 on, bypass mode, 3400 mV; L1D off (on at 912 mV at the cable start); L1I on, 880 mV; L3I on, normal mode; L5B on; L12B 1800, L13B 3000, L14B 3300 and L17B 2504 mV on at every start kind. So the boot chain leaves L2G on in the high-power mode at a power-key start and off at a cable start (measured over one start of each kind).
+- PMIC log (37 b, second half; pon-7): the newest entries are PS_HOLD with a shutdown type (the menu power-off) and the power-on trigger KPDPWR_N (the power key): the reference for a key start.
+- K16's start times so far: 22.19, 21.17, 64.3 (fsck after the emergency restart) and 21.17 s; inside K15a's range apart from the fsck start.
+- Next: 37 c, the L2G hand test (run instructions G 1), its ratings list first and Störm's go before step (a). This start is a key start, with L2G already on in the high-power mode from the boot chain.
+- Nothing changed on the phone by Claude.
