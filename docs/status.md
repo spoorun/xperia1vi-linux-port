@@ -2581,3 +2581,9 @@
 - Crash store: /var/lib/systemd/pstore empty; /sys/fs/pstore not readable without sudo (Claude's step lacked it). A hang is not a crash; nothing was expected (inferred).
 - Proposed: no restart or power-off from the menu until this is found; if one is needed, the emergency sequence (sync, sysrq s, u, b), which skips the device shutdown, the path of the 8 December panic test that restarted. Then an IPA unbind test with the live kernel log (it runs ipa_remove on a running phone; sysrq w if it blocks).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 16:59 - SSH over USB not back after replugging and a gadget rebind; the emergency restart next
+
+- Störm (16:59): SSH did not come back after replugging and after pdx245-usb-gadget down and up; working from the phone's own terminal with synced notes.
+- Proposed: the two read-only readings from the phone's own terminal, then the emergency restart (sync, sysrq s, u, b), which also tests the way to restart K16 until the hang is found; the IPA unbind test after it, once SSH is back, since a reset during that test can only be seen from the laptop.
+- Nothing changed on the phone by Claude.
