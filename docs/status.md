@@ -2489,3 +2489,15 @@
 - Answers proposed: 3328 (the audio pin controller's sleep fix) for K17, with the sleep readings; 3332 the order note belongs with the tests (37 f), not with the image item 36 j; 3333 L1B off for the read-back (37 i) agreed, "until the chip answers" challenged, since L1B may be what the chip is missing.
 - Records: blockers rundown 1.4, K15a review (1), K16 run instructions (C 1 result; H's Roadmap letters after 37 m was added).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 14:25 - Teardown video: the second parts legend, the camera table and the narration read; memory makers corrected; stills to take from Störm's higher-resolution copy
+
+- Störm (14:20): the higher-resolution video is too large to send; asked for ffmpeg steps; sent the narration's transcript (Chinese, with times); 3356 onwards waits for this reply.
+- Read here (the 1920 x 960 copy, contact sheets at one frame a second over 2:33 to 2:57, 2:57 to 4:10, 4:09 to 4:32 and 7:27 to 8:07; the transcript whole):
+  - a second parts legend at about 4:08, missed at 13:17: SoC Snapdragon 8 Gen 3; RAM Samsung LPDDR5X; storage Micron UFS 4.0; Cirrus Logic CS35L45 (two, audio amplifiers) and CS40L25 (haptics), matching our tree's two cirrus,cs35l45 and one cirrus,cs40l25a; Qualcomm SDR875 (radio), WCN7851 (Wi-Fi and Bluetooth, the ath12k part), two QET7100A (envelope trackers); Renesas RA9530 (wireless charging). Neither legend names the SLG51000 or a camera power chip.
+  - Correction to 13:17: the Micron chip is the storage (UFS 4.0), the RAM is Samsung's (legend and narration at 3:38 to 3:45). TechInsights' unit has SK hynix for both (chips marked H58G66AK8H and HN8T174EXK in their photo; DRAM and UFS by prefix, inferred).
+  - TechInsights' "Renesas power management ICs" may be the RA9530 rather than, or as well as, the SLG51000: the 13:17 inference is weaker.
+  - Camera table at about 4:10 to 4:15 (the video's own table, not read off the parts): front Sony IMX663, main Sony IMX888 (our inference from sensor ID 0x0888 agrees), periscope IMX650, wide IMX563.
+  - Narration: USB-C is USB 3.2 Gen 1 at 5 Gbit/s, matching Sony's limit (Batch V 27; that it is a hardware design choice is inferred); the front light sensor sits on the main board, far from the screen, with a light guide (3:14 to 3:31; for automatic brightness); panel by Samsung Display (patent label), 2340 x 1080, PWM dimming at 240 Hz (the video's table); battery 5000 mAh; three microphones.
+- Stills chosen for Störm to take at full size from the higher-resolution copy (times hold if its length is the same, about 653 s): 222.5 s (the main board's chip face, shields off), 246.5 and 248.1 s (the two legends), 257 and 263 s (camera module flexes), 448 s (panel flex label), 482.5 s (the touch chip). Not for the repository (someone else's work).
+- Nothing changed on the phone by Claude.
