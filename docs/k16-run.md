@@ -759,6 +759,10 @@ after ten tries (decrypt polling); PMIC log unchanged; crash store empty.
 
 ### G 3. The next stops (Roadmap 37 f to h, by result), and the CDSP stop (37 m)
 
+Start in place after 37 f (19:00): the modem came up, then the phone reset
+(PMIC: PS_HOLD, warm reset). Proposed to Störm: each next stop followed by
+a start, with one switch on at a time.
+
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
 completes. The CDSP stop (37 m, agreed 3321) is proposed to run straight

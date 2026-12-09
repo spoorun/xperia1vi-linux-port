@@ -2704,3 +2704,10 @@
 - Störm (18:58): go for (a), starting the modem in place (remoteproc "start"); a phone restart is the fallback. Störm offered to build the sub-image without 0086 if useful, perhaps to show the effect when the fix goes upstream.
 - Claude's view: useful for upstream, not needed for the port. Alexander Koskovich's RFC of 16 April 2026 carries the same correction and rests on Sony's table; a K16-minus-0086 stop that resets, beside K16's stop that completes, would let us offer a Tested-by with a shown before-and-after on the same kernel. Proposed after 37 j, 37 n and 37 l, reusing 37 p ii.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 19:04 - Starting the modem in place after the stop: it came up, then the phone reset (warm reset)
+
+- Störm (19:03): the sub-image without 0086 agreed for later. The start at 19:00:08: "powering up modem", firmware booted, IPA "received modem starting event", GLINK edge probed, IPA "received modem running event" and "remote processor modem is now up" at 19:00:13.57; then the phone reset before the 20 s wait ended and came back as usual. The journal's last lines are 18:59:09 (nothing after 19:00 persisted). PMIC log (pon-start-1): newest PS_HOLD with WARM_RESET, the same record as the L2G switch-on reset at 18:38.
+- So the stop completes but a start after it resets (blockers rundown 1.4, added). Candidates, each a K16 switch that is off: 0091 (IPA power held while a restarted modem starts, as Sony does), 0083's reclaim (memory handed back at stop, as Sony does), 0094 (the modem's channels halted after stop, as Sony does).
+- Proposed to Störm (a change to the order, so asked): from now each stop test (37 g with the hand-back, then 37 h with the halt, and the power hold from 36 k) followed by a start, one switch on at a time; the stop answers 37 g or h, the start shows which switch a restart needs.
+- Nothing changed on the phone by Claude.

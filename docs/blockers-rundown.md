@@ -251,6 +251,20 @@ Results, 9 December (K15a):
   that IPA's stop clean-up sends its marker to and waits on) is the likely
   cure (inferred, not shown by a sub-image).
 
+- K16, 9 December 2026, 19:00: the modem started again in place after that
+  stop (remoteproc "start"): powering up, firmware booted, IPA's "modem
+  starting" event, the modem's GLINK edge probed and IPA's "modem running"
+  event at 19:00:13.57 ("remote processor modem is now up", 5 s); then the
+  phone reset within 20 s and came back by itself. Nothing after 19:00:13
+  reached the laptop or the journal. PMIC log: PS_HOLD with a warm reset
+  type, the same record as the L2G switch-on reset (2.4). So a stop now
+  completes but a start after it resets: crash recovery and a run-time
+  profile switch still fail at the start (inferred). Candidates from
+  Sony's driver, each a switch already in K16 and off: the data path's
+  power held while a restarted modem starts (0091), the memory handed
+  back at stop (0083's reclaim), the modem's channels halted after stop
+  (0094).
+
 ### 1.5 If it is never fixed
 
 - Daily use with the present SIMs loses nothing (flight mode, a SIM
