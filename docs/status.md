@@ -2738,3 +2738,11 @@
 - The 48 loop mounts: most likely the Android container (Waydroid), whose apexd mounts each APEX image read-only on its own loop device. It starts with the Plasma session (status, K15's first start, 16:41:47), and apexd's lines reach the kernel log (status, 7 December). Nothing in the records shows Claude setting up loop mounts (inferred from the records; a read-only check sent).
 - 37 m: the CDSP stop and its readings sent, with a stop before the start.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 22:52 - 37 m: the CDSP stop completed in 17 ms with no reset; the loop mounts are Droidloom's (correction); the CDSP start sent
+
+- Störm (22:49 and 22:51, the same message twice): not using Waydroid, thought it was removed, asks whether it can be removed entirely; records agreed; 97d0a11 approved and pulled.
+- The CDSP stop (22:48:19): offline after 10 s, no reset. Every step line returned 0; no decrypt polling (that is the modem's description only); 17 ms in all. PMIC log unchanged; crash store empty.
+- Correction to the 22:42 entry: the loop mounts are Droidloom's, not Waydroid's. 49 loop devices, backed by /usr/lib/droidloom/images/images/system_ext.img and APEX files under /system/apex and /system_ext/apex; waydroid-container inactive. Droidloom is the Android container of Batch II, which our packages and settings link to (gnss-bridged's org.dmail.Location1, the app-ID links helper, the firewall's forwarding). Whether Waydroid is still installed is being checked (read-only); removal steps follow only once read.
+- Sent: the CDSP start (37 m), with a 2-minute watch, then a stop before 37 g.
+- Nothing changed on the phone by Claude.

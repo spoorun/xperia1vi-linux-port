@@ -796,6 +796,19 @@ the crash store's names; the journal's last 60 lines only if the phone
 reset; the loop-device check (Waydroid's state; how many loop devices; the
 first 12 backing files, masked); then a stop before the start.
 
+Result of the stop (22:48:19, mobile data off): remoteproc2 offline; no
+reset. Step lines: stop request 0; bandwidth hold taken, first shutdown
+call 0 (15 ms); dtb shutdown 0; bandwidth released, memory unmapped;
+unprepared (handover 0); done 0; "stopped remote processor cdsp", 17 ms in
+all. PMIC log unchanged (newest still the 19:00 warm reset); crash store
+empty. Loop devices: 49, backed by /usr/lib/droidloom/images/images/ and
+the APEX files under /system/apex and /system_ext/apex: Droidloom's
+container, not Waydroid's (waydroid-container inactive).
+Next, sent with Störm's go: a fresh live log (cdsp-2.log); sync and flush;
+the start by the name cdsp, state after 20 s; 2 minutes' watch; the start's
+lines; PMIC log (pon-cdsp-2) and crash store; the journal only if reset;
+the call devices; whether Waydroid is installed; then a stop.
+
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
 completes. The CDSP stop (37 m, agreed 3321) is proposed to run straight
