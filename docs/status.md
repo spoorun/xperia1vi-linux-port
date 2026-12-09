@@ -2543,3 +2543,9 @@
 - One warning from mkinitcpio's kms hook (no module providing drm_privacy_screen_register): a laptop privacy-screen feature, nothing to find on this phone (inferred).
 - Next: the flash (run instructions E), with the stop rule.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 16:00 - Before the flash: slot a as expected; the go for the flash given
+
+- Störm (15:59): K15a's start marked successful (10:28:32), no failed units; in fastboot mode, slot a successful yes, retry count 6, unbootable no; boot-k16.img 33f5727c...a428 on the laptop. Records agreed; git pulled.
+- The go given for the flash of boot-k16.img to boot_a, with the stop rule, then the read-only checks (run instructions F 1 to 9).
+- Nothing changed on the phone by Claude.

@@ -352,6 +352,11 @@ sha256sum /home/storm/xperia/build/boot-k16.img
 
 8. Stop. Send the outputs of 4 to 7 and wait for my go before 9.
 
+   Result (9 December, Störm, 3430 and 3433 to 3436 as numbered in the
+   chat): K15a's start marked successful at 10:28:32, no failed units;
+   slot a successful yes, retry count 6, unbootable no; boot-k16.img
+   33f5727c...a428. Go given at 16:00.
+
 9. Laptop. The flash. Send me the output.
 
 ```
