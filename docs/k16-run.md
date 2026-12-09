@@ -563,6 +563,8 @@ reset: its remove path completes on its own. A menu restart with IPA
 unbound and initcall_debug on (17:39) got through, after about five minutes
 of modem-service stop jobs; the kernel's part ended. Next: the same
 restart with IPA bound, photographing the last device line if it hangs.
+That restart (17:55, IPA bound, initcall_debug on) got through quickly: the
+hang is intermittent, one of three menu restarts (Roadmap Batch IV 37 r).
 
 ## G. Tests that can reset the phone or drive a pin
 

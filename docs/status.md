@@ -2620,3 +2620,12 @@
 - Consent given (3590) to read a crash-store console file filtered and masked; none exists.
 - Next proposed: initcall_debug on again (it does not survive a start), IPA bound and mobile data on as at 16:17, a menu restart, and a sharp photograph of the last lines if it hangs.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:03 - The menu restart with IPA bound got through: the hang is intermittent, one in three
+
+- Störm (18:01): initcall_debug Y, console level 7, IPA bound, mobile data connected; Restart at 17:55:10: a normal, quick shutdown and restart. Journal stopped 17:55:25. Three photographs: systemd-shutdown synced, sent SIGTERM and SIGKILL, unmounted, remounted / read-only ("EXT4-fs (mmcblk0p2): re-mounted ... ro"), deactivated swaps, detached loop, MD and DM devices, changed into the exit ramfs ("Entering exitrd") and unmounted the old root. PMIC log (pon-6): one more PS_HOLD with a hard reset type, then HARD_RESET. fsck clean.
+- So K16's menu restarts: 16:17 hung (IPA bound); 17:39 passed (IPA unbound, slow); 17:55 passed (IPA bound, initcall_debug on). The hang is intermittent and not tied to IPA being bound (measured over three restarts, a small sample).
+- What set 16:17 apart: the screen stayed black with no console text at all, where 17:39 and 17:55 showed systemd's shutdown text (measured), so the display may already have been stuck (inferred); it was the first restart after a fastboot start; initcall_debug was off, and its slow printing to the screen could hide a timing fault (inferred). The symptom matches 8 December's warm-mode restart (no reset recorded, dead until forced), but the warm setting does not outlive a start (inferred); the restart mode is to be read.
+- Störm: Roadmap items are to be named by their numbers (the restart hang is Batch IV 37 r).
+- Asked: the restart mode; the display and session lines in the minutes before 16:17; whether initcall_debug and the console level should be set at every start until the hang is caught.
+- Nothing changed on the phone by Claude.
