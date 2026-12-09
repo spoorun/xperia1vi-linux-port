@@ -2561,3 +2561,12 @@
 - Mobile data and a text both worked (37 d, with 0086); the data path's lines show no error (initialised, set up, modem starting, modem running).
 - Records: K16 run instructions F (results of 1 to 8; steps 14 and 18 now also read the start time and failed units).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 16:24 - K16's first restart from the menu did not come back
+
+- Störm (16:21): the start-up fields switch set for the next start (/etc/modprobe.d/pdx245-k16-ipa-stats.conf, options ipa init_stats_info=1, read back); restart chosen from the phone's menu with the cable in; nothing came back: screen black, no SSH. Records agreed, git pulled, Roadmap updated.
+- Two places it can have stopped, told apart by whether Sony's logo appeared after the restart: on the way down (K16's restart path), or in the next start (where 0088's switch acts for the first time).
+- Read now in the K16 tree (drivers/net/ipa/ipa_main.c): IPA's shutdown callback is its remove function, so at every restart and power-off it stops the modem link on the phone's side and tears the endpoints down, the path that 0086 (the LAN endpoint, bus limits), 0087 and 0090 change. The modem processor itself is not stopped at a restart (qcom_q6v5_pas has no shutdown callback). K15a restarted and powered off with the modem running. So, if the logo never appeared, those three are the first suspects (inferred, not shown).
+- An unknown module option is ignored with a warning (kernel/module/main.c, unknown_module_param_cb, read now), so K15a would start with the setting in place.
+- Asked: what the screen showed after the restart; then a forced power-off and, if the hang was on the way down, one key start with the switch in place.
+- Nothing changed on the phone by Claude.
