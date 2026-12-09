@@ -2610,3 +2610,13 @@
 - Störm (17:37): initcall_debug Y; console log level 7 (printk 7 4 1 7); IPA's driver folder without 3f40000.ipa. Records agreed, git pulled, Roadmap updated.
 - The go given for a restart from the menu with the cable in; the screen to be photographed if text shows; forced reset if no logo within 3 minutes; afterwards the crash store's names, the PMIC log, the restarted start's last journal lines and this start's fsck lines. Consent asked to read a crash-store console file, filtered and masked, if one is found.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 17:50 - The menu restart with IPA unbound got through (slowly); next, the same restart with IPA bound, photographing the last device line
+
+- Störm (17:49): Restart chosen at 17:39:30 with initcall_debug on and IPA unbound; six photographs of the screen. systemd's stop jobs for the modem services ran long: ModemManager about 2 min 52 s (limit 3 min), rmtfs about 3 min 12 s, the QMI services for Sony's modem about 4 min 45 s, tqftpserv past 4 min 51 s; the kernel printed "4080000.remoteproc:glink-edge: intent request timed out" (uptime 2136 s). The journal stopped at 17:44:28; the device shutdown lines ("... shutdown", initcall_debug) then filled the screen (too blurred to read) and the phone restarted. Plasma and SSH back; fsck "clean"; the crash store empty.
+- PMIC log (pon-5): the two newest entries are PS_HOLD with a hard reset type, each followed by HARD_RESET: the emergency restart at 17:07 and this one. This restart reached the reset (measured).
+- Reading (inferred): in the first hang (16:17, IPA bound) the stop jobs were quick and the kernel's part never ended; here, with IPA already removed, the kernel's part ended. That points at IPA's removal at shutdown time, after the modem services have stopped, though one hang and one pass is not proof. The long stop jobs here are most likely the modem's reaction to IPA's removal half an hour earlier (glink not answering), not the original fault.
+- The crash store kept nothing over an ordinary restart (as 7 December's reading said): the screen is the only record of the device shutdown.
+- Consent given (3590) to read a crash-store console file filtered and masked; none exists.
+- Next proposed: initcall_debug on again (it does not survive a start), IPA bound and mobile data on as at 16:17, a menu restart, and a sharp photograph of the last lines if it hangs.
+- Nothing changed on the phone by Claude.

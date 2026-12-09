@@ -559,8 +559,10 @@ file phase took 44 s (usually 1.5 s): fsck recovering the journal, since
 the sequence did not wait for the read-only remount; next time it waits for
 "Emergency Remount complete" before sysrq b. The forced reset after the
 hang left the root clean. IPA unbound on the running phone in 1 s, no
-reset: its remove path completes on its own. Next: initcall_debug on and a
-menu restart with IPA unbound.
+reset: its remove path completes on its own. A menu restart with IPA
+unbound and initcall_debug on (17:39) got through, after about five minutes
+of modem-service stop jobs; the kernel's part ended. Next: the same
+restart with IPA bound, photographing the last device line if it hangs.
 
 ## G. Tests that can reset the phone or drive a pin
 
