@@ -217,8 +217,14 @@ Results, 9 December (K15a):
 - Later the same night: at the start after the stop, "ramoops: found
   existing invalid buffer", so RAM was not kept over this reset, where
   on 7 December it was (a different kind of reset, inferred). The
-  stopped start's last 60 journal lines are still to read (K16 run
-  instructions, C 1).
+  stopped start's last 60 journal lines, read 9 December (K16 run
+  instructions, C 1; Störm's 3336): ModemManager masked at 00:41:48 and
+  stopped cleanly at 00:41:49 (registered, disabling, disabled,
+  shutdown complete, no abort); the last entry is the flush step,
+  00:43:01 to 00:43:02. Nothing from the stop itself reached the card,
+  so the journal holds nothing of an instant reset even after a flush;
+  the live kernel log on the laptop and the PMIC log (0075) are the
+  only records K16 can count on.
 - The SIM and provider test (Störm, 9 December): with O2's SIM the
   modem chose its own profile at start; data (APN picked once), texts
   and calls worked and held; the Lebara SIM back worked at once. A

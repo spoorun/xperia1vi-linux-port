@@ -137,6 +137,12 @@ Expected check lines of the build (D 4):
 n=$(journalctl --list-boots --no-pager | awk '$8=="2026-12-09" && $9 ~ /^00:4[23]/ {print $1}'); if [ "$(printf '%s\n' "$n" | grep -c .)" = 1 ]; then echo "start $n"; journalctl -b "$n" -n 60 --no-pager -o short-iso | sed -E 's/\\x2d/-/g; s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/(id)/g; s/([0-9a-fA-F]{2}\\?[:_]){5}[0-9a-fA-F]{2}/(addr)/g; s/enx[0-9a-fA-F]{12}/enx(addr)/g; s/fe80::[0-9a-fA-F:]+/(ipv6)/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/(ip)/g; s/[0-9]{14,}/(num)/g; s/SHA256:[A-Za-z0-9+\/]{43}/SHA256:(key)/g; s/\b[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+){2,}\b/(name)/g'; else echo "no single start ends at 00:42 or 00:43 on 9 December: nothing printed"; fi
 ```
 
+   Result (9 December, Störm's 3336): one start matched. ModemManager
+   was masked at 00:41:48 and stopped cleanly at 00:41:49 (no abort);
+   the last entry is the flush step at 00:43:01 to 00:43:02; nothing
+   from the stop itself reached the card. Recorded in the blockers
+   rundown (1.4) and the K15a review (1).
+
 ## D. Build on the laptop, install on the phone
 
 1. Laptop. Bring in section B's commit. Send me the output.
@@ -743,8 +749,9 @@ The steps follow G 4's result.
 
 ## H. What is not covered here
 
-- Roadmap 37 l to o (the go/stop review, further crash tests, fix
-  sub-images, status suppression on endpoint 2): after the tests above.
+- Roadmap 37 l and 37 n to p (the go/stop review, the error review
+  with 0081 and 0082, further crash tests, fix sub-images) and status
+  suppression on endpoint 2: after the tests above.
 - The CDSP-stop diagnostic (35 i review, 4): agreed as Roadmap 37 m;
   its steps follow G 2's result (G 3).
 - Sub-images K16A to K16C: their own instructions.
