@@ -2432,3 +2432,12 @@
 - docs/ipa-against-sony-perpetua.md 4.5: plan proposed (microcontroller: same firmware, compare our side's exchange before K16; network manager settings: one reading and Sony's configuration values, after K16; the modem's table contents: not planned, with the reason).
 - The rest of 35 sent in full in the reply: reset timeline from the journals (two readings), encryption speed and memory map readings, the single modem stop on K15a with the crash store read after, and the SIM and provider test with the O2 card and back.
 - Nothing changed on the phone.
+
+## 2026-12-09 00:07 - Camera power chip: four Renesas/Dialog documents read; one source corrected
+
+- Read at Störm's request (23:55, 00:05): the GPIO use-case note and the protection-features note again (same files as on 8 December, 15:45; text and every figure), the SLG51000 Development Software User Guide 1.02 (new; text and all pictures) and a 2019 How2Power trade article (text and pictures). Findings in docs/blockers-rundown.md 3.2b.
+- Corrected: 3.2 cited the GPIO note for the bus pins' level being programmed; the note says only "1.2 V/1.8 V input cell". The programmed level is in the evaluation board manual's table 2 note, the guide's figure 4-1 and the kernel header.
+- New, from the guide and the kernel header: the chip's own address sits in 0x1109 (our scans covered every address, so a different one does not explain the silence); the select line's switch-off is debounced 0 to 256 µs; 0x1115 keeps why the chip last reset; settings can be overwritten over the bus until a reset.
+- Possible fifth cause raised by the protection note (an input wired to the crash path), judged unlikely; K16 cannot tell it from cause 2.
+- Proposed for the K16 test (not agreed): read 0x1109 and 0x1115 if 0x75 answers; select line low at least 1 s before raising it again; no writes to the chip except by its driver.
+- Nothing changed on the phone.

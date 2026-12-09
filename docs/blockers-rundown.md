@@ -448,6 +448,11 @@ bears on the silence:
   board manual, table 2). Renesas's tool has a selector for the chip's
   bus address (user guide, serial debugger). Sony's kernel talks to the
   chip at 0x75, so Sony's programming has the bus on.
+  Source corrected 9 December, 00:07: the GPIO note says only "1.2 V/1.8 V
+  input cell" (table 1) and that the bus is set up on GPIO5 and GPI6
+  (4.3); it does not say the level is programmed. That comes from the
+  evaluation board manual's table 2 note, the development software
+  guide 1.02 (figure 4-1) and the kernel header (see 3.2b).
 - Depending on the programming, a fault can hold the chip in reset
   until the select line is taken low again (protection note, 2.2 and
   3). Our runs took it low between tries.
@@ -511,6 +516,56 @@ What changes against the rest of this section:
 4. Not in the data sheet, so still unknown: the I/O level Sony's
    programming sets (1.2 or 1.8 V), the register map, and the chip's
    states beyond "low-IQ reset" and "ready".
+
+### 3.2b Four more Renesas/Dialog documents read, 9 December, 00:07
+
+At Störm's request (8 December, 23:55 and 9 December, 00:05). What was
+read, and how:
+
+- GPIO use-case note AN-CM-267 rev 1.1: the same file (same checksum) as
+  the copy sent on 8 December at 15:45. Read whole again, text and every
+  figure.
+- Protection-features note AN-CM-377 rev 1.00 (16 December 2024): the
+  same file as the 15:45 copy. Text read whole again; figure pages 3 to
+  10 (figures 1 to 10) looked at as pictures.
+- SLG51000 Development Software User Guide 1.02 (Dialog, 26 February
+  2020, 29 pages). New: not the same file as the "SLG51000/1 Development
+  Software User Guide" (34 pages) sent at 15:45. Text read whole; all its
+  pictures looked at, the print preview enlarged.
+- How2Power "Power Products in 3 Images or Less", June 2019: a 3-page
+  trade article on the SLG51000's launch. Text read whole; its four
+  pictures looked at.
+- Kernel header used to check register addresses:
+  `drivers/regulator/slg51000-regulator.h` in our 7.3.7 tree (the parts
+  cited read).
+
+Findings. "Read" means read in the document named; "inferred" means
+reasoned from it, not stated.
+
+| # | Finding | Source | How known | What it means here |
+|---|---|---|---|---|
+| 1 | Each general pin, the bus pins included, has a programmed level setting (1.2 or 1.8 V) | evaluation board manual, table 2 note (VDDLV, chosen in Renesas's tool, for SDA and SCL); guide 1.02 figure 4-1 (each pin's "Level", 1.2 V in the example); header, LEVEL bit 0 of 0x1500 to 0x1505 | read; the manual's table 2 and note read again now (manual read whole on 8 December) | which level Sony set is unknown; either one sees our 1.8 V pull-up as high (high threshold at most 0.7 × the level, 1.26 V at the 1.8 V setting), so the setting cannot explain the silence (inferred) |
+| 2 | The chip's own bus address is a setting: 0x1109 bits 0 to 6, with a bus-off bit 7 | header; guide 1.02 figure 2-4 reads 0x75 there; protection note figure 6 shows a design set to 0x75 | read | our 8 December scans covered 0x08 to 0x77 and nothing answered, so a different address does not explain the silence. A bus-off bit in Sony's programming would; Sony's kernel driving the chip over the bus argues against it (inferred) |
+| 3 | The select line's switch-off is debounced, 0 to 256 µs ("Chip select debounce") | guide 1.02, 1.2.1 and figure 1-4 (64 µs in the example); header, bits 7 to 6 of 0x110C; figure 2-4 reads 0x40 there | read; that 0x40 means 64 µs is inferred | a low shorter than the debounce may not count. Our step D held the line low 0.5 s, step A about 20 ms |
+| 4 | Taking the select line low, low supply, over-temperature, a software reset or the interrupt block runs the crash sequence: outputs off in the programmed order, then reset until the select line is taken low | protection note 2.2, 2.3 and the figure 6 text | read | step D's 0.5 s low came before the line went high, so a latched state is not a likely cause (inferred) |
+| 5 | After the select line falls, the example design's seven outputs go off one by one over about 50 ms | protection note figure 10 | read (from the trace) | |
+| 6 | The sequencer has six slots; each slot's minimum is 0 to 32.64 ms in 128 µs steps, its maximum 0, 10, 30 or 50 ms | guide 1.02, section 6 | read | a whole switch-off sequence should end within 300 ms when maximum timers are used (6 × 50 ms); how the crash sequence uses the timers is not stated (inferred) |
+| 7 | Why the chip last reset is kept: 0x1115 bit 5 power-on reset, bit 4 reset, bit 2 sequencer crash, bit 1 over-temperature | header; protection note 2.3 lists power-on reset, reset and over-temperature as event registers read over the bus | read | mainline's driver reads 0x1115 once the chip answers, and prints it only as debug lines (7.3.7 source read) |
+| 8 | The settings come from the chip's one-time-programmed memory and can be overwritten over the bus until it resets | guide 1.02, section 2 ("Emulation"); its raw tool writes any register (figure 2-6); article feature list "via I²C and OTP" | read | a write by hand could change the chip until its next reset (bit 7 of 0x1109 turns the bus off). Our scripts only read |
+| 9 | The select line goes to the I/O and supply controller, not into the programmable matrix | data sheet block diagram; article figure 1 and 3a; GPIO note table 2 (no select line among the matrix inputs) | read; that programming cannot change its role beyond the debounce is inferred | |
+| 10 | General pins can be wired by the programming to the crash path (an "external reset" pin) | protection note figures 6 and 9 | read | a possible fifth cause: an input of the chip wired to the crash path and held at the crash level under Linux. Made unlikely by our whole-tree comparison (pins as Sony's) and by Sony's node naming no pin or interrupt besides the select and input-7 supplies; K16 cannot tell it from cause 2 (inferred) |
+| 11 | Renesas's typical use case: VDD 3.8 V, select line tied to a 1.8 V supply, input 5/6 at 1.2 V | protection note figure 5 | read | nothing new for this phone, where the select line is a PMIC pin |
+| 12 | The article (2019) gives 73 dB at 1 MHz and 10 µV rms; the product page Störm quoted gives 81 dB and 13 µV rms; its block diagram gives outputs 1 and 2 as 2.1 to 3.3 V, the data sheet and Sony's tree 2.4 to 3.3 V; shutdown current under 1 µA, measured 400 nA | article, figures 1 and 2; Störm's paste; Sony's tree | read | marketing figures that differ by date; none bears on the silence. VDD feeds outputs 1 and 2 in every diagram |
+
+Not in any of these: where VDD comes from on a given board, the full
+register map, and the states beyond reset and ready.
+
+What changes: no cause is ruled in; causes 1 and 2 stay, and the K16
+read-back still decides between them, with the possibility in row 10
+alongside cause 2. Proposed for the K16 test (not agreed): if 0x75
+answers, read 0x1109 and 0x1115 as well as the pattern ID; hold the
+select line low at least 1 s before raising it again; no writes to the
+chip except by its driver.
 
 ### 3.3 What Sony's code shows
 
