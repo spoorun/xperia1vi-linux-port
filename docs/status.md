@@ -2515,3 +2515,12 @@
 - Settings count: the stand-in for K15a's settings used for the check here had 3356 lines; the real file has 3378 (the 22 lines depend on the laptop's tools, inferred). The build's own comparison against the real file is the check that counts.
 - Records: K16 run instructions, G 5 (decision 3350 d); the missing call sound added to the blockers, telephony and modem files rundowns and the K15a review.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 15:30 - K16 built on the laptop: every check passed; package checksum recorded; the teardown video closed
+
+- Störm (15:28): every build check as expected (3385); package 38,390,447 bytes, SHA-256 3743d6637a6e469a3c159fe57f23f54a6adce683822ee3a7d7cd177632e8368f; the way back's image ee7a4f28...a783 as expected; records agreed; git approved and pulled. Chips on the main board's screen side read from the full-size still: the grey chip right of the Cirrus chips marked tGXWF (or lGXWF or iGXWF); the chip left of the top microphone marked SO, a small code square, 235.
+- The third chip asked about (below the RAM, beside the storage) sits where the video's second legend puts its second CS35L45 (inferred from the position), so it needs no reading.
+- Neither marking is identified: the SLG51000 data sheet (read whole on 8 December) gives the package (WLCSP-20, 1.675 x 2.075 mm) but no top marking, and two searches found nothing for either. The grey chip is about the SLG51000's size and looks like a bare-die package (inferred), but it sits among the audio chips. The video work stops here: it cannot show the board's camera side close up.
+- The crop step (3383) cropped nothing: the laptop's shell is zsh (inferred from its prompt and this result), which does not split an unquoted variable into words, so "set -- $c" gave one argument and the crop got no size. Laptop steps are written without word splitting from now on. Its output files are whole frames at twice the size.
+- Records: K16 run instructions, D (the build's result).
+- Nothing changed on the phone by Claude.

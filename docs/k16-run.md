@@ -189,6 +189,14 @@ sha256sum /home/storm/xperia/build/boot-k15a.img
 
 7. Stop. Send the outputs of 1 to 6 and wait for my reply before 8.
 
+   Result (9 December, Störm, 3356 to 3361 as numbered in the chat):
+   pulled to d747985; clang, LLD and LLVM 23.1.5-1, pahole 1:1.32-1;
+   K15a's settings file 3378 lines; every build check as expected (98
+   patches, release name 7.3.7-sm8650-k16, 2 differing lines and 0 not
+   expected, device tree matches); package 38,390,447 bytes, SHA-256
+   3743d6637a6e469a3c159fe57f23f54a6adce683822ee3a7d7cd177632e8368f;
+   the way back ee7a4f28...a783 as expected.
+
 8. Laptop. The package and two scripts to the phone, into a folder of
    their own. Nothing to send (9 checks it).
 
