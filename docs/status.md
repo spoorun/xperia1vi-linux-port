@@ -2684,3 +2684,10 @@
 - Störm (18:47): agreed to repeat 37 c part (b) at a cable start (L2G off at start) to exclude by elimination; proposed to follow 37 f, g and h. Remote processors: remoteproc0 modem, remoteproc1 adsp, remoteproc2 cdsp, all running.
 - The go given for 37 f (run instructions G 2 step 6), with mobile data off, the live log in stop-1.log and the journal flushed.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-09 18:50 - 37 f: the modem stop completed, no reset (first time on this phone)
+
+- Störm (18:49): the stop on remoteproc0 (modem) returned and the state read "offline" after 10 s; the phone did not reset. The command was run a second time; it answered "Invalid argument" (already offline) and "offline", which is harmless.
+- Every earlier stop on this phone (1 and 7 December, 9 December 00:43 on K15a) reset it at once. K16 changes the stop's surroundings in 0083 (step lines), 0086 (the exception endpoint at 17/channel 14, where mainline's stop clean-up sends its marker and waits without limit), 0087 and 0090; which of them made the difference is not shown (0086 is the likely one, inferred from the 8 December reading of the clean-up path).
+- Asked: the step lines from the live log, the PMIC log and crash-store names, and this start's journal since 18:48. The modem stays stopped until they are read; mobile data is off meanwhile.
+- Nothing changed on the phone by Claude.
