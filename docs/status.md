@@ -2805,3 +2805,11 @@
 - Meaning (inferred): user space is ruled out; the cause lies in the kernel or the firmware. Parked, as Störm decided at 23:39 (blockers rundown 1.4, added).
 - Answer to the question sent: what a parked restart leaves out (recovery from a modem crash without restarting the phone; modem changes that apply at its next start, which today are also forgotten at the phone's next start while its storage is read-only; whether an eSIM switch to another operator works while the phone runs, not measured; the single or dual SIM setting, not checked). The stop itself now completes, which matters for the writable copy (36 c rundown, risk 4).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 00:20 - Wrap-up for the night; what a stop before power-off would and would not keep
+
+- Störm (00:19): asked whether, once something is saved and the modem shut down before the phone restarts, it will be stored; the modem has not crashed by itself as far as Störm knows; msm-modem-uim-selection: Type=notify, RemainAfterExit=no, Result=success, exit 0 (so "inactive" is normal); "let's wrap this tonight" (read as stopping for the night); records agreed; c8047ca approved and pulled; Roadmap updated.
+- Answer: not with today's storage (rmtfs -r keeps the modem's writes in memory only; a stop does not change that). With the writable copy (36 c rundown, section 4), yes in principle (inferred, not measured; test 3 there): the modem's writes go to files on the card, a stop before power-off lets it finish its last ones, and the next start reads them. Needs: the copy (after the encrypted system, per the rundown's risk 1), and a stop at power-off added to pdx245-modem, which only makes sense now that the stop completes (K16 with 0086).
+- Done on 9 and 10 December: 37 a, b, d, e, f, k, m, g, h, s, t, u; 37 c part (b) done, its cable-start repeat to do. Parked: 37 r and the modem restart reset. Next: 37 c's cable-start repeat, then 37 i, 37 j, 37 n, then 37 p ii.
+- Left on the phone: the two 37 r debug files (initcall_debug, console level 7); all three switches off (they reset to off at every start).
+- Nothing changed on the phone by Claude.
