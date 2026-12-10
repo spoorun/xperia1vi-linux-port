@@ -871,8 +871,9 @@ Mainline's siblings, 10 December, 01:05 (Störm sent Mark Brown's reply of
 asserting CS pin"):
 
 - The wait is in K16: the driver raises the select line and waits 10 to
-  11 ms before its first read (slg51000-regulator.c line 529; commit
-  0b24dfa in our tree's history). The script waited 20 ms. Not our cause.
+  11 ms before its first read (slg51000-regulator.c line 529, read; the
+  commit 0b24dfa is in the repository, though git did not confirm it as
+  an ancestor of our branch, whose history may be cut). The script waited 20 ms. Not our cause.
 - Konrad's message: on the Xperia 1 IV the chip answers under mainline
   once that wait is there, "Without this, I2C transactions with the
   SLG51000 straight up fail".

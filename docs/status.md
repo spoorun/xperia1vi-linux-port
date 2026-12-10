@@ -2864,6 +2864,6 @@
 ## 2026-12-10 01:09 - Konrad Dybcio's CS-wait patch: already in K16; the siblings in mainline give the chip no VDD supply
 
 - Störm (01:05) sent Mark Brown's reply of 18 November 2022 applying "regulator: slg51000: Wait after asserting CS pin" (10 ms after raising the select line; needed on the Xperia 1 IV).
-- Checked: the wait is in K16's driver (line 529; commit 0b24dfa in the tree's history); the script waits 20 ms. Not our cause.
+- Checked: the wait is in K16's driver (line 529, read; the commit 0b24dfa is in the repository, though git did not confirm it as an ancestor of our branch); the script waits 20 ms. Not our cause.
 - Mainline's sibling trees (Xperia 1 II, 1 III, 1 IV, 1 V) read: none gives the chip a VDD supply; the 1 V's select line is PM8550VS GPIO 4 like ours, with high drive strength. Meaning (inferred): on siblings VDD is on without Linux, which weighs toward "chip present with VDD but not answering" on this board, and toward the Android reading on this unit (blockers rundown 3.5, added).
 - Nothing changed on the phone by Claude.
