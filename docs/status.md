@@ -2853,3 +2853,10 @@
 - Correction: 0077's message gives the chip's VDD as 2.8 to 5.0 V, so L1B cannot be VDD, and G 5's sentence that L1B first keeps the chip in its rating whichever rail is VDD does not hold; the brief raise (3225) is what limits the risk, as in 37 i. 37 j asks whether the bus or the select path depends on L1B.
 - Sent: 37 j (read-only state first; a conditional stop for Störm to accept the correction; L1B on, the read-back script, L1B off in one command; then the readings).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 01:00 - 37 j done: L1B on does not wake the camera power chip; Linux-side camera tests used up
+
+- Störm (00:58): L1B "enable 0" at start; the test run (taken as accepting 4157): L1B on, the read-back (select pad 1 when high), no address answering on the bus, L1B off; afterwards L1B disabled, no users; no regulator error in the live log.
+- Meaning (blockers rundown 3.5, results added): the select line is high at the pad and the chip stays silent with or without L1B. By the rundown's own note, a high reading points past causes 1 and 2, damage included, but the CS-to-VDD path behind that is inferred. Remaining route: a reading under Android (3.5 step 6); only Android on this unit could show damage.
+- Next on the Roadmap: 37 n (error review) from a clean start, then 37 p ii. Proposed to stop for the night.
+- Nothing changed on the phone by Claude.

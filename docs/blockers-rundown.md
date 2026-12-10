@@ -844,6 +844,28 @@ before VDD falls (2.1.1). What follows:
   before K16; in K16 the driver takes the line low when the chip does
   not answer; the test raises it only for the read-back and one scan.
 
+Results on K16, 10 December (Roadmap 37 i and 37 j):
+
+- 37 i: the chip's driver loaded once, got no answer (-6) and took the
+  select line low (0089). The read-back: driven high, the select line's
+  pad reads 1 (20 ms later and after the scan); one scan with it high:
+  no address on the bus answers. Driven low, 0. Cause 1 is out.
+- 37 j: L1B (off at that start) switched on at 1.8 V, the same read-back
+  and scan, L1B off again, about 2 s in all: the same, nothing answers.
+  L1B is not what the chip lacks.
+- What the high reading means, by this section's own note above (CS's
+  limit of VDD + 0.3 V suggests a path from CS to VDD, which would hold
+  the line low with VDD missing): it points past causes 1 and 2, damage
+  included. But that path is inferred; the data sheet does not draw it.
+  So two readings remain, neither shown: VDD missing with no such path
+  (cause 2 still), or the chip not answering with VDD present (damaged,
+  absent or different on this board; the teardown did not locate it).
+- Linux-side tests are used up. The remaining route is 3.5's step 6: a
+  reading under Android (rails on, pin states, the chip's answer when
+  Sony's module loads). On another unit (the planned 512 GB phone) it
+  would show the rails and pins; only Android on this unit could show
+  whether this chip answers at all (damage).
+
 ### 3.6 After the chip answers
 
 Not part of this blocker, but part of "any chance of cameras": four

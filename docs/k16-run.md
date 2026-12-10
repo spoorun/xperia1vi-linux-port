@@ -1156,6 +1156,21 @@ stop: L1B on, the read-back script, L1B off, in one command so the gyro's
 supply is on for about 2 s; the script also raises and lowers the
 converter enable after the select line is low, as in G 4.
 
+Result (10 December, 00:57, Störm ran it after 4176, taken as accepting
+the correction): L1B at this start "enable 0" (off). Read-back switch 1.
+L1B asked at 1.8 V (both files echoed 1800000); the read-back: select
+line low 0, high 1 (20 ms and after the scan), low 0; one scan with it
+high: no address on i2c-16 answers, the chip ENXIO; converter enable 0,
+1, 0; restored. L1B's file set to 0. Afterwards: read-back switch 0;
+vreg_l1b_1p8 disabled, no users (the kernel now knows its state). Live
+log: no regulator error line around the test (00:57:30 to 00:57:38),
+only a display error burst, one haptics workqueue warning and the
+converter regulator's rebind.
+
+Meaning: L1B on does not wake the chip. G 4 and G 5 together: the select
+line is high at the pad and the chip, and every address on its bus, stays
+silent with or without L1B (blockers rundown 3.5, results added).
+
 ## H. What is not covered here
 
 - Roadmap 37 l and 37 n to p (the go/stop review, the error review
