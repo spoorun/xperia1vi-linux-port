@@ -698,6 +698,19 @@ only if L2G reads off. Then (a) and (b) as above, with a conditional stop
 between them in place of a mandatory one, the live log in l2g-2.log, and
 the PMIC log in pon-l2g-2. Ratings as above (decision 3319 stands).
 
+Result (10 December, 00:34 to 00:36): at this fastboot-reboot start L2G
+read "enable 1, mode 7 (normal), voltage 0 mV" at start, so the test
+stopped at its condition. The kernel's view afterwards: regulator.12
+(vreg_l2g_1p7), state unknown, no users, 1.704 V, mode standby; no
+"disabling" line. The RPMh driver starts every rail's state as unknown
+(vreg->enabled = -EINVAL; is_enabled returns it), and the regulator core's
+unused-rail cleanup treats unknown as off and leaves it (core.c,
+regulator_late_cleanup, read). So L2G stays as the boot chain left it, and
+part (b) at the key start was Linux's first vote on a rail already on.
+The off state at start was seen once (the first K16 start, after the
+flash) and could not be reproduced. Closed as not reproducible for now;
+the question stays open in blockers rundown 2.4.
+
 ### G 2. Modem stop with the step lines (Roadmap 37 f)
 
 No pin or rail is driven by Linux here; the ratings rule does not

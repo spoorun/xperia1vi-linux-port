@@ -2826,3 +2826,10 @@
 - Meaning (inferred): the start kind alone does not decide L2G's state at start; what left it off at the first K16 start is not known.
 - A further point: if the regulator core switched L2G off as an unused rail some 30 s after start, the earlier part (b) at the key start was already an off-to-on switch-on, and the repeat could not add anything. Sent: one read-only check (the rail's state as the kernel holds it now, its users, and any "disabling" lines); then a stop for Störm's choice.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 00:38 - 37 c repeat closed as not reproducible; 37 i (camera pins read back) sent
+
+- Störm (00:36): the test device's supplier is regulator.12, vreg_l2g_1p7: state unknown, no users, 1.704 V, mode standby; no "disabling" line since the start (only "Not disabling unused clocks" and "... power domains").
+- Meaning: the RPMh driver starts with every rail's state unknown, and the regulator core's unused-rail cleanup assumes unknown means off and leaves it (core.c read), so the kernel never switched L2G off. Part (b) at the key start was Linux's first vote on a rail already on. An off start was seen once and could not be reproduced: the repeat is closed for now; the question stays open (blockers rundown 2.4, added).
+- Sent: 37 i, with its ratings list, steps up to the script's reading-only check, then a stop before the read-back.
+- Nothing changed on the phone by Claude.

@@ -519,6 +519,15 @@ Judgement: a good chance. There is a concrete difference from Sony's
 request, a test that separates the causes, and a tool that names the
 reset. Not a reason to leave the project.
 
+- 10 December: a cable-start repeat of part (b) was not possible: at a
+  second fastboot-reboot start L2G was on in normal mode at start, as at the
+  key start; it was off only at the first K16 start, after the flash. The
+  kernel never switches L2G off by itself (its state is unknown to the RPMh
+  driver, and the unused-rail cleanup leaves unknown rails alone), so part
+  (b) at the key start was Linux's first vote on a rail already on. Open:
+  whether switching L2G on from off also resets the phone; L2G's input
+  supply in Sony's tree.
+
 ## 3. Camera power chip (SLG51000)
 
 ### 3.1 What is measured
