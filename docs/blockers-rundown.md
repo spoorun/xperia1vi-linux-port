@@ -866,6 +866,30 @@ Results on K16, 10 December (Roadmap 37 i and 37 j):
   would show the rails and pins; only Android on this unit could show
   whether this chip answers at all (damage).
 
+Mainline's siblings, 10 December, 01:05 (Störm sent Mark Brown's reply of
+18 November 2022 applying Konrad Dybcio's "regulator: slg51000: Wait after
+asserting CS pin"):
+
+- The wait is in K16: the driver raises the select line and waits 10 to
+  11 ms before its first read (slg51000-regulator.c line 529; commit
+  0b24dfa in our tree's history). The script waited 20 ms. Not our cause.
+- Konrad's message: on the Xperia 1 IV the chip answers under mainline
+  once that wait is there, "Without this, I2C transactions with the
+  SLG51000 straight up fail".
+- Mainline's trees for the Xperia 1 II, 1 III, 1 IV and 1 V (read): none
+  gives the chip a VDD supply (the 1 II gives vin5 and vin6 only). On those
+  phones VDD seems to be on without Linux's help (inferred). If the 1 VI is
+  built the same way, a missing VDD becomes less likely and a chip that
+  does not answer with VDD present more likely (inferred from siblings).
+- The Xperia 1 V (SM8550, pdx234): the chip at 0x75 on i2c_hub_2; select
+  line PM8550VS GPIO 4, power source 1, push-pull, output low, with high
+  drive strength (ours and Sony's 1 VI tree: low). Our read-back shows
+  the pad high, so the strength is not the cause (inferred). Whether the
+  1 V's chip was confirmed answering under mainline is not checked.
+- Against: the 1 IV is two generations back with the select line on
+  another PMIC (PM8350B GPIO 1); Sony may have changed the supply since.
+  It weighs toward the Android reading on this unit, not a decision.
+
 ### 3.6 After the chip answers
 
 Not part of this blocker, but part of "any chance of cameras": four

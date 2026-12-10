@@ -2860,3 +2860,10 @@
 - Meaning (blockers rundown 3.5, results added): the select line is high at the pad and the chip stays silent with or without L1B. By the rundown's own note, a high reading points past causes 1 and 2, damage included, but the CS-to-VDD path behind that is inferred. Remaining route: a reading under Android (3.5 step 6); only Android on this unit could show damage.
 - Next on the Roadmap: 37 n (error review) from a clean start, then 37 p ii. Proposed to stop for the night.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 01:09 - Konrad Dybcio's CS-wait patch: already in K16; the siblings in mainline give the chip no VDD supply
+
+- Störm (01:05) sent Mark Brown's reply of 18 November 2022 applying "regulator: slg51000: Wait after asserting CS pin" (10 ms after raising the select line; needed on the Xperia 1 IV).
+- Checked: the wait is in K16's driver (line 529; commit 0b24dfa in the tree's history); the script waits 20 ms. Not our cause.
+- Mainline's sibling trees (Xperia 1 II, 1 III, 1 IV, 1 V) read: none gives the chip a VDD supply; the 1 V's select line is PM8550VS GPIO 4 like ours, with high drive strength. Meaning (inferred): on siblings VDD is on without Linux, which weighs toward "chip present with VDD but not answering" on this board, and toward the Android reading on this unit (blockers rundown 3.5, added).
+- Nothing changed on the phone by Claude.
