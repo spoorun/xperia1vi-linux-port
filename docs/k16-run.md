@@ -689,6 +689,15 @@ the power manager failing on any request for this rail; no reset at (a)
 or (b) confirms the missing mode; a reset at (b) only leaves the power
 manager or this rail and the panel.
 
+Repeat at a cable start (agreed by Störm, 9 December, 18:47; sent
+10 December after Störm's "let's get this wrapped tonight"): menu shutdown,
+cable pulled, fastboot mode (Volume Up while plugging in), `fastboot
+reboot`; L2G's line at start read first (the test print's resource name is
+ldog2; qcom-rpmh-regulator.c, the start print, read), and the test goes on
+only if L2G reads off. Then (a) and (b) as above, with a conditional stop
+between them in place of a mandatory one, the live log in l2g-2.log, and
+the PMIC log in pon-l2g-2. Ratings as above (decision 3319 stands).
+
 ### G 2. Modem stop with the step lines (Roadmap 37 f)
 
 No pin or rail is driven by Linux here; the ratings rule does not

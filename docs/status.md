@@ -2813,3 +2813,9 @@
 - Done on 9 and 10 December: 37 a, b, d, e, f, k, m, g, h, s, t, u; 37 c part (b) done, its cable-start repeat to do. Parked: 37 r and the modem restart reset. Next: 37 c's cable-start repeat, then 37 i, 37 j, 37 n, then 37 p ii.
 - Left on the phone: the two 37 r debug files (initcall_debug, console level 7); all three switches off (they reset to off at every start).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 00:24 - "Wrap" meant finish tonight: 37 c's cable-start repeat sent
+
+- Störm (00:23): "let's get this wrapped tonight" (Claude had read it as stopping); records agreed; 8758a32 approved and pulled.
+- Sent: 37 c's repeat at a cable start (fastboot reboot), with the ratings list again; L2G's state at start read first, going on only if off; (a) and (b) with a conditional stop between.
+- Nothing changed on the phone by Claude.
