@@ -2839,3 +2839,9 @@
 - Störm (00:41): modprobe slg51000-regulator returned 0. Driver lines: chip selector property found; reading the MIN register failed; init failed (-6); probe failed, select line taken low.
 - Meaning: as on K15a, nothing at bus 16, address 0x75 answers with the select line driven high; 0089's clean-up worked. No IDs: the read-back switch and the script's check sent, then a stop before the read-back.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 00:45 - 37 i: both camera pins low before the read-back; read-back sent
+
+- Störm (00:44): read-back switch on; the check shows the select line and the converter enable both outputs and low, the chip device present with no driver bound, the converter's regulator disabled with no users. Records agreed; 1810def approved and pulled.
+- Sent: the ratings list again, the read-back, the switch off, the check again, then a stop.
+- Nothing changed on the phone by Claude.

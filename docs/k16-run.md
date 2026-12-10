@@ -1096,6 +1096,14 @@ bus 16, address 0x75 did not answer while the line was driven high (-6,
 ENXIO, as the I2C controller reports an address not acknowledged;
 inferred), and 0089 took the line low again. No IDs, so 4 and 5 follow.
 
+Result of 4 and 5 (00:44): read-back switch 1. The check: bus 990000.i2c
+is i2c-16 (pins 72 and 73, i2chub0_se4); the chip device 16-0075 present,
+no driver bound; the select line (PM8550VS unit 3, GPIO 4) an output, low,
+push-pull, low drive, power source 1, pull-down 10 uA, GPIO line free; the
+converter enable (PM8550VE unit 8, GPIO 8) an output, low, held by
+cam-pmic-vin7-regulator, which is disabled with no users. Go for 7 and 8
+given, with the check run again after.
+
 ### G 5. Camera chip test with L1B on (Roadmap 37 j)
 
 Ratings list, as far as read:
