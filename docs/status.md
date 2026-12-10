@@ -2875,3 +2875,10 @@
 - Android back on this phone: per the internal storage rundown, Android's partitions have not been written since 13 November ("asleep, not gone"); waking it means flashing Sony's three start-up images back to slot a from a fresh unzip of BackupFirmware; untested. Root for readings means a patched start-up image. Points raised: card out before Android starts (Android may offer to format it); Android writes its own partitions and the modem's storage as it always did (backups of 14 November exist); the way back is our boot image to boot_a again.
 - What Android here could answer, in order of the go/no-go items: whether this chip answers at all (camera works = no damage) and the rails and pins when it does; the mixer state during a call (calls with no sound); L2G and L1B states; whether the modem restarts without a reset under Sony's kernel. Proposed: Android on this unit first; a second phone (an XQ-EC54) only if the way back fails. A Roadmap place asked for.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 09:16 - Order asked: the Android run or the rest of K16 first
+
+- Störm (09:15): records agreed; c971efc approved and pulled; for tidiness, Android run or finish K16's items first?
+- Roadmap read (revision 19160): left in Batch IV 37 are 37 n (error review, then 0081 and 0082), 37 o (further crash tests: whether a panic's log can survive, with the PMIC log naming resets), 37 p (sub-images; only ii wanted, as mobile data works: 0086 left out for an upstream Tested-by), 37 q (status suppression on endpoint 2, a kernel change from the IPA rundown, low priority), 37 l (go/stop review, moved after these); 37 r parked. 37 c, 37 i and 37 j are done but not yet struck there.
+- Proposed: 37 n now (read-only, from a clean start); 37 p ii flashed straight before the Android run (sub-image, then Sony's images, then K16 back: one flash fewer); the Android run; then 37 l with its answers; 37 o, 37 q, 0081 and 0082 to K17. Asked; 37 n's first steps sent, as it is next in the agreed order anyway.
+- Nothing changed on the phone by Claude.
