@@ -2789,3 +2789,11 @@
 - 3952 b as written cannot work: the modem needs rmtfs, tqftpserv and sony-modem-qmi while it boots (modem-start waits for their five QRTR services). Proposed instead: stop ModemManager and gnss-bridged, restart the three helpers fresh, then start the modem, switches off (the state at boot). Asked, not sent.
 - Sent: the first-start read, a read of which modem programs are running, and 37 t (stop and start with the halt and the hold both on).
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 00:01 - 37 t: halt and hold together do not stop the restart reset; the restarted modem never opens its QRTR channel; 37 u sent
+
+- Störm (23:59, 9 December): 37 t's start reset the phone 11 s after the command; outputs; Roadmap updated (37 t and the redesigned 37 u added); no new records; git pulled.
+- The first modem start of a boot (23:28:31) opens its QRTR channel 0.4 ms after "now up". In every restart today (37 h, 37 s, 37 t) "now up" comes after about 5 to 6.5 s, no QRTR channel opens, and the reset follows 6 to 11 s later (PMIC: PS_HOLD, warm reset). 37 t: the stop with halt and hold together was clean; the start reset as before.
+- 37 u sent: as at boot. Restarting tqftpserv, sony-modem-qmi and rmtfs also restarts pdx245-modem, pdx245-sar and msm-modem-uim-selection (their Requires=; systemd.unit read as a whole-page summary), so the modem is started by modem-start once the helpers' services are published, as at boot; ModemManager and gnss-bridged masked for this boot and stopped first.
+- 9 December 23:52 to 23:53: Claude's working notes called Störm "he"; Störm asked about it. Acknowledged; "you" in notes, "zey" if a third-person pronoun is needed.
+- Nothing changed on the phone by Claude.

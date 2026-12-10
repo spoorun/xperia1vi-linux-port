@@ -931,6 +931,41 @@ the modem, switches off: the state at boot. pdx245-modem has no stop
 action, and rmtfs no longer stops the modem when it exits (no -s since
 1 December), so none of this stops or starts the modem by itself.
 
+Reads (23:50): this start's first modem start (23:28:31) came up in 6 s
+and opened its QRTR channel (glink-edge.IPCRTR, qcom_smd_qrtr) 0.4 ms
+after "now up". ModemManager, gnss-bridged, geoclue, rmtfs, tqftpserv and
+sony-modem-qmi all active.
+
+Result of 37 t (23:47 to 23:55, mobile data off): switches hold Y, halt Y,
+hand-back N. The stop completed, no reset: hold taken at stopping;
+shutdown 0 at retry 10; done 0; offline event; channels 0x000001ff halted;
+hold released ("modem offline"). The start at 23:54:35.55: hold taken at
+starting; "now up" at 23:54:40.76 (5.2 s); no QRTR channel; nothing after;
+the reset 11 s after the command (Störm). PMIC log: a new PS_HOLD with a
+warm reset. Afterwards all switches N, modem running.
+
+Meaning: the halt and the hold together do not stop the reset. In every
+restart (37 h, 37 s, 37 t) the modem reaches "now up" but never opens its
+QRTR channel, which the first start opens at once; the reset follows 6 to
+11 s after "now up" (inferred from the lines present and absent).
+
+#### G 3f. Modem restart as at boot (Roadmap 37 u, agreed by Störm in the Roadmap)
+
+pdx245-modem.service, pdx245-sar.service and msm-modem-uim-selection (by its
+pdx245.conf) all have Requires= on the helpers or on pdx245-modem, and
+systemd stops or restarts a unit when a unit in its Requires= is explicitly
+stopped or restarted (systemd.unit, Requires=; whole-page fetch, read as a
+summary). So restarting tqftpserv, sony-modem-qmi and rmtfs also restarts
+pdx245-modem, whose modem-start finds the modem offline, waits for the
+five QRTR services and starts it, then the SAR state and the SIM selection
+run again: the order at boot. Steps: the stop as before; a conditional
+stop; ModemManager and gnss-bridged masked for this boot only and stopped
+(systemctl mask --runtime --now), so nothing activates them again; sync;
+the three helpers restarted (the modem starts by itself); 20 s, state;
+2 minutes' watch; the start lines; PMIC log (pon-u-1); the states and
+pdx245-modem's own lines; then a stop before ModemManager and gnss-bridged
+are given back (a reset clears the runtime masks by itself).
+
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
 completes. The CDSP stop (37 m, agreed 3321) is proposed to run straight
