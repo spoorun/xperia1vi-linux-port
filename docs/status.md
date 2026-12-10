@@ -2819,3 +2819,10 @@
 - Störm (00:23): "let's get this wrapped tonight" (Claude had read it as stopping); records agreed; 8758a32 approved and pulled.
 - Sent: 37 c's repeat at a cable start (fastboot reboot), with the ratings list again; L2G's state at start read first, going on only if off; (a) and (b) with a conditional stop between.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 00:35 - 37 c repeat: L2G was on at this cable start, so the condition failed; one read-only check sent
+
+- Störm (00:34): at this cable start (fastboot reboot) L2G's line reads "enable 1, mode 7 (normal), voltage 0 mV": on, as at the key start, where the first K16 start (also a fastboot reboot, after the flash) had it off. The test stopped at its condition, as written.
+- Meaning (inferred): the start kind alone does not decide L2G's state at start; what left it off at the first K16 start is not known.
+- A further point: if the regulator core switched L2G off as an unused rail some 30 s after start, the earlier part (b) at the key start was already an off-to-on switch-on, and the repeat could not add anything. Sent: one read-only check (the rail's state as the kernel holds it now, its users, and any "disabling" lines); then a stop for Störm's choice.
+- Nothing changed on the phone by Claude.
