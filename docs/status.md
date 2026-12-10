@@ -2797,3 +2797,11 @@
 - 37 u sent: as at boot. Restarting tqftpserv, sony-modem-qmi and rmtfs also restarts pdx245-modem, pdx245-sar and msm-modem-uim-selection (their Requires=; systemd.unit read as a whole-page summary), so the modem is started by modem-start once the helpers' services are published, as at boot; ModemManager and gnss-bridged masked for this boot and stopped first.
 - 9 December 23:52 to 23:53: Claude's working notes called Störm "he"; Störm asked about it. Acknowledged; "you" in notes, "zey" if a third-person pronoun is needed.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 00:14 - 37 u: the restart as at boot still resets the phone; user space ruled out; the restart reset parked
+
+- Störm (00:13): 37 u outputs; the phone reset about 11 s after the helpers' restart and came back to Plasma with SSH; records agreed; 657be59 approved and pulled; Roadmap updated. Asked: if this is parked, with SIM and operator changes working and IMS likely, is there anything one could not do?
+- 37 u: the stop clean; ModemManager and gnss-bridged masked and stopped; the helpers restarted; the boot script started the modem; "now up" at 00:07:53.39; no QRTR channel; reset; PMIC: a new PS_HOLD with a warm reset. Afterwards the units active again (the runtime masks cleared by the reset); msm-modem-uim-selection inactive (a one-shot; a read-only check sent).
+- Meaning (inferred): user space is ruled out; the cause lies in the kernel or the firmware. Parked, as Störm decided at 23:39 (blockers rundown 1.4, added).
+- Answer to the question sent: what a parked restart leaves out (recovery from a modem crash without restarting the phone; modem changes that apply at its next start, which today are also forgotten at the phone's next start while its storage is read-only; whether an eSIM switch to another operator works while the phone runs, not measured; the single or dual SIM setting, not checked). The stop itself now completes, which matters for the writable copy (36 c rundown, risk 4).
+- Nothing changed on the phone by Claude.

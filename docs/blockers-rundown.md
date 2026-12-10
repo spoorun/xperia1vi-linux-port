@@ -265,6 +265,18 @@ Results, 9 December (K15a):
   back at stop (0083's reclaim), the modem's channels halted after stop
   (0094).
 
+- 9 to 10 December (Roadmap 37 g, h, m, s, t, u): the CDSP restarts
+  cleanly through the same driver (37 m). The modem's restart resets the
+  phone with the hand-back on at the stop (37 g, most likely at the
+  hand-back itself), and after the start with the channel halt (37 h), the
+  power hold (37 s), both (37 t), and with ModemManager and gnss-bridged
+  stopped and the helpers restarted fresh as at boot (37 u). In every
+  restart the modem reaches "now up" after about 5 to 6.5 s but never opens
+  its QRTR channel, which the first start of a boot opens at once; the
+  reset (PMIC: PS_HOLD, warm reset) follows 5 to 11 s later. User space is
+  ruled out; the cause lies in the kernel or the firmware (inferred).
+  Parked by Störm, 10 December 2026.
+
 ### 1.5 If it is never fixed
 
 - Daily use with the present SIMs loses nothing (flight mode, a SIM

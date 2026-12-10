@@ -966,6 +966,23 @@ the three helpers restarted (the modem starts by itself); 20 s, state;
 pdx245-modem's own lines; then a stop before ModemManager and gnss-bridged
 are given back (a reset clears the runtime masks by itself).
 
+Result (10 December, 00:04 to 00:08, mobile data off): switches all N.
+The stop completed, no reset (shutdown 0 at retry 10; done 0; offline
+event). ModemManager and gnss-bridged masked for the start and stopped
+(both inactive). The helpers restarted at about 00:07:47; the boot script
+started the modem: powering up 00:07:48.11; IPA's starting event; GLINK
+edge, running event and "now up" at 00:07:53.39 (5.3 s); no QRTR channel;
+nothing after; the reset about 11 s after the command (Störm). PMIC log: a
+new PS_HOLD with a warm reset. Afterwards (new start): modem, adsp and
+cdsp running; ModemManager, gnss-bridged, rmtfs, tqftpserv,
+sony-modem-qmi, pdx245-modem and pdx245-sar active; msm-modem-uim-selection
+inactive (a one-shot; its unit not read); pdx245-modem "modem started".
+
+Meaning (inferred): with nothing in user space talking to the modem and
+its helpers fresh, as at boot, the restart still resets the phone at the
+same point. User space is ruled out; the cause lies in the kernel or the
+firmware. As Störm decided (23:39), the restart reset is parked.
+
 Agreed order (Störm, 9 December 2026, 3318): f first; if f resets, the
 next stop is made with the power hold on; g and h only once a stop
 completes. The CDSP stop (37 m, agreed 3321) is proposed to run straight
