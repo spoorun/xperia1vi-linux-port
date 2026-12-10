@@ -2845,3 +2845,11 @@
 - Störm (00:44): read-back switch on; the check shows the select line and the converter enable both outputs and low, the chip device present with no driver bound, the converter's regulator disabled with no users. Records agreed; 1810def approved and pulled.
 - Sent: the ratings list again, the read-back, the switch off, the check again, then a stop.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 00:51 - 37 i done: the select line goes high at the pad and the chip stays silent; 37 j sent, with a correction to its reasoning
+
+- Störm (00:49): read-back: select line pad 0, then 1 when driven high (20 ms and later), then 0; one scan with it high found no address answering on i2c-16 (the chip: ENXIO); the converter enable 0, 1, 0; restored; read-back switch off; the check after shows both pins low. Records agreed; ee7bb3a approved and pulled.
+- Meaning: the pad can drive the select line high (cause 1 ruled out); the chip is silent with it high; 37 j's condition is met.
+- Correction: 0077's message gives the chip's VDD as 2.8 to 5.0 V, so L1B cannot be VDD, and G 5's sentence that L1B first keeps the chip in its rating whichever rail is VDD does not hold; the brief raise (3225) is what limits the risk, as in 37 i. 37 j asks whether the bus or the select path depends on L1B.
+- Sent: 37 j (read-only state first; a conditional stop for Störm to accept the correction; L1B on, the read-back script, L1B off in one command; then the readings).
+- Nothing changed on the phone by Claude.

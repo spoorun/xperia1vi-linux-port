@@ -1104,6 +1104,18 @@ converter enable (PM8550VE unit 8, GPIO 8) an output, low, held by
 cam-pmic-vin7-regulator, which is disabled with no users. Go for 7 and 8
 given, with the check run again after.
 
+Result of 7 and 8 (00:49): select line driven low 1 s, pad 0; driven
+high, pad 1 after 20 ms; one scan with it high: no address on i2c-16
+answers, the chip at 0x75 neither (error 6, ENXIO); still high, pad 1;
+low again, pad 0. Converter enable low 0, high 1, low 0. Restored: the
+converter's regulator bound again, disabled, no users. Read-back switch
+0. The check after: both pins outputs and low, now with their input
+buffer on as well (left by the read-back; inferred harmless).
+
+Meaning: the pad drives the select line high, so cause 1 is ruled out;
+with the line high the chip and every other address on its bus stay
+silent. G 5 (37 j) follows, by its own condition.
+
 ### G 5. Camera chip test with L1B on (Roadmap 37 j)
 
 Ratings list, as far as read:
@@ -1131,6 +1143,18 @@ Ratings list, as far as read:
   power without its I/O rail for about a second (accepted).
 
 The steps follow G 4's result.
+
+Correction (10 December): 0077's own message gives the chip's VDD as 2.8
+to 5.0 V (SLG51000 data sheet, revision 3.11), so L1B at 1.8 V cannot be
+its VDD, and the sentence above that L1B before the select line keeps the
+chip within its rating whichever rail is VDD does not hold. If VDD is
+missing, a high select line is outside the rating with or without L1B;
+what limits it is that the line is raised once and briefly (3225), as in
+G 4. What 37 j asks is whether something on the chip's bus or select path
+depends on L1B (inferred). Sent with that said, for Störm to accept or
+stop: L1B on, the read-back script, L1B off, in one command so the gyro's
+supply is on for about 2 s; the script also raises and lowers the
+converter enable after the select line is low, as in G 4.
 
 ## H. What is not covered here
 
