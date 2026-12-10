@@ -2833,3 +2833,9 @@
 - Meaning: the RPMh driver starts with every rail's state unknown, and the regulator core's unused-rail cleanup assumes unknown means off and leaves it (core.c read), so the kernel never switched L2G off. Part (b) at the key start was Linux's first vote on a rail already on. An off start was seen once and could not be reproduced: the repeat is closed for now; the question stays open (blockers rundown 2.4, added).
 - Sent: 37 i, with its ratings list, steps up to the script's reading-only check, then a stop before the read-back.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 00:41 - 37 i: the camera power chip's driver loaded; the chip did not answer; select line taken low
+
+- Störm (00:41): modprobe slg51000-regulator returned 0. Driver lines: chip selector property found; reading the MIN register failed; init failed (-6); probe failed, select line taken low.
+- Meaning: as on K15a, nothing at bus 16, address 0x75 answers with the select line driven high; 0089's clean-up worked. No IDs: the read-back switch and the script's check sent, then a stop before the read-back.
+- Nothing changed on the phone by Claude.

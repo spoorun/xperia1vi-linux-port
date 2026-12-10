@@ -1089,6 +1089,13 @@ reading low while driven high is cause 1 (the pad cannot drive high);
 high with the chip silent leaves cause 2 (VDD missing) or worse, and
 G 5 comes next; the chip answering ends the blocker's first part.
 
+Result of 1 and 2 (10 December, 00:40): modprobe returned 0; "Found chip
+selector property"; "Failed to read the MIN register"; "Failed to init
+regulator(-6)"; "probe failed (-6); select line taken low". The chip at
+bus 16, address 0x75 did not answer while the line was driven high (-6,
+ENXIO, as the I2C controller reports an address not acknowledged;
+inferred), and 0089 took the line low again. No IDs, so 4 and 5 follow.
+
 ### G 5. Camera chip test with L1B on (Roadmap 37 j)
 
 Ratings list, as far as read:
