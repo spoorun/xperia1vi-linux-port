@@ -2882,3 +2882,11 @@
 - Roadmap read (revision 19160): left in Batch IV 37 are 37 n (error review, then 0081 and 0082), 37 o (further crash tests: whether a panic's log can survive, with the PMIC log naming resets), 37 p (sub-images; only ii wanted, as mobile data works: 0086 left out for an upstream Tested-by), 37 q (status suppression on endpoint 2, a kernel change from the IPA rundown, low priority), 37 l (go/stop review, moved after these); 37 r parked. 37 c, 37 i and 37 j are done but not yet struck there.
 - Proposed: 37 n now (read-only, from a clean start); 37 p ii flashed straight before the Android run (sub-image, then Sony's images, then K16 back: one flash fewer); the Android run; then 37 l with its answers; 37 o, 37 q, 0081 and 0082 to K17. Asked; 37 n's first steps sent, as it is next in the agreed order anyway.
 - Nothing changed on the phone by Claude.
+
+## 2026-12-10 09:26 - Correction: call sound is K16C's (0085), not something the Android run answers first
+
+- Störm (09:24): the call-sound kernel change is not in yet; isn't that K16C's point? Yes.
+- Roadmap read (revision 19251): Batch IV 38 is the Go/Stop review (moved from 37 l); 39 K16A (storage), 40 K16B (touch supply regulators), 41 K16C (telephony: a) the eSIM's NFC enable line, b) the voice-call sound kernel change, the GPR change 0085, c) results and testing, voice-call testing waiting for Telephony work). Go/Stop reviews for voice calls and IMS sit later (in 44 and 45's sublists).
+- Claude's 4235 was wrong to count call sound among the Android run's go/no-go answers: our own fix (0085, K16C) comes first and is tested with the Telephony work. The Android run's go/no-go value is the camera (whether this chip answers at all), which feeds 38. A call's mixer state under Android would only be a spare reference.
+- Revised order proposed: 37 n; 37 p ii flashed just before the Android run; the Android run; 38 with its camera answer; then 39 to 41 as on the Roadmap. Asked.
+- Nothing changed on the phone by Claude.
