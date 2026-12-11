@@ -10,3 +10,7 @@ firmware/
 dump/
 out/
 restore/
+
+# Python caches
+__pycache__/
+*.pyc
