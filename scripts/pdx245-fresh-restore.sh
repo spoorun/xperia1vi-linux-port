@@ -8,7 +8,8 @@
 # Sony's boot, dtbo and vendor_boot images back to slot a. This script makes
 # that fresh copy by the method recorded in the Central Guide (Part 3,
 # Section U, item 8): a .sin file is a tar archive holding a signature and
-# the image in pieces, and ~/xperia/sony_unsparse.py joins the pieces. It
+# the image in pieces, and ~/xperia/sony_unsparse.py joins sparse pieces. For
+# these small partitions the one piece is the plain image and is copied. It
 # then checks each fresh image, byte for byte, against ~/xperia/restore/ and
 # against the checksum note written on 13 November 2026.
 #
@@ -90,10 +91,23 @@ for name in $NAMES; do
         ls -l "$NEW/pieces/$name"
         stop "no piece named $name.000 inside ${name}_${SUFFIX}"
     fi
-    python3 "$UNSPARSE" "$NEW/$name.img" "$@" > "$NEW/pieces/$name.log" 2>&1 ||
-        { tail -n 5 "$NEW/pieces/$name.log"; stop "sony_unsparse.py failed on $name"; }
-    [ -s "$NEW/$name.img" ] || stop "sony_unsparse.py wrote no $name.img"
-    echo "made: $name.img from $# piece(s)"
+    # A piece is either an Android sparse image (it starts with the bytes
+    # 3a ff 26 ed), which sony_unsparse.py joins, or, for these small
+    # partitions, the plain image itself (seen on 11 December 2026: boot.000
+    # is not sparse). A plain image must be the only piece; it is copied.
+    magic=$(od -An -tx1 -N4 "$1" | tr -d ' \n')
+    if [ "$magic" = "3aff26ed" ]; then
+        python3 "$UNSPARSE" "$NEW/$name.img" "$@" > "$NEW/pieces/$name.log" 2>&1 ||
+            { tail -n 5 "$NEW/pieces/$name.log"; stop "sony_unsparse.py failed on $name"; }
+        how="joined from $# sparse piece(s)"
+    elif [ "$#" -eq 1 ]; then
+        cp "$1" "$NEW/$name.img" || stop "cannot copy $1"
+        how="the one piece is the plain image, copied"
+    else
+        stop "$name has $# pieces and the first is not a sparse image"
+    fi
+    [ -s "$NEW/$name.img" ] || stop "no $name.img was made"
+    echo "made: $name.img ($how)"
 done
 
 # 3. Fresh against kept, and against the note of 13 November.
